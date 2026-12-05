@@ -497,3 +497,31 @@ TEST_CASE("Le régime fléchit sous la charge", "[flight][turbine][droop]") {
         }
     }
 }
+
+TEST_CASE("Le frein rotor est serré jusqu'au lâcher, puis après l'arrêt", "[flight][turbine]") {
+    using artouste::physics::Turbine;
+    namespace phys = artouste::physics;
+    Turbine    turbine;
+    const auto attendre = [&turbine](float secondes) {
+        for (int i = 0; i < static_cast<int>(secondes / SIM_DT); ++i) {
+            turbine.update(SIM_DT, 450.0f);
+        }
+    };
+    CHECK(turbine.freinRotorSerre());  /* à l'arrêt */
+    turbine.toggle();
+    CHECK(turbine.state() == Turbine::State::Demarrage);
+    CHECK(turbine.freinRotorSerre());
+    attendre(phys::TURBINE_START_TIME + 0.5f);
+    CHECK(turbine.state() == Turbine::State::Attente);
+    CHECK(turbine.freinRotorSerre());
+    attendre(phys::ROTOR_BRAKE_DELAY + 0.5f);
+    CHECK(turbine.state() == Turbine::State::Embrayage);
+    CHECK_FALSE(turbine.freinRotorSerre());
+    turbine.forceRunning();
+    CHECK_FALSE(turbine.freinRotorSerre());
+    turbine.toggle();  /* coupure : le rotor ralentit librement */
+    CHECK(turbine.state() == Turbine::State::Extinction);
+    CHECK_FALSE(turbine.freinRotorSerre());
+    turbine.stopNow();
+    CHECK(turbine.freinRotorSerre());
+}

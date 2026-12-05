@@ -88,14 +88,29 @@ CADRANS = [
 
 
 def echelle(debut, etendue, vmin, vmax, pas, chiffres, arcs=(), pivot=0.0, r_ext=0.95,
-            r_maj=0.78, r_min=0.86, r_chiffres=0.62, police=0.19, r_arc=0.88, l_arc=0.08):
+            r_maj=0.78, r_min=0.86, r_chiffres=0.62, police=0.19, r_arc=0.88, l_arc=0.08,
+            table=None, reperes=()):
     """Une échelle : angle de 'vmin' en degrés depuis midi (sens horaire),
     étendue, bornes, pas des graduations, valeurs chiffrées, arcs colorés.
     'pivot' place son centre sous le centre du cadran (en rayons) ; les
-    rayons des traits, chiffres et arcs sont en fractions du rayon."""
+    rayons des traits, chiffres et arcs sont en fractions du rayon.
+    'table' (liste de (valeur, angle)) remplace debut et etendue pour une
+    échelle irrégulière ; 'reperes' (liste de (valeur, couleur)) ajoute des
+    traits épais, comme les traits rouges des limites."""
     return dict(debut=debut, etendue=etendue, vmin=vmin, vmax=vmax, pas=pas,
                 chiffres=chiffres, arcs=arcs, pivot=pivot, r_ext=r_ext, r_maj=r_maj,
-                r_min=r_min, r_chiffres=r_chiffres, police=police, r_arc=r_arc, l_arc=l_arc)
+                r_min=r_min, r_chiffres=r_chiffres, police=police, r_arc=r_arc, l_arc=l_arc,
+                table=table, reperes=reperes)
+
+
+def angle_table(table, v):
+    """Angle de 'v' sur une table de (valeur, angle) croissante, en butée aux bouts."""
+    if v <= table[0][0]:
+        return table[0][1]
+    for (v0, a0), (v1, a1) in zip(table, table[1:]):
+        if v <= v1:
+            return a0 + (a1 - a0) * (v - v0) / (v1 - v0)
+    return table[-1][1]
 
 
 # Mêmes échelles que src/render/PlancheBord.hpp : changer l'une, c'est changer
@@ -181,7 +196,10 @@ def face_montre(d, c, S, epais):
 
 def dessiner_echelle(d, c, S, e, epais):
     cy = c + e["pivot"] * S
-    angle = lambda v: e["debut"] + e["etendue"] * (v - e["vmin"]) / (e["vmax"] - e["vmin"])
+    if e.get("table"):
+        angle = lambda v: angle_table(e["table"], v)
+    else:
+        angle = lambda v: e["debut"] + e["etendue"] * (v - e["vmin"]) / (e["vmax"] - e["vmin"])
     # Arcs colorés sous les graduations (PIL compte les angles depuis 3 h).
     for v0, v1, couleur in e["arcs"]:
         r = e["r_arc"] * S
@@ -195,14 +213,18 @@ def dessiner_echelle(d, c, S, e, epais):
         r0 = (e["r_maj"] if chiffre else e["r_min"]) * S
         d.line([point(c, cy, r0, angle(v)), point(c, cy, e["r_ext"] * S, angle(v))],
                fill=TRAIT, width=epais * (2 if chiffre else 1))
+    for v, couleur in e.get("reperes", ()):
+        d.line([point(c, cy, e["r_maj"] * S, angle(v)), point(c, cy, e["r_ext"] * S, angle(v))],
+               fill=couleur, width=epais * 3)
     f = police(S * e["police"])
     for v, texte in e["chiffres"].items():
         d.text(point(c, cy, e["r_chiffres"] * S, angle(v)), texte, font=f, fill=TRAIT,
                anchor="mm")
 
 
-def face_cadran(R, nature):
-    """Face de cadran de rayon R (px de l'atlas final), sans aiguilles."""
+def face_cadran(R, nature, faces=None):
+    """Face de cadran de rayon R (px de l'atlas final), sans aiguilles, d'après
+    'faces' (FACES par défaut)."""
     S = R * SURECH
     W = int(2 * S)
     img = Image.new("RGBA", (W, W), (0, 0, 0, 0))
@@ -213,7 +235,7 @@ def face_cadran(R, nature):
     if nature == "montre":
         face_montre(d, c, S, epais)
     else:
-        spec = FACES[nature]
+        spec = (faces or FACES)[nature]
         for e in spec["echelles"]:
             dessiner_echelle(d, c, S, e, epais)
         if R > 40:  # sinon illisibles

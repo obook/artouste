@@ -104,28 +104,21 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
         }
     }
 
-    /* Planche de bord : on écarte aussi les capots (sur1..sur6) posés au-dessus
-       de chaque cadran. Sans reflet de verre pour les adoucir, ces pare-soleil
-       sombres ressortent comme de vilains rectangles noirs devant les
-       instruments une fois ceux-ci bien visibles. */
-    const std::vector<std::string> skipPanel{"blur", "disc", "sur"};
-    m_panel = loadPart(dir / "Interior/Panel/panel.ac", skipPanel);
-    /* Planche de bord assombrie par l'occlusion ambiante, même principe que
-       l'intérieur : texture de rechange, l'originale reste intacte. */
-    m_panel.setLivery(m_panel.acquireTexture(dir / "Interior/Panel/panel-occlusion.png"));
-    for (const GaugeDef& def : GAUGES) {
-        Gauge gauge;
-        gauge.model  = loadPart(dir / def.file, {"blur", "disc", "vitre"});
-        gauge.offset = PANEL_OFFSET + fgToAssimp(def.fgOffset);
-        m_gauges.push_back(std::move(gauge));
+    /* Planche de bord SE 3130 du modèle libre, d'après le manuel de vol
+       (tools/modele/planche_se3130.py) : la caisse, et à part les faces des
+       cadrans, que les lampes de planche éclairent la nuit. Le poste 3dexport
+       a la sienne dans la cellule. */
+    if (!m_posteGltf) {
+        const std::filesystem::path planche = dir / "Interior/Panel/planche-se3130.glb";
+        m_panel        = loadPart(planche, {"faces", "frein"});
+        m_facesPlanche = loadPart(planche, {"caisse", "frein"});
+        m_freinRotor   = loadPart(planche, {"caisse", "faces"});
     }
 
     /* Instruments animés du tableau de bord (chargés à part, voir
        LoadedHelicopterInstruments.cpp). */
     loadInstruments(dir);
-    if (m_posteGltf) {
-        poserSurPlancheGltf(dir);
-    }
+    poserSurPlanche(dir);
 
     /* Pièces des rotors : moyeu et pale, principaux et de queue. Une seule pale
        est chargée par rotor, puis recopiée et tournée à l'affichage. */

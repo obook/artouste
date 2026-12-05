@@ -51,6 +51,11 @@ void LoadedHelicopter::chargerPilote(const std::filesystem::path& dir) {
     skipPilot.push_back("avantbrasg");
     m_pilot        = loadPart(dir / "Pilot/general_pilot.ac", skipPilot);
     m_pilotCockpit = loadPart(dir / "Pilot/general_pilot.ac", skipCockpit);
+    /* Copilote en vue cockpit : il reste immobile, mais la poignée de son
+       manche, posée dans sa main, est retirée pour suivre le manche conjugué. */
+    std::vector<std::string> skipCopilote = skipPilot;
+    skipCopilote.push_back("manche");
+    m_copiloteCockpit = loadPart(dir / "Pilot/general_pilot.ac", skipCopilote);
     /* Bras droit en trois segments : haut du bras (brasD), avant-bras (avantbrasD)
        et poignée (manche), chacun isolé. */
     m_armUpper = loadPart(dir / "Pilot/general_pilot.ac",
@@ -129,6 +134,7 @@ void LoadedHelicopter::chargerPilote(const std::filesystem::path& dir) {
     const std::filesystem::path pilotDir = dir / "Pilot";
     loadPilotSkin(pilotDir, m_pilot);
     loadPilotSkin(pilotDir, m_pilotCockpit);
+    loadPilotSkin(pilotDir, m_copiloteCockpit);
     loadPilotSkin(pilotDir, m_legLeft);
     loadPilotSkin(pilotDir, m_legRight);
     loadPilotSkin(pilotDir, m_armUpper);

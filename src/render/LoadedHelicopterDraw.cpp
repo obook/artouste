@@ -26,9 +26,8 @@ using namespace heli_detail;
 
 void LoadedHelicopter::draw(Shader& shader, const mat4& base, float rotorAngle,
                             float rotorFraction, bool fullPilot, float rudder, float cyclicLong,
-                            float cyclicLat, float collective, float rollRad,
-                            float pitchRad, float altitudeFt, float varioFpm,
-                            float headingRad, float airspeedKt, float torquePct) const {
+                            float cyclicLat, float collective, float altitudeFt,
+                            float varioFpm, float airspeedKt) const {
     /* Correction commune à tout l'appareil : demi-tour autour de l'axe vertical
        (le nez FlightGear est à l'opposé du nôtre) puis remontée pour poser les
        patins au sol. 'root' est la transformation de base de tout l'hélicoptère. */
@@ -39,8 +38,7 @@ void LoadedHelicopter::draw(Shader& shader, const mat4& base, float rotorAngle,
     /* Passe opaque : cellule et commandes, instruments du tableau de bord, puis
        rotors. Enfin la passe transparente (marquages et vitrages). */
     drawAirframe(shader, root, fullPilot, rudder, cyclicLong, cyclicLat, collective);
-    drawInstruments(shader, root, rollRad, pitchRad, altitudeFt, varioFpm, headingRad,
-                    airspeedKt, torquePct);
+    drawInstruments(shader, root, altitudeFt, varioFpm, airspeedKt);
     drawRotors(shader, root, rotorAngle, rotorFraction);
     drawLivery(shader, root);
 }
@@ -139,12 +137,21 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
         drawModel(shader, m_equipageGauche, cellule, Pass::Opaque);
         return;
     }
-    /* En vue cockpit, le pilote est dessiné sans jambes (chargées à part) : on
-       affiche alors ses jambes animées au palonnier. Le pilote entier (vues
-       externes) et le copilote gardent leurs jambes figées. */
-    drawModel(shader, fullPilot ? m_pilot : m_pilotCockpit,
-              root * glm::translate(mat4(1.0f), PILOT_OFFSET), Pass::Opaque);
-    drawModel(shader, m_pilot, root * glm::translate(mat4(1.0f), COPILOT_OFFSET), Pass::Opaque);
+    /* En vue cockpit, le pilote est dessiné sans tête, torse, jambes ni bras
+       droit (chargés à part) : on anime ses membres au palonnier et au manche.
+       Le copilote reste immobile ; seule la poignée de son manche suit le
+       manche conjugué. En vues externes, les deux restent entiers et figés. */
+    if (fullPilot) {
+        drawModel(shader, m_pilot, root * glm::translate(mat4(1.0f), PILOT_OFFSET),
+                  Pass::Opaque);
+        drawModel(shader, m_pilot, root * glm::translate(mat4(1.0f), COPILOT_OFFSET),
+                  Pass::Opaque);
+    } else {
+        drawModel(shader, m_pilotCockpit, root * glm::translate(mat4(1.0f), PILOT_OFFSET),
+                  Pass::Opaque);
+        drawModel(shader, m_copiloteCockpit, root * glm::translate(mat4(1.0f), COPILOT_OFFSET),
+                  Pass::Opaque);
+    }
     /* Inclinaison du manche cyclique (issue de yoke.xml) : tangage autour de l'axe
        latéral (notre Z), roulis autour de l'axe avant-arrière (notre X), pivot à la
        base du manche. La même rotation servira à faire suivre l'avant-bras droit. */
@@ -152,14 +159,18 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
     const float cyclicRoll  = glm::radians(cyclicLat * -10.0f);
     const mat4  cyclicR = glm::rotate(mat4(1.0f), cyclicPitch, vec3{0.0f, 0.0f, 1.0f}) *
                           glm::rotate(mat4(1.0f), cyclicRoll, vec3{1.0f, 0.0f, 0.0f});
+    /* Mouvement d'un manche, en tournant autour de sa base 'pivot'. */
+    const auto manche = [&](const vec3& pivot) {
+        return glm::translate(mat4(1.0f), pivot) * cyclicR * glm::translate(mat4(1.0f), -pivot);
+    };
 
     if (!fullPilot) {
         /* Jambes du pilote : pivot à la hanche (issu de pilot.xml), rotation autour
            de l'axe latéral (notre Z), opposée d'une jambe à l'autre, ~10 deg par
            unité de palonnier. */
-        const vec3 hip       = fgToAssimp(vec3{0.237f, 0.0f, -0.065f});
+        const vec3  hip      = fgToAssimp(vec3{0.237f, 0.0f, -0.065f});
         const float legAngle = glm::radians(rudder * -10.0f);
-        const auto legMat = [&](float angle) {
+        const auto  legMat   = [&](float angle) {
             return root * glm::translate(mat4(1.0f), PILOT_OFFSET) *
                    glm::translate(mat4(1.0f), hip) *
                    glm::rotate(mat4(1.0f), angle, vec3{0.0f, 0.0f, 1.0f}) *
@@ -169,51 +180,46 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
         drawModel(shader, m_legRight, legMat(-legAngle), Pass::Opaque);
 
         const mat4 pilotBase  = root * glm::translate(mat4(1.0f), PILOT_OFFSET);
-        const mat4 stickXform = glm::translate(mat4(1.0f), CYCLIC_PILOT_OFFSET) * cyclicR *
-                                glm::translate(mat4(1.0f), -CYCLIC_PILOT_OFFSET);
-
+        const mat4 stickXform = manche(CYCLIC_PILOT_OFFSET);
         /* Haut du bras : laissé au repos. Il reste rattaché à l'épaule et tient le
            coude en place (donc aucun gonflement). */
         drawModel(shader, m_armUpper, pilotBase, Pass::Opaque);
-
         /* Poignée : elle suit rigidement le manche (même rotation autour de sa
            base), donc la prise reste parfaite. */
         drawModel(shader, m_grip, root * stickXform * glm::translate(mat4(1.0f), PILOT_OFFSET),
                   Pass::Opaque);
-
         /* Avant-bras : il pivote autour du coude pour rejoindre le poignet, qui a
-           suivi la poignée sur le manche. Le bras reste connecté de l'épaule à la
-           poignée (voir forearmTransform). */
+           suivi la poignée sur le manche (voir forearmTransform) : raccord exact,
+           sans trou. */
         const vec3 elbow  = PILOT_OFFSET + m_elbowLocal;
         const vec3 wrist0 = PILOT_OFFSET + m_wristLocal;
-        /* Le poignet (jonction avant-bras/poignée) suit le manche avec la poignée :
-           l'avant-bras y amène son extrémité -> raccord exact, sans trou. */
         const vec3 wrist1 = vec3(stickXform * vec4(wrist0, 1.0f));
         drawModel(shader, m_forearm,
                   forearmTransform(pilotBase, m_elbowLocal, elbow, wrist0, wrist1), Pass::Opaque);
+
+        /* Poignée du copilote : elle suit son manche ; sa main, figée, reste en place. */
+        drawModel(shader, m_grip,
+                  root * manche(CYCLIC_COPILOT_OFFSET) * glm::translate(mat4(1.0f), COPILOT_OFFSET),
+                  Pass::Opaque);
     }
-    /* Palonniers devant chaque siège : les deux pédales basculent en sens opposé
-       (~15 deg par unité de palonnier), autour de l'axe latéral. */
+    /* Palonniers devant chaque siège, conjugués : les deux pédales basculent en
+       sens opposé (~15 deg par unité de palonnier), autour de l'axe latéral. */
     const float pedalAngle = glm::radians(rudder * -15.0f);
     const auto pedalMat = [&](const vec3& offset, float angle) {
         return root * glm::translate(mat4(1.0f), offset) *
                glm::rotate(mat4(1.0f), angle, vec3{0.0f, 0.0f, 1.0f});
     };
-    drawModel(shader, m_pedalLeft, pedalMat(PEDALS_PILOT_OFFSET, pedalAngle), Pass::Opaque);
-    drawModel(shader, m_pedalRight, pedalMat(PEDALS_PILOT_OFFSET, -pedalAngle), Pass::Opaque);
-    /* Pédales du copilote laissées au neutre : ses jambes, elles, sont figées, des
-       pédales animées lui rentreraient dans les pieds. */
-    drawModel(shader, m_pedalLeft, pedalMat(PEDALS_COPILOT_OFFSET, 0.0f), Pass::Opaque);
-    drawModel(shader, m_pedalRight, pedalMat(PEDALS_COPILOT_OFFSET, 0.0f), Pass::Opaque);
-    /* Manches cycliques devant chaque siège. Celui du pilote s'incline avec la
-       commande (en vue cockpit, où la main suit) ; celui du copilote reste fixe,
-       sa main à lui étant figée. */
-    const mat4 pilotCyclic = (!fullPilot)
-        ? root * glm::translate(mat4(1.0f), CYCLIC_PILOT_OFFSET) * cyclicR
-        : root * glm::translate(mat4(1.0f), CYCLIC_PILOT_OFFSET);
-    drawModel(shader, m_cyclic, pilotCyclic, Pass::Opaque);
-    drawModel(shader, m_cyclic, root * glm::translate(mat4(1.0f), CYCLIC_COPILOT_OFFSET),
-              Pass::Opaque);
+    for (const vec3& pedales : {PEDALS_PILOT_OFFSET, PEDALS_COPILOT_OFFSET}) {
+        drawModel(shader, m_pedalLeft, pedalMat(pedales, pedalAngle), Pass::Opaque);
+        drawModel(shader, m_pedalRight, pedalMat(pedales, -pedalAngle), Pass::Opaque);
+    }
+    /* Manches cycliques devant chaque siège, conjugués : ils s'inclinent avec la
+       commande en vue cockpit, où les mains suivent ; figés en vues externes,
+       comme les pilotes entiers qui les tiennent. */
+    for (const vec3& pied : {CYCLIC_PILOT_OFFSET, CYCLIC_COPILOT_OFFSET}) {
+        const mat4 pose = root * glm::translate(mat4(1.0f), pied);
+        drawModel(shader, m_cyclic, fullPilot ? pose : pose * cyclicR, Pass::Opaque);
+    }
 
     /* Levier de collectif à chaque siège : embase fixe au plancher, levier qui pivote
        autour de sa base. Il est modelé le long de l'axe X (poignée vers l'avant) ; on

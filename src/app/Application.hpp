@@ -650,6 +650,7 @@ private:
        quelques minutes (voir etatPlanche), d'où un état. */
     float m_huileC   = 15.0f;
     float m_plancheT = 0.0f;  /* instant du dernier calcul */
+    float m_freinRotor = 1.0f;  /* poignée de frein rotor, glisse vers sa position */
     /* Valeurs réellement affichées : les précédentes calées sur la graduation de
        l'instrument, avec hystérésis. Sans elle, un régime posé sur une frontière
        d'arrondi ferait osciller le compteur entre deux graduations, ce qui est

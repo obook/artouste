@@ -80,9 +80,6 @@ inline vec3 fgToAssimp(const vec3& fg) {
     return vec3{fg.x, fg.z, fg.y};
 }
 
-/* Position de la planche de bord (issue des fichiers d'assemblage FlightGear). */
-inline const vec3 PANEL_OFFSET = fgToAssimp(vec3{-4.136f, 0.0f, -0.344f});
-
 /* Grands cadrans de la planche 3dexport, mesurés sur leurs lunettes dans le
    .glb (repère racine) : deux rangées de trois sur une planche inclinée de
    18 deg vers l'arrière. Gauche et droite vus du pilote. */
@@ -98,11 +95,16 @@ inline const CadranPoste CADRAN_MILIEU_GAUCHE{{-4.3789f, -0.2568f, 0.1370f}, 0.0
 inline const CadranPoste CADRAN_MILIEU_CENTRE{{-4.3789f, -0.2568f, 0.0274f}, 0.086f};
 inline const CadranPoste CADRAN_MILIEU_DROITE{{-4.3789f, -0.2568f, -0.0871f}, 0.086f};
 
-/* Cache-console : centre, hauteur et largeur du panneau sombre qui couvre la
-   partie pleine du nez sous la planche (calés à l'oeil en vue cockpit). */
-inline const vec3      CONSOLE_MASK_POS{-4.36f, -0.63f, 0.0f};
-inline constexpr float CONSOLE_MASK_H = 0.50f;
-inline constexpr float CONSOLE_MASK_W = 0.52f;
+/* Planche SE 3130 du modèle libre (planche-se3130.glb, construite par
+   tools/modele/planche_se3130.py) : places des deux instruments FlightGear
+   (vario, altimètre) sur le capot, incliné de 18 deg vers l'arrière. */
+inline const vec3        NORMALE_CAPOT_SE3130{0.9511f, 0.3090f, 0.0f};
+inline const vec3        NORMALE_COL_SE3130{0.9659f, 0.2588f, 0.0f};  /* col, 15 deg */
+/* Poignée de frein rotor : tirée de cette course le long du col, frein serré
+   (FREIN_ROTOR_COURSE dans planche_se3130_donnees.py). */
+inline constexpr float   FREIN_ROTOR_COURSE_SE3130 = 0.025f;
+inline const CadranPoste CADRAN_VARIO_SE3130{{-4.3364f, -0.2439f, 0.0f}, 0.080f};
+inline const CadranPoste CADRAN_ALTIMETRE_SE3130{{-4.3021f, -0.3494f, 0.0f}, 0.080f};
 
 /* Position du pilote sur son siège (issue de Pilot/all-pilots.xml). Sur l'Alouette
    II le pilote est à droite : on prend donc le côté latéral négatif (la place
@@ -138,19 +140,6 @@ inline const vec3      COLLECTIVE_COPILOT_OFFSET = vec3{-3.74f, -0.70f, 0.24f}; 
 inline constexpr float COLLECTIVE_STAND_DEG = 30.0f;  /* redressement de base du levier (au repos) */
 inline constexpr float COLLECTIVE_RAISE_DEG = 16.0f;  /* levée supplémentaire à plein collectif */
 inline constexpr float COLLECTIVE_SCALE     = 1.3f;   /* léger grossissement pour la lisibilité */
-
-/* Description des cadrans encore figés de la planche de bord : le fichier .ac de
-   chacun et sa position relative au panneau (coordonnées FlightGear). Les instruments
-   animés (ai, alt, vsi, hi, asi, torque) sont chargés et dessinés à part ; ne restent
-   ici que vor et rmi (radionavigation non modélisée, aiguilles figées). */
-struct GaugeDef {
-    const char* file;
-    vec3        fgOffset;
-};
-inline const GaugeDef GAUGES[] = {
-    {"Interior/Panel/Instruments/vor/vor.ac", vec3{-0.223f, -0.181f, -0.014f}},
-    {"Interior/Panel/Instruments/rmi/rmi.ac", vec3{-0.224f, 0.060f, -0.014f}},
-};
 
 /* Vario (VSI) : convertit une vitesse verticale (en ft/min) en angle de rotation de
    l'aiguille (en degrés). Le cadran n'est pas linéaire : la table ci-dessous a été

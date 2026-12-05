@@ -56,3 +56,45 @@ TEST_CASE("Thermomètre extérieur : atmosphère type", "[planche]") {
 TEST_CASE("Carburant : les litres du simulateur en gallons US", "[planche]") {
     CHECK(gallonsUs(378.5f) == Approx(100.0f));
 }
+
+TEST_CASE("Graduation en table : interpolée entre ses points, en butée hors d'elle", "[planche]") {
+    /* Tachymètre du manuel (figure 1-1) : 10 000 à 9 h, 20 000 à midi, 30 000 à 3 h. */
+    CHECK(angleSur(GRAD_TURBINE_SE3130, 20000.0f) == Approx(0.0f));
+    CHECK(angleSur(GRAD_TURBINE_SE3130, 30000.0f) == Approx(90.0f));
+    CHECK(angleSur(GRAD_TURBINE_SE3130, 15000.0f) == Approx(-45.0f));
+    CHECK(angleSur(GRAD_TURBINE_SE3130, -1.0f) == Approx(-160.0f));
+    CHECK(angleSur(GRAD_TURBINE_SE3130, 99000.0f) == Approx(160.0f));
+    CHECK(angleSur(GRAD_ROTOR_SE3130, 350.0f) == Approx(109.0f));
+}
+
+TEST_CASE("Modèle libre : pas sous 6 deg et anémomètre au repos en butée", "[planche]") {
+    CHECK(angleSur(GRAD_PAS_SE3130, 2.0f) == Approx(-70.0f));
+    CHECK(angleSur(GRAD_PAS_SE3130, 20.0f) == Approx(65.0f));
+    CHECK(angleSur(GRAD_ANEMOMETRE_SE3130, 0.0f) == Approx(-172.0f));
+    CHECK(angleSur(GRAD_ANEMOMETRE_SE3130, 80.0f) == Approx(5.0f));
+    /* Pression d'huile en hpz : 3 hpz en vol, dans le vert (0,8 à 4). */
+    const float vert0 = angleSur(GRAD_HUILE_BAR_SE3130, 0.8f);
+    const float vert1 = angleSur(GRAD_HUILE_BAR_SE3130, 4.0f);
+    const float vol   = angleSur(GRAD_HUILE_BAR_SE3130, 3.0f);
+    CHECK(vol < vert0);
+    CHECK(vol > vert1);
+}
+
+TEST_CASE("Une échelle linéaire en table donne les mêmes angles", "[planche]") {
+    const Graduation g = lineaire(ECHELLE_TURBINE);
+    for (float v = -1000.0f; v <= 41000.0f; v += 1250.0f) {
+        CHECK(angleSur(g, v) == angleSur(ECHELLE_TURBINE, v));
+    }
+    const Graduation h = lineaire(ECHELLE_HUILE_BAR);
+    CHECK(angleSur(h, 0.4f) == angleSur(ECHELLE_HUILE_BAR, 0.4f));
+}
+
+TEST_CASE("Poste 3dexport : l'aiguille d'huile garde la place de l'ancienne pression",
+          "[planche]") {
+    /* Avant : 0,65 bar en vol sur l'échelle 0-0,8. Maintenant HUILE_BAR_VOL
+       sur la table étirée du 3dexport : même angle à tout régime. */
+    for (float s = 0.0f; s <= 1.0f; s += 0.05f) {
+        CHECK(angleSur(GRAD_HUILE_BAR_3DEXPORT, HUILE_BAR_VOL * s) ==
+              Approx(angleSur(ECHELLE_HUILE_BAR, 0.65f * s)));
+    }
+}

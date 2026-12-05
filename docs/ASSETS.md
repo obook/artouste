@@ -114,6 +114,28 @@ python3 tools/livree/make_decals.py            # -> décalques (textes et immatr
 tire la salissure en mètres (suie derrière l'échappement, coulures sur les
 flancs, crasse en bas) : ses réglages sont des constantes en tête de fichier.
 
+## Planche de bord du modèle libre (régénérer l'asset)
+
+`Interior/Panel/planche-se3130.glb` est la planche du modèle libre, d'après le
+manuel de vol (disposition de la figure 2-5a, graduations de la figure 1-1) et
+quelques cotes relevées sur le modèle 3dexport. Trois scripts la fabriquent :
+`tools/modele/planche_se3130_donnees.py` (silhouette, cadrans, voyants,
+graduations ; lancé seul, il se vérifie et affiche les constantes à recopier
+dans `LoadedHelicopterPlanche.cpp`, `LoadedHelicopterDetail.hpp` et
+`PlancheBord.hpp`), `planche_se3130_texture.py` (dessin) et `planche_se3130.py`
+(géométrie, sous Blender). Depuis la racine du dépôt :
+
+```bash
+python3 tools/modele/planche_se3130_texture.py ~/.cache/cc/planche/planche-se3130.png
+flatpak run org.blender.Blender -b --factory-startup \
+    -P $PWD/tools/modele/planche_se3130.py -- \
+    ~/.cache/cc/planche/planche-se3130.png \
+    $PWD/assets/models/Alouette-II/Models/Interior/Panel/planche-se3130.glb
+```
+
+Le dossier `assets/models/Alouette-II/` est ignoré par git : le .glb
+s'ajoute avec `git add -f`.
+
 ## Cellule de rechange en glTF (modèle 3dexport, hors dépôt)
 
 Le modèle commercial 3dexport de l'Alouette II (archive dans le coffre
@@ -133,8 +155,8 @@ flatpak run org.blender.Blender -b --factory-startup \
 ```
 
 Seule la cellule est convertie (vitrages à part, dans un noeud "verriere") ;
-rotors, pilotes, planche de bord et commandes restent ceux du .ac, posés par
-le moteur. Avec une cellule glTF, le moteur n'applique ni livrée ni décalques,
+rotors, pilotes et commandes restent ceux du .ac, posés par le moteur, et la
+planche est celle du modèle libre (`planche-se3130.glb`). Avec une cellule glTF, le moteur n'applique ni livrée ni décalques,
 et ne dessine ni l'intérieur ni l'arceau du .ac. Les patins posent à la hauteur
 de ceux du .ac (y = -1,387, Y_OFFSET) et le mât, plus court sur ce modèle,
 monte 16 cm au-dessus du plan des pales du jeu : le moyeu de mainrotor.ac
@@ -142,8 +164,8 @@ descend assez pour couvrir le raccord.
 
 Avec `--poste`, la conversion garde le poste du FBX (planche, consoles,
 commandes) et ses deux pilotes. Le moteur ne pose alors plus les pièces
-FlightGear du poste : il met ses six instruments animés sur les cadrans du
-FBX, cache la tête du pilote en vue cockpit et remonte l'oeil à hauteur de ses
+FlightGear du poste : il met ses trois instruments FlightGear (vario,
+anémomètre, altimètre) sur les cadrans du FBX, cache la tête du pilote en vue cockpit et remonte l'oeil à hauteur de ses
 yeux. Écrire ce .glb sous un autre nom (`alouette-3dexport-poste.glb`, chargé
 par ARTOUSTE_MODELE) : `play-linux.sh` remplace `alouette-3dexport.glb` par la
 copie du dépôt privé. Une tige pendue au plafond (Object001/002), une barre en

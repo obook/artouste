@@ -58,12 +58,11 @@ public:
     void draw(Shader& shader, const mat4& base, float rotorAngle, float rotorFraction = 0.0f,
               bool fullPilot = true,
               float rudder = 0.0f, float cyclicLong = 0.0f, float cyclicLat = 0.0f,
-              float collective = 0.0f, float rollRad = 0.0f, float pitchRad = 0.0f,
-              float altitudeFt = 0.0f, float varioFpm = 0.0f, float headingRad = 0.0f,
-              float airspeedKt = 0.0f, float torquePct = 0.0f) const;
+              float collective = 0.0f, float altitudeFt = 0.0f, float varioFpm = 0.0f,
+              float airspeedKt = 0.0f) const;
 
-    /* Ce que montrent les cadrans dessinés du poste 3dexport (montre,
-       tachymètre, unité triple...). À donner à chaque image, avant draw. */
+    /* Ce que montrent les cadrans dessinés (montre, tachymètre, unité
+       triple...). À donner à chaque image, avant draw. */
     void setEtatPlanche(const EtatPlanche& etat) noexcept { m_etatPlanche = etat; }
 
     /* Applique une livrée : origine (métal), Gendarmerie (bleu) ou armée de terre
@@ -82,31 +81,25 @@ public:
     static constexpr float ROTOR_FORWARD_OFFSET = 2.142f;
 
 private:
-    /* Un cadran de la planche de bord avec sa position relative au panneau. */
-    struct Gauge {
-        Model model;
-        vec3  offset;
-    };
-
     /* Petit raccourci de rendu : fixe la matrice du modèle puis dessine la pièce.
        'opacityScale' sert au fondu des pales selon le régime. */
     void drawModel(Shader& shader, const Model& model, const mat4& transform, Pass pass,
                    float opacityScale = 1.0f) const;
 
-    /* Chargement des six instruments animés du tableau de bord (horizon, altimètre,
-       vario, compas, anémomètre, couplemètre), chacun découpé en cadran fixe et
-       parties mobiles. Appelé par le constructeur. */
+    /* Chargement des trois instruments FlightGear du tableau de bord (altimètre,
+       vario, anémomètre), chacun découpé en cadran fixe et aiguilles. Appelé
+       par le constructeur. */
     void loadInstruments(const std::filesystem::path& dir);
 
-    /* Poste 3dexport : pose les instruments animés sur les cadrans peints de
-       la planche du FBX. */
-    void poserSurPlancheGltf(const std::filesystem::path& dir);
+    /* Pose les instruments FlightGear sur la planche du poste (3dexport ou
+       SE 3130 du modèle libre), puis charge les cadrans dessinés. */
+    void poserSurPlanche(const std::filesystem::path& dir);
 
-    /* Cadrans dessinés du poste 3dexport : charge la lame d'aiguille et la
-       rose du compas, puis dessine les aiguilles et la rose selon
+    /* Cadrans dessinés : charge la lame d'aiguille, les coupoles des voyants
+       et la rose du compas, puis dessine aiguilles, voyants et rose selon
        m_etatPlanche. Définis dans LoadedHelicopterPlanche.cpp. */
-    void chargerPlancheGltf(const std::filesystem::path& dir);
-    void dessinerPlancheGltf(Shader& shader, const mat4& root) const;
+    void chargerPlanche(const std::filesystem::path& dir);
+    void dessinerPlanche(Shader& shader, const mat4& root, float vitesseKt) const;
     /* Lampes de planche sur les faces peintes dans l'atlas de la cellule :
        allumées le temps du dessin de la cellule, éteintes ensuite. */
     void lampesFacesGltf(Shader& shader, bool allumees) const;
@@ -116,10 +109,9 @@ private:
     void drawAirframe(Shader& shader, const mat4& root, bool fullPilot, float rudder,
                       float cyclicLong, float cyclicLat, float collective) const;
 
-    /* Dessine la planche de bord et les six instruments animés selon l'état de vol. */
-    void drawInstruments(Shader& shader, const mat4& root, float rollRad, float pitchRad,
-                         float altitudeFt, float varioFpm, float headingRad, float airspeedKt,
-                         float torquePct) const;
+    /* Dessine la planche de bord et ses instruments selon l'état de vol. */
+    void drawInstruments(Shader& shader, const mat4& root, float altitudeFt, float varioFpm,
+                         float airspeedKt) const;
 
     /* Dessine les rotors (moyeux et pales, principaux et de queue), animés à partir
        de l'angle du rotor principal. Le régime commande le fondu vers le flou. */
@@ -174,6 +166,7 @@ private:
     Model              m_interior;
     Model              m_pilot;         /* pilote entier (vues externes) */
     Model              m_pilotCockpit;  /* pilote sans tête, casque ni jambes (vue cockpit) */
+    Model              m_copiloteCockpit;  /* copilote sans la poignée du manche (vue cockpit) */
     Model              m_legLeft;       /* jambe gauche du pilote (animée au palonnier) */
     Model              m_legRight;      /* jambe droite du pilote (animée au palonnier) */
     Model              m_armUpper;      /* haut du bras droit, fixe (au repos) */
@@ -191,20 +184,9 @@ private:
     Model              m_cyclic;        /* manche cyclique (recopié devant chaque siège) */
     Model              m_collectiveBase;  /* embase du levier de collectif (fixe) */
     Model              m_collectiveLever; /* levier de collectif (pivote avec la commande) */
-    Model              m_panel;
-    Model              m_consoleMask;  /* panneau sombre couvrant la console sous la planche */
-    std::vector<Gauge> m_gauges;
-
-    /* Horizon artificiel (indicateur d'assiette) animé : on charge le cadran ai.ac
-       en trois morceaux, pour reproduire l'animation FlightGear (ai.xml). Le statique
-       (lunette, repères, symbole avion) ne bouge pas ; la carte (background, scale)
-       tourne avec le roulis ; la barre d'horizon (float) tourne avec le roulis ET se
-       translate avec le tangage. */
-    Model              m_aiStatic;
-    Model              m_aiCard;
-    Model              m_aiFloat;
-    mat4               m_aiPlace{1.0f};  /* pose du cadran dans le repère racine */
-    bool               m_hasAi = false;
+    Model              m_panel;         /* planche SE 3130 du modèle libre, sans les faces */
+    Model              m_facesPlanche;  /* ses faces de cadrans, éclairées la nuit */
+    Model              m_freinRotor;    /* sa poignée de frein rotor, mobile */
 
     /* Altimètre animé : cadran statique + trois aiguilles (centaines, milliers et
        dizaines de milliers de pieds) qui tournent autour de X avec l'altitude. */
@@ -221,8 +203,8 @@ private:
     Model              m_vsiNeedle;
     mat4               m_vsiPlace{1.0f};  /* pose du cadran dans le repère racine */
 
-    /* Cadrans dessinés du poste 3dexport : une lame d'aiguille commune et
-       l'état qu'elles affichent. */
+    /* Cadrans dessinés : une lame d'aiguille commune et l'état qu'elles
+       affichent. */
     Model              m_aiguille;
     Model              m_bille;       /* bille de l'indicateur de virage */
     std::vector<Model> m_voyants;     /* coupoles des voyants, par couleur et état */
@@ -230,26 +212,12 @@ private:
     EtatPlanche        m_etatPlanche;
     bool               m_hasVsi = false;
 
-    /* Compas (conservateur de cap) animé : cadran fixe (symbole avion, index) + rose
-       des vents mobile qui tourne autour de X avec le cap. */
-    Model              m_hiStatic;
-    Model              m_hiCard;
-    mat4               m_hiPlace{1.0f};  /* pose du cadran dans le repère racine */
-    bool               m_hasHi = false;
-
     /* Anémomètre (ASI) animé : cadran statique + aiguille unique qui tourne autour de X
        proportionnellement à la vitesse air (face linéaire, ~1.75 deg/kt). */
     Model              m_asiStatic;
     Model              m_asiNeedle;
     mat4               m_asiPlace{1.0f};  /* pose du cadran dans le repère racine */
     bool               m_hasAsi = false;
-
-    /* Couplemètre (torque) animé : cadran statique + aiguille unique qui tourne autour
-       de X selon le couple estimé en pourcentage (face linéaire, ~2.73 deg/%). */
-    Model              m_torqueStatic;
-    Model              m_torqueNeedle;
-    mat4               m_torquePlace{1.0f};  /* pose du cadran dans le repère racine */
-    bool               m_hasTorque = false;
     Model              m_mainHub;
     Model              m_mainBlade;
     Model              m_mainBlur;           /* propblur : pale élargie, une par pale */

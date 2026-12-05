@@ -45,11 +45,16 @@ render::EtatPlanche Application::etatPlanche(const mat4& base, float turbineFrac
        qui chauffe en quelques minutes ; servocommandes alimentées par une
        pompe de la boîte de transmission. */
     e.volts    = turbineFraction > 0.5f ? 28.0f : 24.0f;
-    e.huileBar = 0.65f * glm::smoothstep(0.1f, 0.6f, turbineFraction);
+    e.huileBar = render::HUILE_BAR_VOL * glm::smoothstep(0.1f, 0.6f, turbineFraction);
     const float dt = clamp(timeSeconds - m_plancheT, 0.0f, 0.5f);
     m_plancheT = timeSeconds;
     m_huileC   = lowPass(m_huileC, 15.0f + 55.0f * turbineFraction, dt, 180.0f);
     e.huileC   = m_huileC;
+    /* Poignée de frein rotor : elle glisse en un quart de seconde vers sa
+       position, tirée frein serré, rentrée frein lâché. */
+    m_freinRotor = lowPass(m_freinRotor, m_flight.turbine().freinRotorSerre() ? 1.0f : 0.0f,
+                           dt, 0.08f);
+    e.freinRotor = m_freinRotor;
     e.servoBar = 38.0f * rotorFraction;
     e.virageDegS = m_virageDegS;
     e.billeG     = m_billeG;
@@ -58,7 +63,9 @@ render::EtatPlanche Application::etatPlanche(const mat4& base, float turbineFrac
        micropompe tant que la turbine ne tourne pas (pas de pression
        carburant) ; génératrice hors ligne sous mi-régime, comme les volts ;
        huile de la boîte de transmission tant que le rotor tourne trop lentement
-       pour sa pompe. Aucune panne n'est simulée. */
+       pour sa pompe ; pression carburant tant que rien ne pousse le carburant
+       (turbine arrêtée) ou qu'il n'y en a plus. Aucune autre panne n'est
+       simulée. */
     using Etat = physics::Turbine::State;
     const Etat etat = m_flight.turbine().state();
     e.voyantDemarreur   = etat == Etat::Demarrage;
@@ -66,6 +73,8 @@ render::EtatPlanche Application::etatPlanche(const mat4& base, float turbineFrac
     e.voyantMicropompe  = etat == Etat::Arret || etat == Etat::Extinction;
     e.voyantGeneratrice = turbineFraction <= 0.5f;
     e.voyantHuileBtp    = rotorFraction < 0.3f;
+    e.voyantPressionCarb =
+        etat == Etat::Arret || etat == Etat::Extinction || m_flight.fuelLiters() <= 0.0f;
     return e;
 }
 

@@ -264,33 +264,19 @@ void Application::renderHelicopter(const RenderContext& ctx,
            aussi aux autres modèles. */
         m_modelShader->setFloat("u_damage",
                                 m_combat.active() ? 1.0f - m_combat.healthPct() : 0.0f);
-        /* Assiette réelle (roulis, tangage) extraite de l'orientation rendue, pour
-           animer l'horizon artificiel du tableau de bord. Axes du corps dans le
-           monde : avant = colonne 0, haut = colonne 1, droite = colonne 2. */
-        const vec3 fwd = glm::normalize(vec3(base[0]));
-        const vec3 upv = glm::normalize(vec3(base[1]));
-        const vec3 rgt = glm::normalize(vec3(base[2]));
-        const float pitchR = std::asin(clamp(fwd.y, -1.0f, 1.0f));
-        const float rollR = std::atan2(-rgt.y, upv.y);
         /* Altitude au-dessus du niveau de la mer (y = 0), en pieds, pour l'altimètre. */
         const float altitudeFt = base[3].y * 3.28084f;
         /* Vitesse verticale en ft/min (m/s * 196.85), pour le vario. */
         const float varioFpm = m_flight.body().velocity.y * 196.85f;
-        /* Cap boussole (radians) extrait du vecteur avant, pour le compas du tableau de
-           bord : 0 au nord (z négatif), pi/2 à l'est. */
-        const float headingRad = std::atan2(fwd.x, -fwd.z);
         /* Vitesse air en noeuds (vitesse horizontale * 1.94384), pour l'anémomètre. */
         const float airspeedKt =
             glm::length(vec2{m_flight.body().velocity.x, m_flight.body().velocity.z}) * 1.94384f;
-        /* Couple estimé en pourcentage, pour le couplemètre : le collectif commande la
-           puissance, atténué par la fraction de régime rotor (0 rotor arrêté). */
-        const float torquePct = collective * 100.0f * rotorFraction;
 
         /* En vue cockpit, le pilote est dessiné sans tête ni casque (la caméra est
            à hauteur de ses yeux) : on garde ses bras et ses jambes. Le palonnier
            fait basculer pédales et jambes. */
-        /* La pose monde 'base' sert aux calculs d'instruments ci-dessus (assiette,
-           altitude, cap) ; pour le DESSIN, on passe la pose relative à l'origine de
+        /* La pose monde 'base' sert aux calculs d'instruments ci-dessus
+           (altitude) ; pour le DESSIN, on passe la pose relative à l'origine de
            rendu (toRel * base), cohérente avec la vue et les autres géométries. */
         m_loadedHeli->draw(*m_modelShader,
                            ctx.toRel * base,
@@ -301,13 +287,9 @@ void Application::renderHelicopter(const RenderContext& ctx,
                            cyclicLong,
                            cyclicLat,
                            collective,
-                           rollR,
-                           pitchR,
                            altitudeFt,
                            varioFpm,
-                           headingRad,
-                           airspeedKt,
-                           torquePct);
+                           airspeedKt);
     } else {
         m_helicopter->draw(*m_shader, ctx.toRel * base, rotorAngle);
     }

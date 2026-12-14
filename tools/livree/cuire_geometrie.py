@@ -19,6 +19,11 @@ Chaîne, depuis la racine du dépôt (même OBJ que cuire_ao.py) :
     flatpak run org.blender.Blender -b --factory-startup \\
         -P tools/livree/cuire_geometrie.py -- /tmp/alouette.obj /tmp/geo 2048
 
+Avec --npy (modèle 3dexport, atlas 4096, textes à poser) : image flottante,
+écrite en <prefixe>-position.npy et <prefixe>-normale.npy (float32, H x W x 3,
+ligne 0 en haut comme l'atlas), position déjà en mètres, sur [-8, 8] m pour
+couvrir la poutre. Texel vide : normale nulle.
+
 Sortie : <prefixe>-position.png et <prefixe>-normale.png, dans le repère de
 l'OBJ (celui du .ac : nez vers -X, Y vers le haut), l'import OBJ étant
 demandé sans changement d'axes.
@@ -34,6 +39,7 @@ import bpy
 
 TAILLE_DEFAUT = 2048
 PORTEE_M = 5.0   # la cellule tient dans [-5, 5] m autour de l'origine
+PORTEE_M_NPY = 8.0  # cellule 3dexport, poutre comprise (arceau à y = 4,8 m)
 MARGE_PX = 16
 
 
@@ -77,8 +83,8 @@ def materiau_emission(objet, image, source, decalage, echelle):
     objet.data.materials.append(mat)
 
 
-def cuire(objet, taille, nom, source, decalage, echelle, chemin):
-    image = bpy.data.images.new(nom, taille, taille)
+def cuire(objet, taille, nom, source, decalage, echelle, chemin, npy=False):
+    image = bpy.data.images.new(nom, taille, taille, float_buffer=npy)
     image.colorspace_settings.name = "Non-Color"
     materiau_emission(objet, image, source, decalage, echelle)
     scene = bpy.context.scene
@@ -89,6 +95,20 @@ def cuire(objet, taille, nom, source, decalage, echelle, chemin):
     scene.render.bake.margin = MARGE_PX
     scene.render.bake.use_clear = True
     bpy.ops.object.bake(type="EMIT")
+    if npy:
+        import numpy as np
+        px = np.empty(taille * taille * 4, dtype=np.float32)
+        image.pixels.foreach_get(px)
+        px = px.reshape(taille, taille, 4)[::-1]  # Blender range la ligne du bas en premier
+        valeur = px[..., :3] / echelle - decalage
+        # Texel que la cuisson n'a pas touché : resté noir (un texel cuit ne
+        # l'est jamais, il vaudrait -8 m ou une normale (-1, -1, -1)).
+        vide = np.all(px[..., :3] == 0.0, axis=-1)
+        valeur[vide] = 0.0
+        np.save(chemin, valeur.astype(np.float32))
+        print("cuire_geometrie : %s -> %s (%.0f %% des texels)" %
+              (nom, chemin, (~vide).mean() * 100))
+        return
     image.filepath_raw = chemin
     image.file_format = "PNG"
     image.save()
@@ -98,16 +118,20 @@ def cuire(objet, taille, nom, source, decalage, echelle, chemin):
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if len(args) < 2:
-        raise SystemExit("Usage : blender -b -P cuire_geometrie.py -- entree.obj prefixe [taille]")
+        raise SystemExit("Usage : blender -b -P cuire_geometrie.py -- entree.obj prefixe [taille] [--npy]")
     entree, prefixe = args[0], args[1]
+    npy = "--npy" in args
+    args = [a for a in args if a != "--npy"]
     taille = int(args[2]) if len(args) > 2 else TAILLE_DEFAUT
 
     scene_vide()
     objet = importer(entree)
     print("cuire_geometrie : %d faces importées" % len(objet.data.polygons))
-    cuire(objet, taille, "position", "Position", PORTEE_M, 0.5 / PORTEE_M,
-          prefixe + "-position.png")
-    cuire(objet, taille, "normale", "Normal", 1.0, 0.5, prefixe + "-normale.png")
+    portee = PORTEE_M_NPY if npy else PORTEE_M
+    ext = ".npy" if npy else ".png"
+    cuire(objet, taille, "position", "Position", portee, 0.5 / portee,
+          prefixe + "-position" + ext, npy)
+    cuire(objet, taille, "normale", "Normal", 1.0, 0.5, prefixe + "-normale" + ext, npy)
 
 
 if __name__ == "__main__":

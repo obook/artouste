@@ -18,6 +18,17 @@ La texture du rotor (sa_313b_germany_c.jpg) manque de l'archive : on la
 remplace par l'atlas civil, même dépliage. L'atlas intérieur agrandi en 4096
 (interieur_4096.py), s'il est à côté du FBX, remplace celui d'origine.
 
+Livrées : les atlas sa_313b_<livrée>.jpg posés à côté du FBX (peints par
+tools/livree/peindre_3dexport.py) sont accrochés à de petits triangles de
+1 mm cachés dans le mât, noeuds "livree-<livrée>", plus "livree-origine" qui
+porte l'atlas extérieur d'origine : le moteur y lit les textures et ne
+remplace que celle-là (LoadedHelicopter::setLivery). L'arceau du rotor de
+queue (objet gear_c) prend un jaune uni, sur toutes les livrées.
+
+Avec --obj chemin.obj, les faces peintes de l'atlas extérieur sont aussi
+écrites en OBJ, en mètres (x latéral, y vers la queue, z haut), pour
+tools/livree/cuire_geometrie.py.
+
 Avec --poste, le poste du FBX est gardé (planche, consoles, commandes)
 avec ses deux pilotes, en noeuds "equipage-droit" et "equipage-gauche", et la
 tête du pilote à part ("tete-pilote"), et les commandes des deux sièges
@@ -27,12 +38,14 @@ ne pose alors plus les pièces FlightGear.
 Usage :
     flatpak run org.blender.Blender -b --factory-startup \\
         -P tools/modele/convertir_3dexport.py -- Civil_FBX.FBX sortie.glb [--poste]
+        [--obj cellule.obj]
 
 Auteur : O. Booklage
 Date : novembre 2026
 Licence : GPL v2
 """
 
+import math
 import os
 import sys
 
@@ -297,10 +310,97 @@ def retirer_poste(fuse, avec_poste):
     print("convertir_3dexport : %d faces retirées du poste" % len(faces))
 
 
+# Matériau de l'atlas extérieur (peinture), celui que les livrées remplacent.
+MATERIAU_EXTERIEUR = "sa_313b_c_1Material"
+LIVREES = ["gendarmerie", "armeedeterre", "protectioncivile"]
+# Arceau du rotor de queue : l'objet gear_c entier, jaune RAL 1023 comme
+# celui du modèle libre (tools/livree/make_tailguard.py).
+ARCEAU = "gear_c"
+JAUNE_ARCEAU = (245, 168, 0)
+
+
+def image_couleur(mat):
+    """Noeud image de la couleur de base d'un matériau importé du FBX."""
+    for lien in mat.node_tree.links:
+        if lien.to_socket.name == "Base Color" and lien.from_node.type == "TEX_IMAGE":
+            return lien.from_node
+    raise SystemExit("convertir_3dexport : pas d'image de couleur dans " + mat.name)
+
+
+def peindre_arceau(obj):
+    """Remplace le matériau de l'arceau par un jaune uni (image 8 x 8)."""
+    im = bpy.data.images.new("arceau-jaune", 8, 8)
+    r, g, b = (c / 255.0 for c in JAUNE_ARCEAU)
+    im.pixels = [r, g, b, 1.0] * 64
+    im.pack()
+    mat = obj.data.materials[0].copy()
+    mat.name = "arceau-jaune"
+    image_couleur(mat).image = im
+    for i in range(len(obj.data.materials)):
+        obj.data.materials[i] = mat
+
+
+def noeud_livree(nom, mat, ou):
+    """Triangle de 1 mm caché en 'ou', qui ne sert qu'à porter un matériau."""
+    me = bpy.data.meshes.new(nom)
+    me.from_pydata([ou, ou + mathutils.Vector((0.001, 0, 0)),
+                    ou + mathutils.Vector((0, 0, 0.001))], [], [(0, 1, 2)])
+    me.uv_layers.new()
+    me.materials.append(mat)
+    obj = bpy.data.objects.new(nom, me)
+    bpy.context.collection.objects.link(obj)
+
+
+def noeuds_livrees(dossier, exterieur):
+    """livree-origine, plus un noeud par atlas de livrée présent à côté du FBX."""
+    noeud_livree("livree-origine", exterieur, MOYEU_AC)
+    for nom in LIVREES:
+        chemin = os.path.join(dossier, "sa_313b_%s.jpg" % nom)
+        if not os.path.exists(chemin):
+            continue
+        mat = exterieur.copy()
+        mat.name = "livree-" + nom
+        image_couleur(mat).image = bpy.data.images.load(chemin)
+        noeud_livree("livree-" + nom, mat, MOYEU_AC)
+        print("convertir_3dexport : livrée", chemin)
+
+
+def ecrire_obj(cellule, chemin):
+    """Copie de la cellule réduite aux faces de l'atlas extérieur, en OBJ."""
+    import bmesh
+    copie = cellule.copy()
+    copie.data = cellule.data.copy()
+    bpy.context.collection.objects.link(copie)
+    bm = bmesh.new()
+    bm.from_mesh(copie.data)
+    garde = {i for i, m in enumerate(copie.data.materials) if m and m.name == MATERIAU_EXTERIEUR}
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index not in garde],
+                     context="FACES")
+    # Les UV du FBX débordent de [0, 1] (l'atlas se répète au rendu) : chaque
+    # face est ramenée dans la tuile de base, sinon la cuisson n'écrit rien.
+    uv = bm.loops.layers.uv.active
+    for f in bm.faces:
+        du = math.floor(min(l[uv].uv.x for l in f.loops))
+        dv = math.floor(min(l[uv].uv.y for l in f.loops))
+        for l in f.loops:
+            l[uv].uv.x -= du
+            l[uv].uv.y -= dv
+    bm.to_mesh(copie.data)
+    bm.free()
+    bpy.ops.object.select_all(action="DESELECT")
+    copie.select_set(True)
+    bpy.ops.wm.obj_export(filepath=chemin, export_selected_objects=True,
+                          forward_axis="Y", up_axis="Z", export_uv=True,
+                          export_normals=True, export_materials=False)
+    bpy.data.objects.remove(copie)
+    print("convertir_3dexport : OBJ à cuire", chemin)
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     entree, sortie = args[:2]
     avec_poste = "--poste" in args[2:]
+    obj = args[args.index("--obj") + 1] if "--obj" in args else None
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete()
     bpy.ops.import_scene.fbx(filepath=entree)
@@ -347,6 +447,7 @@ def main():
     for o in commandes:
         if o.name.startswith("commande-collectif"):
             allonger_levier(o, ALLONGE_COLLECTIF)
+    peindre_arceau(bpy.data.objects[ARCEAU])
     bpy.ops.object.select_all(action="DESELECT")
     for o in garder:
         o.select_set(o is not pilotes)
@@ -381,6 +482,9 @@ def main():
             o.name = "verriere"
     print("convertir_3dexport : cellule %d faces, verrière %d faces" %
           (len(cellule.data.polygons), len(bpy.data.objects["verriere"].data.polygons)))
+    if obj:
+        ecrire_obj(cellule, obj)
+    noeuds_livrees(os.path.dirname(entree), bpy.data.materials[MATERIAU_EXTERIEUR])
 
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=sortie, export_format="GLB", use_selection=True,

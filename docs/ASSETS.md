@@ -156,8 +156,9 @@ flatpak run org.blender.Blender -b --factory-startup \
 
 Seule la cellule est convertie (vitrages à part, dans un noeud "verriere") ;
 rotors, pilotes et commandes restent ceux du .ac, posés par le moteur, et la
-planche est celle du modèle libre (`planche-se3130.glb`). Avec une cellule glTF, le moteur n'applique ni livrée ni décalques,
-et ne dessine ni l'intérieur ni l'arceau du .ac. Les patins posent à la hauteur
+planche est celle du modèle libre (`planche-se3130.glb`). Avec une cellule glTF, le moteur ne pose pas les décalques du .ac
+et ne dessine ni l'intérieur ni l'arceau du .ac ; l'arceau du modèle (objet
+`gear_c`) passe en jaune uni à la conversion. Les patins posent à la hauteur
 de ceux du .ac (y = -1,387, Y_OFFSET) et le mât, plus court sur ce modèle,
 monte 16 cm au-dessus du plan des pales du jeu : le moyeu de mainrotor.ac
 descend assez pour couvrir le raccord.
@@ -171,6 +172,35 @@ par ARTOUSTE_MODELE) : `play-linux.sh` remplace `alouette-3dexport.glb` par la
 copie du dépôt privé. Une tige pendue au plafond (Object001/002), une barre en
 U entre les sièges et un berceau devant le copilote, absents de l'appareil
 réel, ne sont jamais repris ; le compas magnétique, au-dessus du capot, reste.
+
+Livrées de la cellule glTF : la touche `L` (bouton `A`) fait défiler les
+mêmes quatre livrées que sur le modèle libre. Blanche garde la peinture
+d'origine du modèle ; Gendarmerie, armée de terre et Protection civile sont
+trois atlas 4096 peints "en mètres" à côté du FBX (dérivés du modèle : jamais
+dans ce dépôt). La conversion les accroche à de petits noeuds `livree-*`
+cachés dans le mât, plus `livree-origine` qui porte l'atlas d'origine : le
+moteur ne remplace que celui-là, l'intérieur garde sa texture.
+
+```bash
+# 1. Faces de l'atlas extérieur en OBJ (mètres : x latéral, y queue, z haut)
+flatpak run org.blender.Blender -b --factory-startup \
+    -P $PWD/tools/modele/convertir_3dexport.py -- \
+    .../civil/Civil_FBX.FBX ~/.cache/cc/livree3d/essai.glb \
+    --obj ~/.cache/cc/livree3d/cellule.obj
+# 2. Position et normale de chaque texel, en flottants
+flatpak run org.blender.Blender -b --factory-startup \
+    -P $PWD/tools/livree/cuire_geometrie.py -- \
+    ~/.cache/cc/livree3d/cellule.obj ~/.cache/cc/livree3d/geo 4096 --npy
+# 3. Une livrée : zones, effacement des marquages d'origine, inscriptions
+python3 tools/livree/peindre_3dexport.py gendarmerie ~/.cache/cc/livree3d/geo \
+    .../civil/sa_313b.jpg .../civil/sa_313b_gendarmerie.jpg
+```
+
+Puis reconvertir (normal et `--poste`) : les `sa_313b_<livrée>.jpg` présents
+à côté du FBX entrent dans le .glb. Zones et inscriptions sont des tables en
+tête de `peindre_3dexport.py` ; `--zones` peint chaque zone d'une couleur
+franche pour régler les boîtes, `--test` vérifie qu'un texte ne sort jamais
+en miroir.
 
 La planche suit le manuel de vol (figure 2-5a). Les cadrans absents de
 FlightGear sont peints sans aiguilles dans l'atlas intérieur, agrandi en 4096

@@ -66,6 +66,7 @@ class ExplosionFx;
 class Projectiles;
 class ZombieEyes;
 class SouffleFx;
+class OmbreHelico;
 } /* namespace artouste::render */
 
 namespace artouste::input {
@@ -365,16 +366,18 @@ private:
        Définie dans ApplicationGroundHapi.cpp. */
     void drawHapi(const mat4& view, const mat4& proj, float timeSeconds);
 
-    /* Ombre portée au sol (deux disques : fuselage et rotor), estompée avec
-       l'altitude et posée au-dessus du relief pour ne pas le traverser en pente.
-       sunDir est la direction du soleil (vers le soleil) : l'ombre est décalée à
-       l'opposé et étirée quand le soleil est bas.
-       Définie dans ApplicationGroundShadow.cpp. */
-    void drawGroundShadow(const mat4& base,
-                          float rotorFraction,
-                          const mat4& view,
-                          const mat4& proj,
-                          const vec3& sunDir);
+    /* Ombre portée de l'appareil : rend sa profondeur vue du soleil (ou de la
+       lune) dans la carte d'ombre que le sol et les hélipads lisent ensuite.
+       Mêmes paramètres que renderHelicopter. Définie dans
+       ApplicationGroundShadow.cpp. */
+    void preparerOmbre(const RenderContext& ctx,
+                       const mat4& base,
+                       float rotorAngle,
+                       float rotorFraction,
+                       float rudder,
+                       float cyclicLong,
+                       float cyclicLat,
+                       float collective);
 
     /* Traces de brûlure au sol laissées par les impacts de roquettes (mode
        zombie) : décalques sombres qui s'estompent en ~45 s, dessinés avec le
@@ -516,7 +519,12 @@ private:
     std::unique_ptr<render::Shader> m_seaShader;      /* plan de mer avec brume */
     std::unique_ptr<render::Shader> m_skyShader;      /* ciel en dégradé */
     std::unique_ptr<render::Shader> m_flatShader;     /* couleur unie (lueurs) */
-    std::unique_ptr<render::Shader> m_shadowShader;   /* ombre portée douce (dégradé) */
+    std::unique_ptr<render::Shader> m_shadowShader;   /* décalque sombre au dégradé doux */
+    std::unique_ptr<render::Shader> m_ombreShader;    /* profondeur de l'appareil vue du soleil */
+    std::unique_ptr<render::OmbreHelico> m_ombreHelico; /* carte d'ombre de l'appareil */
+    mat4  m_ombreMat{1.0f};    /* repère de rendu -> carte d'ombre, pour l'image en cours */
+    float m_ombreForce = 0.0f; /* force de l'ombre de l'appareil, 0 sans astre levé */
+    float m_ombreCentreZ = 0.0f; /* profondeur du centre de l'appareil dans la carte */
     std::unique_ptr<render::Shader> m_buildingShader; /* bâtiments extrudés (éclairage + brume) */
     std::unique_ptr<render::Shader> m_lampadairesShader; /* éclairage public, points additifs la nuit */
     std::unique_ptr<render::Shader> m_monumentShader; /* monuments 3D (test alpha + brume) */

@@ -17,6 +17,7 @@
 #include "render/Mesh.hpp"
 #include "render/Model.hpp"
 #include "render/ModelLoader.hpp"
+#include "render/OmbreHelico.hpp"
 #include "render/Primitives.hpp"
 #include "render/Shader.hpp"
 #include "render/Skybox.hpp"
@@ -96,6 +97,19 @@ void Application::initSceneShaders() {
                                                     assets / "shaders" / "flat.frag");
     m_shadowShader = std::make_unique<render::Shader>(assets / "shaders" / "shadow.vert",
                                                       assets / "shaders" / "shadow.frag");
+    m_ombreShader = std::make_unique<render::Shader>(assets / "shaders" / "ombre_helico.vert",
+                                                     assets / "shaders" / "ombre_helico.frag");
+    m_ombreHelico = std::make_unique<render::OmbreHelico>();
+    /* La carte d'ombre et son voile ont leur unité, donnée une fois pour
+       toutes : laissé à 0, l'échantillonneur d'ombre partagerait l'unité de la
+       couleur, ce que le pilote refuse. */
+    for (render::Shader* s : {m_terrainShader.get(), m_modelShader.get()}) {
+        s->use();
+        s->setInt("u_ombreCarte", render::OmbreHelico::UNITE);
+        s->setInt("u_ombreVoile", render::OmbreHelico::UNITE_VOILE);
+        s->setInt("u_ombreProf", render::OmbreHelico::UNITE_PROF);
+        s->setFloat("u_ombreForce", 0.0f);
+    }
     m_buildingShader = std::make_unique<render::Shader>(assets / "shaders" / "building.vert",
                                                         assets / "shaders" / "building.frag");
     m_lampadairesShader = std::make_unique<render::Shader>(

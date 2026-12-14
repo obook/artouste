@@ -246,6 +246,81 @@ void effacerTabliers(vec2 uv, vec2 monde, vec2 duvx, vec2 duvy, vec2 dmx, vec2 d
     serre   = mix(serre, mix(serreB, serreA, w) / 3.0, f);
 }
 
+/* Ombre de l'appareil (render/OmbreHelico) : 0 au soleil, u_ombreForce dans
+   l'ombre. Le soleil fait un demi-degré : le bord de l'ombre est flou sur
+   environ 1 cm par mètre entre la pièce et le sol. On cherche d'abord à
+   quelle distance se trouvent les pièces qui cachent le soleil autour du
+   point, puis on filtre la carte sur la largeur de pénombre qui en découle :
+   net sous les patins, flou sous le rotor et en vol. Le voile des pièces
+   translucides (rotor en régime) ajoute une ombre légère.
+   Même fonction dans terrain.frag et model.frag (pas d'include en GLSL). */
+uniform sampler2DShadow u_ombreCarte;
+uniform sampler2D       u_ombreProf;     /* la même carte, lue sans comparaison */
+uniform sampler2D       u_ombreVoile;
+uniform mat4            u_ombreMat;
+uniform float           u_ombreForce;    /* 0 : pas d'ombre (nuit noire, autre pièce) */
+uniform float           u_ombreCentreZ;  /* profondeur du centre de l'appareil */
+const float OMBRE_BIAIS   = 0.00001;       /* 3 cm, la carte couvrant 3 km de profondeur */
+/* Rotor en régime : trois pales de 35 cm de corde couvrent 6 % du disque,
+   son ombre n'est qu'un léger voile. Lue large pour fondre les secteurs du
+   flou, qui tournent avec le rotor. */
+const float VOILE_GAIN    = 1.0;
+const float VOILE_FLOU    = 16.0;          /* rayon de lecture du voile, en texels */
+/* Mêmes valeurs que OmbreHelico.cpp : profondeur couverte (LOIN - 1) et côté
+   d'un texel (2 x DEMI / TAILLE), en mètres. */
+const float OMBRE_PROF_M  = 2999.0;
+const float OMBRE_TEXEL_M = 14.0 / 2048.0;
+const float SOLEIL_PENTE  = 0.0093;        /* diamètre apparent du soleil, en radians */
+const float FLOU_MAX      = 32.0;          /* rayon de pénombre plafonné, en texels */
+const vec2  POISSON[16] = vec2[16](
+    vec2(-0.942, -0.399), vec2(0.946, -0.769), vec2(-0.094, -0.929), vec2(0.345, 0.294),
+    vec2(-0.916, 0.458), vec2(-0.815, -0.879), vec2(-0.383, 0.277), vec2(0.975, 0.756),
+    vec2(0.443, -0.975), vec2(0.537, -0.474), vec2(-0.265, -0.419), vec2(0.792, 0.191),
+    vec2(-0.242, 0.997), vec2(-0.814, 0.914), vec2(0.200, 0.786), vec2(0.144, -0.141));
+float ombreHelico(vec3 p) {
+    if (u_ombreForce <= 0.0) {
+        return 0.0;
+    }
+    vec4 q = u_ombreMat * vec4(p, 1.0);
+    if (q.z >= 1.0 || any(lessThan(q.xy, vec2(0.0))) || any(greaterThan(q.xy, vec2(1.0)))) {
+        return 0.0;
+    }
+    vec2  texel = 1.0 / vec2(textureSize(u_ombreCarte, 0));
+    /* Motif tourné d'un pixel à l'autre : un grain fin plutôt que des copies
+       décalées de la silhouette. */
+    float a   = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy,
+                                                         vec2(0.06711056, 0.00583715))));
+    mat2  rot = mat2(cos(a), sin(a), -sin(a), cos(a));
+    float voile = 0.0;
+    if (q.z > u_ombreCentreZ) {
+        for (int i = 0; i < 16; ++i) {
+            voile += texture(u_ombreVoile, q.xy + rot * POISSON[i] * VOILE_FLOU * texel).r;
+        }
+        voile *= VOILE_GAIN / 16.0;
+    }
+    /* Pièces qui cachent le soleil autour du point : leur profondeur moyenne. */
+    float somme = 0.0;
+    float nb    = 0.0;
+    for (int i = 0; i < 16; ++i) {
+        float d = texture(u_ombreProf, q.xy + rot * POISSON[i] * FLOU_MAX * texel).r;
+        if (d < q.z - OMBRE_BIAIS) {
+            somme += d;
+            nb    += 1.0;
+        }
+    }
+    if (nb == 0.0) {
+        return min(voile, 1.0) * u_ombreForce;
+    }
+    float ecartM = (q.z - somme / nb) * OMBRE_PROF_M;
+    float rayon  = clamp(0.5 * ecartM * SOLEIL_PENTE / OMBRE_TEXEL_M, 1.0, FLOU_MAX);
+    float clair  = 0.0;
+    for (int i = 0; i < 16; ++i) {
+        clair += texture(u_ombreCarte,
+                         vec3(q.xy + rot * POISSON[i] * rayon * texel, q.z - OMBRE_BIAIS));
+    }
+    return max(1.0 - clair / 16.0, min(voile, 1.0)) * u_ombreForce;
+}
+
 const vec3 COULEUR_SOLEIL = vec3(1.0, 0.95, 0.85);
 
 /* Reflet du soleil sur l'eau, à la FlightGear : des vaguelettes procédurales
@@ -389,7 +464,9 @@ void main() {
     /* Demi-Lambert : la lumière sculpte le relief sans plonger les versants à
        l'ombre dans le noir total. */
     float diffuse = dot(n, normalize(u_lightDir)) * 0.5 + 0.5;
-    float light   = (0.55 + 0.55 * diffuse) * mix(NUIT, 1.0, u_isDay);
+    /* Dans l'ombre de l'appareil, le sol perd la part directe du soleil. */
+    float light   = (0.55 + 0.55 * diffuse * (1.0 - ombreHelico(v_worldPos)))
+                  * mix(NUIT, 1.0, u_isDay);
     /* La nuit, les lampadaires éclairent la chaussée sous eux : halo orangé
        lu dans le masque de la carte, qui s'allume avec les points. Le sodium
        est quasi monochrome : seule la clarté du sol compte, pas sa couleur de

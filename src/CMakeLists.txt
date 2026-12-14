@@ -171,6 +171,7 @@ add_executable(artouste
     render/HelicopterModel.cpp
     render/Skybox.cpp
     render/Texture.cpp
+    render/OmbreHelico.cpp
     render/TextureCache.cpp
     render/Model.cpp
     render/ModelLoader.cpp

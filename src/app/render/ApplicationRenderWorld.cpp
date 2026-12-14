@@ -34,7 +34,7 @@ void Application::renderSkyAndSea(const RenderContext& ctx, float timeSeconds) {
        (projection * rotation caméra seule) : en retirant la translation (position
        caméra, en milliers de mètres), le ciel reconstruit la direction du rayon sans
        soustraction de grands nombres, ce qui supprime le tremblement du soleil. */
-    /* La lune est modélisée à l'opposé du soleil (voir drawGroundShadow) : elle est
+    /* La lune est modélisée à l'opposé du soleil (voir preparerOmbre) : elle est
        donc levée quand le soleil est couché. */
     m_sky->draw(*m_skyShader,
                 glm::inverse(ctx.proj * mat4(mat3(ctx.view))),

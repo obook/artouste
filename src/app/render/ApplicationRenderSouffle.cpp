@@ -29,7 +29,7 @@ void Application::updateSouffle(const mat4& base, float rotorFraction, float col
         return;
     }
     /* Origine du souffle : l'axe du mât, en avant du centre de l'appareil (le
-       même décalage que l'ombre portée, voir drawGroundShadow). Sans le modèle
+       même décalage que pour les pales). Sans le modèle
        chargé, on retombe sur le centre. */
     const float avance = m_loadedHeli ? render::LoadedHelicopter::ROTOR_FORWARD_OFFSET : 0.0f;
     const vec3  centreRotor = vec3(base * vec4(avance, 0.0f, 0.0f, 1.0f));

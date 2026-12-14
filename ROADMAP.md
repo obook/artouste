@@ -21,6 +21,28 @@ Liste des instruments par priorité : voir Priorité 1 du fichier PANEL.md
   dessinés, en fondu entre 200 et 300 tr/min. Le secteur `propdisc` ne couvrant
   que 45 degrés, il est répété huit fois pour fermer le disque.
 
+### Inscriptions relevées pour d'autres variantes de livrées
+
+Relevées sur les photos de référence des livrées du modèle commercial. Elles
+ne sont pas reprises pour l'instant, mais peuvent servir de variantes.
+
+- [ ] Protection civile F-ZBAB (années 1960) : "F-ZBAB" sous la porte, cocarde
+  tricolore et inscription en petit sur le panneau arrière, tout rouge, poutre
+  comprise.
+- [ ] Armée de terre "V-54" : "V-54" sous la porte, "V / 54" sur deux lignes
+  sur le panneau avant du nez, un code sur le panneau arrière.
+- [ ] Armée de terre F-AYCG (appareil conservé) : "F-AYCG" sous la porte,
+  "CPL" sur le réservoir, cocarde sur le panneau arrière, "SA313B / N°1506"
+  sur le nez, patins noirs.
+- [ ] Armée de terre "armée de TERRE" : cocarde sur le panneau arrière,
+  numéro "2285" sur le nez, patins kaki.
+- [ ] Gendarmerie "JAY" (profil P. Gaubert) : bouts de pales du rotor
+  principal orange.
+- [ ] Marine nationale : bleu foncé, "MARINE" sous la porte, numéro "163" sur
+  la cabine et le nez, arceau jaune.
+- [ ] Anciens textes du modèle libre : F-BRHP (Gendarmerie), 341-HN (armée de
+  terre).
+
 ### Mode assisté conservé d'une carte à l'autre
 
 - [x] Le mode assisté restait allumé au démarrage d'une carte alors qu'il doit

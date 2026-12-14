@@ -42,7 +42,9 @@ from PIL import Image, ImageDraw, ImageFont
 INF = 99.0
 ZONES = {
     # Patins sur les côtés seulement : plus près de l'axe, c'est le ventre.
-    "patins":  [(0.75, -INF, -INF, INF, INF, -1.15), (-INF, -INF, -INF, -0.75, INF, -1.15)],
+    # Leur bout avant se relève au-dessus de z = -1,15 m.
+    "patins":  [(0.75, -INF, -INF, INF, INF, -1.15), (-INF, -INF, -INF, -0.75, INF, -1.15),
+                (0.75, -INF, -INF, INF, -4.15, -0.85), (-INF, -INF, -INF, -0.75, -4.15, -0.85)],
     # Roues de manutention, au bout des patins.
     "roues":   [(0.75, -2.20, -1.40, INF, -1.40, -0.90), (-INF, -2.20, -1.40, -0.75, -1.40, -0.90)],
     "train":   [(0.70, -INF, -INF, INF, INF, -0.80), (-INF, -INF, -INF, -0.70, INF, -0.80)],
@@ -60,11 +62,10 @@ APERCU = {"patins": (40, 40, 40), "roues": (255, 0, 0), "train": (230, 230, 230)
 BLEU = (38, 52, 92)
 KAKI = (78, 82, 52)
 ROUGE = (170, 26, 24)
-BLANC = (225, 225, 220)
 LIVREES = {
     "gendarmerie": {"corps": BLEU, "poutre": BLEU, "train": BLEU, "toit": BLEU},
     "armeedeterre": {"corps": KAKI, "poutre": KAKI, "train": KAKI, "toit": KAKI},
-    "protectioncivile": {"corps": ROUGE, "poutre": ROUGE, "train": BLANC, "toit": ROUGE},
+    "protectioncivile": {"corps": ROUGE, "poutre": ROUGE, "train": ROUGE, "toit": ROUGE},
 }
 
 POLICES = "/usr/share/fonts/truetype/dejavu/"

@@ -182,11 +182,12 @@ cachés dans le mât, plus `livree-origine` qui porte l'atlas d'origine : le
 moteur ne remplace que celui-là, l'intérieur garde sa texture.
 
 ```bash
-# 1. Faces de l'atlas extérieur en OBJ (mètres : x latéral, y queue, z haut)
+# 1. Faces de l'atlas extérieur en OBJ (mètres : x latéral, y queue, z haut) ;
+#    --poste garde les pièces du poste, sinon elles gardent la peinture d'origine
 flatpak run org.blender.Blender -b --factory-startup \
     -P $PWD/tools/modele/convertir_3dexport.py -- \
     .../civil/Civil_FBX.FBX ~/.cache/cc/livree3d/essai.glb \
-    --obj ~/.cache/cc/livree3d/cellule.obj
+    --poste --obj ~/.cache/cc/livree3d/cellule.obj
 # 2. Position et normale de chaque texel, en flottants
 flatpak run org.blender.Blender -b --factory-startup \
     -P $PWD/tools/livree/cuire_geometrie.py -- \

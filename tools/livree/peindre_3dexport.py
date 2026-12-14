@@ -17,7 +17,7 @@ neutralisés.
 
 Chaîne (repère : x latéral, y vers la queue, z haut, en mètres) :
 
-    convertir_3dexport.py -- Civil_FBX.FBX essai.glb --obj cellule.obj
+    convertir_3dexport.py -- Civil_FBX.FBX essai.glb --poste --obj cellule.obj
     cuire_geometrie.py -- cellule.obj geo 4096 --npy
     python3 tools/livree/peindre_3dexport.py gendarmerie geo sa_313b.jpg \\
         sa_313b_gendarmerie.jpg [--zones]
@@ -41,7 +41,8 @@ from PIL import Image, ImageDraw, ImageFont
 # s'arrête à 0,7 m de l'axe : plus près, c'est le bas de la cabine.
 INF = 99.0
 ZONES = {
-    "patins":  [(-INF, -INF, -INF, INF, INF, -1.15)],
+    # Patins sur les côtés seulement : plus près de l'axe, c'est le ventre.
+    "patins":  [(0.75, -INF, -INF, INF, INF, -1.15), (-INF, -INF, -INF, -0.75, INF, -1.15)],
     # Roues de manutention, au bout des patins.
     "roues":   [(0.75, -2.20, -1.40, INF, -1.40, -0.90), (-INF, -2.20, -1.40, -0.75, -1.40, -0.90)],
     "train":   [(0.70, -INF, -INF, INF, INF, -0.80), (-INF, -INF, -INF, -0.70, INF, -0.80)],

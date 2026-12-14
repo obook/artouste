@@ -42,29 +42,28 @@ from PIL import Image, ImageDraw, ImageFont
 INF = 99.0
 ZONES = {
     "patins":  [(-INF, -INF, -INF, INF, INF, -1.15)],
+    # Roues de manutention, au bout des patins.
+    "roues":   [(0.75, -2.20, -1.40, INF, -1.40, -0.90), (-INF, -2.20, -1.40, -0.75, -1.40, -0.90)],
     "train":   [(0.70, -INF, -INF, INF, INF, -0.80), (-INF, -INF, -INF, -0.70, INF, -0.80)],
     "turbine": [(-0.65, -2.60, 0.15, 0.65, 0.30, INF)],
     "toit":    [(-INF, -INF, 0.10, INF, -2.60, INF)],
     "poutre":  [(-INF, -0.60, -INF, INF, INF, INF)],
 }
 ZONE_DEFAUT = "corps"
-APERCU = {"patins": (40, 40, 40), "train": (230, 230, 230), "turbine": (255, 0, 255),
+APERCU = {"patins": (40, 40, 40), "roues": (255, 0, 0), "train": (230, 230, 230), "turbine": (255, 0, 255),
           "toit": (0, 200, 255), "poutre": (255, 200, 0), "corps": (0, 160, 0)}
 
-# Teintes : None = peinture d'origine. Bleu, kaki et rouge repris des
+# Teintes par zone ; une zone absente garde la peinture d'origine (turbine,
+# patins et roues noirs). Bleu, kaki et rouge repris des
 # livrées du modèle libre (texture-*.png).
 BLEU = (38, 52, 92)
 KAKI = (78, 82, 52)
 ROUGE = (170, 26, 24)
 BLANC = (225, 225, 220)
-NOIR = (30, 30, 30)
 LIVREES = {
-    "gendarmerie": {"corps": BLEU, "poutre": BLEU, "train": BLEU, "patins": BLEU,
-                    "toit": BLANC, "turbine": None},
-    "armeedeterre": {"corps": KAKI, "poutre": KAKI, "train": KAKI, "patins": KAKI,
-                     "toit": KAKI, "turbine": None},
-    "protectioncivile": {"corps": ROUGE, "poutre": ROUGE, "train": BLANC, "patins": NOIR,
-                         "toit": ROUGE, "turbine": None},
+    "gendarmerie": {"corps": BLEU, "poutre": BLEU, "train": BLEU, "toit": BLANC},
+    "armeedeterre": {"corps": KAKI, "poutre": KAKI, "train": KAKI, "toit": KAKI},
+    "protectioncivile": {"corps": ROUGE, "poutre": ROUGE, "train": BLANC, "toit": ROUGE},
 }
 
 POLICES = "/usr/share/fonts/truetype/dejavu/"
@@ -147,12 +146,10 @@ def crasse(atlas, mediane_px=MEDIANE_PX):
 
 
 def fond(atlas, noms, livree, mediane_px=MEDIANE_PX):
-    """Atlas repeint : teinte de zone x crasse, origine là où la teinte est None."""
+    """Atlas repeint : teinte de zone x crasse, origine dans les autres zones."""
     sortie = atlas.astype(np.float64)
     g = crasse(atlas, mediane_px)[..., None]
     for zone, teinte in LIVREES[livree].items():
-        if teinte is None:
-            continue
         ici = noms == zone
         sortie[ici] = (np.array(teinte, dtype=np.float64) * g[ici])
     return np.clip(sortie, 0, 255).astype(np.uint8), g[..., 0]

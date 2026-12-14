@@ -94,10 +94,13 @@ public:
     [[nodiscard]] State state() const noexcept { return m_state; }
 
     /* Frein rotor serré : à l'arrêt, pendant la mise en route de la turbine et
-     * jusqu'au lâcher (états Arret, Demarrage, Attente). Lâché, le rotor
-     * s'embraye ou tourne librement. Sert à la poignée de frein de la planche. */
+     * jusqu'au lâcher (états Arret, Demarrage, Attente), et à l'extinction dès
+     * que le rotor passe sous ROTOR_BRAKE_FRACTION. Lâché, le rotor s'embraye
+     * ou tourne librement. Sert à la poignée de frein de la planche. */
     [[nodiscard]] bool freinRotorSerre() const noexcept {
-        return m_state == State::Arret || m_state == State::Demarrage || m_state == State::Attente;
+        return m_state == State::Arret || m_state == State::Demarrage ||
+               m_state == State::Attente ||
+               (m_state == State::Extinction && m_rotor < ROTOR_BRAKE_FRACTION);
     }
 
     /* Rotor entraîné (au moins en partie) : permet de savoir si un décollage est

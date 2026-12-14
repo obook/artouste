@@ -45,6 +45,7 @@ add_executable(artouste_tests
     commandes_poste_tests.cpp
     bras_pilote_tests.cpp
     ligne_commande_tests.cpp
+    livree_model_tests.cpp
     ${CMAKE_SOURCE_DIR}/src/app/Config.cpp
     ${CMAKE_SOURCE_DIR}/src/app/config/ConfigCles.cpp
     ${CMAKE_SOURCE_DIR}/src/app/config/ConfigCompletion.cpp

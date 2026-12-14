@@ -158,7 +158,7 @@ void Application::keyCallback(
                 app->basculerTurbine();
             }
             break;
-        case GLFW_KEY_L: /* fait défiler la livrée (origine, Gendarmerie, armée de terre) */
+        case GLFW_KEY_L: /* fait défiler la livrée (blanche, Gendarmerie, armée de terre, Protection civile) */
             if (app != nullptr) {
                 app->cycleLivery();
             }

@@ -48,8 +48,9 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
     /* Modèle glTF (.glb/.gltf) : autre convention d'axes que les .ac FlightGear
        (nez vers +Z au lieu de -X), redressée d'un quart de tour au dessin. Le
        fichier est déjà à l'échelle et à la hauteur du .ac (voir
-       tools/modele/convertir_3dexport.py) ; il garde sa texture, sans livrée,
-       et apporte son propre intérieur et son arceau de queue. */
+       tools/modele/convertir_3dexport.py) ; ses livrées sont des atlas portés
+       par ses nœuds livree-* (voir setLivery), et il apporte son propre
+       intérieur et son arceau de queue. */
     if (const std::string ext = modelFile.extension().string();
         ext == ".glb" || ext == ".gltf") {
         m_gltf        = true;
@@ -57,9 +58,9 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
         std::printf("[modèle] cellule glTF : quart de tour, livrée et intérieur du .ac ignorés.\n");
         /* Poste du FBX gardé à la conversion (option --poste) : ses deux pilotes
            sont dans des noeuds à part, un par siège, et la tête du pilote aussi. */
-        m_equipageDroit  = loadPart(modelFile, {"fuselage", "verriere", "gauche", "tete", "commande"});
-        m_tetePilote     = loadPart(modelFile, {"fuselage", "verriere", "equipage", "commande"});
-        m_equipageGauche = loadPart(modelFile, {"fuselage", "verriere", "droit", "tete", "commande"});
+        m_equipageDroit  = loadPart(modelFile, {"fuselage", "verriere", "gauche", "tete", "commande", "livree"});
+        m_tetePilote     = loadPart(modelFile, {"fuselage", "verriere", "equipage", "commande", "livree"});
+        m_equipageGauche = loadPart(modelFile, {"fuselage", "verriere", "droit", "tete", "commande", "livree"});
         m_posteGltf      = !m_equipageDroit.empty();
     }
     /* Livrées de rechange du fuselage : blanc, bleu Gendarmerie, olive armée de
@@ -176,7 +177,28 @@ void LoadedHelicopter::setLivery(Livery livery) {
         case Livery::ProtectionCivile: fuselageTex = m_liveryProtectionCivile; break;
         case Livery::Blanche:          fuselageTex = m_liveryBlanche;          break;
     }
-    m_fuselage.setLivery(m_gltf ? nullptr : fuselageTex);
+    if (m_gltf) {
+        /* Cellule glTF : ses livrées sont des atlas portés par de petits nœuds
+           livree-* du .glb (tools/modele/convertir_3dexport.py), cachés dans le
+           mât. Elles ne remplacent que l'atlas extérieur (nœud livree-origine),
+           jamais l'intérieur. Blanche ou ancien .glb sans ces nœuds : texture
+           d'origine.
+           Limite : les trois atlas 4096 restent tous chargés (+258 Mo de mémoire
+           vidéo mesurés le 2026-12-13),
+           les charger à la demande si elle manque. */
+        const char* noeud = nullptr;
+        switch (livery) {
+            case Livery::Gendarmerie:      noeud = "livree-gendarmerie";      break;
+            case Livery::ArmeeDeTerre:     noeud = "livree-armeedeterre";     break;
+            case Livery::ProtectionCivile: noeud = "livree-protectioncivile"; break;
+            case Livery::Blanche:          break;
+        }
+        const Texture* cible = m_fuselage.textureDuNoeud("livree-origine");
+        const Texture* tex   = noeud != nullptr ? m_fuselage.textureDuNoeud(noeud) : nullptr;
+        m_fuselage.setLivery(cible != nullptr ? tex : nullptr, cible);
+    } else {
+        m_fuselage.setLivery(fuselageTex);
+    }
 
     /* Tenue du pilote (chemise et casque) : bleu Gendarmerie, olive armée de
        terre, orange Protection civile ; la livrée blanche garde la tenue

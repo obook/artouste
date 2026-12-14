@@ -69,6 +69,15 @@ void Model::drawNoeud(Shader& shader, const std::string& noeud, Pass pass) const
     }
 }
 
+const Texture* Model::textureDuNoeud(const std::string& noeud) const {
+    for (const Part& part : m_parts) {
+        if (part.noeud == noeud) {
+            return part.texture;
+        }
+    }
+    return nullptr;
+}
+
 void Model::drawPart(Shader& shader, const Part& part, Pass pass, float opacityScale) const {
     /* On saute les parties qui ne correspondent pas à la passe demandée. */
     if (pass == Pass::Opaque && part.transparent) {
@@ -86,9 +95,7 @@ void Model::drawPart(Shader& shader, const Part& part, Pass pass, float opacityS
     shader.setInt("u_glass", part.opacity < 0.999f ? 1 : 0);
     /* Livrée de rechange : si elle est posée, elle remplace la texture des
        parties texturées (le vitrage, sans texture, garde son rendu). */
-    const Texture* texture = (m_livery != nullptr && part.texture != nullptr)
-                                 ? m_livery
-                                 : part.texture;
+    const Texture* texture = textureAffichee(part.texture, m_livery, m_liveryCible);
     /* Carte de relief sur l'unité 1. Quand la pièce n'en a pas, on le dit au
        shader plutôt que de laisser en place celle de la pièce précédente.
        La texture de couleur est liée en dernier pour que l'unité 0 reste

@@ -29,6 +29,17 @@ class Shader;
    se mélange bien avec ce qui est derrière. */
 enum class Pass { Opaque, Transparent, All };
 
+/* Texture à afficher pour une partie : la livrée si elle est posée et que la
+   partie est texturée, et, si une cible est donnée, seulement quand la partie
+   porte cet atlas (la cellule glTF garde ainsi son intérieur). */
+template <class T>
+const T* textureAffichee(const T* origine, const T* livree, const T* cible) noexcept {
+    if (livree != nullptr && origine != nullptr && (cible == nullptr || cible == origine)) {
+        return livree;
+    }
+    return origine;
+}
+
 class Model {
 public:
     Model() = default;
@@ -72,8 +83,14 @@ public:
 
     /* Remplace, à l'affichage, la texture de toutes les parties texturées par
        celle-ci (livrée de rechange). Passer nullptr pour revenir aux textures
-       d'origine. Les parties sans texture (le vitrage) ne sont pas touchées. */
-    void setLivery(const Texture* texture) noexcept { m_livery = texture; }
+       d'origine. Les parties sans texture (le vitrage) ne sont pas touchées.
+       Avec une cible, seules les parties qui portent cette texture changent. */
+    void setLivery(const Texture* texture, const Texture* cible = nullptr) noexcept {
+        m_livery      = texture;
+        m_liveryCible = cible;
+    }
+    /* Texture de la première partie venue du nœud 'noeud', nullptr si aucune. */
+    [[nodiscard]] const Texture* textureDuNoeud(const std::string& noeud) const;
     /* Ajoute une partie au modèle (maillage + texture + réglages de rendu). */
     void addPart(Mesh&& mesh, const Texture* texture, bool transparent = false,
                  float opacity = 1.0f, const Texture* relief = nullptr, std::string noeud = {});
@@ -105,6 +122,7 @@ private:
     std::vector<Part>                                        m_parts;
     std::unordered_map<std::string, std::unique_ptr<Texture>> m_textures;
     const Texture*                                           m_livery = nullptr;
+    const Texture*                                           m_liveryCible = nullptr;
     std::vector<vec3>                                        m_positions;
 };
 

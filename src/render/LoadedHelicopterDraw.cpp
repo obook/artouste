@@ -99,6 +99,10 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
                  posePalonnier(PIVOT_PALONNIER_DROIT_COPILOTE, true, rudder));
         commande("commande-palonnier-gauche-copilote",
                  posePalonnier(PIVOT_PALONNIER_GAUCHE_COPILOTE, false, rudder));
+        /* Poignée de frein rotor : tirée vers le pilote quand le frein est serré. */
+        commande("commande-frein-rotor",
+                 glm::translate(mat4(1.0f), NORMALE_PLANCHE_3DEXPORT *
+                                                (FREIN_ROTOR_COURSE_GLTF * m_etatPlanche.freinRotor)));
         /* Pilote : le corps, puis ses bras posés par cinématique inverse, la
            main gauche sur la poignée du collectif, la droite sur celle du
            manche. Un modèle sans ces noeuds garde son pilote entier, figé. */

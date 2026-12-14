@@ -33,8 +33,8 @@ tools/livree/cuire_geometrie.py.
 Avec --poste, le poste du FBX est gardé (planche, consoles, commandes)
 avec ses deux pilotes, en noeuds "equipage-droit" et "equipage-gauche", et la
 tête du pilote à part ("tete-pilote"), et les commandes des deux sièges
-(manches, collectif, palonniers) en noeuds "commande-*" que le moteur anime. Le moteur
-ne pose alors plus les pièces FlightGear.
+(manches, collectif, palonniers, frein rotor) en noeuds "commande-*" que le
+moteur anime. Le moteur ne pose alors plus les pièces FlightGear.
 
 Usage :
     flatpak run org.blender.Blender -b --factory-startup \\
@@ -116,7 +116,23 @@ COMMANDES = {
     "commande-palonnier-gauche": [((-0.32, -3.30, 0.64), (-0.16, -3.22, 0.73))],
     "commande-palonnier-droit-copilote": [((0.22, -3.30, 0.64), (0.39, -3.22, 0.73))],
     "commande-palonnier-gauche-copilote": [((0.42, -3.30, 0.64), (0.59, -3.22, 0.73))],
+    # Poignée de frein rotor (12) : ovale rouge en haut du col, que le
+    # moteur tire vers le pilote quand le frein est serré.
+    "commande-frein-rotor": [((0.10, -3.01, 1.035), (0.17, -2.99, 1.055))],
 }
+# Poignée de frein rotor refaite d'après une photo d'Alouette II : celle du
+# FBX n'est qu'un ovale plat de 5 mm. Olive rouge bombée portant une
+# étiquette blanche, sur une tige qui sort du col quand le moteur la tire de
+# sa course (FREIN_ROTOR_COURSE_GLTF dans LoadedHelicopterDetail.hpp). Cotes
+# en mètres ; normale du col dans le repère du FBX, vers le pilote.
+FREIN_ROTOR_COURSE = 0.025
+NORMALE_COL = mathutils.Vector((0.0, 0.948, 0.318))
+OLIVE = (0.070, 0.020, 0.016)        # longueur, hauteur, épaisseur
+ETIQUETTE = (0.034, 0.005)           # plaque collée sur l'olive
+TIGE_RAYON = 0.004
+ROUGE_FREIN = (165, 20, 20)
+METAL_ETIQUETTE = (190, 190, 182)
+METAL_TIGE = (140, 140, 140)
 # Le levier de collectif du modèle est trop court : sa poignée arrive à
 # 18 cm du plancher, celle de l'appareil réel au genou du pilote (photo
 # d'une Alouette II de l'armée de Terre). On allonge sa tige de tant de
@@ -279,6 +295,67 @@ def allonger_levier(obj, allonge):
     for v in bm.verts:
         t = (v.co - bas).dot(axe) / longueur if v.index in dans_tige else 1.0
         v.co += axe * allonge * max(0.0, min(1.0, t))
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
+def refaire_poignee(obj, etiquette):
+    """Remplace l'ovale plat de la poignée de frein 'obj' par une olive, son
+    étiquette et sa tige, posées à sa place, dos contre le col. 'etiquette' :
+    image de la plaque (etiquette_frein.py), unie si elle manque."""
+    import bmesh
+    n = NORMALE_COL.normalized()
+    u = mathutils.Vector((-1.0, 0.0, 0.0))  # repère direct (u, v, n)
+    v = n.cross(u)
+    pts = [p.co * ECHELLE for p in obj.data.vertices]
+    centre = sum(pts, mathutils.Vector()) / len(pts)
+    centre += n * (min(p.dot(n) for p in pts) - centre.dot(n))  # sur le col
+    repere = mathutils.Matrix((u, v, n)).transposed().to_4x4()
+    repere.translation = centre
+    modele = obj.data.materials[0]
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new()
+
+    def piece(cree, indice, lisse=False):
+        for f in {f for w in cree["verts"] for f in w.link_faces}:
+            f.material_index = indice
+            f.smooth = lisse
+
+    def place(taille, profondeur):
+        return mathutils.Matrix.Translation((0.0, 0.0, profondeur)) @ \
+            mathutils.Matrix.Diagonal((*taille, 1.0))
+
+    piece(bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=0.5,
+                                    matrix=place(OLIVE, OLIVE[2] / 2), calc_uvs=True),
+          0, lisse=True)
+    # Plaque : grille qui épouse le devant de l'olive, 0,3 mm au-dessus.
+    a, b, c = (t / 2 for t in OLIVE)
+    nx = 12
+    grille = [[bm.verts.new((x, y, c + c * math.sqrt(1 - (x / a) ** 2 - (y / b) ** 2) + 0.0003))
+               for y in (-ETIQUETTE[1] / 2, ETIQUETTE[1] / 2)]
+              for x in (ETIQUETTE[0] * (i / nx - 0.5) for i in range(nx + 1))]
+    for i in range(nx):
+        f = bm.faces.new((grille[i][0], grille[i + 1][0], grille[i + 1][1], grille[i][1]))
+        f.material_index = 1
+        for coin in f.loops:
+            coin[uv].uv = (coin.vert.co.x / ETIQUETTE[0] + 0.5, coin.vert.co.y / ETIQUETTE[1] + 0.5)
+    # Tige : du fond du col (cachée au repos) jusque dans l'olive.
+    bas, haut = -FREIN_ROTOR_COURSE - 0.005, OLIVE[2] / 2
+    piece(bmesh.ops.create_cone(bm, cap_ends=True, segments=12, radius1=TIGE_RAYON,
+                                radius2=TIGE_RAYON, depth=haut - bas,
+                                matrix=mathutils.Matrix.Translation((0, 0, (haut + bas) / 2)),
+                                calc_uvs=True), 2, lisse=True)
+    bm.transform(mathutils.Matrix.Scale(1.0 / ECHELLE, 4) @ repere)  # échelle 0,01
+    # Matériaux d'abord : les vider après coup remettrait les indices à 0.
+    obj.data.materials.clear()
+    for nom, couleur in (("frein-rouge", ROUGE_FREIN), ("frein-etiquette", METAL_ETIQUETTE),
+                         ("frein-tige", METAL_TIGE)):
+        obj.data.materials.append(materiau_uni(nom, couleur, modele))
+    if os.path.exists(etiquette):
+        im = bpy.data.images.load(etiquette)
+        im.pack()
+        image_couleur(obj.data.materials[1]).image = im
+        print("convertir_3dexport : étiquette " + etiquette)
     bm.to_mesh(obj.data)
     bm.free()
 
@@ -475,6 +552,8 @@ def main():
     for o in commandes:
         if o.name.startswith("commande-collectif"):
             allonger_levier(o, ALLONGE_COLLECTIF)
+        elif o.name == "commande-frein-rotor":
+            refaire_poignee(o, os.path.join(os.path.dirname(entree), "etiquette_frein.png"))
     peindre_arceau(bpy.data.objects[ARCEAU])
     bpy.ops.object.select_all(action="DESELECT")
     for o in garder:

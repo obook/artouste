@@ -23,7 +23,8 @@ tools/livree/peindre_3dexport.py) sont accrochés à de petits triangles de
 1 mm cachés dans le mât, noeuds "livree-<livrée>", plus "livree-origine" qui
 porte l'atlas extérieur d'origine : le moteur y lit les textures et ne
 remplace que celle-là (LoadedHelicopter::setLivery). L'arceau du rotor de
-queue (objet gear_c) prend un jaune uni, sur toutes les livrées.
+queue (objet gear_c) prend un jaune uni et l'antenne avant un noir uni, sur
+toutes les livrées.
 
 Avec --obj chemin.obj, les faces peintes de l'atlas extérieur sont aussi
 écrites en OBJ, en mètres (x latéral, y vers la queue, z haut), pour
@@ -317,6 +318,10 @@ LIVREES = ["gendarmerie", "armeedeterre", "protectioncivile"]
 # celui du modèle libre (tools/livree/make_tailguard.py).
 ARCEAU = "gear_c"
 JAUNE_ARCEAU = (245, 168, 0)
+# Petite antenne au-dessus du nez, noire sur toutes les livrées. Boîte en
+# mètres, repère recalé (x latéral, y vers la queue, z haut).
+ANTENNE = ((-0.04, -4.58, 0.02), (0.03, -4.51, 0.30))
+NOIR_ANTENNE = (25, 25, 25)
 
 
 def image_couleur(mat):
@@ -327,17 +332,40 @@ def image_couleur(mat):
     raise SystemExit("convertir_3dexport : pas d'image de couleur dans " + mat.name)
 
 
-def peindre_arceau(obj):
-    """Remplace le matériau de l'arceau par un jaune uni (image 8 x 8)."""
-    im = bpy.data.images.new("arceau-jaune", 8, 8)
-    r, g, b = (c / 255.0 for c in JAUNE_ARCEAU)
+def materiau_uni(nom, couleur, modele):
+    """Copie du matériau 'modele' dont l'image de couleur est unie (8 x 8)."""
+    im = bpy.data.images.new(nom, 8, 8)
+    r, g, b = (c / 255.0 for c in couleur)
     im.pixels = [r, g, b, 1.0] * 64
     im.pack()
-    mat = obj.data.materials[0].copy()
-    mat.name = "arceau-jaune"
+    mat = modele.copy()
+    mat.name = nom
     image_couleur(mat).image = im
+    return mat
+
+
+def peindre_arceau(obj):
+    """Remplace le matériau de l'arceau par un jaune uni."""
+    mat = materiau_uni("arceau-jaune", JAUNE_ARCEAU, obj.data.materials[0])
     for i in range(len(obj.data.materials)):
         obj.data.materials[i] = mat
+
+
+def peindre_antenne(cellule):
+    """Passe en noir uni l'antenne avant (îlots tenant dans ANTENNE)."""
+    import bmesh
+    mat = materiau_uni("antenne-noire", NOIR_ANTENNE, bpy.data.materials[MATERIAU_EXTERIEUR])
+    cellule.data.materials.append(mat)
+    indice = len(cellule.data.materials) - 1
+    bm = bmesh.new()
+    bm.from_mesh(cellule.data)
+    faces = {f for ilot, mn, mx in ilots(bm, echelle=1.0) if dans_boite(mn, mx, ANTENNE)
+             for v in ilot for f in v.link_faces}
+    for f in faces:
+        f.material_index = indice
+    bm.to_mesh(cellule.data)
+    bm.free()
+    print("convertir_3dexport : antenne avant, %d faces" % len(faces))
 
 
 def noeud_livree(nom, mat, ou):
@@ -461,6 +489,7 @@ def main():
     decalage = MOYEU_AC - MOYEU_FBX
     recalage = mathutils.Matrix.Translation(decalage) @ mathutils.Matrix.Scale(ECHELLE, 4)
     cellule.data.transform(recalage)
+    peindre_antenne(cellule)
     for o in commandes:
         o.data.transform(recalage)
     if pilotes:

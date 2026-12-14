@@ -62,7 +62,7 @@ KAKI = (78, 82, 52)
 ROUGE = (170, 26, 24)
 BLANC = (225, 225, 220)
 LIVREES = {
-    "gendarmerie": {"corps": BLEU, "poutre": BLEU, "train": BLEU, "toit": BLANC},
+    "gendarmerie": {"corps": BLEU, "poutre": BLEU, "train": BLEU, "toit": BLEU},
     "armeedeterre": {"corps": KAKI, "poutre": KAKI, "train": KAKI, "toit": KAKI},
     "protectioncivile": {"corps": ROUGE, "poutre": ROUGE, "train": BLANC, "toit": ROUGE},
 }

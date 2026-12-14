@@ -74,6 +74,7 @@ inline constexpr float ABSORPTION_PENTE = 0.0596f;  /* fraction perdue par degr�
  * s'accélère à son tour. Les pales ne tournent donc qu'une fois la turbine
  * lancée. L'arrêt est plus long : le rotor, lancé, met du temps à s'immobiliser. */
 inline constexpr float TURBINE_START_TIME = 48.0f;  /* s : turbine de 0 à 100 %, calé sur le son turbine-start.wav (~48,6 s) */
+inline constexpr float ROTOR_BRAKE_FRACTION = 0.3f;  /* extinction : frein rotor serré sous ce régime rotor */
 inline constexpr float ROTOR_BRAKE_DELAY  = 3.0f;  /* s : turbine au régime, frein rotor encore serré, avant le lâcher */
 inline constexpr float ROTOR_ENGAGE_TIME  = 35.0f;  /* s : rotor de 0 à 100 % (montée en régime après le lâcher de frein).
                                                        Le réel (embrayage centrifuge Artouste) impose 35-45 s ; on retient

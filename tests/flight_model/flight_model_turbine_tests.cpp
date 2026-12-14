@@ -498,7 +498,7 @@ TEST_CASE("Le régime fléchit sous la charge", "[flight][turbine][droop]") {
     }
 }
 
-TEST_CASE("Le frein rotor est serré jusqu'au lâcher, puis après l'arrêt", "[flight][turbine]") {
+TEST_CASE("Le frein rotor est serré jusqu'au lâcher, puis sous 30 % de rotor à l'arrêt", "[flight][turbine]") {
     using artouste::physics::Turbine;
     namespace phys = artouste::physics;
     Turbine    turbine;
@@ -522,6 +522,11 @@ TEST_CASE("Le frein rotor est serré jusqu'au lâcher, puis après l'arrêt", "[
     turbine.toggle();  /* coupure : le rotor ralentit librement */
     CHECK(turbine.state() == Turbine::State::Extinction);
     CHECK_FALSE(turbine.freinRotorSerre());
+    while (turbine.rotorFraction() >= phys::ROTOR_BRAKE_FRACTION) {
+        turbine.update(SIM_DT, 450.0f);
+    }
+    CHECK(turbine.state() == Turbine::State::Extinction);
+    CHECK(turbine.freinRotorSerre());  /* rotor sous 30 % : frein serré */
     turbine.stopNow();
     CHECK(turbine.freinRotorSerre());
 }

@@ -1,3 +1,18 @@
+## v0.54.0 - 14 décembre 2026
+
+### Nouvelles fonctionnalités
+
+- **Nouveau modèle de l'Alouette.** Le jeu publié vole avec un modèle 3D bien plus détaillé, cabine et poste compris.
+- **Poste de pilotage.** La planche suit le manuel de vol, avec ses aiguilles animées et des cadrans éclairés la nuit. Les commandes bougent et les mains du pilote les suivent.
+- **Livrées.** Gendarmerie, armée de terre et Protection civile repeignent tout l'appareil, inscriptions comprises. Blanche garde la peinture d'origine du modèle. Touche L ou bouton A pour changer.
+- **Reflet du ciel** sur la tôle et la verrière, qui suit l'heure du jour.
+- Pour qui compile le dépôt sans le modèle détaillé : la planche du modèle FlightGear est refaite d'après le manuel de vol.
+
+### Changements
+
+- Le feu blanc de queue est remplacé par un feu rouge sous la poutre.
+- L'arceau du rotor de queue est jaune sur toutes les livrées.
+
 ## v0.53.0 - 17 novembre 2026
 
 ### Nouvelles fonctionnalités

@@ -88,6 +88,10 @@ struct CadranPoste {
     float diametre;  /* lunette, bord extérieur */
 };
 inline const vec3        NORMALE_PLANCHE_3DEXPORT{0.948f, 0.318f, 0.0f};
+/* Poignée de frein rotor du poste 3dexport (noeud commande-frein-rotor) :
+   tirée de cette course vers le pilote, frein serré (FREIN_ROTOR_COURSE dans
+   convertir_3dexport.py). */
+inline constexpr float   FREIN_ROTOR_COURSE_GLTF = 0.025f;
 inline const CadranPoste CADRAN_HAUT_GAUCHE{{-4.4146f, -0.1517f, 0.1411f}, 0.079f};
 inline const CadranPoste CADRAN_HAUT_CENTRE{{-4.4146f, -0.1517f, 0.0285f}, 0.079f};
 inline const CadranPoste CADRAN_HAUT_DROITE{{-4.4146f, -0.1517f, -0.0871f}, 0.079f};

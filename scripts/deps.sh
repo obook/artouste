@@ -46,7 +46,13 @@ have_opengl() {
 }
 have_x11() {
     [ "$SYSTEME" = "Darwin" ] && return 0
-    [ -f /usr/include/X11/Xlib.h ] || [ -f /usr/local/include/X11/Xlib.h ]
+    # Xlib.h seul ne suffit pas : GLFW inclut aussi Xcursor, Xrandr, Xinerama
+    # et XInput2, livrés dans des paquets distincts de libx11-dev.
+    local h
+    for h in Xlib.h Xcursor/Xcursor.h extensions/Xrandr.h \
+             extensions/Xinerama.h extensions/XInput2.h; do
+        [ -f "/usr/include/X11/$h" ] || [ -f "/usr/local/include/X11/$h" ] || return 1
+    done
 }
 
 # libcurl (paquet de développement) : la radio internet du cockpit en dépend,

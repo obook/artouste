@@ -32,6 +32,7 @@
 #include "render/LoadedHelicopter.hpp"
 #include "render/Mesh.hpp"
 #include "render/Model.hpp"
+#include "render/OmbreHelico.hpp"
 #include "render/Shader.hpp"
 #include "render/Skybox.hpp"
 #include "render/SouffleFx.hpp"
@@ -120,6 +121,8 @@ Application::~Application() {
     m_sky.reset();
     m_flatShader.reset();
     m_shadowShader.reset();
+    m_ombreShader.reset();
+    m_ombreHelico.reset();
     m_buildingShader.reset();
     m_lampadairesShader.reset();
     m_monumentShader.reset();

@@ -66,6 +66,9 @@ void Application::renderTerrainAndBuildings(const RenderContext& ctx) {
         m_terrainShader->setMat4("u_proj", ctx.proj);
         m_terrainShader->setMat4("u_model", ctx.toRel);
         m_terrainShader->setVec3("u_lightDir", ctx.lightDir);
+        m_terrainShader->setMat4("u_ombreMat", m_ombreMat);
+        m_terrainShader->setFloat("u_ombreForce", m_ombreForce);
+        m_terrainShader->setFloat("u_ombreCentreZ", m_ombreCentreZ);
         m_terrainShader->setFloat("u_isDay", ctx.isDay);
         m_terrainShader->setVec3("u_seaColor", SEA_COLOR);
         m_terrainShader->setVec3("u_camPos", ctx.camPosRel);

@@ -125,6 +125,8 @@ void Application::renderScene(const mat4& base,
     const RenderContext ctx{lightDir, proj, view, toRel, camPosRel, fogColor, isDay,
                             partFenetresAllumees(timeOfDaySeconds(timeSeconds))};
 
+    preparerOmbre(ctx, base, rotorAngle, rotorFraction, rudder, cyclicLong, cyclicLat,
+                  collective);
     if (!poison) {
         renderSkyAndSea(ctx, timeSeconds);
     }
@@ -138,7 +140,6 @@ void Application::renderScene(const mat4& base,
     renderLampadaires(ctx); /* après les pads : leurs feux sont sur le disque */
     drawHapi(view, proj, timeSeconds);
     drawScorchMarks(view, proj); /* traces d'impact des roquettes (mode zombie) */
-    drawGroundShadow(base, rotorFraction, view, proj, lightDir);
 
     if (m_loadedHeli) {
         m_loadedHeli->setEtatPlanche(etatPlanche(base, turbineFraction, rotorFraction, timeSeconds));

@@ -2,9 +2,9 @@
  * ApplicationGroundHapi.cpp
  * Balises HAPI (indicateur de pente d'approche) : une lueur au sol par
  * balise, recolorée selon la position de l'appareil par rapport à la pente
- * visée. Complète ApplicationGround.cpp (hélipads, traces de brûlure) et
- * ApplicationGroundShadow.cpp (ombre portée) : trois décalques posés au sol
- * avant l'appareil, chacun avec sa propre logique de placement.
+ * visée. Complète ApplicationGround.cpp (hélipads, traces de brûlure) : des
+ * décalques posés au sol avant l'appareil, chacun avec sa propre logique de
+ * placement.
  *
  * Auteur : O. Booklage
  * Date : juillet 2026

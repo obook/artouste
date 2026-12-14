@@ -2,8 +2,8 @@
  * ApplicationGround.cpp
  * Décalques posés au sol et dessinés avant l'appareil : les hélipads (départ et
  * ceux du terrain) et les traces de brûlure laissées par les impacts de
- * roquettes. Le rendu de l'ombre portée de l'appareil vit dans
- * ApplicationGroundShadow.cpp et celui des balises HAPI dans
+ * roquettes. L'ombre portée de l'appareil (carte d'ombre) vit dans
+ * ApplicationGroundShadow.cpp et le rendu des balises HAPI dans
  * ApplicationGroundHapi.cpp. Les hélipads gardent le test de profondeur (le
  * relief peut donc les cacher) mais tirent leur profondeur vers la caméra
  * (polygon offset) pour éviter le z-fighting au ras du relief ; ils n'écrivent
@@ -114,8 +114,14 @@ void Application::drawHelipads(const mat4& view, const mat4& proj, const vec3& l
                 m_modelShader->setInt("u_nbFeux", static_cast<int>(feux.size()));
                 m_modelShader->setVec3Array("u_feux", &feux[0].x, static_cast<int>(feux.size()));
             }
+            /* L'ombre de l'appareil sur la dalle ; coupée ensuite, le même
+               shader dessinant l'appareil. */
+            m_modelShader->setMat4("u_ombreMat", m_ombreMat);
+            m_modelShader->setFloat("u_ombreForce", m_ombreForce);
+            m_modelShader->setFloat("u_ombreCentreZ", m_ombreCentreZ);
             m_helipadModel->draw(*m_modelShader, render::Pass::Opaque);
             m_modelShader->setInt("u_nbFeux", 0);
+            m_modelShader->setFloat("u_ombreForce", 0.0f);
         } else {
             /* Repli procédural (aplats de couleur). */
             m_shader->use();

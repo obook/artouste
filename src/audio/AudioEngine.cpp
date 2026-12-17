@@ -10,6 +10,12 @@
  * Licence : GPL v2
  */
 
+/* Sous Windows, miniaudio tire <windows.h>, dont les macros min/max entrent en conflit
+ * avec std::min et std::max utilisés plus bas (même garde que AudioEngineRadio.cpp). */
+#if defined(_WIN32)
+#    define NOMINMAX
+#endif
+
 #include "audio/AudioEngine.hpp"
 
 /* L'implémentation de miniaudio (volumineuse) n'est générée qu'ici, dans cette

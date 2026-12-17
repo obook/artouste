@@ -78,6 +78,9 @@ void Application::demarrerTournage() {
     const tournage::Plan& p = *m_tournage;
     if (p.turbineRegime) {
         m_flight.turbine().forceRunning();
+        /* Déjà en route : la tour n'a pas à autoriser un décollage qui n'a pas
+           lieu (voix et sous-titre gardés pour les plans au pad). */
+        m_radio.emis = !p.departPad;
     } else {
         m_flight.turbine().stopNow();
     }
@@ -109,6 +112,41 @@ void Application::demarrerTournage() {
     m_paused = true; /* tout reste figé jusqu'à l'arrivée des tuiles */
 }
 
+void Application::ouvrirEnregistrement() {
+    const char* sortie = std::getenv("ARTOUSTE_TOURNAGE_SORTIE");
+    if (sortie == nullptr || sortie[0] == '\0') {
+        return; /* répétition : rien n'est enregistré */
+    }
+    const auto lire = [](const char* nom, const char* defaut) {
+        const char* v = std::getenv(nom);
+        return std::string(v != nullptr && v[0] != '\0' ? v : defaut);
+    };
+    const std::string fichier =
+        std::string(sortie) + "/plan-" + std::to_string(m_tournage->numero) + ".mp4";
+    std::string erreur;
+    m_enregistreur = tournage::Enregistreur::ouvrir(
+        fichier, m_width, m_height, lire("ARTOUSTE_TOURNAGE_SON", "@DEFAULT_MONITOR@"),
+        lire("ARTOUSTE_TOURNAGE_FFMPEG", "ffmpeg"), lire("ARTOUSTE_TOURNAGE_ENCODEUR", "h264_nvenc"),
+        erreur);
+    if (!m_enregistreur) {
+        std::fprintf(stderr, "[tournage] %s\n", erreur.c_str());
+        m_tournageEchec = true;
+        glfwSetWindowShouldClose(m_window, GLFW_TRUE);
+        return;
+    }
+    std::printf("[tournage] enregistrement : %s (%dx%d)\n", fichier.c_str(), m_width & ~1,
+                m_height & ~1);
+}
+
+void Application::enregistrerImage() {
+    if (m_enregistreur && !m_enregistreur->image()) {
+        std::fprintf(stderr, "[tournage] ffmpeg s'est arrêté\n");
+        m_enregistreur.reset();
+        m_tournageEchec = true;
+        glfwSetWindowShouldClose(m_window, GLFW_TRUE);
+    }
+}
+
 bool Application::tuilesEnPlace() const {
     const render::tuiles::Fenetre* large  = m_terrain->detail();
     const render::tuiles::Fenetre* serree = m_terrain->detailFin();
@@ -126,6 +164,7 @@ void Application::avancerTournage(float frameDt) {
         }
         m_paused          = false;
         m_tournageEnCours = true;
+        ouvrirEnregistrement();
         std::printf("[tournage] début de la prise après %.1f s d'attente.\n",
                     static_cast<double>(m_tournageAttente));
         return;
@@ -138,6 +177,7 @@ void Application::avancerTournage(float frameDt) {
         ++m_tournageProchain;
     }
     if (m_tournageT >= p.duree) {
+        m_enregistreur.reset(); /* ffmpeg ferme le fichier */
         glfwSetWindowShouldClose(m_window, GLFW_TRUE);
     }
 }

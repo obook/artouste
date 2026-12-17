@@ -293,6 +293,7 @@ bool Application::mainLoop() {
         m_hud.render(hud, m_hudMode, m_paused, m_confirmReset, m_confirmDemo,
                      m_demo.active() && !m_tournage); /* en tournage, les étiquettes suivent le HUD */
 
+        enregistrerImage(); /* tournage : image de la prise, avant l'échange */
         glfwSwapBuffers(m_window);
     }
 

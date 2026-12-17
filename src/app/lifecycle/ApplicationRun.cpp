@@ -123,6 +123,10 @@ int Application::run() {
             renderLoadingScreen("Chargement...");
             applyMenuSession();  /* applique le nouveau choix, puis on repart en vol */
         }
+        m_enregistreur.reset(); /* Échap pendant une prise : le fichier reste lisible */
+        if (m_tournageEchec) {
+            return EXIT_FAILURE;
+        }
     } catch (const std::exception& e) {
         std::fprintf(stderr, "Erreur fatale : %s\n", e.what());
         return EXIT_FAILURE;

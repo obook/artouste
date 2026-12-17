@@ -19,6 +19,7 @@
 #include "app/MiseAJour.hpp"
 #include "app/SouffleRotor.hpp"
 #include "app/cartes/EtatCarte.hpp"
+#include "app/tournage/Enregistreur.hpp"
 #include "app/tournage/PlanTournage.hpp"
 #include "app/types/EtatDemo.hpp"
 #include "app/types/EtatFenetre.hpp"
@@ -475,6 +476,11 @@ private:
     std::size_t   m_tournageProchain = 0;     /* indice du prochain événement */
     tournage::Vue m_vueTournage;              /* vue imposée, lue par la caméra */
     float         m_champTournage    = 0.0f;  /* 0 = angle de champ du jeu */
+    std::unique_ptr<tournage::Enregistreur> m_enregistreur; /* ARTOUSTE_TOURNAGE_SORTIE défini */
+    bool          m_tournageEchec    = false; /* ffmpeg arrêté : code de sortie 1 */
+    /* Après le rendu, avant l'échange des tampons : image de la prise. */
+    void enregistrerImage();
+    void ouvrirEnregistrement();
     void onResize(int width, int height);
 
     /* --- Actions diverses (livrée, reset, démo, atterrissage automatique) ------- */

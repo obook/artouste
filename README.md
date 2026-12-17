@@ -10,6 +10,8 @@ Ce n'est ni un jeu ni une reconstitution exhaustive, mais une tentative de retro
 
 ![Alouette II en vol dans le simulateur Artouste](docs/artouste-en-vol.png)
 
+_Les captures montrent le modèle 3D des archives publiées. Compilé depuis ce dépôt, le simulateur utilise le modèle libre de FlightGear._
+
 Artouste modélise l'Alouette II SE.3130 avec une précision que FlightGear n'atteint pas : séquence de démarrage en six états calée sur la turbine Artouste IIC, roue libre simulée, sens de rotation du rotor et compensation anti-couple codés, mode assisté découplé de la physique.
 
 Écrit en C++ moderne et OpenGL, le modèle de vol est simplifié mais reconnaissable, le rendu temps réel sans aucun moteur de jeu.

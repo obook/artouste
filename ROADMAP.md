@@ -1145,6 +1145,8 @@ Trois points à contrôler sur chacun :
 
 - [X] Mettre un PDF du README dans les archives des binaires dans les releases
 
+- [ ] Ombre des pales : elle passe souvent à moitié sous le sol, surtout sur les pads. Pistes à vérifier : la hauteur de la dalle par rapport au terrain, et la boîte de la carte d'ombre (`DEMI` = 7 m dans `src/render/OmbreHelico.cpp`), peut-être trop juste pour un rotor de 10,2 m. Noté le 17 décembre 2026.
+
 ### Sons
 
 - [ ] pendant le début de montée de la rurbine, j'entends les pales => mettre le son des pales lorsque elles ont à 70% de 360 tr/min

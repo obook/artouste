@@ -108,7 +108,9 @@ Application::computeControls(const physics::Controls& rawInput, float frameDt, f
                                  std::fabs(rawInput.cyclicLongitudinal - base.cyclicLongitudinal) +
                                  std::fabs(rawInput.pedals - base.pedals) +
                                  std::fabs(rawInput.collective - base.collective);
-        if (pilotInput > 0.15f) {
+        /* En tournage, personne ne tient les commandes : le levier réel, resté
+           où il était, ne doit pas passer pour une reprise en main. */
+        if (pilotInput > 0.15f && !m_tournage) {
             m_autoland.stop();
             controls = m_assist.apply(rawInput, frameDt);
             /* Le collectif reste où l'atterrissage automatique l'avait laissé,

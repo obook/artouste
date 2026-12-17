@@ -31,7 +31,7 @@ Avant l'application du profil ci-dessus, chaque source est modulée ainsi :
 | Source | Volume de base | Hauteur de base |
 |--------|----------------|-----------------|
 | Turbine | (0,35 + 0,55 x collectif) x min(1, régime_turbine / 0,2) | régime_turbine |
-| Rotor   | (0,35 + 0,20 x facteur_vitesse) x régime_rotor | régime_rotor |
+| Rotor   | (0,35 + 0,20 x facteur_vitesse) x régime_rotor^0,75, effacé sous 0,2 | battements espacés (cabine : régime_rotor) |
 
 - `régime_turbine` et `régime_rotor` : dans [0, 1] (0 = turbine coupée, 1 = plein régime).
 - `collectif` : dans [0, 1].
@@ -43,6 +43,13 @@ Hauteur finale = hauteur_de_base x timbre x doppler.
 
 Les boucles sont enregistrées au régime nominal : jouées à la hauteur du régime,
 elles donnent le bon sifflement et la bonne cadence de pales.
+
+## Pales
+
+En vue extérieure, la boucle du rotor n'est pas ralentie : `src/audio/Pales.cpp`
+y repère chaque battement et les rejoue un par un, plus espacés quand le rotor
+ralentit. Au plein régime, on retrouve la boucle telle quelle. En cabine, la
+boucle est encore ralentie.
 
 ## Son de démarrage
 

@@ -14,10 +14,13 @@
 #pragma once
 
 #include "audio/AudioEngine.hpp"
+#include "audio/Pales.hpp"
 
 #include <miniaudio.h>
 
+#include <atomic>
 #include <list>
+#include <memory>
 #include <vector>
 
 namespace artouste::audio {
@@ -88,6 +91,16 @@ struct OneShot {
     const ma_sound* source = nullptr;  /* modèle d'origine, jamais déréférencé */
 };
 
+/* Pales présentées à miniaudio comme un son sans fin. 'base' doit rester le premier
+   membre : miniaudio ne connaît que lui. Le régime vient de la boucle de jeu, la
+   lecture se fait sur le fil audio. */
+struct SourcePales {
+    ma_data_source_base    base{};
+    std::unique_ptr<Pales> pales;
+    std::atomic<float>     regime{0.0f};
+    ma_uint32              cadence = 0;
+};
+
 }  /* namespace audio_detail */
 
 /* Purge les instances de lecture ponctuelles arrivées à leur fin (voir
@@ -97,7 +110,8 @@ void reapOneShots(std::list<audio_detail::OneShot>& oneShots);
 struct AudioEngine::Impl {
     ma_engine engine{};
     ma_sound  engineSound{};   /* boucle turbine, vue extérieure */
-    ma_sound  rotorSound{};    /* boucle rotor,   vue extérieure */
+    audio_detail::SourcePales pales;  /* battements du rotor, vue extérieure */
+    ma_sound  rotorSound{};    /* leur lecture */
     ma_sound  engineInside{};  /* boucle turbine, vue cabine */
     ma_sound  rotorInside{};   /* boucle rotor,   vue cabine */
     ma_sound  startSound{};    /* son ponctuel de démarrage turbine (non bouclé) */

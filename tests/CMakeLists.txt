@@ -38,6 +38,7 @@ add_executable(artouste_tests
     relief_emboitement_tests.cpp
     fabrique_tuiles_tests.cpp
     fabrique_relief_tests.cpp
+    pales_tests.cpp
     souffle_rotor_tests.cpp
     rotor_blur_tests.cpp
     placement_cadran_tests.cpp
@@ -67,6 +68,7 @@ add_executable(artouste_tests
     ${CMAKE_SOURCE_DIR}/src/app/LandingAutopilot.cpp
     ${CMAKE_SOURCE_DIR}/src/app/LigneCommande.cpp
     ${CMAKE_SOURCE_DIR}/src/app/SouffleRotor.cpp
+    ${CMAKE_SOURCE_DIR}/src/audio/Pales.cpp
     ${CMAKE_SOURCE_DIR}/src/app/combat/CombatMode.cpp
     ${CMAKE_SOURCE_DIR}/src/app/combat/ZombieHorde.cpp
     ${CMAKE_SOURCE_DIR}/src/app/combat/ZombieHordeInstances.cpp

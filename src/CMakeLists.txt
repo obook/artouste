@@ -109,6 +109,7 @@ add_executable(artouste
     app/combat/WaveManager.cpp
     audio/AudioEngineControl.cpp
     audio/AudioEngineRadio.cpp
+    audio/Pales.cpp
     input/Keyboard.cpp
     input/Gamepad.cpp
     input/GamepadAxes.cpp

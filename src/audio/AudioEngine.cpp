@@ -29,6 +29,63 @@ namespace artouste::audio {
 
 using namespace audio_detail;
 
+namespace {
+
+constexpr float PERIODE_PALES_S = 0.0565f;  /* écart moyen des battements de rotor-outside.wav */
+
+ma_result lirePales(ma_data_source* source, void* sortie, ma_uint64 n, ma_uint64* lus) {
+    auto& s = *static_cast<SourcePales*>(source);
+    if (sortie != nullptr) {
+        s.pales->lire(static_cast<float*>(sortie), static_cast<std::size_t>(n),
+                      s.regime.load(std::memory_order_relaxed));
+    }
+    if (lus != nullptr) {
+        *lus = n;
+    }
+    return MA_SUCCESS;
+}
+
+ma_result placerPales(ma_data_source*, ma_uint64) {
+    return MA_SUCCESS;  /* son sans fin : rien à rembobiner */
+}
+
+ma_result formatPales(ma_data_source* source, ma_format* format, ma_uint32* canaux,
+                      ma_uint32* cadence, ma_channel* disposition, size_t nbDisposition) {
+    *format  = ma_format_f32;
+    *canaux  = 1;
+    *cadence = static_cast<SourcePales*>(source)->cadence;
+    ma_channel_map_init_standard(ma_standard_channel_map_default, disposition, nbDisposition, 1);
+    return MA_SUCCESS;
+}
+
+constexpr ma_data_source_vtable VTABLE_PALES{lirePales, placerPales, formatPales,
+                                             nullptr,   nullptr,     nullptr,
+                                             0};
+
+/* Décode la boucle du rotor et y repère les battements. */
+bool chargerPales(SourcePales& s, const std::filesystem::path& fichier) {
+    ma_decoder_config config = ma_decoder_config_init(ma_format_f32, 1, 44100);
+    ma_uint64         n      = 0;
+    void*             pcm    = nullptr;
+    if (ma_decode_file(fichier.string().c_str(), &config, &n, &pcm) != MA_SUCCESS) {
+        return false;
+    }
+    const auto*        debut = static_cast<const float*>(pcm);
+    std::vector<float> boucle(debut, debut + n);
+    ma_free(pcm, nullptr);
+    const float periode = PERIODE_PALES_S * 44100.0f;
+    if (static_cast<float>(boucle.size()) < 2.0f * periode) {
+        return false;
+    }
+    s.cadence = 44100;
+    s.pales   = std::make_unique<Pales>(std::move(boucle), periode);
+    ma_data_source_config source = ma_data_source_config_init();
+    source.vtable                = &VTABLE_PALES;
+    return ma_data_source_init(&source, &s.base) == MA_SUCCESS;
+}
+
+}  /* namespace */
+
 AudioEngine::AudioEngine() : m_impl(std::make_unique<Impl>()) {}
 
 AudioEngine::~AudioEngine() {
@@ -37,6 +94,7 @@ AudioEngine::~AudioEngine() {
     }
     if (m_impl->rotorLoaded) {
         ma_sound_uninit(&m_impl->rotorSound);
+        ma_data_source_uninit(&m_impl->pales.base);
     }
     if (m_impl->engineInsideLoaded) {
         ma_sound_uninit(&m_impl->engineInside);
@@ -146,7 +204,13 @@ bool AudioEngine::init(const std::filesystem::path& soundsDir) {
     };
 
     m_impl->engineLoaded       = loadLoop(m_impl->engineSound, "running-outside.wav");
-    m_impl->rotorLoaded        = loadLoop(m_impl->rotorSound, "rotor-outside.wav");
+    if (chargerPales(m_impl->pales, soundsDir / "rotor-outside.wav") &&
+        ma_sound_init_from_data_source(&m_impl->engine, &m_impl->pales.base, 0, nullptr,
+                                       &m_impl->rotorSound) == MA_SUCCESS) {
+        ma_sound_set_volume(&m_impl->rotorSound, 0.0f);
+        ma_sound_start(&m_impl->rotorSound);
+        m_impl->rotorLoaded = true;
+    }
     m_impl->engineInsideLoaded = loadLoop(m_impl->engineInside, "running-inside.wav");
     m_impl->rotorInsideLoaded  = loadLoop(m_impl->rotorInside, "rotor-inside.wav");
     m_impl->startLoaded        = loadOneShot(m_impl->startSound, "turbine-start.wav");
@@ -191,16 +255,16 @@ void AudioEngine::update(float collective, float airspeed, float turbineFraction
      * étouffée à l'enregistrement) ; à défaut, on étouffe la boucle extérieure via
      * le facteur de timbre 'tone'. Le Doppler décale les deux de la même façon. */
     const auto routeSource = [&](ma_sound& outside, bool outLoaded, ma_sound& inside,
-                                 bool inLoaded, float volume, float basePitch) {
+                                 bool inLoaded, float volume, float outPitch, float inPitch) {
         const bool useInside = interior && inLoaded;
         if (outLoaded) {
             const float muffle = (interior && !inLoaded) ? mix.tone : 1.0f;
             ma_sound_set_volume(&outside, useInside ? 0.0f : volume);
-            ma_sound_set_pitch(&outside, basePitch * muffle * doppler);
+            ma_sound_set_pitch(&outside, outPitch * muffle * doppler);
         }
         if (inLoaded) {
             ma_sound_set_volume(&inside, useInside ? volume : 0.0f);
-            ma_sound_set_pitch(&inside, basePitch * doppler);
+            ma_sound_set_pitch(&inside, inPitch * doppler);
         }
     };
 
@@ -247,15 +311,18 @@ void AudioEngine::update(float collective, float airspeed, float turbineFraction
                            * mix.turbineVol * helicoGain
                            * std::sqrt(m_impl->partBoucle * (1.0f - partArret));
     routeSource(m_impl->engineSound, m_impl->engineLoaded, m_impl->engineInside,
-                m_impl->engineInsideLoaded, turbineVol, turbineFraction);
+                m_impl->engineInsideLoaded, turbineVol, turbineFraction, turbineFraction);
 
     /* Rotor : ne se fait entendre qu'une fois les pales lancées, un peu plus quand
-     * l'appareil avance (translation). Volume et cadence des battements suivent le
-     * régime rotor. */
+     * l'appareil avance (translation). Le volume baisse peu avec le régime, sinon la
+     * turbine couvre les battements dès 250 tr/min à l'arrêt ; il ne s'efface que
+     * dans les derniers tours. En cabine, c'est encore la boucle ralentie. */
     const float a        = airspeed > 40.0f ? 1.0f : airspeed / 40.0f;
-    const float rotorVol = (0.35f + 0.20f * a) * rotor * mix.rotorVol * helicoGain;
+    const float rotorVol = (0.35f + 0.20f * a) * std::pow(rotor, 0.75f) * clamp01(rotor / 0.2f)
+                         * mix.rotorVol * helicoGain;
     routeSource(m_impl->rotorSound, m_impl->rotorLoaded, m_impl->rotorInside,
-                m_impl->rotorInsideLoaded, rotorVol, rotorFraction);
+                m_impl->rotorInsideLoaded, rotorVol, 1.0f, rotorFraction);
+    m_impl->pales.regime.store(rotorFraction, std::memory_order_relaxed);
 
     /* Son de démarrage : ponctuel, mais il dure longtemps et domine pendant la
      * montée en régime. On le module donc aussi selon la vue (volume turbine et

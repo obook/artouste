@@ -98,6 +98,7 @@ add_executable(artouste
     app/LandingAutopilot.cpp
     app/CartesGraphiques.cpp
     app/LigneCommande.cpp
+    app/tournage/PlanTournage.cpp
     app/SouffleRotor.cpp
     app/MiseAJour.cpp
     app/combat/CombatMode.cpp

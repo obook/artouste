@@ -36,7 +36,7 @@ inline constexpr float T_MAX        = 1200.0f; /* garde-fou : on relance la dém
 inline constexpr float DUREE_POURSUITE     = 28.0f;  /* vue de poursuite (chase) */
 inline constexpr float DUREE_COCKPIT       = 28.0f;  /* vue cockpit (intérieur) */
 inline constexpr float DUREE_ORBITE        = 20.0f;  /* vue orbite (un bon tiers de tour) */
-inline constexpr float DUREE_ORBITE_SOLAIRE = 14.0f; /* vue orbite solaire (cadrage face au soleil, de jour) */
+inline constexpr float DUREE_ORBITE_SOLAIRE = 14.0f; /* vue orbite solaire (soleil rasant) ou vue du sol */
 inline constexpr float CYCLE_VUES          = DUREE_POURSUITE + DUREE_COCKPIT + DUREE_ORBITE
                                            + DUREE_ORBITE_SOLAIRE;  /* durée d'un cycle complet */
 
@@ -100,7 +100,11 @@ inline constexpr float GAIN_VZ_POSE    = 0.15f;   /* collectif par (m/s) d'écar
 
 /* --- Vues de la finale ------------------------------------------------------- */
 inline constexpr float DIST_APPROCHE_FINALE = 250.0f;  /* au retour, en deçà : vue pilote (cockpit) pour l'approche */
-inline constexpr float DIST_CABRAGE         = 40.0f;   /* au retour, en deçà : bascule en orbite pour le cabrage et la pose */
+inline constexpr float DIST_CABRAGE         = 40.0f;   /* au retour, en deçà : vue du sol pour le cabrage et la pose */
+
+/* --- Vue du sol -------------------------------------------------------------- */
+inline constexpr float DIST_DEPART_SOL = 350.0f;  /* à l'aller, en deçà du pad : on le regarde partir */
+inline constexpr float AGL_VUE_SOL     = 300.0f;  /* au-dessus, il serait trop petit vu du sol */
 
 /* --- Détection de la pose ---------------------------------------------------- */
 inline constexpr float DIST_POSE = 6.0f;   /* distance horizontale au pad sous laquelle on est "arrivé" (m) :

@@ -127,6 +127,9 @@ void Application::captureScreenshot(const std::filesystem::path& path) {
                             shotFloat("ARTOUSTE_SHOT_VISEE_Z", 0.0f)};
         m_camera.setLookAt(eye, eye + glm::normalize(visee),
                            vec3{0.0f, 1.0f, 0.0f});
+    } else if (shotFlag("ARTOUSTE_SHOT_SOL")) {
+        m_viewMode = 4;  /* vue du sol : au pad, ou en avant de l'appareil */
+        updateVueSol(shotPos + vec3{0.0f, targetY, 0.0f}, 0.0f, true);
     } else if (const char* solar = std::getenv("ARTOUSTE_SHOT_SOLAR")) {
         /* Vue d'orbite solaire (plan "golden hour") : on synthétise un soleil bas
            dont la hauteur vaut ARTOUSTE_SHOT_SOLAR (0,2 par défaut) et on cadre

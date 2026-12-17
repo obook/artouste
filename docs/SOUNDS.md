@@ -15,13 +15,14 @@ en est le reflet ; le retoucher ici sert de référence pour ajuster le code.
 | Intérieur | cockpit (solidaire) | 1,45 | 1,27 | sons à part | non |
 | Arrière   | poursuite           | 1,00 | 1,00 | 1,00 | non |
 | Fly       | orbite (libre)      | 0,90 | 1,00 | 1,00 | oui |
+| Sol       | spectateur (fixe)   | 1,00 | 1,00 | filtre de l'air | oui |
 
 - **Volume turbine / rotor** : facteurs multiplicateurs (le mixage entre les deux
   sources). 1,00 = volume de base inchangé.
 - **Timbre (tone)** : facteur appliqué à la hauteur pour approcher une égalisation.
   Sous 1,00, le son est assombri (étouffé, comme dans la cabine). C'est une
   approximation (un vrai filtre passe-bas serait plus réaliste).
-- **Doppler** : actif seulement en vue orbite, où la caméra est quasi fixe et
+- **Doppler** : actif en vue du sol et en vue orbite, où la caméra est quasi fixe et
   l'appareil passe devant elle.
 
 ## Volumes et hauteurs de base (avant profil de vue)
@@ -45,6 +46,9 @@ Hauteur finale = hauteur_de_base x timbre x doppler.
 
 Les boucles sont enregistrées au régime nominal : jouées à la hauteur du régime,
 elles donnent le bon sifflement et la bonne cadence de pales.
+
+`running-outside.wav` vient de FlightGear ; `tools/sons/turbine_dehors.py` en a
+baissé deux sifflements, à 2 240 et 6 170 Hz, absents des vraies Alouette.
 
 ## Pales
 
@@ -76,7 +80,13 @@ le sifflement, engrenages à 1 550 et 1 950 Hz, bourdon à 97 Hz. Démarrage et 
 jouent en même temps que les versions extérieures, la vue choisit lequel on entend.
 `running-inside.wav` et `rotor-inside.wav` ne servent plus qu'à ce script.
 
-## Effet Doppler (vue orbite)
+## Distance (vue du sol)
+
+Plein son jusqu'à 30 m, puis 6 dB de moins chaque fois que la distance double. Un
+filtre passe-bas retire les aigus que l'air absorbe : coupure à 5 000 Hz à 280 m,
+plus haut de près, plus bas de loin. Il est calé sur la vidéo d'un départ.
+
+## Effet Doppler (vues orbite et sol)
 
 - Vitesse de rapprochement : vitesse propre de l'appareil projetée sur l'axe
   caméra -> appareil (la caméra d'orbite est considérée fixe). Bornée à +/- 120 m/s.

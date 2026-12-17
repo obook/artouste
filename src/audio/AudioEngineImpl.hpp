@@ -19,6 +19,7 @@
 #include <miniaudio.h>
 
 #include <atomic>
+#include <cmath>
 #include <list>
 #include <memory>
 #include <vector>
@@ -52,6 +53,7 @@ inline ViewMix viewMix(AudioEngine::View view) noexcept {
             return {1.45f, 1.27f, 0.90f};  /* cabine : sons à part, écrits moins forts */
         case AudioEngine::View::Fly:
             return {0.90f, 1.00f, 1.00f};  /* extérieur : souffle des pales présent */
+        case AudioEngine::View::Ground:
         case AudioEngine::View::Rear:
             break;
     }
@@ -64,6 +66,22 @@ inline float dopplerPitch(float closingSpeed) noexcept {
     constexpr float SOUND_SPEED = 340.0f;  /* m/s */
     const float v = closingSpeed < -120.0f ? -120.0f : (closingSpeed > 120.0f ? 120.0f : closingSpeed);
     return SOUND_SPEED / (SOUND_SPEED - v);
+}
+
+/* Vue du sol : l'hélico perd 6 dB chaque fois que la distance double, à partir de
+ * celle d'un spectateur au bord du pad. */
+inline constexpr float DISTANCE_PLEIN_SON_M = 30.0f;
+
+inline float gainDistance(float distanceM) noexcept {
+    return distanceM <= DISTANCE_PLEIN_SON_M ? 1.0f : DISTANCE_PLEIN_SON_M / distanceM;
+}
+
+/* L'air mange les aigus : fréquence de coupure (Hz) selon la distance. Calée sur la
+ * vidéo d'un départ : à environ 280 m, le sifflement de 9 000 Hz a perdu 20 dB de plus
+ * que le reste. L'absorption croît avec le carré de la fréquence, d'où la racine. */
+inline float coupureAir(float distanceM) noexcept {
+    const float d = distanceM < 1.0f ? 1.0f : distanceM;
+    return 5000.0f * std::sqrt(280.0f / d);
 }
 
 /* Atténuation des sons ponctuels du mode zombie selon la distance à l'hélico
@@ -109,6 +127,10 @@ void reapOneShots(std::list<audio_detail::OneShot>& oneShots);
 
 struct AudioEngine::Impl {
     ma_engine engine{};
+    ma_lpf_node filtreAir{};   /* aigus perdus avec la distance, sons extérieurs (vue du sol) */
+    float       coupureHz = 0.0f;   /* coupure en place */
+    float       gainSol   = 1.0f;   /* volume selon la distance, lissé */
+    bool        filtreInit = false;
     ma_sound  engineSound{};   /* boucle turbine, vue extérieure */
     audio_detail::SourcePales pales;        /* battements du rotor, vue extérieure */
     audio_detail::SourcePales palesInside;  /* les mêmes, vue cabine */

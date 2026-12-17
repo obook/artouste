@@ -428,7 +428,7 @@ Source : tableau fourni par le développeur. Ne pas modifier sans mise à jour d
 | Palonnier gauche | A ou Q | Stick droit (axe X, gauche) |
 | Palonnier droit | D | Stick droit (axe X, droite) |
 | Turbine démarrer / couper | T | Bouton Start |
-| Vue (poursuite / cockpit / orbite) | C | Bouton Y (jaune) |
+| Vue (poursuite / cockpit / orbites / sol) | C | Bouton Y (jaune) |
 | HUD on / off | H | Bouton B |
 | Pause | P | Bouton Back |
 | Réinitialiser la position | R | Bouton X |
@@ -451,7 +451,7 @@ axe horizontal du stick droit sur manette.
 selon l'état courant de la phase de vol.
 
 **Vue :** la touche C et le bouton Y cyclent entre les modes de caméra disponibles
-(poursuite, cockpit, orbite).
+(poursuite, cockpit, orbite, orbite solaire, sol).
 
 **Commandes sans équivalent manette :** HUD (H), pause (P), reset (R) et quitter (Échap)
 sont exclusivement sur clavier. À prévoir dans l'interface si un mode manette seule

@@ -78,7 +78,7 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
            asservit la vitesse de montée à une valeur douce (collectifDecollage) plutôt
            que de tirer le collectif à fond : l'appareil s'élève lentement, en douceur.
            La rampe (rampeCollectif) lisse encore la mise en action du levier. */
-        out.viewMode            = 0;  /* poursuite */
+        out.viewMode            = 4;  /* sol : on le voit s'élever depuis le bord du pad */
         out.controls.collective = rampeCollectif(collectifDecollage(velocity.y), dt);
         return out;
     }
@@ -182,25 +182,29 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
     }
     out.controls.collective = rampeCollectif(collectifCible, dt);
 
-    /* Vues : variété en route (cockpit / orbite par bandes de temps), poursuite à
-       l'approche du pad au retour, orbite pour la pose. */
+    /* Vues : du sol au départ et à la pose, cockpit à l'approche du pad, variété en
+       route par bandes de temps. */
+    const float dxPad = m_returnPad.x - position.x;
+    const float dzPad = m_returnPad.z - position.z;
+    const bool  presDuPad = dxPad * dxPad + dzPad * dzPad < DIST_DEPART_SOL * DIST_DEPART_SOL;
     if (m_returning && dist < DIST_CABRAGE) {
-        /* Cabrage puis pose : vue d'orbite, pour voir l'appareil se poser sur le pad
-           (et le rotor ralentir ensuite). Dégage aussi le cadrage des bâtiments de
-           la rive que la poursuite collait de trop près. */
-        out.viewMode = 2;
+        /* Cabrage puis pose, vus du bord du pad ; l'orbite prend la suite pour montrer
+           le rotor ralentir. */
+        out.viewMode = 4;
+    } else if (!m_returning && presDuPad) {
+        out.viewMode = 4;  /* il s'éloigne : on le suit du regard et à l'oreille */
     } else if (m_returning && dist < DIST_APPROCHE_FINALE) {
         /* Approche finale : vue pilote (cockpit), le pad et son H arrivent dans la
            verrière comme pour un vrai poser. */
         out.viewMode = 1;
     } else {
         /* En route : on fait défiler les vues. L'orbite, plus courte, laisse la caméra tourner
-           lentement autour de l'appareil. L'orbite solaire, en dernier, n'est montrée que quand le
-           soleil est BAS (lumière rasante, plan "golden hour") ; sinon on rejoue l'orbite
-           classique. Soleil haut, elle n'apporte rien de plus que l'orbite ; soleil sous
-           l'horizon, elle cadrerait un ciel sombre. sunElevation est le sinus de la hauteur du
-           soleil (0 à l'horizon, ~0,94 au zénith) ; la bande [0,05 ; 0,40] correspond grosso modo
-           à un soleil rasant. */
+           lentement autour de l'appareil. La dernière bande va à l'orbite solaire quand le
+           soleil est BAS (lumière rasante, plan "golden hour"), sinon à la vue du sol. Soleil
+           haut, l'orbite solaire n'apporte rien de plus que l'orbite ; soleil sous l'horizon,
+           elle cadrerait un ciel sombre. sunElevation est le sinus de la hauteur du soleil (0
+           à l'horizon, ~0,94 au zénith) ; la bande [0,05 ; 0,40] correspond grosso modo à un
+           soleil rasant. */
         const float bande = std::fmod(tVol - DUREE_MONTEE, CYCLE_VUES);
         if (bande < DUREE_POURSUITE) {
             out.viewMode = 0;  /* poursuite */
@@ -210,7 +214,9 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
             out.viewMode = 2;  /* orbite */
         } else {
             const bool soleilBas = sunElevation > 0.05f && sunElevation < 0.40f;
-            out.viewMode         = soleilBas ? 3 : 2;  /* orbite solaire si soleil rasant, sinon orbite */
+            /* Orbite solaire si soleil rasant, sinon passage vu du sol, ou l'orbite
+               quand il vole trop haut pour être vu d'en bas. */
+            out.viewMode = soleilBas ? 3 : (agl < AGL_VUE_SOL ? 4 : 2);
         }
     }
 

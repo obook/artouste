@@ -39,21 +39,24 @@ public:
      * (mixage turbine/pales, timbre, Doppler) :
      *   - Interior : depuis la cabine, son plus étouffé et plus sombre ;
      *   - Rear     : vue de poursuite, équilibré et clair, juste derrière ;
-     *   - Fly      : caméra libre extérieure, souffle rotor présent et effet Doppler. */
-    enum class View { Interior, Rear, Fly };
+     *   - Fly      : caméra libre extérieure, souffle rotor présent et effet Doppler ;
+     *   - Ground   : spectateur au sol, le son baisse et perd ses aigus avec la distance. */
+    enum class View { Interior, Rear, Fly, Ground };
 
     /* À appeler à chaque image : module le son selon le collectif [0, 1], la
      * vitesse air (en m/s), le régime turbine [0, 1] (sifflement de la turbine)
      * et le régime rotor [0, 1] (souffle des pales). 'view' choisit le rendu par
      * caméra ; 'closingSpeed' est la vitesse de rapprochement caméra<->appareil
-     * (m/s, positive si la caméra se rapproche), pour l'effet Doppler. Au repos,
+     * (m/s, positive si la caméra se rapproche), pour l'effet Doppler ;
+     * 'distanceM' ne sert qu'à la vue du sol, les autres suivent l'appareil. Au repos,
      * tout est silencieux ; au démarrage, la turbine siffle avant le rotor. */
     void update(float collective,
                 float airspeed,
                 float turbineFraction,
                 float rotorFraction,
                 View view,
-                float closingSpeed);
+                float closingSpeed,
+                float distanceM);
 
     /* Suspend les boucles sonores (pause du jeu) ou les reprend. Idempotent :
      * n'agit qu'au changement d'état. */

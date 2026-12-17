@@ -42,7 +42,7 @@ void Application::handleActionButtons() {
             m_etatDemo.hudRepris = true;
         }
         if (m_input->viewTogglePressed()) { /* Y : change de vue, la démo continue */
-            m_viewMode = (m_viewMode + 1) % 4;
+            m_viewMode = (m_viewMode + 1) % NB_VUES;
             m_etatDemo.vueReprise = true;
         }
         if (m_input->liveryTogglePressed()) { /* A : change de livrée, la démo continue */
@@ -74,7 +74,7 @@ void Application::handleActionButtons() {
        effet en mode zombie : la vue reste bloquée en cockpit (voir CombatMode::
        start, qui la force en entrant en combat). */
     if (m_input->viewTogglePressed() && !m_combat.active()) {
-        m_viewMode = (m_viewMode + 1) % 4;
+        m_viewMode = (m_viewMode + 1) % NB_VUES;
     }
 
     /* Bouton Start de la manette : démarre ou coupe la turbine, comme la touche T. */

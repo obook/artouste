@@ -262,8 +262,8 @@ configuration : après avoir ajouté une carte dans `assets/terrain/`, relancez
   franche sur les commandes reprenne la main.
 * Commandes animées dans la cabine : palonnier, cyclique et collectif, que les
   mains du pilote suivent.
-* Quatre vues (`C`) : poursuite, cockpit, orbite et orbite solaire, face au
-  soleil.
+* Cinq vues (`C`) : poursuite, cockpit, orbite, orbite solaire, face au
+  soleil, et vue du sol, celle d'un spectateur près du pad ou sur la route.
 * HUD transparent à trois modes (`H`) : panneaux dans les coins, instruments
   ronds verts (Super HUD) ou rien.
 * Alarme à trois états sur cinq paramètres : régime rotor, régime turbine,

@@ -44,6 +44,7 @@ add_executable(artouste
     app/loop/ApplicationLoop.cpp
     app/loop/ApplicationControls.cpp
     app/loop/ApplicationCameraAudio.cpp
+    app/loop/ApplicationVueSol.cpp
     app/loop/ApplicationRotorRadio.cpp
     app/input/ApplicationInputKeyboard.cpp
     app/input/ApplicationInputButtons.cpp

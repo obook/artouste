@@ -32,6 +32,9 @@ using namespace audio_detail;
 
 namespace {
 
+constexpr float     COUPURE_OUVERTE  = 0.45f;  /* coupure du filtre ouvert, en part de la cadence */
+constexpr ma_uint32 ORDRE_FILTRE_AIR = 4;
+
 /* Écart moyen des battements, en secondes, dans chaque boucle de pales. */
 constexpr float PERIODE_PALES_DEHORS_S = 0.0565f;  /* rotor-outside.wav */
 constexpr float PERIODE_PALES_CABINE_S = 0.0570f;  /* pales-inside.wav */
@@ -179,6 +182,9 @@ AudioEngine::~AudioEngine() {
         ma_audio_buffer_uninit(&m_impl->msgBuffer);
     }
     if (m_impl->engineInit) {
+        if (m_impl->filtreInit) {
+            ma_lpf_node_uninit(&m_impl->filtreAir, nullptr);
+        }
         ma_engine_uninit(&m_impl->engine);
     }
 }
@@ -244,6 +250,28 @@ bool AudioEngine::init(const std::filesystem::path& soundsDir) {
     m_impl->startInsideLoaded  = loadOneShot(m_impl->startInside, "turbine-start-inside.wav");
     m_impl->stopInsideLoaded   = loadOneShot(m_impl->stopInside, "turbine-stop-inside.wav");
 
+    /* Les sons extérieurs passent par le filtre de l'air, ouvert hors vue du sol. */
+    const ma_uint32 cadence = ma_engine_get_sample_rate(&m_impl->engine);
+    m_impl->coupureHz       = COUPURE_OUVERTE * static_cast<float>(cadence);
+    const ma_lpf_node_config filtre =
+        ma_lpf_node_config_init(ma_engine_get_channels(&m_impl->engine), cadence,
+                                static_cast<double>(m_impl->coupureHz), ORDRE_FILTRE_AIR);
+    if (ma_lpf_node_init(ma_engine_get_node_graph(&m_impl->engine), &filtre, nullptr,
+                         &m_impl->filtreAir) == MA_SUCCESS) {
+        m_impl->filtreInit = true;
+        ma_node_attach_output_bus(&m_impl->filtreAir, 0, ma_engine_get_endpoint(&m_impl->engine),
+                                  0);
+        const auto filtrer = [&](ma_sound& sound, bool loaded) {
+            if (loaded) {
+                ma_node_attach_output_bus(&sound, 0, &m_impl->filtreAir, 0);
+            }
+        };
+        filtrer(m_impl->engineSound, m_impl->engineLoaded);
+        filtrer(m_impl->rotorSound, m_impl->rotorLoaded);
+        filtrer(m_impl->startSound, m_impl->startLoaded);
+        filtrer(m_impl->stopSound, m_impl->stopLoaded);
+    }
+
     if (!m_impl->engineLoaded && !m_impl->rotorLoaded) {
         std::printf("[audio] aucune boucle sonore trouvée, son désactivé.\n");
         return false;
@@ -253,7 +281,8 @@ bool AudioEngine::init(const std::filesystem::path& soundsDir) {
 }
 
 void AudioEngine::update(float collective, float airspeed, float turbineFraction,
-                         float rotorFraction, View view, float closingSpeed) {
+                         float rotorFraction, View view, float closingSpeed,
+                         float distanceM) {
     if (!m_impl->engineInit) {
         return;
     }
@@ -278,6 +307,25 @@ void AudioEngine::update(float collective, float airspeed, float turbineFraction
     const float duckTarget = (msgActive && !interior) ? 0.30f : 1.0f;
     m_impl->msgDuck += (duckTarget - m_impl->msgDuck) * 0.08f;
     helicoGain *= m_impl->msgDuck;
+
+    /* Vue du sol : volume et aigus baissent avec la distance. */
+    const bool  auSol     = (view == View::Ground);
+    const float cibleGain = auSol ? gainDistance(distanceM) : 1.0f;
+    m_impl->gainSol += (cibleGain - m_impl->gainSol) * 0.1f;
+    helicoGain *= m_impl->gainSol;
+    if (m_impl->filtreInit) {
+        const ma_uint32 cadence = ma_engine_get_sample_rate(&m_impl->engine);
+        const float     ouverte = COUPURE_OUVERTE * static_cast<float>(cadence);
+        const float     coupure = auSol ? std::min(coupureAir(distanceM), ouverte) : ouverte;
+        /* Seulement si l'écart s'entend : le fil audio lit ces réglages pendant ce temps. */
+        if (std::fabs(coupure - m_impl->coupureHz) > 0.02f * m_impl->coupureHz) {
+            const ma_lpf_config reglage =
+                ma_lpf_config_init(ma_format_f32, ma_engine_get_channels(&m_impl->engine), cadence,
+                                   static_cast<double>(coupure), ORDRE_FILTRE_AIR);
+            ma_lpf_node_reinit(&reglage, &m_impl->filtreAir);
+            m_impl->coupureHz = coupure;
+        }
+    }
 
     /* Aiguille une source (turbine ou rotor) vers sa boucle extérieure ou sa boucle
      * cabine, selon la vue. Sans boucle de cabine, on étouffe la boucle extérieure

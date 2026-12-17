@@ -250,6 +250,12 @@ private:
        ApplicationInputButtons.cpp. */
     void handleActionButtons();
 
+    /* Vue du sol : place le spectateur si besoin ('entree' : on arrive dans la vue) et
+       braque la caméra sur 'cible'. placeSpectateur choisit où il se tient autour de
+       'centre'. Définies dans ApplicationVueSol.cpp. */
+    void updateVueSol(const vec3& cible, float t, bool entree);
+    [[nodiscard]] vec3 placeSpectateur(const vec3& centre, const vec3& cible, float t) const;
+
     /* Place la caméra selon la vue courante (poursuite, cockpit ou orbite) et gère
        le cut net au changement de vue. Définie dans ApplicationCameraAudio.cpp. */
     void updateCamera(const mat4& base, const vec3& renderPos, float yaw, float t, float frameDt);
@@ -623,10 +629,12 @@ private:
 
     ui::Hud m_hud;
     audio::AudioEngine m_audio;
-    /* 0 poursuite, 1 cockpit, 2 orbite, 3 orbite solaire. Le vol commence en
+    /* 0 poursuite, 1 cockpit, 2 orbite, 3 orbite solaire, 4 sol. Le vol commence en
        cockpit : c'est la place du pilote, et le tableau de bord est le premier
        repère dont il a besoin. La touche C fait le tour des quatre vues. */
+    static constexpr int NB_VUES = 5;
     int m_viewMode = 1;
+    vec3 m_spectateur{0.0f}; /* oeil de la vue du sol (voir ApplicationVueSol.cpp) */
     /* Origine de rendu (rendu relatif à la caméra) : on retranche cette position
        horizontale (X, Z ; Y laissé à 0 pour préserver les altitudes) de la caméra et
        de toutes les géométries avant de les confier au GPU. Les coordonnées près de la

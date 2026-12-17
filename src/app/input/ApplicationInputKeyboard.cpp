@@ -72,7 +72,7 @@ void Application::keyCallback(
                 app->m_etatDemo.hudRepris = true;
                 break;
             case GLFW_KEY_C: /* change de vue : l'utilisateur reprend la main */
-                app->m_viewMode = (app->m_viewMode + 1) % 4;
+                app->m_viewMode = (app->m_viewMode + 1) % NB_VUES;
                 app->m_etatDemo.vueReprise = true;
                 break;
             case GLFW_KEY_L: /* défile la livrée : on peut la changer sans couper la démo */
@@ -148,7 +148,7 @@ void Application::keyCallback(
         case GLFW_KEY_C: /* change de vue (poursuite -> cockpit -> orbite) */
             /* Sans effet en mode zombie : vue bloquée en cockpit. */
             if (app != nullptr && !app->m_combat.active()) {
-                app->m_viewMode = (app->m_viewMode + 1) % 4;
+                app->m_viewMode = (app->m_viewMode + 1) % NB_VUES;
             }
             break;
         case GLFW_KEY_T: /* démarre ou coupe la turbine */

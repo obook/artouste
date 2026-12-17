@@ -41,7 +41,7 @@ public:
     /* Ce que la démo demande à l'application à chaque image. */
     struct Output {
         physics::Controls controls;            /* commandes à appliquer à l'appareil */
-        int               viewMode   = 2;      /* vue souhaitée (0 poursuite, 1 cockpit, 2 orbite, 3 orbite solaire) */
+        int               viewMode   = 2;      /* vue souhaitée (0 poursuite, 1 cockpit, 2 orbite, 3 orbite solaire, 4 sol) */
         int               hudStyle   = 0;      /* HUD souhaité (0 aucun, 1 complet, 2 quatre coins) */
         bool              cutTurbine = false;  /* couper la turbine (une fois posé) */
         bool              finished   = false;  /* séquence d'arrêt terminée : relancer la démo */

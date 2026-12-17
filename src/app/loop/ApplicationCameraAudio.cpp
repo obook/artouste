@@ -1,7 +1,7 @@
 /*
  * ApplicationCameraAudio.cpp
- * Place la caméra selon la vue courante (poursuite, cockpit, orbite ou orbite
- * solaire) et module les boucles sonores (rotor, turbine, effet Doppler).
+ * Place la caméra selon la vue courante (poursuite, cockpit, orbite, orbite
+ * solaire ou sol, voir ApplicationVueSol.cpp) et module les boucles sonores (rotor, turbine, effet Doppler).
  * Complète ApplicationLoop.cpp (mainLoop, qui appelle ces deux étapes à
  * chaque image) et ApplicationControls.cpp (commandes effectives).
  *
@@ -30,7 +30,8 @@ void Application::updateCamera(
     /* Caméra : poursuite, cockpit (solidaire de l'appareil) ou orbite libre.
        Le changement de vue est un cut net : on remet à zéro le lissage de la
        poursuite pour qu'elle se cale instantanément, sans glissement. */
-    if (m_viewMode != m_prevCamView) {
+    const bool entree = m_viewMode != m_prevCamView;
+    if (entree) {
         if (m_prevCamView >= 0) {
             m_camera.cut();
         }
@@ -142,6 +143,8 @@ void Application::updateCamera(
         /* Même soleil que l'éclairage et le ciel (source unique). */
         const vec3 sunDir = sunDirection(t);
         m_camera.orbitSolar(lookTarget, sunDir, 15.0f, 6.0f);
+    } else if (m_viewMode == 4) { /* sol */
+        updateVueSol(lookTarget, t, entree);
     } else { /* poursuite */
         m_camera.setFovYDeg(60.0f);
         m_camera.setNear(0.5f);
@@ -176,9 +179,10 @@ void Application::updateAudio(const physics::RigidBody& body,
         m_viewMode == 1 ? audio::AudioEngine::View::Interior /* cockpit */
         : (m_viewMode == 2 || m_viewMode == 3)
             ? audio::AudioEngine::View::Fly   /* orbite et orbite solaire */
+        : m_viewMode == 4 ? audio::AudioEngine::View::Ground /* spectateur au sol */
             : audio::AudioEngine::View::Rear; /* poursuite */
 
-    /* Effet Doppler : uniquement en vue extérieure libre (orbite). On le déduit
+    /* Effet Doppler : uniquement en vue extérieure libre (orbite) et au sol. On le déduit
      * de la vitesse propre de l'appareil projetée sur l'axe caméra->appareil (la
      * caméra d'orbite est quasi fixe), et non d'une différence de distance entre
      * deux images : ainsi un changement de vue ou un reset, qui téléporte la
@@ -186,9 +190,10 @@ void Application::updateAudio(const physics::RigidBody& body,
      * intérieure et poursuite, la caméra suit l'appareil -> pas de mouvement
      * relatif, pas de Doppler. Un léger lissage adoucit l'entrée/sortie d'effet. */
     float targetClosing = 0.0f;
-    if (audioView == audio::AudioEngine::View::Fly) {
-        const vec3 toCam = m_camera.position() - body.position;
-        const float dist = glm::length(toCam);
+    const vec3  toCam = m_camera.position() - body.position;
+    const float dist  = glm::length(toCam);
+    if (audioView == audio::AudioEngine::View::Fly ||
+        audioView == audio::AudioEngine::View::Ground) {
         if (dist > 0.001f) {
             targetClosing = glm::dot(body.velocity, toCam / dist);
         }
@@ -215,7 +220,8 @@ void Application::updateAudio(const physics::RigidBody& body,
                        turbineFraction,
                        rotorFraction,
                        audioView,
-                       m_closingSpeed);
+                       m_closingSpeed,
+                       dist);
     }
     /* Finalise l'init du son de la radio dès que le tampon réseau est amorcé. */
     m_audio.pollRadio();

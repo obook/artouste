@@ -54,7 +54,9 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
            pose. */
         lampesFacesGltf(shader, true);
         shader.setMat4("u_model", root * m_fuselageFix);
+        shader.setVec2("u_antenne", m_etatPlanche.antenne);
         m_fuselage.drawNoeud(shader, "fuselage", Pass::Opaque);
+        shader.setVec2("u_antenne", vec2{0.0f});
         lampesFacesGltf(shader, false);
     } else {
         drawModel(shader, m_fuselage, root * m_fuselageFix, Pass::Opaque);

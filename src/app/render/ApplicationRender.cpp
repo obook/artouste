@@ -55,6 +55,14 @@ render::EtatPlanche Application::etatPlanche(const mat4& base, float turbineFrac
     m_freinRotor = lowPass(m_freinRotor, m_flight.turbine().freinRotorSerre() ? 1.0f : 0.0f,
                            dt, 0.08f);
     e.freinRotor = m_freinRotor;
+    /* Antenne avant : elle tremble au passage des pales (3 par tour), avec une
+       seconde cadence pour ne pas battre comme un métronome, et le vent de la marche
+       la couche un peu en arrière. */
+    const float vent    = std::min(glm::length(m_flight.body().velocity) / 50.0f, 1.2f);
+    const float ampleur = 0.004f * rotorFraction + 0.004f * vent;
+    const float cadence = TWO_PI * 18.0f * timeSeconds;
+    e.antenne = vec2{ampleur * (0.7f * std::sin(cadence) + 0.3f * std::sin(0.37f * cadence)),
+                     0.6f * ampleur * std::sin(0.61f * cadence + 1.0f) - 0.015f * vent * vent};
     e.servoBar = 38.0f * rotorFraction;
     e.virageDegS = m_virageDegS;
     e.billeG     = m_billeG;

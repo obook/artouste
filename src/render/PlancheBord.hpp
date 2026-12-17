@@ -50,6 +50,8 @@ struct EtatPlanche {
     bool voyantPressionCarb = false;  /* pression carburant (9), rouge */
     /* Poignée de frein rotor (12) : 1 tirée (frein serré), 0 rentrée. */
     float freinRotor = 1.0f;
+    /* Antenne avant : flèche de sa pointe, en mètres (x de côté, y vers le nez). */
+    vec2 antenne{0.0f};
 };
 
 /* Échelle d'un cadran : angle de la valeur 'vmin' en degrés depuis midi,

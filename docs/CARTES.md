@@ -70,7 +70,7 @@ Les clés disponibles :
 
 * `terrain` : choisit la map chargée au démarrage (voir ci-dessous).
 * `turbine_demarree` : `1` pour démarrer avec la **turbine et le rotor déjà au
-  régime** (au lieu de la séquence de démarrage d'environ une minute), pratique
+  régime** (au lieu de la séquence de démarrage d'environ 90 s), pratique
   pour décoller tout de suite en test ; `0` (défaut) pour un démarrage normal à
   froid. La variable d'environnement `ARTOUSTE_TURBINE_DEMARREE` a la priorité
   (`ARTOUSTE_TURBINE_DEMARREE=1 ./build/bin/artouste`).

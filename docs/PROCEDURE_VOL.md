@@ -62,14 +62,14 @@ pilotes PPRuNe, manuel FlightGear FGMEMBERS/Alouette-II.
 
 Sur le SE 3130 Artouste IIC, la turbine est reliée au rotor par une roue libre (freewheel),
 sans embrayage centrifuge. Dans le simulateur, l'engagement du rotor est simplifié :
-le rotor s'engage automatiquement dès que la turbine dépasse un seuil de régime,
-sans action du pilote sur le frein rotor.
+le frein se lâche tout seul, sans action du pilote, quelques secondes après que la
+turbine a atteint le ralenti accéléré (environ 23 000 tr/min).
 
-6. Rotor : engagement automatique au-delà du seuil de régime turbine.
+6. Rotor : engagement automatique au ralenti accéléré.
    - Le rotor commence à tourner lentement, s'accélère progressivement.
    - "Whomp whomp" lents qui s'accélèrent sur 30 à 60 secondes.
-   - Le régime turbine monte de 19 000 tr/min (ralenti sans charge) vers
-     33 000 - 34 000 tr/min (régime nominal avec rotor engagé).
+   - La turbine reste vers 23 000 tr/min le temps que le rotor la rattrape,
+     puis les deux montent ensemble : 33 000 - 34 000 tr/min pour la turbine.
    - Le rotor principal atteint 360 tr/min.
 
 7. Stabilisation au régime nominal : attendre 1 à 2 minutes avant décollage.
@@ -213,32 +213,30 @@ Les durées ci-dessus disent combien de temps prend chaque transition, pas
 comment le régime s'y déplace. Une turbine à gaz n'accélère pas linéairement, et
 le simulateur reproduit la forme réelle du trajet.
 
-Le démarreur lance seul le compresseur. Sa résistance croît à peu près comme le
-carré du régime, si bien que la montée part vite puis s'essouffle : le démarreur
-ne peut pas dépasser 15 % du nominal à lui seul. L'allumage du carburant relance
-franchement l'accélération, ce qui produit la rupture de pente que l'on entend
-au démarrage. Le régulateur la modère ensuite, et l'arrivée au régime nominal
-est asymptotique : les derniers pour cent prennent un temps disproportionné.
+La montée de la turbine seule est relevée sur le son de démarrage : le sifflement
+vaut 16 fois la vitesse de l'arbre, sa hauteur donne donc le régime. L'aiguille
+du cadran suit ainsi ce que l'on entend. La turbine s'arrête au ralenti accéléré,
+68 % du nominal, et y attend le rotor.
 
-| Temps écoulé | Régime turbine | Rampe linéaire, pour comparaison |
-|---|---|---|
-| 10 % | 10,5 % | 10 % |
-| 22 % (allumage) | 15,0 % | 22 % |
-| 50 % | 70,8 % | 50 % |
-| 75 % | 94,5 % | 75 % |
-| 90 % | 99,4 % | 90 % |
+| Temps écoulé (sur 46 s) | Régime turbine |
+|---|---|
+| 10 % | 11 % |
+| 25 % | 20 % |
+| 50 % | 33 % |
+| 75 % | 48 % |
+| 90 % | 55 % |
+| 100 % | 68 % |
 
-L'extinction suit la logique inverse. Carburant coupé, il ne reste que la
+À l'extinction, carburant coupé, il ne reste que la
 traînée aérodynamique et les frottements : la chute est franche au début, puis
 traîne longuement dans les bas régimes. À la moitié du temps d'extinction, la
 turbine n'est déjà plus qu'à 22 % de son régime, et c'est cette traîne qui
 produit le sifflement qui n'en finit pas. Le rotor en roue libre se comporte de
 même, sur son propre temps.
 
-L'engagement du rotor a sa forme propre, celle d'un embrayage centrifuge : le
-couple transmis est maximal au premier contact, quand le glissement entre les
-deux vitesses est grand, puis décroît à mesure qu'elles se rejoignent. Montée
-franche, arrivée douce.
+Le rotor part doucement, accélère, puis rejoint la turbine au ralenti accéléré en
+25 s : c'est la courbe mesurée sur la vidéo d'un démarrage réel. Rotor et turbine
+montent ensuite ensemble au régime nominal en 15 s.
 
 Une fois le régime établi, rien ne se fige. L'Artouste II est une turbine
 monoarbre : l'embrayage fermé, rotor et turbine tournent dans un rapport fixe

@@ -173,8 +173,10 @@ void Application::updateRadioMessage(float turbineFraction, float t, float frame
         m_radio.arme = false;
         m_radio.emis  = false;
     }
-    /* Turbine au plein régime : on arme un compte à rebours de 2 s (une seule fois). */
-    if (turbineFraction >= 0.99f && !m_radio.arme && !m_radio.emis) {
+    /* Turbine au ralenti accéléré, prête à embrayer : on arme un compte à rebours de
+       2 s (une seule fois). */
+    const bool prete = turbineFraction >= 0.99f * physics::RALENTI_ACCELERE;
+    if (prete && !m_radio.arme && !m_radio.emis) {
         m_radio.arme = true;
         m_radio.delaiS = 2.0f;
     }
@@ -224,10 +226,9 @@ void Application::updateRadioMessage(float turbineFraction, float t, float frame
     }
 
     /* Le rotor attend l'autorisation de la tour : on bloque son engagement tant que la
-       turbine est au régime et que le message n'est pas terminé. Avant l'émission, le
-       verrou est posé dès le plein régime ; après, il tient jusqu'à la fin de la voix. */
-    const bool holdRotor = m_radio.emis ? m_audio.radioMessagePlaying()
-                                          : (turbineFraction >= 0.99f);
+       turbine est au ralenti accéléré et que le message n'est pas terminé. Avant
+       l'émission, le verrou est posé dès ce régime ; après, il tient jusqu'à la fin de la voix. */
+    const bool holdRotor = m_radio.emis ? m_audio.radioMessagePlaying() : prete;
     m_flight.turbine().setRotorHold(holdRotor);
 }
 

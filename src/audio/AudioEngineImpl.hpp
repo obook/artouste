@@ -164,6 +164,7 @@ struct AudioEngine::Impl {
     ma_sound           msgSound{};          /* lecture one-shot du message */
     bool               msgBufferReady = false;
     bool               msgSoundReady  = false;
+    float              partBoucle     = 1.0f;  /* fondu son de démarrage (0) -> boucle turbine (1) */
     float              msgDuck        = 1.0f;  /* gain hélico abaissé pendant un message (lissé) */
 };
 

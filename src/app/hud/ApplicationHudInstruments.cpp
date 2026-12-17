@@ -106,10 +106,12 @@ void Application::fillHud(ui::HudData& hud,
        frein lâché, le rotor accélère jusqu'au régime de vol), plutôt qu'éteinte. */
     hud.rotorSpoolingUp = (m_flight.turbine().state() == physics::Turbine::State::Embrayage);
     hud.turbineRpm = m_turbineRpmAffiche; /* régime turbine en puissance : 34 000 tr/min (manuel de vol) */
-    /* LED du cadran TURBINE clignotante pendant la montée en régime (état Demarrage : la
-       turbine seule accélère, rotor encore immobile), plutôt qu'éteinte comme à l'arrêt. */
+    /* LED du cadran TURBINE clignotante jusqu'au plein régime, ralenti accéléré et
+       embrayage compris, plutôt qu'éteinte comme à l'arrêt. */
     hud.turbineEtabli     = (m_flight.turbine().state() == physics::Turbine::State::Regime);
-    hud.turbineSpoolingUp = (m_flight.turbine().state() == physics::Turbine::State::Demarrage);
+    hud.turbineSpoolingUp = (m_flight.turbine().state() == physics::Turbine::State::Demarrage ||
+                             m_flight.turbine().state() == physics::Turbine::State::Attente ||
+                             m_flight.turbine().state() == physics::Turbine::State::Embrayage);
     hud.exhaustTempC = m_flight.turbine().exhaustTempC(); /* température tuyère (T4) */
     hud.fuelLiters = m_flight.fuelLiters();
     hud.turbine = m_flight.turbine().label();

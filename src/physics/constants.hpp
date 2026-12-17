@@ -69,44 +69,23 @@ inline constexpr float PAS_BUTEE_HAUTE_DEG    = 14.5f;  /* butée élastique hau
 inline constexpr float ABSORPTION_PENTE = 0.0596f;  /* fraction perdue par degré sous PAS_MAX_DEG */
 
 /* --- Turbine Artouste --------------------------------------------------------- */
-/* Démarrage en deux temps, comme une vraie turbine libre : la turbine (le
- * générateur) monte d'abord seule en régime, puis le rotor s'accouple et
- * s'accélère à son tour. Les pales ne tournent donc qu'une fois la turbine
- * lancée. L'arrêt est plus long : le rotor, lancé, met du temps à s'immobiliser. */
-inline constexpr float TURBINE_START_TIME = 48.0f;  /* s : turbine de 0 à 100 %, calé sur le son turbine-start.wav (~48,6 s) */
+/* Séquence de démarrage relevée sur l'enregistrement d'une Alouette II : la
+ * turbine monte seule au ralenti accéléré, le frein est lâché, l'embrayage
+ * amène le rotor au même régime, puis les deux montent ensemble au nominal.
+ * L'arrêt est plus long : le rotor, lancé, met du temps à s'immobiliser. */
+inline constexpr float TURBINE_START_TIME = 46.0f;  /* s : turbine de 0 au ralenti accéléré, calé sur turbine-start.wav */
+inline constexpr float RALENTI_ACCELERE   = 0.68f;  /* régime d'embrayage, environ 23 000 tr/min */
 inline constexpr float ROTOR_BRAKE_FRACTION = 0.3f;  /* extinction : frein rotor serré sous ce régime rotor */
 inline constexpr float ROTOR_BRAKE_DELAY  = 3.0f;  /* s : turbine au régime, frein rotor encore serré, avant le lâcher */
-inline constexpr float ROTOR_ENGAGE_TIME  = 35.0f;  /* s : rotor de 0 à 100 % (montée en régime après le lâcher de frein).
-                                                       Le réel (embrayage centrifuge Artouste) impose 35-45 s ; on retient
-                                                       35 s, bas de la fenêtre constructeur. */
+inline constexpr float ROTOR_ENGAGE_TIME  = 40.0f;  /* s : du lâcher de frein au plein régime (constructeur : 35 à 45 s) */
+inline constexpr float EMBRAYAGE_PART     = 0.625f; /* part de ce temps où l'embrayage glisse, rotor sous le ralenti accéléré */
 inline constexpr float TURBINE_STOP_TIME  = 30.0f;  /* s : extinction, turbine de 100 % à 0 */
 inline constexpr float ROTOR_STOP_TIME    = 40.0f;  /* s : rotor de 100 % à 0 (forte inertie, plus lent que la turbine) */
 
-/* Démarrage rapide réservé au mode démo : seule la turbine monte en régime plus
- * vite que le réel, pour épargner au spectateur les 48 s de sifflement. La phase
- * rotor (frein puis embrayage centrifuge), spectaculaire, garde ses durées
- * réelles : ROTOR_BRAKE_DELAY et ROTOR_ENGAGE_TIME ci-dessus. */
-inline constexpr float DEMO_TURBINE_START_TIME = 10.0f;  /* s : turbine 0 -> 100 % (accéléré) */
-
-/* --- Forme des montées et des descentes de régime ------------------------------
- * Une turbine à gaz n'accélère pas linéairement. Le démarreur lance seul le
- * compresseur, dont la résistance croît à peu près comme le carré du régime :
- * la montée part vite puis s'essouffle, et le démarreur seul ne peut pas
- * dépasser ALLUMAGE_REGIME. L'allumage du carburant, à ALLUMAGE_INSTANT du
- * temps de démarrage, relance franchement l'accélération : c'est la rupture de
- * pente que l'on entend. Le régulateur la modère ensuite, et l'arrivée au
- * régime nominal est asymptotique, les derniers pour cent prenant un temps
- * disproportionné.
- *
- * Les durées totales ne changent pas : seule la forme du trajet change. */
-inline constexpr float ALLUMAGE_INSTANT = 0.22f;  /* fraction du temps de démarrage */
-inline constexpr float ALLUMAGE_REGIME  = 0.15f;  /* régime atteint au lancement seul */
-inline constexpr float MONTEE_EXPOSANT  = 2.4f;   /* traîne de l'approche du régime */
-
-/* Embrayage centrifuge du rotor : le couple transmis est maximal au premier
- * contact, quand le glissement est grand, puis décroît à mesure que les deux
- * vitesses se rejoignent. Montée franche, arrivée douce. */
-inline constexpr float EMBRAYAGE_EXPOSANT = 2.0f;
+/* Démarrage rapide réservé au mode démo : seule la turbine monte plus vite que le
+ * réel. La phase rotor, spectaculaire, garde ses durées : ROTOR_BRAKE_DELAY et
+ * ROTOR_ENGAGE_TIME ci-dessus. */
+inline constexpr float DEMO_TURBINE_START_TIME = 10.0f;  /* s : turbine de 0 au ralenti accéléré */
 
 /* Extinction : carburant coupé, la machine ne ralentit plus que par sa traînée
  * aérodynamique et ses frottements. La chute est franche au début, puis traîne

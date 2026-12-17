@@ -2,12 +2,12 @@
  * Turbine.hpp
  * Turbine Artouste de l'Alouette II, modélisée comme une petite machine à états.
  * Le démarrage se fait en trois temps :
- *   1. la turbine (générateur) monte seule en régime ; le rotor reste immobile,
- *      les pales ne tournent pas ;
- *   2. la turbine tient son plein régime quelques secondes, frein rotor encore
- *      serré : c'est le temps que prend le pilote avant de lâcher le frein ;
- *   3. le frein lâché, le rotor s'engage par la roue libre (celle qui permet
- *      aussi l'autorotation) et les pales accélèrent jusqu'au régime de vol.
+ *   1. la turbine (générateur) monte seule au ralenti accéléré ; le rotor reste
+ *      immobile, les pales ne tournent pas ;
+ *   2. elle y reste quelques secondes, frein rotor encore serré : c'est le temps
+ *      que prend le pilote avant de lâcher le frein ;
+ *   3. le frein lâché, le rotor rejoint le régime de la turbine, puis les deux
+ *      montent ensemble jusqu'au régime de vol.
  * Le lâcher du frein lui-même n'est pas une commande du joueur : il est simulé
  * par le délai de l'étape 2.
  * On suit donc deux régimes distincts, chacun dans [0, 1] :
@@ -31,8 +31,8 @@ namespace artouste::physics {
 class Turbine {
 public:
     /* Les états du cycle. Le démarrage passe par Demarrage (la turbine monte),
-     * Attente (turbine au régime, frein rotor encore serré) puis Embrayage (le
-     * rotor s'accélère) avant d'atteindre le plein régime. */
+     * Attente (ralenti accéléré, frein rotor encore serré) puis Embrayage (le
+     * rotor rejoint la turbine, puis montée commune) avant le plein régime. */
     enum class State { Arret, Demarrage, Attente, Embrayage, Regime, Extinction };
 
     /* Lance le démarrage si la turbine est coupée, sinon entame l'extinction.
@@ -56,7 +56,8 @@ public:
     void forceRunning() noexcept;
 
     /* --- Forme des régimes, exposée pour être vérifiable -----------------------
-     * Chaque couple (regime, progres) est une bijection sur [0,1] : regime donne
+     * Chaque couple (regime, progres) est une bijection (la montée s'arrête à
+     * RALENTI_ACCELERE, les autres couvrent [0, 1]) : regime donne
      * le régime atteint après une fraction 'p' du temps de la phase, progres
      * fait le chemin inverse. C'est ce retour en arrière qui permet de couper
      * une turbine en pleine montée, ou de la relancer en pleine extinction, sans
@@ -84,6 +85,9 @@ public:
 
     /* Régime du rotor [0, 1] : portance et rotation des pales. */
     [[nodiscard]] float rotorFraction() const noexcept { return m_rotor; }
+
+    /* Démarrage rapide en cours (mode démo). */
+    [[nodiscard]] bool fastStart() const noexcept { return m_fastStart; }
 
     /* Régime de la turbine [0, 1] : sert au son (sifflement de la turbine). */
     [[nodiscard]] float turbineFraction() const noexcept { return m_turbine; }

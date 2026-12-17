@@ -19,6 +19,7 @@
 #include <miniaudio.h>
 
 #include "audio/AudioEngineImpl.hpp"
+#include "physics/constants.hpp"
 
 #include <cstdio>
 #include <string>
@@ -198,28 +199,41 @@ void AudioEngine::update(float collective, float airspeed, float turbineFraction
         }
     };
 
-    /* Turbine : volume et hauteur suivent son régime (silencieuse à l'arrêt, la
-     * hauteur grimpe pendant la montée en régime). Le collectif l'accentue un peu. */
+    /* Le son de démarrage a son propre sifflement : la boucle se tait tant qu'il
+     * mène la montée, puis prend le relais en fondu (environ 1 s) au ralenti
+     * accéléré, où les deux sifflent à la même hauteur. */
+    const bool  demarrage   = m_impl->startLoaded
+                           && ma_sound_is_playing(&m_impl->startSound) == MA_TRUE;
+    const bool  enMontee    = turbineFraction < 0.995f * physics::RALENTI_ACCELERE;
+    const float cibleBoucle = (demarrage && enMontee) ? 0.0f : 1.0f;
+    m_impl->partBoucle += (cibleBoucle - m_impl->partBoucle) * 0.02f;
+
+    /* Turbine : la boucle est enregistrée au régime nominal (raie à 8 971 Hz, soit
+     * 16 fois 33 600 tr/min), sa hauteur est donc le régime lui-même. Le collectif
+     * ne joue que sur le volume : le régulateur tient le régime. Plein volume dès
+     * le ralenti accéléré, pour ne pas creuser le son au moment du relais. */
     const float c          = clamp01(collective);
-    const float turbineVol = (0.35f + 0.55f * c) * turbine * mix.turbineVol * helicoGain;
-    const float turbinePit = 0.55f + 0.35f * turbine + 0.30f * c;
+    const float turbineVol = (0.35f + 0.55f * c) * clamp01(turbine / physics::RALENTI_ACCELERE)
+                           * mix.turbineVol * helicoGain * m_impl->partBoucle;
     routeSource(m_impl->engineSound, m_impl->engineLoaded, m_impl->engineInside,
-                m_impl->engineInsideLoaded, turbineVol, turbinePit);
+                m_impl->engineInsideLoaded, turbineVol, turbineFraction);
 
     /* Rotor : ne se fait entendre qu'une fois les pales lancées, un peu plus quand
-     * l'appareil avance (translation). Son volume suit le régime rotor. */
+     * l'appareil avance (translation). Volume et cadence des battements suivent le
+     * régime rotor. */
     const float a        = airspeed > 40.0f ? 1.0f : airspeed / 40.0f;
     const float rotorVol = (0.35f + 0.20f * a) * rotor * mix.rotorVol * helicoGain;
     routeSource(m_impl->rotorSound, m_impl->rotorLoaded, m_impl->rotorInside,
-                m_impl->rotorInsideLoaded, rotorVol, 1.0f);
+                m_impl->rotorInsideLoaded, rotorVol, rotorFraction);
 
     /* Son de démarrage : ponctuel, mais il dure longtemps et domine pendant la
      * montée en régime. On le module donc aussi selon la vue (volume turbine et
      * étouffement en cabine), faute de quoi changer de vue au démarrage ne
      * s'entend pas. Il n'a pas de version cabine : on étouffe par la hauteur. */
-    if (m_impl->startLoaded && ma_sound_is_playing(&m_impl->startSound) == MA_TRUE) {
+    if (demarrage) {
         const float muffle = interior ? mix.tone : 1.0f;
-        ma_sound_set_volume(&m_impl->startSound, START_VOLUME * mix.turbineVol * helicoGain);
+        ma_sound_set_volume(&m_impl->startSound, START_VOLUME * mix.turbineVol * helicoGain
+                                                      * (1.0f - m_impl->partBoucle));
         ma_sound_set_pitch(&m_impl->startSound, muffle * doppler);
     }
 }

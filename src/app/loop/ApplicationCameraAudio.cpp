@@ -167,7 +167,11 @@ void Application::updateAudio(const physics::RigidBody& body,
      * démarrage, coupé si le pilote l'interrompt (passage en extinction). */
     const physics::Turbine::State turbineState = m_flight.turbine().state();
     if (turbineState != m_prevTurbineState) {
-        if (turbineState == physics::Turbine::State::Demarrage) {
+        /* Turbine relancée encore en rotation : pas de son de démarrage, qui repart
+         * de zéro ; la boucle remonte seule depuis le régime courant. Pareil pour le
+         * démarrage rapide de la démo, bien plus court que l'enregistrement. */
+        if (turbineState == physics::Turbine::State::Demarrage && turbineFraction < 0.1f &&
+            !m_flight.turbine().fastStart()) {
             m_audio.playStartSound();
         } else if (turbineState == physics::Turbine::State::Extinction) {
             m_audio.stopStartSound();

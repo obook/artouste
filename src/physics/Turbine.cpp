@@ -14,7 +14,9 @@
 #include "util/Math.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
 
 namespace artouste::physics {
 
@@ -27,44 +29,54 @@ float battement(float t, float amplitude, float hz1, float hz2) noexcept {
                         + 0.4f * std::sin(TWO_PI * hz2 * t + 1.7f));
 }
 
+/* Montée de la turbine seule, relevée sur le sifflement de turbine-start.wav tous
+   les dixièmes de TURBINE_START_TIME : l'aiguille suit donc ce qu'on entend. */
+constexpr std::array<float, 11> MONTEE{0.0f,   0.113f, 0.172f, 0.223f, 0.272f, 0.329f,
+                                       0.393f, 0.456f, 0.504f, 0.553f, RALENTI_ACCELERE};
+
+/* Départ et arrivée en douceur : la courbe mesurée sur le rotor réel. */
+float doux(float u) noexcept { return u * u * (3.0f - 2.0f * u); }
+float douxInverse(float v) noexcept {
+    return 0.5f - std::sin(std::asin(1.0f - 2.0f * v) / 3.0f);
+}
+
 }  /* namespace */
 
-/* Montée en régime, en deux temps séparés par l'allumage. Avant : le démarreur
-   lance seul le compresseur, vite d'abord puis de moins en moins, la résistance
-   croissant avec la vitesse. Après : le carburant brûle, l'accélération repart
-   franchement, puis le régulateur la modère jusqu'à une arrivée asymptotique. */
 float Turbine::regimeMontee(float p) noexcept {
-    const float pc = std::clamp(p, 0.0f, 1.0f);
-    if (pc < ALLUMAGE_INSTANT) {
-        const float u = pc / ALLUMAGE_INSTANT;
-        return ALLUMAGE_REGIME * (1.0f - (1.0f - u) * (1.0f - u));
-    }
-    const float u = (pc - ALLUMAGE_INSTANT) / (1.0f - ALLUMAGE_INSTANT);
-    return ALLUMAGE_REGIME
-           + (1.0f - ALLUMAGE_REGIME) * (1.0f - std::pow(1.0f - u, MONTEE_EXPOSANT));
+    const float       x = std::clamp(p, 0.0f, 1.0f) * static_cast<float>(MONTEE.size() - 1);
+    const std::size_t i = std::min(static_cast<std::size_t>(x), MONTEE.size() - 2);
+    return MONTEE[i] + (MONTEE[i + 1] - MONTEE[i]) * (x - static_cast<float>(i));
 }
 
 float Turbine::progresMontee(float regime) noexcept {
-    const float r = std::clamp(regime, 0.0f, 1.0f);
-    if (r < ALLUMAGE_REGIME) {
-        const float u = 1.0f - std::sqrt(1.0f - r / ALLUMAGE_REGIME);
-        return u * ALLUMAGE_INSTANT;
+    const float r = std::clamp(regime, 0.0f, RALENTI_ACCELERE);
+    std::size_t i = 0;
+    while (i + 2 < MONTEE.size() && r > MONTEE[i + 1]) {
+        ++i;
     }
-    const float reste = 1.0f - (r - ALLUMAGE_REGIME) / (1.0f - ALLUMAGE_REGIME);
-    const float u     = 1.0f - std::pow(std::max(reste, 0.0f), 1.0f / MONTEE_EXPOSANT);
-    return ALLUMAGE_INSTANT + u * (1.0f - ALLUMAGE_INSTANT);
+    return (static_cast<float>(i) + (r - MONTEE[i]) / (MONTEE[i + 1] - MONTEE[i]))
+           / static_cast<float>(MONTEE.size() - 1);
 }
 
-/* Embrayage centrifuge : couple maximal au premier contact, quand le glissement
-   est grand, puis de moins en moins à mesure que les vitesses se rejoignent. */
+/* Régime du rotor après le lâcher du frein : il rejoint la turbine au ralenti
+   accéléré, puis les deux montent ensemble au nominal. */
 float Turbine::regimeEmbrayage(float p) noexcept {
     const float u = std::clamp(p, 0.0f, 1.0f);
-    return 1.0f - std::pow(1.0f - u, EMBRAYAGE_EXPOSANT);
+    if (u < EMBRAYAGE_PART) {
+        return RALENTI_ACCELERE * doux(u / EMBRAYAGE_PART);
+    }
+    return RALENTI_ACCELERE
+           + (1.0f - RALENTI_ACCELERE) * doux((u - EMBRAYAGE_PART) / (1.0f - EMBRAYAGE_PART));
 }
 
 float Turbine::progresEmbrayage(float regime) noexcept {
     const float r = std::clamp(regime, 0.0f, 1.0f);
-    return 1.0f - std::pow(1.0f - r, 1.0f / EMBRAYAGE_EXPOSANT);
+    if (r < RALENTI_ACCELERE) {
+        return EMBRAYAGE_PART * douxInverse(r / RALENTI_ACCELERE);
+    }
+    return EMBRAYAGE_PART
+           + (1.0f - EMBRAYAGE_PART)
+                 * douxInverse((r - RALENTI_ACCELERE) / (1.0f - RALENTI_ACCELERE));
 }
 
 /* Extinction : plus de carburant, il ne reste que la traînée et les
@@ -86,6 +98,12 @@ void Turbine::toggle() noexcept {
             /* (Re)lance la turbine, en reprenant la montée là où le régime
                courant la situe : une turbine coupée puis relancée aussitôt
                repart de son régime, pas de zéro. */
+            if (std::min(m_turbine, m_rotor) >= RALENTI_ACCELERE) {
+                /* Encore assez vite pour embrayer : pas de retour au ralenti. */
+                m_progresRotor = progresEmbrayage(m_turbine);
+                m_state        = State::Embrayage;
+                break;
+            }
             m_progresTurbine = progresMontee(m_turbine);
             m_state          = State::Demarrage;
             break;
@@ -115,26 +133,27 @@ void Turbine::update(float dt, float t4CibleC, float pasDeg) noexcept {
             m_progresTurbine += dt / turbineStartTime;
             m_turbine = regimeMontee(m_progresTurbine);
             if (m_progresTurbine >= 1.0f) {
-                m_turbine    = 1.0f;
+                m_turbine    = RALENTI_ACCELERE;
                 m_brakeTimer = 0.0f;
-                m_state      = State::Attente;  /* turbine au régime, frein encore serré */
+                m_state      = State::Attente;  /* ralenti accéléré, frein encore serré */
             }
             break;
         case State::Attente:
-            /* La turbine tient son plein régime, mais le frein rotor est encore
+            /* La turbine tient le ralenti accéléré, mais le frein rotor est encore
              * serré : les pales restent immobiles le temps que le pilote le lâche.
              * Ce délai écoulé, on passe à l'embrayage du rotor. */
             m_brakeTimer += dt;
             if (m_brakeTimer >= rotorBrakeDelay && !m_rotorHold) {
-                m_progresRotor = progresEmbrayage(m_rotor);
+                m_progresRotor = progresEmbrayage(std::min(m_rotor, RALENTI_ACCELERE));
                 m_state        = State::Embrayage;  /* frein lâché : le rotor s'engage */
             }
             break;
         case State::Embrayage:
-            /* Frein lâché : le rotor s'engage par la roue libre (celle qui permet
-             * aussi l'autorotation) et les pales accélèrent jusqu'au régime de vol. */
+            /* Frein lâché : le rotor rejoint la turbine, puis les deux montent au
+             * régime de vol. Un rotor encore lancé (turbine rallumée) garde sa
+             * vitesse en roue libre jusqu'à ce que la turbine le rattrape. */
             m_progresRotor += dt / rotorEngageTime;
-            m_rotor = regimeEmbrayage(m_progresRotor);
+            m_rotor = std::max(m_rotor, regimeEmbrayage(m_progresRotor));
             if (m_progresRotor >= 1.0f) {
                 m_rotor     = 1.0f;
                 m_fastStart = false;  /* régime atteint : le démarrage rapide est terminé */
@@ -190,7 +209,11 @@ void Turbine::update(float dt, float t4CibleC, float pasDeg) noexcept {
                                  / (PAS_MAX_DEG - PAS_MIN_DEG);
             facteur -= DROOP_STATIQUE * charge + DROOP_TRANSITOIRE * retard;
         }
-        m_turbine = facteur;
+        const float base = m_state == State::Regime    ? 1.0f
+                         : m_state == State::Embrayage ? std::max(RALENTI_ACCELERE,
+                                                                  regimeEmbrayage(m_progresRotor))
+                                                       : RALENTI_ACCELERE;
+        m_turbine = base * facteur;
         /* Monoarbre : une fois l'embrayage fermé, le rotor suit la turbine dans
            le rapport fixe du réducteur. Battement et droop sont donc les mêmes
            pour les deux. Pendant l'embrayage il glisse encore, et sa progression

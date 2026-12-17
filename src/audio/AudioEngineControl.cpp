@@ -63,6 +63,7 @@ void AudioEngine::playStartSound() {
      * de démarrage de la turbine). */
     ma_sound_seek_to_pcm_frame(&m_impl->startSound, 0);
     ma_sound_set_volume(&m_impl->startSound, START_VOLUME);
+    m_impl->partBoucle = 0.0f;  /* pas de fondu ici : la boucle est déjà muette */
     ma_sound_start(&m_impl->startSound);
 }
 

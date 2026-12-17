@@ -30,8 +30,8 @@ Avant l'application du profil ci-dessus, chaque source est modulée ainsi :
 
 | Source | Volume de base | Hauteur de base |
 |--------|----------------|-----------------|
-| Turbine | (0,35 + 0,55 x collectif) x régime_turbine | 0,55 + 0,35 x régime_turbine + 0,30 x collectif |
-| Rotor   | (0,35 + 0,20 x facteur_vitesse) x régime_rotor | 1,00 |
+| Turbine | (0,35 + 0,55 x collectif) x min(1, régime_turbine / 0,68) | régime_turbine |
+| Rotor   | (0,35 + 0,20 x facteur_vitesse) x régime_rotor | régime_rotor |
 
 - `régime_turbine` et `régime_rotor` : dans [0, 1] (0 = turbine coupée, 1 = plein régime).
 - `collectif` : dans [0, 1].
@@ -40,6 +40,16 @@ Avant l'application du profil ci-dessus, chaque source est modulée ainsi :
 
 Volume final = volume_de_base x volume_de_vue.
 Hauteur finale = hauteur_de_base x timbre x doppler.
+
+Les boucles sont enregistrées au régime nominal : jouées à la hauteur du régime,
+elles donnent le bon sifflement et la bonne cadence de pales.
+
+## Son de démarrage
+
+`turbine-start.wav` couvre la montée de la turbine seule, jusqu'au ralenti
+accéléré (68 %, à 46 s). La boucle turbine se tait pendant ce temps, puis prend
+le relais en fondu. Le son vient du paquet FlightGear ; le relais, le démarreur
+et le lancement depuis l'arrêt sont ajoutés par `tools/sons/demarrage_turbine.py`.
 
 ## Effet Doppler (vue orbite)
 

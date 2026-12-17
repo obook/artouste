@@ -82,7 +82,7 @@ TEST_CASE("Turbine coupée, plein collectif ne décolle pas", "[flight][turbine]
     REQUIRE(model.body().position.y < 0.001f);
 }
 
-TEST_CASE("Le rotor attend le plein régime de la turbine", "[flight][turbine]") {
+TEST_CASE("Le rotor embraye au ralenti accéléré, puis monte avec la turbine", "[flight][turbine]") {
     using State = artouste::physics::Turbine::State;
     FlightModel    model;
     const Controls idle;  /* on n'observe que la turbine */
@@ -95,7 +95,7 @@ TEST_CASE("Le rotor attend le plein régime de la turbine", "[flight][turbine]")
     REQUIRE(model.turbine().rotorFraction() == 0.0f);  /* pales encore à l'arrêt */
     REQUIRE(model.turbine().turbineFraction() > 0.0f); /* turbine en train de monter */
 
-    /* La turbine atteint son plein régime, mais le frein rotor est encore serré :
+    /* La turbine est au ralenti accéléré, mais le frein rotor est encore serré :
        les pales restent immobiles le temps que le pilote le lâche (état Attente).
        On s'arrête au milieu du délai de frein pour observer cet état, quelles que
        soient les durées choisies pour la montée et le délai. */
@@ -106,13 +106,24 @@ TEST_CASE("Le rotor attend le plein régime de la turbine", "[flight][turbine]")
     /* Au régime, la turbine respire autour du nominal (voir BATTEMENT_REGIME) :
        elle ne tient pas 1,0 au chiffre près, une vraie machine non plus. */
     REQUIRE(model.turbine().turbineFraction()
-            == Catch::Approx(1.0f).margin(artouste::physics::BATTEMENT_REGIME));
+            == Catch::Approx(artouste::physics::RALENTI_ACCELERE)
+                   .margin(artouste::physics::BATTEMENT_REGIME));
     REQUIRE(model.turbine().rotorFraction() == 0.0f);  /* pales toujours à l'arrêt */
 
-    /* Frein lâché après le délai : le rotor s'accouple puis atteint son régime. */
+    /* Frein lâché après le délai : le rotor rattrape la turbine, restée au ralenti
+       accéléré, puis les deux montent ensemble. */
     advance(model, idle, artouste::physics::ROTOR_BRAKE_DELAY);
     REQUIRE(model.turbine().state() == State::Embrayage);
-    advance(model, idle, artouste::physics::ROTOR_ENGAGE_TIME + 1.0f);
+    advance(model, idle,
+            artouste::physics::ROTOR_ENGAGE_TIME * artouste::physics::EMBRAYAGE_PART * 0.5f);
+    REQUIRE(model.turbine().rotorFraction() < 0.6f);
+    REQUIRE(model.turbine().turbineFraction()
+            == Catch::Approx(artouste::physics::RALENTI_ACCELERE).margin(0.01f));
+    advance(model, idle, artouste::physics::ROTOR_ENGAGE_TIME * 0.5f);
+    REQUIRE(model.turbine().turbineFraction() > 0.75f);
+    REQUIRE(model.turbine().rotorFraction()
+            == Catch::Approx(model.turbine().turbineFraction()).margin(0.01f));
+    advance(model, idle, artouste::physics::ROTOR_ENGAGE_TIME * 0.5f);
     REQUIRE(model.turbine().state() == State::Regime);
     REQUIRE(model.turbine().rotorFraction()
             == Catch::Approx(1.0f).margin(artouste::physics::BATTEMENT_REGIME));
@@ -304,17 +315,16 @@ TEST_CASE("Couper la turbine demande d'être posé", "[flight][turbine][securite
 
 /*
  * Forme des régimes. Une turbine à gaz n'accélère ni ne ralentit linéairement :
- * la montée s'essouffle au lancement, repart à l'allumage, puis arrive au régime
- * de façon asymptotique ; l'extinction chute franchement avant de traîner dans
+ * la montée suit l'enregistrement réel jusqu'au ralenti accéléré ; l'extinction chute franchement avant de traîner dans
  * les bas régimes. Ces tests fixent la forme, pas seulement les durées.
  */
 TEST_CASE("La montée en régime n'est pas linéaire", "[flight][turbine]") {
     using artouste::physics::Turbine;
-    using artouste::physics::ALLUMAGE_INSTANT;
+    using artouste::physics::RALENTI_ACCELERE;
 
-    SECTION("elle part de zéro et arrive pile au régime") {
+    SECTION("elle part de zéro et arrive pile au ralenti accéléré") {
         CHECK(Turbine::regimeMontee(0.0f) == Catch::Approx(0.0f));
-        CHECK(Turbine::regimeMontee(1.0f) == Catch::Approx(1.0f));
+        CHECK(Turbine::regimeMontee(1.0f) == Catch::Approx(RALENTI_ACCELERE));
         CHECK(Turbine::regimeExtinction(0.0f) == Catch::Approx(1.0f));
         CHECK(Turbine::regimeExtinction(1.0f) == Catch::Approx(0.0f));
     }
@@ -328,27 +338,10 @@ TEST_CASE("La montée en régime n'est pas linéaire", "[flight][turbine]") {
         }
     }
 
-    SECTION("à mi-parcours, la turbine est déjà bien au-delà de la moitié") {
-        /* C'est tout l'écart avec la rampe qu'on remplace : la montée fait le
-           gros du chemin tôt, puis s'étire. */
-        CHECK(Turbine::regimeMontee(0.5f) > 0.6f);
-    }
-
-    SECTION("les derniers pour cent prennent un temps disproportionné") {
-        /* Arrivée asymptotique : atteindre 99 % coûte plus des trois quarts du
-           temps de démarrage, ce que tout pilote reconnaît à l'oreille. */
-        CHECK(Turbine::progresMontee(0.99f) > 0.75f);
-    }
-
-    SECTION("l'allumage marque une rupture de pente") {
-        /* Avant l'allumage le démarreur s'essouffle, après le carburant relance
-           l'accélération : la pente doit remonter en franchissant le seuil. */
-        constexpr float h = 0.01f;
-        const float avant = Turbine::regimeMontee(ALLUMAGE_INSTANT - h)
-                            - Turbine::regimeMontee(ALLUMAGE_INSTANT - 2.0f * h);
-        const float apres = Turbine::regimeMontee(ALLUMAGE_INSTANT + 2.0f * h)
-                            - Turbine::regimeMontee(ALLUMAGE_INSTANT + h);
-        CHECK(apres > avant);
+    SECTION("elle suit le sifflement de turbine-start.wav") {
+        /* Régimes relevés sur l'enregistrement, à mi-montée et aux trois quarts. */
+        CHECK(Turbine::regimeMontee(0.5f) == Catch::Approx(0.329f).margin(0.01f));
+        CHECK(Turbine::regimeMontee(0.75f) == Catch::Approx(0.480f).margin(0.01f));
     }
 
     SECTION("l'extinction chute d'abord, puis traîne") {
@@ -359,8 +352,8 @@ TEST_CASE("La montée en régime n'est pas linéaire", "[flight][turbine]") {
     SECTION("chaque courbe et son inverse se rendent l'aller-retour") {
         for (int i = 0; i <= 20; ++i) {
             const float v = static_cast<float>(i) / 20.0f;
-            CHECK(Turbine::regimeMontee(Turbine::progresMontee(v))
-                  == Catch::Approx(v).margin(1e-3f));
+            CHECK(Turbine::regimeMontee(Turbine::progresMontee(v * RALENTI_ACCELERE))
+                  == Catch::Approx(v * RALENTI_ACCELERE).margin(1e-3f));
             CHECK(Turbine::regimeEmbrayage(Turbine::progresEmbrayage(v))
                   == Catch::Approx(v).margin(1e-3f));
             CHECK(Turbine::regimeExtinction(Turbine::progresExtinction(v))
@@ -529,4 +522,31 @@ TEST_CASE("Le frein rotor est serré jusqu'au lâcher, puis sous 30 % de rotor �
     CHECK(turbine.freinRotorSerre());  /* rotor sous 30 % : frein serré */
     turbine.stopNow();
     CHECK(turbine.freinRotorSerre());
+}
+
+TEST_CASE("Rallumer une turbine coupée ne fait sauter aucun régime", "[flight][turbine]") {
+    using artouste::physics::Turbine;
+    namespace phys = artouste::physics;
+    /* Coupure après 'avant' secondes de séquence, rallumage 'apres' secondes plus tard. */
+    for (const float avant : {20.0f, phys::TURBINE_START_TIME + 1.0f, 60.0f, 80.0f, 100.0f}) {
+        for (const float apres : {0.1f, 3.0f, 8.0f, 20.0f}) {
+            Turbine    t;
+            const auto avancer = [&t](float secondes) {
+                for (int i = 0; i < static_cast<int>(secondes / SIM_DT); ++i) {
+                    const float turbine = t.turbineFraction();
+                    const float rotor   = t.rotorFraction();
+                    t.update(SIM_DT, 450.0f);
+                    REQUIRE(std::fabs(t.turbineFraction() - turbine) < 0.012f);
+                    REQUIRE(std::fabs(t.rotorFraction() - rotor) < 0.012f);
+                }
+            };
+            t.toggle();
+            avancer(avant);
+            t.toggle();
+            avancer(apres);
+            t.toggle();
+            avancer(100.0f);
+            CHECK(t.state() == Turbine::State::Regime);
+        }
+    }
 }

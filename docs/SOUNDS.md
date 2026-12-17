@@ -12,7 +12,7 @@ en est le reflet ; le retoucher ici sert de référence pour ajuster le code.
 
 | Vue | Caméra | Volume turbine | Volume rotor | Timbre (tone) | Doppler |
 |-----|--------|:--------------:|:------------:|:-------------:|:-------:|
-| Intérieur | cockpit (solidaire) | 0,80 | 0,70 | 0,90 | non |
+| Intérieur | cockpit (solidaire) | 1,45 | 1,27 | sons à part | non |
 | Arrière   | poursuite           | 1,00 | 1,00 | 1,00 | non |
 | Fly       | orbite (libre)      | 0,90 | 1,00 | 1,00 | oui |
 
@@ -30,8 +30,10 @@ Avant l'application du profil ci-dessus, chaque source est modulée ainsi :
 
 | Source | Volume de base | Hauteur de base |
 |--------|----------------|-----------------|
-| Turbine | (0,35 + 0,55 x collectif) x min(1, régime_turbine / 0,2) | régime_turbine |
-| Rotor   | (0,35 + 0,20 x facteur_vitesse) x régime_rotor^0,75, effacé sous 0,2 | battements espacés (cabine : régime_rotor) |
+| Turbine | (0,35 + 0,55 x collectif, 0,20 en cabine) x min(1, régime_turbine / 0,2) | régime_turbine |
+| Rotor   | (0,35 + 0,20 x facteur_vitesse) x régime_rotor^0,75, effacé sous 0,2 | battements espacés |
+| Sifflement (cabine) | 0,35, effacé au-dessus de 0,67 | régime_turbine |
+| Transmission (cabine) | 0,35 x min(1, régime_rotor / 0,4) | régime_rotor |
 
 - `régime_turbine` et `régime_rotor` : dans [0, 1] (0 = turbine coupée, 1 = plein régime).
 - `collectif` : dans [0, 1].
@@ -46,10 +48,9 @@ elles donnent le bon sifflement et la bonne cadence de pales.
 
 ## Pales
 
-En vue extérieure, la boucle du rotor n'est pas ralentie : `src/audio/Pales.cpp`
+La boucle du rotor n'est pas ralentie : `src/audio/Pales.cpp`
 y repère chaque battement et les rejoue un par un, plus espacés quand le rotor
-ralentit. Au plein régime, on retrouve la boucle telle quelle. En cabine, la
-boucle est encore ralentie.
+ralentit. Au plein régime, on retrouve la boucle telle quelle.
 
 ## Son de démarrage
 
@@ -62,8 +63,15 @@ et le lancement depuis l'arrêt sont ajoutés par `tools/sons/demarrage_turbine.
 
 `turbine-stop.wav` couvre les 30 s d'extinction depuis le plein régime, sur la
 même courbe que l'aiguille. Le jeu le prend au régime où la turbine est coupée.
-Il est tiré des sons du jeu par `tools/sons/arret_turbine.py`. En cabine, c'est
-encore la boucle turbine qui ralentit.
+Il est tiré des sons du jeu par `tools/sons/arret_turbine.py`.
+
+## Cabine
+
+La cabine a ses propres sons (`*-inside.wav`), fabriqués par `tools/sons/cabine.py`
+à partir de ceux du jeu et recalés sur trois vidéos prises à bord : graves devant
+le sifflement, engrenages à 1 550 et 1 950 Hz, bourdon à 97 Hz. Démarrage et arrêt
+jouent en même temps que les versions extérieures, la vue choisit lequel on entend.
+`running-inside.wav` et `rotor-inside.wav` ne servent plus qu'à ce script.
 
 ## Effet Doppler (vue orbite)
 
@@ -80,6 +88,4 @@ encore la boucle turbine qui ralentit.
 
 - Vraie égalisation par filtre passe-bas (graphe de noeuds miniaudio) au lieu du
   facteur de hauteur.
-- Boucles "inside" dédiées pour la vue intérieure (`running-inside.wav`,
-  `rotor-inside.wav` existent dans le paquet FlightGear, non versionnées).
 - Spatialisation 3D native de miniaudio (distance et Doppler calculés par le moteur).

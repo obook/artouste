@@ -49,7 +49,7 @@ struct ViewMix {
 inline ViewMix viewMix(AudioEngine::View view) noexcept {
     switch (view) {
         case AudioEngine::View::Interior:
-            return {0.80f, 0.70f, 0.90f};  /* cabine : étouffé et plus sombre */
+            return {1.45f, 1.27f, 0.90f};  /* cabine : sons à part, écrits moins forts */
         case AudioEngine::View::Fly:
             return {0.90f, 1.00f, 1.00f};  /* extérieur : souffle des pales présent */
         case AudioEngine::View::Rear:
@@ -110,20 +110,31 @@ void reapOneShots(std::list<audio_detail::OneShot>& oneShots);
 struct AudioEngine::Impl {
     ma_engine engine{};
     ma_sound  engineSound{};   /* boucle turbine, vue extérieure */
-    audio_detail::SourcePales pales;  /* battements du rotor, vue extérieure */
-    ma_sound  rotorSound{};    /* leur lecture */
+    audio_detail::SourcePales pales;        /* battements du rotor, vue extérieure */
+    audio_detail::SourcePales palesInside;  /* les mêmes, vue cabine */
+    ma_sound  rotorSound{};    /* leur lecture, vue extérieure */
     ma_sound  engineInside{};  /* boucle turbine, vue cabine */
-    ma_sound  rotorInside{};   /* boucle rotor,   vue cabine */
+    ma_sound  rotorInside{};   /* lecture des pales, vue cabine */
+    ma_sound  sifflement{};    /* sifflement de cabine, pendant l'embrayage */
+    ma_sound  transmission{};  /* engrenages et bourdon de cabine, au régime rotor */
     ma_sound  startSound{};    /* son ponctuel de démarrage turbine (non bouclé) */
     ma_sound  stopSound{};     /* son ponctuel d'arrêt turbine (non bouclé) */
+    /* Les mêmes vus de la cabine, joués en même temps : la vue choisit lequel on
+       entend, et en changer ne décale rien. */
+    ma_sound  startInside{};
+    ma_sound  stopInside{};
     ma_sound  musicSound{};    /* musique de la démo (bouclée, chargée à la première lecture) */
     bool      engineInit         = false;
     bool      engineLoaded       = false;
     bool      rotorLoaded        = false;
     bool      engineInsideLoaded = false;
     bool      rotorInsideLoaded  = false;
+    bool      sifflementLoaded   = false;
+    bool      transmissionLoaded = false;
     bool      startLoaded        = false;
     bool      stopLoaded         = false;
+    bool      startInsideLoaded  = false;
+    bool      stopInsideLoaded   = false;
     bool      musicLoaded        = false;
     bool      paused             = false;  /* boucles suspendues (pause du jeu) */
     float     radioMix           = 0.45f;  /* crossfade radio/hélico : 0 = tout hélico, 1 = tout radio */

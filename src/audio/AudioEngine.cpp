@@ -21,6 +21,7 @@
 #include "audio/AudioEngineImpl.hpp"
 #include "physics/constants.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -31,7 +32,9 @@ using namespace audio_detail;
 
 namespace {
 
-constexpr float PERIODE_PALES_S = 0.0565f;  /* écart moyen des battements de rotor-outside.wav */
+/* Écart moyen des battements, en secondes, dans chaque boucle de pales. */
+constexpr float PERIODE_PALES_DEHORS_S = 0.0565f;  /* rotor-outside.wav */
+constexpr float PERIODE_PALES_CABINE_S = 0.0570f;  /* pales-inside.wav */
 
 ma_result lirePales(ma_data_source* source, void* sortie, ma_uint64 n, ma_uint64* lus) {
     auto& s = *static_cast<SourcePales*>(source);
@@ -63,7 +66,7 @@ constexpr ma_data_source_vtable VTABLE_PALES{lirePales, placerPales, formatPales
                                              0};
 
 /* Décode la boucle du rotor et y repère les battements. */
-bool chargerPales(SourcePales& s, const std::filesystem::path& fichier) {
+bool chargerPales(SourcePales& s, const std::filesystem::path& fichier, float periodeS) {
     ma_decoder_config config = ma_decoder_config_init(ma_format_f32, 1, 44100);
     ma_uint64         n      = 0;
     void*             pcm    = nullptr;
@@ -73,7 +76,7 @@ bool chargerPales(SourcePales& s, const std::filesystem::path& fichier) {
     const auto*        debut = static_cast<const float*>(pcm);
     std::vector<float> boucle(debut, debut + n);
     ma_free(pcm, nullptr);
-    const float periode = PERIODE_PALES_S * 44100.0f;
+    const float periode = periodeS * 44100.0f;
     if (static_cast<float>(boucle.size()) < 2.0f * periode) {
         return false;
     }
@@ -101,12 +104,25 @@ AudioEngine::~AudioEngine() {
     }
     if (m_impl->rotorInsideLoaded) {
         ma_sound_uninit(&m_impl->rotorInside);
+        ma_data_source_uninit(&m_impl->palesInside.base);
+    }
+    if (m_impl->sifflementLoaded) {
+        ma_sound_uninit(&m_impl->sifflement);
+    }
+    if (m_impl->transmissionLoaded) {
+        ma_sound_uninit(&m_impl->transmission);
     }
     if (m_impl->startLoaded) {
         ma_sound_uninit(&m_impl->startSound);
     }
     if (m_impl->stopLoaded) {
         ma_sound_uninit(&m_impl->stopSound);
+    }
+    if (m_impl->startInsideLoaded) {
+        ma_sound_uninit(&m_impl->startInside);
+    }
+    if (m_impl->stopInsideLoaded) {
+        ma_sound_uninit(&m_impl->stopInside);
     }
     if (m_impl->musicLoaded) {
         ma_sound_uninit(&m_impl->musicSound);
@@ -192,6 +208,18 @@ bool AudioEngine::init(const std::filesystem::path& soundsDir) {
         return true;
     };
 
+    const auto loadPales = [&](ma_sound& sound, SourcePales& source, const char* file,
+                               float periodeS) -> bool {
+        if (!chargerPales(source, soundsDir / file, periodeS) ||
+            ma_sound_init_from_data_source(&m_impl->engine, &source.base, 0, nullptr, &sound) !=
+                MA_SUCCESS) {
+            return false;
+        }
+        ma_sound_set_volume(&sound, 0.0f);
+        ma_sound_start(&sound);
+        return true;
+    };
+
     /* Son ponctuel (non bouclé) : on le charge sans le démarrer ; playStartSound()
      * le déclenchera au démarrage de la turbine. */
     const auto loadOneShot = [&](ma_sound& sound, const char* file) -> bool {
@@ -204,17 +232,17 @@ bool AudioEngine::init(const std::filesystem::path& soundsDir) {
     };
 
     m_impl->engineLoaded       = loadLoop(m_impl->engineSound, "running-outside.wav");
-    if (chargerPales(m_impl->pales, soundsDir / "rotor-outside.wav") &&
-        ma_sound_init_from_data_source(&m_impl->engine, &m_impl->pales.base, 0, nullptr,
-                                       &m_impl->rotorSound) == MA_SUCCESS) {
-        ma_sound_set_volume(&m_impl->rotorSound, 0.0f);
-        ma_sound_start(&m_impl->rotorSound);
-        m_impl->rotorLoaded = true;
-    }
-    m_impl->engineInsideLoaded = loadLoop(m_impl->engineInside, "running-inside.wav");
-    m_impl->rotorInsideLoaded  = loadLoop(m_impl->rotorInside, "rotor-inside.wav");
+    m_impl->rotorLoaded        = loadPales(m_impl->rotorSound, m_impl->pales,
+                                           "rotor-outside.wav", PERIODE_PALES_DEHORS_S);
+    m_impl->engineInsideLoaded = loadLoop(m_impl->engineInside, "turbine-inside.wav");
+    m_impl->rotorInsideLoaded  = loadPales(m_impl->rotorInside, m_impl->palesInside,
+                                           "pales-inside.wav", PERIODE_PALES_CABINE_S);
+    m_impl->sifflementLoaded   = loadLoop(m_impl->sifflement, "sifflement-inside.wav");
+    m_impl->transmissionLoaded = loadLoop(m_impl->transmission, "transmission-inside.wav");
     m_impl->startLoaded        = loadOneShot(m_impl->startSound, "turbine-start.wav");
     m_impl->stopLoaded         = loadOneShot(m_impl->stopSound, "turbine-stop.wav");
+    m_impl->startInsideLoaded  = loadOneShot(m_impl->startInside, "turbine-start-inside.wav");
+    m_impl->stopInsideLoaded   = loadOneShot(m_impl->stopInside, "turbine-stop-inside.wav");
 
     if (!m_impl->engineLoaded && !m_impl->rotorLoaded) {
         std::printf("[audio] aucune boucle sonore trouvée, son désactivé.\n");
@@ -243,28 +271,28 @@ void AudioEngine::update(float collective, float airspeed, float turbineFraction
 
     /* Ducking : pendant un message radio (voix de synthèse), on baisse fortement les
      * sons hélico pour que la transmission reste intelligible, puis on remonte. La
-     * cible est lissée d'une image à l'autre pour éviter tout à-coup. */
+     * cible est lissée d'une image à l'autre pour éviter tout à-coup. Pas en cabine :
+     * plus douce, elle laisse passer la voix, et la baisse y sonnait comme un trou. */
     const bool  msgActive  = m_impl->msgSoundReady
                           && ma_sound_is_playing(&m_impl->msgSound) == MA_TRUE;
-    const float duckTarget = msgActive ? 0.30f : 1.0f;
+    const float duckTarget = (msgActive && !interior) ? 0.30f : 1.0f;
     m_impl->msgDuck += (duckTarget - m_impl->msgDuck) * 0.08f;
     helicoGain *= m_impl->msgDuck;
 
     /* Aiguille une source (turbine ou rotor) vers sa boucle extérieure ou sa boucle
-     * cabine, selon la vue. En cabine, on préfère la vraie boucle "inside" (déjà
-     * étouffée à l'enregistrement) ; à défaut, on étouffe la boucle extérieure via
-     * le facteur de timbre 'tone'. Le Doppler décale les deux de la même façon. */
+     * cabine, selon la vue. Sans boucle de cabine, on étouffe la boucle extérieure
+     * via le facteur de timbre 'tone'. Le Doppler décale les deux de la même façon. */
     const auto routeSource = [&](ma_sound& outside, bool outLoaded, ma_sound& inside,
-                                 bool inLoaded, float volume, float outPitch, float inPitch) {
+                                 bool inLoaded, float volume, float basePitch) {
         const bool useInside = interior && inLoaded;
         if (outLoaded) {
             const float muffle = (interior && !inLoaded) ? mix.tone : 1.0f;
             ma_sound_set_volume(&outside, useInside ? 0.0f : volume);
-            ma_sound_set_pitch(&outside, outPitch * muffle * doppler);
+            ma_sound_set_pitch(&outside, basePitch * muffle * doppler);
         }
         if (inLoaded) {
             ma_sound_set_volume(&inside, useInside ? volume : 0.0f);
-            ma_sound_set_pitch(&inside, inPitch * doppler);
+            ma_sound_set_pitch(&inside, basePitch * doppler);
         }
     };
 
@@ -280,6 +308,9 @@ void AudioEngine::update(float collective, float airspeed, float turbineFraction
         m_impl->partBoucle += (1.0f - m_impl->partBoucle) * 0.1f;
         if (demarrage && m_impl->partBoucle > 0.99f) {
             ma_sound_stop(&m_impl->startSound);
+            if (m_impl->startInsideLoaded) {
+                ma_sound_stop(&m_impl->startInside);
+            }
         }
     } else if (enMontee) {
         m_impl->finMonteeMs = maintenantMs;
@@ -288,51 +319,87 @@ void AudioEngine::update(float collective, float airspeed, float turbineFraction
             clamp01(static_cast<float>(maintenantMs - m_impl->finMonteeMs) / (1000.0f * RELAIS_S));
     }
 
-    /* Son d'arrêt : il remplace la boucle, qui ralentie sonnait comme une bande qui
-     * s'arrête. Pas de version cabine : là, la boucle reste. */
-    m_impl->partArret += ((m_impl->arret ? 1.0f : 0.0f) - m_impl->partArret) * 0.1f;
-    const float partArret = interior ? 0.0f : m_impl->partArret;
-    if (m_impl->stopLoaded) {
-        if (!m_impl->arret && m_impl->partArret < 0.01f) {
-            ma_sound_stop(&m_impl->stopSound);
+    /* Les sons ponctuels ont une version cabine qui joue en même temps : on ouvre
+     * celle de la vue. Sans elle, on étouffe la version extérieure. */
+    const auto routePonctuel = [&](ma_sound& outside, ma_sound& inside, bool inLoaded,
+                                   float volume) {
+        const bool useInside = interior && inLoaded;
+        ma_sound_set_volume(&outside, useInside ? 0.0f : volume);
+        ma_sound_set_pitch(&outside, ((interior && !inLoaded) ? mix.tone : 1.0f) * doppler);
+        if (inLoaded) {
+            ma_sound_set_volume(&inside, useInside ? volume : 0.0f);
+            ma_sound_set_pitch(&inside, doppler);
         }
-        ma_sound_set_volume(&m_impl->stopSound, STOP_VOLUME * mix.turbineVol * helicoGain
-                                                    * std::sqrt(partArret));
-        ma_sound_set_pitch(&m_impl->stopSound, doppler);
+    };
+
+    /* Son d'arrêt : il remplace la boucle, qui ralentie sonnait comme une bande qui
+     * s'arrête. */
+    m_impl->partArret += ((m_impl->arret ? 1.0f : 0.0f) - m_impl->partArret) * 0.1f;
+    const float partArret = m_impl->partArret;
+    if (m_impl->stopLoaded) {
+        if (!m_impl->arret && partArret < 0.01f) {
+            ma_sound_stop(&m_impl->stopSound);
+            if (m_impl->stopInsideLoaded) {
+                ma_sound_stop(&m_impl->stopInside);
+            }
+        }
+        routePonctuel(m_impl->stopSound, m_impl->stopInside, m_impl->stopInsideLoaded,
+                      STOP_VOLUME * mix.turbineVol * helicoGain * std::sqrt(partArret));
     }
 
     /* Turbine : la boucle est enregistrée au régime nominal (raie à 8 971 Hz, soit
      * 16 fois 33 600 tr/min), sa hauteur est donc le régime lui-même. Le collectif
      * ne joue que sur le volume : le régulateur tient le régime. Plein volume dès
      * les bas régimes : une turbine coupée en plein démarrage ne doit pas
-     * s'effacer d'un coup. */
+     * s'effacer d'un coup. En cabine, le collectif compte peu : environ 3 dB de bas en
+     * haut, comme sur les vidéos prises en vol. */
     const float c          = clamp01(collective);
-    const float turbineVol = (0.35f + 0.55f * c) * clamp01(turbine / REGIME_PLEIN_VOLUME)
+    const float partCollectif = interior ? 0.20f : 0.55f;
+    const float turbineVol = (0.35f + partCollectif * c) * clamp01(turbine / REGIME_PLEIN_VOLUME)
                            * mix.turbineVol * helicoGain
                            * std::sqrt(m_impl->partBoucle * (1.0f - partArret));
     routeSource(m_impl->engineSound, m_impl->engineLoaded, m_impl->engineInside,
-                m_impl->engineInsideLoaded, turbineVol, turbineFraction, turbineFraction);
+                m_impl->engineInsideLoaded, turbineVol, turbineFraction);
+
+    /* Sifflement de cabine : bien présent pendant l'embrayage, il s'éteint au-dessus du
+     * ralenti accéléré. La décroissance est relevée sur une vidéo prise à bord. */
+    if (m_impl->sifflementLoaded) {
+        const float auDela = std::max(0.0f, turbine - physics::RALENTI_ACCELERE);
+        ma_sound_set_volume(&m_impl->sifflement,
+                            interior ? 0.35f * std::exp(-11.0f * auDela)
+                                           * clamp01(turbine / REGIME_PLEIN_VOLUME)
+                                           * mix.turbineVol * helicoGain
+                                           * std::sqrt(m_impl->partBoucle * (1.0f - partArret))
+                                     : 0.0f);
+        ma_sound_set_pitch(&m_impl->sifflement, turbineFraction * doppler);
+    }
 
     /* Rotor : ne se fait entendre qu'une fois les pales lancées, un peu plus quand
      * l'appareil avance (translation). Le volume baisse peu avec le régime, sinon la
      * turbine couvre les battements dès 250 tr/min à l'arrêt ; il ne s'efface que
-     * dans les derniers tours. En cabine, c'est encore la boucle ralentie. */
+     * dans les derniers tours. La cadence vient de Pales, pas de la hauteur. */
     const float a        = airspeed > 40.0f ? 1.0f : airspeed / 40.0f;
     const float rotorVol = (0.35f + 0.20f * a) * std::pow(rotor, 0.75f) * clamp01(rotor / 0.2f)
                          * mix.rotorVol * helicoGain;
     routeSource(m_impl->rotorSound, m_impl->rotorLoaded, m_impl->rotorInside,
-                m_impl->rotorInsideLoaded, rotorVol, 1.0f, rotorFraction);
+                m_impl->rotorInsideLoaded, rotorVol, 1.0f);
     m_impl->pales.regime.store(rotorFraction, std::memory_order_relaxed);
+    m_impl->palesInside.regime.store(rotorFraction, std::memory_order_relaxed);
 
-    /* Son de démarrage : ponctuel, mais il dure longtemps et domine pendant la
-     * montée en régime. On le module donc aussi selon la vue (volume turbine et
-     * étouffement en cabine), faute de quoi changer de vue au démarrage ne
-     * s'entend pas. Il n'a pas de version cabine : on étouffe par la hauteur. */
+    /* Transmission : en cabine seulement. Elle tourne avec le rotor, pas avec la
+     * turbine, et chante donc de plus en plus haut pendant l'embrayage. */
+    if (m_impl->transmissionLoaded) {
+        ma_sound_set_volume(&m_impl->transmission,
+                            interior ? 0.35f * clamp01(rotor / 0.4f) * mix.rotorVol * helicoGain
+                                     : 0.0f);
+        ma_sound_set_pitch(&m_impl->transmission, rotorFraction * doppler);
+    }
+
+    /* Son de démarrage : ponctuel, mais il mène toute la montée de la turbine. */
     if (demarrage) {
-        const float muffle = interior ? mix.tone : 1.0f;
-        ma_sound_set_volume(&m_impl->startSound, START_VOLUME * mix.turbineVol * helicoGain
-                                                      * std::sqrt(1.0f - m_impl->partBoucle));
-        ma_sound_set_pitch(&m_impl->startSound, muffle * doppler);
+        routePonctuel(m_impl->startSound, m_impl->startInside, m_impl->startInsideLoaded,
+                      START_VOLUME * mix.turbineVol * helicoGain
+                          * std::sqrt(1.0f - m_impl->partBoucle));
     }
 }
 

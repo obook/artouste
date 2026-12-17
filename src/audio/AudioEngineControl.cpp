@@ -40,17 +40,21 @@ void AudioEngine::setPaused(bool paused) {
     applyTo(m_impl->rotorSound, m_impl->rotorLoaded);
     applyTo(m_impl->engineInside, m_impl->engineInsideLoaded);
     applyTo(m_impl->rotorInside, m_impl->rotorInsideLoaded);
+    applyTo(m_impl->sifflement, m_impl->sifflementLoaded);
+    applyTo(m_impl->transmission, m_impl->transmissionLoaded);
     /* Le son de démarrage est ponctuel : on le coupe en pause, sans le reprendre
      * automatiquement (il ne doit pas rejouer tout seul à la reprise). */
     if (paused && m_impl->startLoaded) {
         ma_sound_stop(&m_impl->startSound);
     }
+    if (paused && m_impl->startInsideLoaded) {
+        ma_sound_stop(&m_impl->startInside);
+    }
     /* Le son d'arrêt reprend, lui, où il en était : la turbine aussi était figée. */
     if (m_impl->arret) {
-        if (paused) {
-            ma_sound_stop(&m_impl->stopSound);
-        } else if (ma_sound_at_end(&m_impl->stopSound) == MA_FALSE) {
-            ma_sound_start(&m_impl->stopSound);
+        if (paused || ma_sound_at_end(&m_impl->stopSound) == MA_FALSE) {
+            applyTo(m_impl->stopSound, true);
+            applyTo(m_impl->stopInside, m_impl->stopInsideLoaded);
         }
     }
     /* L'annonce vocale (message radio) est elle aussi ponctuelle : coupée en pause et
@@ -70,15 +74,23 @@ void AudioEngine::playStartSound() {
     /* Rejoue le son de démarrage depuis le début (déclenché à l'entrée en phase
      * de démarrage de la turbine). */
     ma_sound_seek_to_pcm_frame(&m_impl->startSound, 0);
-    ma_sound_set_volume(&m_impl->startSound, START_VOLUME);
+    ma_sound_set_volume(&m_impl->startSound, 0.0f);
     /* Un arrêt qui finit de s'éteindre couvrirait le claquement du relais. */
     if (m_impl->stopLoaded) {
         ma_sound_stop(&m_impl->stopSound);
+    }
+    if (m_impl->stopInsideLoaded) {
+        ma_sound_stop(&m_impl->stopInside);
     }
     m_impl->arret      = false;
     m_impl->partArret  = 0.0f;
     m_impl->partBoucle = 0.0f;  /* pas de fondu ici : la boucle est déjà muette */
     ma_sound_start(&m_impl->startSound);
+    if (m_impl->startInsideLoaded) {
+        ma_sound_seek_to_pcm_frame(&m_impl->startInside, 0);
+        ma_sound_set_volume(&m_impl->startInside, 0.0f);  /* update() ouvre celui de la vue */
+        ma_sound_start(&m_impl->startInside);
+    }
 }
 
 void AudioEngine::playStopSound(float debutS) {
@@ -87,13 +99,22 @@ void AudioEngine::playStopSound(float debutS) {
         if (m_impl->engineInit && m_impl->startLoaded) {
             ma_sound_stop(&m_impl->startSound);
         }
+        if (m_impl->engineInit && m_impl->startInsideLoaded) {
+            ma_sound_stop(&m_impl->startInside);
+        }
         return;
     }
-    ma_uint32 cadence = 0;
-    ma_sound_get_data_format(&m_impl->stopSound, nullptr, nullptr, &cadence, nullptr, 0);
-    ma_sound_seek_to_pcm_frame(&m_impl->stopSound,
-                               static_cast<ma_uint64>(debutS * static_cast<float>(cadence)));
-    ma_sound_start(&m_impl->stopSound);
+    const auto lancer = [debutS](ma_sound& sound) {
+        ma_uint32 cadence = 0;
+        ma_sound_get_data_format(&sound, nullptr, nullptr, &cadence, nullptr, 0);
+        ma_sound_seek_to_pcm_frame(&sound,
+                                   static_cast<ma_uint64>(debutS * static_cast<float>(cadence)));
+        ma_sound_start(&sound);
+    };
+    lancer(m_impl->stopSound);
+    if (m_impl->stopInsideLoaded) {
+        lancer(m_impl->stopInside);
+    }
     m_impl->arret = true;  /* update() fait le fondu */
 }
 

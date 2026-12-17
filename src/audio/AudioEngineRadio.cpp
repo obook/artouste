@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -140,6 +141,14 @@ std::vector<float> synthFlite(const std::string& text, unsigned int& sampleRate)
         }
     }
     delete_wave(w);
+    /* Flite commence par un blanc de 0,2 s : l'hélico baissait déjà, sans voix. On n'en
+       garde que la place du squelch d'ouverture (50 ms, voir radioize). */
+    const auto voix  = std::find_if(pcm.begin(), pcm.end(),
+                                    [](float v) { return std::fabs(v) > 0.02f; });
+    const auto garde = static_cast<std::ptrdiff_t>(sampleRate / 20);
+    if (voix - pcm.begin() > garde) {
+        pcm.erase(pcm.begin(), voix - garde);
+    }
     return pcm;
 }
 #endif

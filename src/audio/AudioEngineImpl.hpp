@@ -68,12 +68,15 @@ inline float dopplerPitch(float closingSpeed) noexcept {
     return SOUND_SPEED / (SOUND_SPEED - v);
 }
 
-/* Vue du sol : l'hélico perd 6 dB chaque fois que la distance double, à partir de
- * celle d'un spectateur au bord du pad. */
-inline constexpr float DISTANCE_PLEIN_SON_M = 30.0f;
+/* Vue du sol : l'hélico perd environ 4 dB chaque fois que la distance double, à partir
+ * de celle d'un spectateur près du pad. En vrai c'est 6, mais l'oreille s'y habitue : au
+ * casque, l'appareil semblait s'éteindre dès le décollage. */
+inline constexpr float DISTANCE_PLEIN_SON_M = 50.0f;
 
 inline float gainDistance(float distanceM) noexcept {
-    return distanceM <= DISTANCE_PLEIN_SON_M ? 1.0f : DISTANCE_PLEIN_SON_M / distanceM;
+    return distanceM <= DISTANCE_PLEIN_SON_M
+               ? 1.0f
+               : std::pow(DISTANCE_PLEIN_SON_M / distanceM, 0.7f);
 }
 
 /* L'air mange les aigus : fréquence de coupure (Hz) selon la distance. Calée sur la

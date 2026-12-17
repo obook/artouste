@@ -22,7 +22,7 @@ namespace artouste::app {
 namespace {
 
 constexpr float HAUTEUR_YEUX_M   = 1.7f;
-constexpr float RECUL_M          = 30.0f;   /* du pad, ou de la route de l'appareil */
+constexpr float RECUL_M          = 40.0f;   /* du pad, ou de la route de l'appareil */
 constexpr float RAYON_PAD_M      = 400.0f;  /* en deçà, le spectateur est au pad */
 constexpr float PORTEE_M         = 700.0f;  /* au-delà, à plat, il se replace */
 constexpr float AVANCE_S         = 6.0f;    /* il attend à ce temps de vol... */
@@ -30,6 +30,8 @@ constexpr float AVANCE_MIN_M     = 60.0f;   /* ...mais pas sous l'appareil */
 constexpr float CADRAGE_M        = 10.0f;   /* demi-hauteur cadrée autour de l'appareil */
 constexpr float CHAMP_MIN_DEG    = 12.0f;
 constexpr float CHAMP_MAX_DEG    = 60.0f;
+constexpr float CHAMP_PAR_SITE   = 1.6f;    /* champ qui garde l'horizon en bas de l'image */
+constexpr float SITE_SOUS        = 0.25f;   /* part du champ dont on vise sous l'appareil */
 
 float distanceSol(const vec3& a, const vec3& b) {
     return glm::length(vec2{a.x - b.x, a.z - b.z});
@@ -74,12 +76,21 @@ void Application::updateVueSol(const vec3& cible, float t, bool entree) {
         m_spectateur =
             placeSpectateur(cible + route * std::max(AVANCE_MIN_M, AVANCE_S * vitesse), cible, t);
     }
-    /* Il zoome quand l'appareil s'éloigne, comme on le ferait en filmant. */
-    const float distance = std::max(glm::length(cible - m_spectateur), 1.0f);
-    m_camera.setFovYDeg(clamp(glm::degrees(2.0f * std::atan(CADRAGE_M / distance)), CHAMP_MIN_DEG,
-                              CHAMP_MAX_DEG));
+    /* Il zoome quand l'appareil s'éloigne, comme on le ferait en filmant, mais garde
+       l'horizon dans le bas de l'image : braqué droit sur un appareil qui monte, il ne
+       cadrait qu'un ciel uni. */
+    const vec3  vers     = cible - m_spectateur;
+    const float plat     = std::max(glm::length(vec2{vers.x, vers.z}), 0.01f);
+    const float site     = std::atan2(vers.y, plat);
+    const float distance = std::max(glm::length(vers), 1.0f);
+    const float champ    = clamp(std::max(2.0f * std::atan(CADRAGE_M / distance),
+                                          CHAMP_PAR_SITE * site),
+                                 glm::radians(CHAMP_MIN_DEG), glm::radians(CHAMP_MAX_DEG));
+    const float visee    = site - clamp(SITE_SOUS * champ, 0.0f, std::max(site, 0.0f));
+    m_camera.setFovYDeg(glm::degrees(champ));
     m_camera.setNear(0.5f);
-    m_camera.setLookAt(m_spectateur, cible, vec3{0.0f, 1.0f, 0.0f});
+    m_camera.setLookAt(m_spectateur, m_spectateur + vec3{vers.x, plat * std::tan(visee), vers.z},
+                       vec3{0.0f, 1.0f, 0.0f});
 }
 
 }  /* namespace artouste::app */

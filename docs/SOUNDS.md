@@ -82,7 +82,8 @@ jouent en même temps que les versions extérieures, la vue choisit lequel on en
 
 ## Distance (vue du sol)
 
-Plein son jusqu'à 30 m, puis 6 dB de moins chaque fois que la distance double. Un
+Plein son jusqu'à 50 m, puis environ 4 dB de moins chaque fois que la distance
+double (6 en vrai, mais le départ paraissait trop brusque). Un
 filtre passe-bas retire les aigus que l'air absorbe : coupure à 5 000 Hz à 280 m,
 plus haut de près, plus bas de loin. Il est calé sur la vidéo d'un départ.
 

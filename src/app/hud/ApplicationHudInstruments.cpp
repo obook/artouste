@@ -20,6 +20,18 @@
 
 namespace artouste::app {
 
+void Application::calerInstruments() noexcept {
+    const physics::Turbine& turbine = m_flight.turbine();
+    m_aiguilleTurbineRpm = turbine.turbineFraction() * 34000.0f;
+    m_aiguilleRotorRpm   = turbine.rotorFraction() * 360.0f;
+    m_turbineRpmAffiche  = m_aiguilleTurbineRpm;
+    m_rotorRpmAffiche    = m_aiguilleRotorRpm;
+    m_huileC             = 15.0f + 55.0f * turbine.turbineFraction();
+    m_freinRotor         = turbine.freinRotorSerre() ? 1.0f : 0.0f;
+    m_billeG             = 0.0f;
+    m_virageDegS         = 0.0f;
+}
+
 void Application::fillHud(ui::HudData& hud,
                           const physics::RigidBody& body,
                           const vec3& forward,

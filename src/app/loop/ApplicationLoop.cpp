@@ -34,6 +34,7 @@ bool Application::mainLoop() {
     float accumulator = 0.0f;
 
     m_returnToMenu = false; /* on entre en vol : la demande de retour au menu est vierge */
+    calerInstruments();
 
     /* Amorçage des fronts de la manette : le menu se valide avec le bouton A, qui sert
        aussi à défiler la livrée en vol. Sans cela, le A de validation encore tenu à

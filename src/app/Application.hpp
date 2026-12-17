@@ -400,6 +400,10 @@ private:
 
     /* --- HUD -------------------------------------------------------------------- */
 
+    /* Pose les instruments lissés sur l'état courant de la turbine, sans les
+       laisser glisser depuis les valeurs de la session précédente. */
+    void calerInstruments() noexcept;
+
     /* Remplit les données instrumentales du HUD (altitude, vitesse, cap, régimes...)
        à partir de l'état physique courant. */
     void fillHud(ui::HudData& hud,

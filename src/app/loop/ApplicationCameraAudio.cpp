@@ -150,6 +150,9 @@ void Application::updateCamera(
         m_camera.setNear(0.5f);
         m_camera.chase(lookTarget, yaw, frameDt);
     }
+    if (m_tournage) {
+        cameraTournage(lookTarget, t);
+    }
 }
 
 void Application::updateAudio(const physics::RigidBody& body,

@@ -147,6 +147,7 @@ void Application::appliquerAction(const tournage::Action& action) {
     switch (action.type) {
         case Type::Vue:
             m_vueTournage = action.vue;
+            m_camera.cut(); /* coupe franche, sans glissé depuis la vue précédente */
             switch (action.vue.type) {
                 case tournage::Vue::Type::Cockpit:   m_viewMode = 1; break;
                 case tournage::Vue::Type::Orbite:    m_viewMode = 2; break;
@@ -184,6 +185,29 @@ void Application::appliquerAction(const tournage::Action& action) {
         case Type::TurbineDemarrer:
             basculerTurbine();
             break;
+    }
+}
+
+void Application::cameraTournage(const vec3& cible, float t) {
+    using V = tournage::Vue::Type;
+    if (m_vueTournage.type == V::Passage) {
+        /* Caméra posée près de la route : elle suit l'appareil des yeux pendant
+           qu'il approche, passe et s'éloigne. */
+        float x = 0.0f;
+        float z = 0.0f;
+        m_terrain->worldAt(m_vueTournage.lon, m_vueTournage.lat, x, z);
+        const vec3 oeil{x, m_terrain->heightAt(x, z) + m_vueTournage.hauteurSol, z};
+        m_camera.setFovYDeg(60.0f);
+        m_camera.setNear(0.5f);
+        m_camera.setLookAt(oeil, cible, vec3{0.0f, 1.0f, 0.0f});
+    } else if (m_vueTournage.type == V::Orbite) {
+        m_camera.setFovYDeg(60.0f);
+        m_camera.setNear(0.5f);
+        m_camera.orbit(cible, m_vueTournage.rayon, m_vueTournage.hauteur,
+                       t * glm::radians(m_vueTournage.degresParS));
+    }
+    if (m_champTournage > 0.0f) {
+        m_camera.setFovYDeg(m_champTournage);
     }
 }
 

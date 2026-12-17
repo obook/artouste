@@ -464,6 +464,9 @@ private:
     void avancerTournage(float frameDt);
     void appliquerAction(const tournage::Action& action);
     [[nodiscard]] bool tuilesEnPlace() const;
+    /* Caméra de passage, orbite réglable et angle de champ du plan : posés
+       après la caméra du jeu. Défini dans ApplicationTournage.cpp. */
+    void cameraTournage(const vec3& cible, float t);
 
     std::optional<tournage::Plan> m_tournage;
     float         m_tournageT        = 0.0f;  /* secondes depuis le début de la prise */

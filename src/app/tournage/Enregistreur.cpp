@@ -12,6 +12,7 @@
 #include <glad/glad.h>
 
 #include <csignal>
+#include <cstdio>
 #include <cstddef>
 
 namespace artouste::app::tournage {
@@ -40,6 +41,8 @@ std::unique_ptr<Enregistreur> Enregistreur::ouvrir(const std::string& fichier, i
     return nullptr;
 #else
     std::unique_ptr<Enregistreur> e(new Enregistreur());
+    e->m_fichier = fichier;
+    e->m_partiel = fichier + ".part.mp4";
     e->m_largeur = largeur & ~1;
     e->m_hauteur = hauteur & ~1;
     if (e->m_largeur <= 0 || e->m_hauteur <= 0) {
@@ -51,7 +54,7 @@ std::unique_ptr<Enregistreur> Enregistreur::ouvrir(const std::string& fichier, i
        calés même si le jeu rate une image (ffmpeg la double à 60 i/s). */
     const std::string video = encodeur == "h264_nvenc"
                                   ? "-c:v h264_nvenc -preset p7 -tune hq -rc vbr -cq 19 -b:v 0"
-                                  : "-c:v " + encodeur + " -preset veryfast -crf 18";
+                                  : "-c:v " + cite(encodeur) + " -preset veryfast -crf 18";
     const std::string commande =
         cite(ffmpeg) + " -hide_banner -loglevel error -y" +
         " -thread_queue_size 64 -f rawvideo -pix_fmt rgb24 -s " +
@@ -59,7 +62,7 @@ std::unique_ptr<Enregistreur> Enregistreur::ouvrir(const std::string& fichier, i
         " -use_wallclock_as_timestamps 1 -i -" +
         " -thread_queue_size 1024 -f pulse -i " + cite(sourceSon) +
         " -vf vflip -r 60 " + video + " -pix_fmt yuv420p" +
-        " -c:a aac -b:a 320k -shortest -movflags +faststart " + cite(fichier);
+        " -c:a aac -b:a 320k -shortest -movflags +faststart -f mp4 " + cite(e->m_partiel);
 
     /* Un ffmpeg mort ferme le tube : sans cela, l'écriture suivante tuerait le
        jeu par SIGPIPE au lieu de renvoyer une erreur. */
@@ -112,15 +115,31 @@ bool Enregistreur::image() {
     return ok;
 }
 
-Enregistreur::~Enregistreur() {
+int Enregistreur::fermerTube() {
     if (m_attente && !m_casse) {
         envoyer(m_pbo[1 - m_courant]);
     }
+    m_attente = false;
     glDeleteBuffers(2, m_pbo);
+    m_pbo[0] = m_pbo[1] = 0;
+    int statut = -1;
     if (m_tube != nullptr) {
 #if !defined(_WIN32)
-        pclose(m_tube); /* ffmpeg finit d'écrire le fichier avant de rendre la main */
+        statut = pclose(m_tube); /* ffmpeg finit d'écrire le fichier avant de rendre la main */
 #endif
+        m_tube = nullptr;
+    }
+    return statut;
+}
+
+bool Enregistreur::terminer() {
+    const bool ok = fermerTube() == 0 && !m_casse;
+    return ok && std::rename(m_partiel.c_str(), m_fichier.c_str()) == 0;
+}
+
+Enregistreur::~Enregistreur() {
+    if (m_tube != nullptr) {
+        fermerTube();
     }
 }
 

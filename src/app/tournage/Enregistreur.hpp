@@ -32,7 +32,13 @@ public:
        pas attendre le GPU. Faux si ffmpeg ne lit plus le tube. */
     bool image();
 
-    ~Enregistreur(); /* envoie la dernière image, puis attend la fin de ffmpeg */
+    /* Fin normale du plan : dernière image, fin de ffmpeg, puis le fichier
+       provisoire prend son nom définitif. Faux si ffmpeg a échoué. */
+    bool terminer();
+
+    /* Sans terminer() (Échap, erreur) : le fichier reste lisible sous son nom
+       provisoire <fichier>.part.mp4, que le script de tournage ignore. */
+    ~Enregistreur();
 
     Enregistreur(const Enregistreur&)            = delete;
     Enregistreur& operator=(const Enregistreur&) = delete;
@@ -41,7 +47,10 @@ private:
     Enregistreur() = default;
     bool envoyer(unsigned int pbo);
 
+    int          fermerTube();
     std::FILE*   m_tube     = nullptr;
+    std::string  m_fichier;  /* nom définitif */
+    std::string  m_partiel;  /* nom pendant l'enregistrement */
     int          m_largeur  = 0;
     int          m_hauteur  = 0;
     unsigned int m_pbo[2]   = {0, 0};

@@ -123,8 +123,8 @@ int Application::run() {
             renderLoadingScreen("Chargement...");
             applyMenuSession();  /* applique le nouveau choix, puis on repart en vol */
         }
-        m_enregistreur.reset(); /* Échap pendant une prise : le fichier reste lisible */
-        if (m_tournageEchec) {
+        m_enregistreur.reset(); /* Échap pendant une prise : fichier .part lisible */
+        if (m_tournageEchec || (m_tournage && !m_tournageFini)) {
             return EXIT_FAILURE;
         }
     } catch (const std::exception& e) {

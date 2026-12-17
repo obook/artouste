@@ -219,6 +219,13 @@ Lecture lirePlan(std::istream& texte, int numero) {
                           " : turbine froide seulement au départ du pad";
         return resultat;
     }
+    for (const Evenement& e : plan.evenements) {
+        if (e.action.type == Action::Type::TurbineDemarrer && plan.turbineRegime) {
+            resultat.erreur = "plan " + std::to_string(numero) +
+                              " : turbine demarrer avec une turbine déjà au régime";
+            return resultat;
+        }
+    }
     plan.numero = numero;
     std::stable_sort(plan.evenements.begin(), plan.evenements.end(),
                      [](const Evenement& a, const Evenement& b) { return a.t < b.t; });

@@ -478,6 +478,7 @@ private:
     float         m_champTournage    = 0.0f;  /* 0 = angle de champ du jeu */
     std::unique_ptr<tournage::Enregistreur> m_enregistreur; /* ARTOUSTE_TOURNAGE_SORTIE défini */
     bool          m_tournageEchec    = false; /* ffmpeg arrêté : code de sortie 1 */
+    bool          m_tournageFini     = false; /* plan joué jusqu'au bout */
     /* Après le rendu, avant l'échange des tampons : image de la prise. */
     void enregistrerImage();
     void ouvrirEnregistrement();

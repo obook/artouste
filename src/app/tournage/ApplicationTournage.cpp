@@ -177,7 +177,12 @@ void Application::avancerTournage(float frameDt) {
         ++m_tournageProchain;
     }
     if (m_tournageT >= p.duree) {
-        m_enregistreur.reset(); /* ffmpeg ferme le fichier */
+        if (m_enregistreur && !m_enregistreur->terminer()) {
+            std::fprintf(stderr, "[tournage] ffmpeg n'a pas fini le fichier\n");
+            m_tournageEchec = true;
+        }
+        m_enregistreur.reset();
+        m_tournageFini = true;
         glfwSetWindowShouldClose(m_window, GLFW_TRUE);
     }
 }

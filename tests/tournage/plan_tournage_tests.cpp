@@ -196,3 +196,10 @@ TEST_CASE("Une valeur manquante est une erreur", "[tournage]") {
     CHECK_FALSE(l.plan.has_value());
     CHECK(l.erreur.rfind("ligne 3 :", 0) == 0);
 }
+
+TEST_CASE("Démarrer une turbine déjà au régime : refusé", "[tournage]") {
+    /* Sinon la bascule l'arrêterait en pleine prise. */
+    const Lecture l = lire("plan 1\ncarte pau\ndepart pad\nturbine regime\na 2 turbine demarrer\n", 1);
+    CHECK_FALSE(l.plan.has_value());
+    CHECK_FALSE(l.erreur.empty());
+}

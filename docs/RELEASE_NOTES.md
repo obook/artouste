@@ -1,3 +1,27 @@
+## v0.55.0 - 17 décembre 2026
+
+### Nouvelles fonctionnalités
+
+- **Démarrage d'une vraie Alouette.** La séquence est calée sur des vidéos : relais et démarreur, turbine seule jusqu'à 67 %, embrayage du rotor, puis montée commune. Compter environ 90 secondes. L'aiguille de la turbine suit le sifflement.
+- **Nouveau son d'arrêt.** La turbine descend en sifflant, même coupée en plein démarrage.
+- **Sons de cabine.** Le cockpit a les siens : graves, chant des engrenages, pales à la bonne cadence, sifflement qui s'efface au plein régime.
+- **Vue du sol.** Cinquième vue de la touche C : on regarde l'appareil depuis le bord du pad ou de la route. Le son baisse et perd ses aigus avec la distance.
+- **Ombre de l'appareil.** Elle reprend sa vraie silhouette et suit le relief.
+- Sur le modèle détaillé, la poignée de frein rotor bouge et l'antenne avant tremble en vol.
+
+### Changements
+
+- Les pales s'entendent une par une quand le rotor est lent.
+- Le collectif ne change plus la hauteur du sifflement, seulement le volume.
+- La démo prend le démarrage en route, montre le départ et la pose depuis le sol, et tourne moins vite autour de l'appareil.
+- À l'extinction, le frein rotor se serre sous 30 % de régime.
+
+### Corrections
+
+- Après un vol quitté en l'air, les aiguilles et les voyants mettaient 2 à 3 secondes à retomber sur la carte suivante.
+- Une ligne nette séparait le ciel de la mer au loin.
+- Sous Linux, la compilation signale les en-têtes X11 manquants au lieu d'échouer sur GLFW.
+
 ## v0.54.0 - 14 décembre 2026
 
 ### Nouvelles fonctionnalités

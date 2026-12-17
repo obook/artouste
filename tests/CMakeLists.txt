@@ -48,6 +48,7 @@ add_executable(artouste_tests
     ligne_commande_tests.cpp
     livree_model_tests.cpp
     tournage/plan_tournage_tests.cpp
+    tournage/pilote_tournage_tests.cpp
     ${CMAKE_SOURCE_DIR}/src/app/Config.cpp
     ${CMAKE_SOURCE_DIR}/src/app/config/ConfigCles.cpp
     ${CMAKE_SOURCE_DIR}/src/app/config/ConfigCompletion.cpp
@@ -69,6 +70,7 @@ add_executable(artouste_tests
     ${CMAKE_SOURCE_DIR}/src/app/LandingAutopilot.cpp
     ${CMAKE_SOURCE_DIR}/src/app/LigneCommande.cpp
     ${CMAKE_SOURCE_DIR}/src/app/tournage/PlanTournage.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/DemoPilot.cpp
     ${CMAKE_SOURCE_DIR}/src/app/SouffleRotor.cpp
     ${CMAKE_SOURCE_DIR}/src/audio/Pales.cpp
     ${CMAKE_SOURCE_DIR}/src/app/combat/CombatMode.cpp

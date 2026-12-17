@@ -28,7 +28,7 @@ Application::computeControls(const physics::Controls& rawInput, float frameDt, f
      * exemple la touche D encore relâchée juste après avoir servi à lancer la démo
      * depuis le menu, D étant aussi le palonnier droit en vol -- coupe la démo dans les
      * toutes premières images, avant que le pilote n'ait rien demandé. */
-    if (m_demo.active()) {
+    if (m_demo.active() && !m_tournage) {
         if (m_etatDemo.graceS > 0.0f) {
             m_etatDemo.graceS -= frameDt;
         } else {
@@ -86,7 +86,7 @@ Application::computeControls(const physics::Controls& rawInput, float frameDt, f
                     break; /* aucun */
             }
         }
-        if (demoOut.finished) {
+        if (demoOut.finished && !m_tournage) {
             startDemo(); /* la démo est terminée : on la rejoue en boucle */
         }
     } else if (m_autoland.active()) {

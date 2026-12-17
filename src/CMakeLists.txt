@@ -99,6 +99,7 @@ add_executable(artouste
     app/CartesGraphiques.cpp
     app/LigneCommande.cpp
     app/tournage/PlanTournage.cpp
+    app/tournage/ApplicationTournage.cpp
     app/SouffleRotor.cpp
     app/MiseAJour.cpp
     app/combat/CombatMode.cpp

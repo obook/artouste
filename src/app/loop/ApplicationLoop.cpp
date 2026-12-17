@@ -68,6 +68,11 @@ bool Application::mainLoop() {
             }
         }
 
+        /* Tournage : attente des tuiles (en pause), puis événements du plan. */
+        if (m_tournage) {
+            avancerTournage(frameDt);
+        }
+
         /* Tout est figé en pause comme pendant un panneau de confirmation : la
          * physique, mais aussi la démo, la caméra d'orbite et la vibration cockpit
          * (qui suivent m_animTime, lequel n'avance pas tant qu'on est figé). */
@@ -285,7 +290,8 @@ bool Application::mainLoop() {
         hud.autolandMessage = (m_autolandMsgShow > 0.0f) ? m_autolandMsg.c_str() : "";
         /* En démo, le HUD est éteint mais on garde les étiquettes des lieux. */
         m_hud.updateScale(m_width, m_height); /* échelle et police, avant le NewFrame ImGui */
-        m_hud.render(hud, m_hudMode, m_paused, m_confirmReset, m_confirmDemo, m_demo.active());
+        m_hud.render(hud, m_hudMode, m_paused, m_confirmReset, m_confirmDemo,
+                     m_demo.active() && !m_tournage); /* en tournage, les étiquettes suivent le HUD */
 
         glfwSwapBuffers(m_window);
     }

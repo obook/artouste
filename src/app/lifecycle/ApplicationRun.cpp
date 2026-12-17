@@ -37,6 +37,11 @@ int Application::run() {
     if (m_config.checkUpdate && std::getenv("ARTOUSTE_NO_MAJ") == nullptr) {
         m_maj.lancer();
     }
+    /* Tournage d'un plan de la vidéo : lu avant tout, il choisit la carte et
+       le point de départ (voir ApplicationTournage.cpp). */
+    if (!chargerTournage()) {
+        return EXIT_FAILURE;
+    }
     if (!initWindow()) {
         return EXIT_FAILURE;
     }
@@ -98,6 +103,9 @@ int Application::run() {
         if (const char* shot = std::getenv("ARTOUSTE_SCREENSHOT")) {
             captureScreenshot(shot);
             return EXIT_SUCCESS;
+        }
+        if (m_tournage) {
+            demarrerTournage();
         }
         /* Boucle menu <-> vol : la touche Échap en vol rend la main pour réafficher le
            menu (choix d'une autre carte, turbine à froid ou non). Échap ou "Quitter"

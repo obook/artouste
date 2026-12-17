@@ -194,21 +194,20 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
            verrière comme pour un vrai poser. */
         out.viewMode = 1;
     } else {
-        /* En route : on fait défiler les vues. L'orbite, plus courte, laisse la caméra
-           faire un tour complet (durée à garder en phase avec DEMO_ORBIT_TURN côté
-           application). L'orbite solaire, en dernier, n'est montrée que quand le soleil
-           est BAS (lumière rasante, plan "golden hour") ; sinon on rejoue l'orbite
+        /* En route : on fait défiler les vues. L'orbite, plus courte, laisse la caméra tourner
+           lentement autour de l'appareil. L'orbite solaire, en dernier, n'est montrée que quand le
+           soleil est BAS (lumière rasante, plan "golden hour") ; sinon on rejoue l'orbite
            classique. Soleil haut, elle n'apporte rien de plus que l'orbite ; soleil sous
-           l'horizon, elle cadrerait un ciel sombre. sunElevation est le sinus de la
-           hauteur du soleil (0 à l'horizon, ~0,94 au zénith) ; la bande [0,05 ; 0,40]
-           correspond grosso modo à un soleil rasant. */
+           l'horizon, elle cadrerait un ciel sombre. sunElevation est le sinus de la hauteur du
+           soleil (0 à l'horizon, ~0,94 au zénith) ; la bande [0,05 ; 0,40] correspond grosso modo
+           à un soleil rasant. */
         const float bande = std::fmod(tVol - DUREE_MONTEE, CYCLE_VUES);
         if (bande < DUREE_POURSUITE) {
             out.viewMode = 0;  /* poursuite */
         } else if (bande < DUREE_POURSUITE + DUREE_COCKPIT) {
             out.viewMode = 1;  /* cockpit */
         } else if (bande < DUREE_POURSUITE + DUREE_COCKPIT + DUREE_ORBITE) {
-            out.viewMode = 2;  /* orbite (un tour complet) */
+            out.viewMode = 2;  /* orbite */
         } else {
             const bool soleilBas = sunElevation > 0.05f && sunElevation < 0.40f;
             out.viewMode         = soleilBas ? 3 : 2;  /* orbite solaire si soleil rasant, sinon orbite */

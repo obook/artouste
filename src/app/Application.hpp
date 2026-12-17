@@ -637,7 +637,6 @@ private:
     /* Changement de vue : cut net (voir Camera::cut). On garde la vue précédente pour
        détecter le changement. */
     int m_prevCamView = -1;    /* vue précédente (caméra), -1 au départ */
-    float m_orbitStart = 0.0f; /* instant d'entrée en vue orbite (démo : un tour complet) */
     /* Lacet de la tête du pilote en vue cockpit (rad, 0 = regard vers l'avant).
        Suit en douceur la commande de regard (L3 tenu + stick droit X) et revient à
        zéro au relâchement comme au changement de vue. */

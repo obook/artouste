@@ -34,9 +34,6 @@ void Application::updateCamera(
         if (m_prevCamView >= 0) {
             m_camera.cut();
         }
-        if (m_viewMode == 2) {
-            m_orbitStart = t; /* début d'un segment orbite (pour le tour complet en démo) */
-        }
         /* On entre toujours en cockpit regard vers l'avant : sans cette remise à
            zéro, quitter le cockpit tête tournée puis y revenir donnerait une vue de
            côté surprenante. Le cut ci-dessus évite tout glissement. */
@@ -134,15 +131,10 @@ void Application::updateCamera(
     } else if (m_viewMode == 2) { /* orbite */
         m_camera.setFovYDeg(60.0f);
         m_camera.setNear(0.5f);
-        /* En démo, la caméra fait un tour complet (360 deg) autour de l'appareil
-           sur la durée du segment orbite ; en pilotage manuel, rotation lente
-           continue. (DEMO_ORBIT_TURN doit valoir la durée du segment orbite de la
-           démo, voir DemoPilot.) */
-        constexpr float DEMO_ORBIT_TURN = 20.0f; /* s pour un tour complet en démo */
-        constexpr float ORBIT_SPEED = 0.12f;     /* rad/s en pilotage manuel (rotation lente) */
-        const float angle =
-            m_demo.active() ? (t - m_orbitStart) * (TWO_PI / DEMO_ORBIT_TURN) : t * ORBIT_SPEED;
-        m_camera.orbit(lookTarget, 15.0f, 6.0f, angle);
+        /* Rotation lente et continue, démo comprise : un tour en 20 s y donnait mal au
+           coeur. */
+        constexpr float ORBIT_SPEED = 0.12f; /* rad/s, un tour en 52 s */
+        m_camera.orbit(lookTarget, 15.0f, 6.0f, t * ORBIT_SPEED);
     } else if (m_viewMode == 3) { /* orbite solaire */
         m_camera.setFovYDeg(60.0f);
         m_camera.setNear(0.5f);
@@ -164,15 +156,13 @@ void Application::updateAudio(const physics::RigidBody& body,
                               float rotorFraction,
                               float frameDt) {
     /* Sons ponctuels : démarrage quand la turbine se lance, arrêt quand elle est
-     * coupée, pris au point de la descente où se trouve le régime. */
+     * coupée, chacun pris là où se trouve le régime (turbine rallumée encore en
+     * rotation, démo qui commence en route, coupure en plein démarrage). */
     const physics::Turbine::State turbineState = m_flight.turbine().state();
     if (turbineState != m_prevTurbineState) {
-        /* Turbine relancée encore en rotation : pas de son de démarrage, qui repart
-         * de zéro ; la boucle remonte seule depuis le régime courant. Pareil pour le
-         * démarrage rapide de la démo, bien plus court que l'enregistrement. */
-        if (turbineState == physics::Turbine::State::Demarrage && turbineFraction < 0.1f &&
-            !m_flight.turbine().fastStart()) {
-            m_audio.playStartSound();
+        if (turbineState == physics::Turbine::State::Demarrage) {
+            m_audio.playStartSound(physics::Turbine::progresMontee(turbineFraction) *
+                                   physics::TURBINE_START_TIME);
         } else if (turbineState == physics::Turbine::State::Extinction) {
             m_audio.playStopSound(physics::Turbine::progresExtinction(turbineFraction) *
                                   physics::TURBINE_STOP_TIME);

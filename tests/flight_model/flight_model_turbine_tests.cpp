@@ -550,3 +550,24 @@ TEST_CASE("Rallumer une turbine coupée ne fait sauter aucun régime", "[flight]
         }
     }
 }
+
+TEST_CASE("La démo prend le démarrage en route", "[flight][turbine]") {
+    using artouste::physics::Turbine;
+    namespace phys = artouste::physics;
+    Turbine turbine;
+    turbine.startFast();
+    CHECK(turbine.state() == Turbine::State::Demarrage);
+    CHECK(turbine.turbineFraction() == Catch::Approx(0.49f).margin(0.02f));
+    CHECK(turbine.rotorFraction() == 0.0f);
+
+    /* La suite dure exactement ce qui restait du démarrage normal. */
+    const float reste = phys::TURBINE_START_TIME - phys::DEMO_DEPART_S;
+    for (int i = 0; i < static_cast<int>((reste - 0.5f) / SIM_DT); ++i) {
+        turbine.update(SIM_DT, 450.0f);
+    }
+    CHECK(turbine.state() == Turbine::State::Demarrage);
+    for (int i = 0; i < static_cast<int>(1.0f / SIM_DT); ++i) {
+        turbine.update(SIM_DT, 450.0f);
+    }
+    CHECK(turbine.state() == Turbine::State::Attente);
+}

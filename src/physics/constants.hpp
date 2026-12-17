@@ -82,10 +82,9 @@ inline constexpr float EMBRAYAGE_PART     = 0.625f; /* part de ce temps où l'em
 inline constexpr float TURBINE_STOP_TIME  = 30.0f;  /* s : extinction, turbine de 100 % à 0 */
 inline constexpr float ROTOR_STOP_TIME    = 40.0f;  /* s : rotor de 100 % à 0 (forte inertie, plus lent que la turbine) */
 
-/* Démarrage rapide réservé au mode démo : seule la turbine monte plus vite que le
- * réel. La phase rotor, spectaculaire, garde ses durées : ROTOR_BRAKE_DELAY et
- * ROTOR_ENGAGE_TIME ci-dessus. */
-inline constexpr float DEMO_TURBINE_START_TIME = 10.0f;  /* s : turbine de 0 au ralenti accéléré */
+/* Le mode démo prend le démarrage en route, à cet instant : le spectateur évite
+ * l'essentiel de la montée de la turbine, et le son comme les durées restent vrais. */
+inline constexpr float DEMO_DEPART_S = 36.0f;  /* s, sur TURBINE_START_TIME */
 
 /* Extinction : carburant coupé, la machine ne ralentit plus que par sa traînée
  * aérodynamique et ses frottements. La chute est franche au début, puis traîne

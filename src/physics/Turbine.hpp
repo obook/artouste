@@ -69,9 +69,9 @@ public:
     [[nodiscard]] static float regimeExtinction(float p) noexcept;
     [[nodiscard]] static float progresExtinction(float regime) noexcept;
 
-    /* Lance un démarrage rapide (mode démo) : mêmes étapes que le démarrage normal,
-     * mais avec des durées raccourcies (voir les constantes DEMO_*). Sans effet si
-     * la turbine n'est pas à l'arrêt (ou en extinction). */
+    /* Démarrage pris en route (mode démo) : la turbine est déjà à DEMO_DEPART_S de la
+     * montée, la suite est celle du démarrage normal. Sans effet si la turbine n'est
+     * pas à l'arrêt (ou en extinction). */
     void startFast() noexcept;
 
     /* Coupe instantanément la turbine et le rotor (état Arrêt, régimes à zéro).
@@ -85,9 +85,6 @@ public:
 
     /* Régime du rotor [0, 1] : portance et rotation des pales. */
     [[nodiscard]] float rotorFraction() const noexcept { return m_rotor; }
-
-    /* Démarrage rapide en cours (mode démo). */
-    [[nodiscard]] bool fastStart() const noexcept { return m_fastStart; }
 
     /* Régime de la turbine [0, 1] : sert au son (sifflement de la turbine). */
     [[nodiscard]] float turbineFraction() const noexcept { return m_turbine; }
@@ -118,7 +115,6 @@ private:
     State m_state   = State::Arret;
     float m_turbine = 0.0f;  /* régime turbine [0, 1] */
     float m_rotor   = 0.0f;  /* régime rotor   [0, 1] */
-    bool  m_fastStart  = false;  /* démarrage rapide en cours (mode démo) */
     float m_brakeTimer = 0.0f;  /* s écoulées en Attente, frein rotor serré */
     bool  m_rotorHold  = false; /* maintien du frein rotor (attente autorisation radio) */
     /* Avancement dans la phase en cours, de 0 à 1, pour la turbine et pour le

@@ -59,6 +59,9 @@ accéléré (67 %, à 46 s). La boucle turbine se tait pendant ce temps, puis pr
 le relais en un fondu de 6 s, car les deux n'ont pas le même timbre. Le son vient du paquet FlightGear ; le relais, le démarreur
 et le lancement depuis l'arrêt sont ajoutés par `tools/sons/demarrage_turbine.py`.
 
+Le jeu le prend au régime où se trouve la turbine : au début pour un démarrage à
+froid, plus loin si on la rallume encore en rotation. La démo commence à 36 s.
+
 ## Son d'arrêt
 
 `turbine-stop.wav` couvre les 30 s d'extinction depuis le plein régime, sur la

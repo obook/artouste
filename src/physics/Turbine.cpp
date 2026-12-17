@@ -119,10 +119,6 @@ void Turbine::toggle() noexcept {
 }
 
 void Turbine::update(float dt, float t4CibleC, float pasDeg) noexcept {
-    /* Durée de la montée en régime turbine : raccourcie pendant un démarrage rapide
-     * (mode démo), sinon celle de la séquence réelle. La phase rotor (frein puis
-     * embrayage centrifuge) garde ses durées réelles dans tous les cas. */
-    const float turbineStartTime = m_fastStart ? DEMO_TURBINE_START_TIME : TURBINE_START_TIME;
     const float rotorBrakeDelay  = ROTOR_BRAKE_DELAY;
     const float rotorEngageTime  = ROTOR_ENGAGE_TIME;
 
@@ -130,7 +126,7 @@ void Turbine::update(float dt, float t4CibleC, float pasDeg) noexcept {
         case State::Demarrage:
             /* La turbine monte seule en régime ; le rotor reste immobile, pales
              * arrêtées. */
-            m_progresTurbine += dt / turbineStartTime;
+            m_progresTurbine += dt / TURBINE_START_TIME;
             m_turbine = regimeMontee(m_progresTurbine);
             if (m_progresTurbine >= 1.0f) {
                 m_turbine    = RALENTI_ACCELERE;
@@ -156,7 +152,6 @@ void Turbine::update(float dt, float t4CibleC, float pasDeg) noexcept {
             m_rotor = std::max(m_rotor, regimeEmbrayage(m_progresRotor));
             if (m_progresRotor >= 1.0f) {
                 m_rotor     = 1.0f;
-                m_fastStart = false;  /* régime atteint : le démarrage rapide est terminé */
                 m_state     = State::Regime;  /* régime établi */
             }
             break;
@@ -174,7 +169,6 @@ void Turbine::update(float dt, float t4CibleC, float pasDeg) noexcept {
                 m_turbine = 0.0f;
             }
             m_regimeS = 0.0f;
-            m_fastStart = false;  /* une coupure annule le démarrage rapide en cours */
             if (m_rotor <= 0.0f && m_turbine <= 0.0f) {
                 m_state = State::Arret;  /* tout est arrêté */
             }
@@ -265,14 +259,14 @@ void Turbine::forceRunning() noexcept {
     m_progresTurbine = 1.0f;
     m_progresRotor   = 1.0f;
     m_regimeS   = 0.0f;
-    m_fastStart = false;
     m_exhaustC  = EXHAUST_TEMP_IDLE_C;  /* tuyère déjà chaude (régime établi, charge minimale) */
 }
 
 void Turbine::startFast() noexcept {
     if (m_state == State::Arret || m_state == State::Extinction) {
-        m_state     = State::Demarrage;  /* relance la turbine, durées DEMO_* */
-        m_fastStart = true;
+        m_progresTurbine = DEMO_DEPART_S / TURBINE_START_TIME;
+        m_turbine        = regimeMontee(m_progresTurbine);
+        m_state          = State::Demarrage;
     }
 }
 
@@ -280,7 +274,6 @@ void Turbine::stopNow() noexcept {
     m_state      = State::Arret;
     m_turbine    = 0.0f;
     m_rotor      = 0.0f;
-    m_fastStart  = false;
     m_brakeTimer = 0.0f;
     m_rotorHold  = false;
     m_progresTurbine = 0.0f;

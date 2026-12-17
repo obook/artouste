@@ -164,8 +164,9 @@ void Application::startDemo() {
     resetToStart();
     m_viewMode = 2;  /* vue d'orbite pour le démarrage */
     m_flight.turbine().stopNow();
-    calerInstruments();  /* démo lancée en plein vol : pas d'aiguilles qui retombent */
     m_flight.turbine().startFast();
+    calerInstruments();  /* les aiguilles sont d'emblée au régime où la démo commence */
+    m_prevTurbineState = physics::Turbine::State::Arret;  /* un démarrage en cours change de point */
     m_etatDemo.vueReprise = false;  /* la démo reprend la main sur la vue et le HUD */
     m_etatDemo.hudRepris  = false;
     m_etatDemo.graceS = 0.6f;  /* ignore un résidu d'entrée pilote juste après le lancement */

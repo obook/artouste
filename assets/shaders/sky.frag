@@ -14,6 +14,9 @@ out vec4 frag_color;
 
 uniform mat4 u_invViewProj;
 uniform vec3 u_sunDir;
+uniform vec3 u_fogColor; /* brume du lointain : la mer et le relief s'y fondent à l'horizon */
+
+const float EXPOSITION = 1.3; /* tone mapping final */
 uniform vec3 u_moonDir;  /* direction vers la lune (opposée au soleil) */
 uniform float u_time;    /* horloge d'animation (s), pour le scintillement des étoiles */
 
@@ -31,7 +34,9 @@ void main()
 	float isDay = smoothstep(-0.15, 0.15, u_sunDir.y);
 
 	vec3 dayZenith = vec3(0.12, 0.35, 0.75);
-	vec3 dayHorizon = vec3(0.70, 0.85, 0.95);
+	/* Teinte qui redonne exactement la brume une fois le tone mapping passé. */
+	vec3 brume = -log(1.0 - u_fogColor) / EXPOSITION;
+	vec3 dayHorizon = mix(vec3(0.70, 0.85, 0.95), brume, smoothstep(0.2, 0.5, u_sunDir.y));
 	vec3 duskHorizon = vec3(1.00, 0.45, 0.15);
 	vec3 nightZenith = vec3(0.01, 0.02, 0.05);
 	vec3 nightHorizon= vec3(0.05, 0.06, 0.10);
@@ -45,12 +50,15 @@ void main()
 	{
 		/* Ciel. */
 		color = mix(currentHorizon, currentZenith, verticalFade);
+		/* Au ras de l'horizon, le ciel se fond dans la brume : sans cela, une ligne
+		   nette le sépare de la mer et du relief lointains. */
+		color = mix(brume, color, smoothstep(0.0, 0.10, dir.y));
 	} else
 	{
-		/* Sous la carte : on utilise la couleur de l'horizon de la période actuelle
-		   pour que la transition soit naturelle entre le ciel et le dessous. */
+		/* Sous la carte : on part aussi de la brume, pour que la transition soit
+		   naturelle entre le ciel et le dessous. */
 		vec3 abyssBottom = mix(vec3(0.01, 0.01, 0.02), vec3(0.05, 0.05, 0.06), isDay);
-		color = mix(currentHorizon, abyssBottom, verticalFade);
+		color = mix(brume, abyssBottom, verticalFade);
 	}
 
 	/* Soleil et halo. */
@@ -99,7 +107,7 @@ void main()
 	color += vec3(stars);
 
 	/* Tone mapping. */
-	color = vec3(1.0) - exp(-color * 1.3);
+	color = vec3(1.0) - exp(-color * EXPOSITION);
 
 	frag_color = vec4(color, 1.0);
 }

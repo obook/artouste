@@ -40,6 +40,7 @@ void Application::renderSkyAndSea(const RenderContext& ctx, float timeSeconds) {
                 glm::inverse(ctx.proj * mat4(mat3(ctx.view))),
                 ctx.lightDir,
                 -ctx.lightDir,
+                ctx.fogColor,
                 timeSeconds);
 
     /* Plan de mer : grand quadrilatère bleu qui se perd dans la brume au loin.

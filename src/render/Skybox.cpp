@@ -28,11 +28,12 @@ Skybox::~Skybox() {
 }
 
 void Skybox::draw(Shader& shader, const mat4& invRotProj, const vec3& sunDir, const vec3& moonDir,
-                  float timeSeconds) const {
+                  const vec3& fogColor, float timeSeconds) const {
     shader.use();
     shader.setMat4("u_invViewProj", invRotProj);
     shader.setVec3("u_sunDir", sunDir);
     shader.setVec3("u_moonDir", moonDir);
+    shader.setVec3("u_fogColor", fogColor);
     shader.setFloat("u_time", timeSeconds);
 
     /*

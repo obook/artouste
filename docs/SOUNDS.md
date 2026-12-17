@@ -30,7 +30,7 @@ Avant l'application du profil ci-dessus, chaque source est modulée ainsi :
 
 | Source | Volume de base | Hauteur de base |
 |--------|----------------|-----------------|
-| Turbine | (0,35 + 0,55 x collectif) x min(1, régime_turbine / 0,68) | régime_turbine |
+| Turbine | (0,35 + 0,55 x collectif) x min(1, régime_turbine / 0,2) | régime_turbine |
 | Rotor   | (0,35 + 0,20 x facteur_vitesse) x régime_rotor | régime_rotor |
 
 - `régime_turbine` et `régime_rotor` : dans [0, 1] (0 = turbine coupée, 1 = plein régime).
@@ -47,9 +47,16 @@ elles donnent le bon sifflement et la bonne cadence de pales.
 ## Son de démarrage
 
 `turbine-start.wav` couvre la montée de la turbine seule, jusqu'au ralenti
-accéléré (68 %, à 46 s). La boucle turbine se tait pendant ce temps, puis prend
-le relais en fondu. Le son vient du paquet FlightGear ; le relais, le démarreur
+accéléré (67 %, à 46 s). La boucle turbine se tait pendant ce temps, puis prend
+le relais en un fondu de 6 s, car les deux n'ont pas le même timbre. Le son vient du paquet FlightGear ; le relais, le démarreur
 et le lancement depuis l'arrêt sont ajoutés par `tools/sons/demarrage_turbine.py`.
+
+## Son d'arrêt
+
+`turbine-stop.wav` couvre les 30 s d'extinction depuis le plein régime, sur la
+même courbe que l'aiguille. Le jeu le prend au régime où la turbine est coupée.
+Il est tiré des sons du jeu par `tools/sons/arret_turbine.py`. En cabine, c'est
+encore la boucle turbine qui ralentit.
 
 ## Effet Doppler (vue orbite)
 

@@ -216,7 +216,7 @@ le simulateur reproduit la forme réelle du trajet.
 La montée de la turbine seule est relevée sur le son de démarrage : le sifflement
 vaut 16 fois la vitesse de l'arbre, sa hauteur donne donc le régime. L'aiguille
 du cadran suit ainsi ce que l'on entend. La turbine s'arrête au ralenti accéléré,
-68 % du nominal, et y attend le rotor.
+67 % du nominal, et y attend le rotor.
 
 | Temps écoulé (sur 46 s) | Régime turbine |
 |---|---|
@@ -225,7 +225,7 @@ du cadran suit ainsi ce que l'on entend. La turbine s'arrête au ralenti accél�
 | 50 % | 33 % |
 | 75 % | 48 % |
 | 90 % | 55 % |
-| 100 % | 68 % |
+| 100 % | 67 % |
 
 À l'extinction, carburant coupé, il ne reste que la
 traînée aérodynamique et les frottements : la chute est franche au début, puis

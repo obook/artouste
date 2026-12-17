@@ -74,7 +74,7 @@ inline constexpr float ABSORPTION_PENTE = 0.0596f;  /* fraction perdue par degr�
  * amène le rotor au même régime, puis les deux montent ensemble au nominal.
  * L'arrêt est plus long : le rotor, lancé, met du temps à s'immobiliser. */
 inline constexpr float TURBINE_START_TIME = 46.0f;  /* s : turbine de 0 au ralenti accéléré, calé sur turbine-start.wav */
-inline constexpr float RALENTI_ACCELERE   = 0.68f;  /* régime d'embrayage, environ 23 000 tr/min */
+inline constexpr float RALENTI_ACCELERE   = 0.671f;  /* régime d'embrayage, environ 23 000 tr/min : palier final de turbine-start.wav */
 inline constexpr float ROTOR_BRAKE_FRACTION = 0.3f;  /* extinction : frein rotor serré sous ce régime rotor */
 inline constexpr float ROTOR_BRAKE_DELAY  = 3.0f;  /* s : turbine au régime, frein rotor encore serré, avant le lâcher */
 inline constexpr float ROTOR_ENGAGE_TIME  = 40.0f;  /* s : du lâcher de frein au plein régime (constructeur : 35 à 45 s) */

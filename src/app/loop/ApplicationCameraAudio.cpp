@@ -163,8 +163,8 @@ void Application::updateAudio(const physics::RigidBody& body,
                               float turbineFraction,
                               float rotorFraction,
                               float frameDt) {
-    /* Son ponctuel de démarrage : déclenché quand la turbine entre en phase de
-     * démarrage, coupé si le pilote l'interrompt (passage en extinction). */
+    /* Sons ponctuels : démarrage quand la turbine se lance, arrêt quand elle est
+     * coupée, pris au point de la descente où se trouve le régime. */
     const physics::Turbine::State turbineState = m_flight.turbine().state();
     if (turbineState != m_prevTurbineState) {
         /* Turbine relancée encore en rotation : pas de son de démarrage, qui repart
@@ -174,7 +174,10 @@ void Application::updateAudio(const physics::RigidBody& body,
             !m_flight.turbine().fastStart()) {
             m_audio.playStartSound();
         } else if (turbineState == physics::Turbine::State::Extinction) {
-            m_audio.stopStartSound();
+            m_audio.playStopSound(physics::Turbine::progresExtinction(turbineFraction) *
+                                  physics::TURBINE_STOP_TIME);
+        } else {
+            m_audio.cancelStopSound();
         }
         m_prevTurbineState = turbineState;
     }

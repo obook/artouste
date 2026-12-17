@@ -21,6 +21,7 @@
 #include "audio/AudioEngineImpl.hpp"
 #include "physics/constants.hpp"
 
+#include <cmath>
 #include <cstdio>
 #include <string>
 
@@ -45,6 +46,9 @@ AudioEngine::~AudioEngine() {
     }
     if (m_impl->startLoaded) {
         ma_sound_uninit(&m_impl->startSound);
+    }
+    if (m_impl->stopLoaded) {
+        ma_sound_uninit(&m_impl->stopSound);
     }
     if (m_impl->musicLoaded) {
         ma_sound_uninit(&m_impl->musicSound);
@@ -146,6 +150,7 @@ bool AudioEngine::init(const std::filesystem::path& soundsDir) {
     m_impl->engineInsideLoaded = loadLoop(m_impl->engineInside, "running-inside.wav");
     m_impl->rotorInsideLoaded  = loadLoop(m_impl->rotorInside, "rotor-inside.wav");
     m_impl->startLoaded        = loadOneShot(m_impl->startSound, "turbine-start.wav");
+    m_impl->stopLoaded         = loadOneShot(m_impl->stopSound, "turbine-stop.wav");
 
     if (!m_impl->engineLoaded && !m_impl->rotorLoaded) {
         std::printf("[audio] aucune boucle sonore trouvée, son désactivé.\n");
@@ -200,21 +205,47 @@ void AudioEngine::update(float collective, float airspeed, float turbineFraction
     };
 
     /* Le son de démarrage a son propre sifflement : la boucle se tait tant qu'il
-     * mène la montée, puis prend le relais en fondu (environ 1 s) au ralenti
-     * accéléré, où les deux sifflent à la même hauteur. */
+     * mène la montée, puis prend le relais en fondu (RELAIS_S) au ralenti
+     * accéléré, où les deux sifflent à la même hauteur. Le fondu est long parce
+     * que leurs timbres diffèrent : en une seconde, le changement s'entendait. */
     const bool  demarrage   = m_impl->startLoaded
                            && ma_sound_is_playing(&m_impl->startSound) == MA_TRUE;
     const bool  enMontee    = turbineFraction < 0.995f * physics::RALENTI_ACCELERE;
-    const float cibleBoucle = (demarrage && enMontee) ? 0.0f : 1.0f;
-    m_impl->partBoucle += (cibleBoucle - m_impl->partBoucle) * 0.02f;
+    const ma_uint64 maintenantMs = ma_engine_get_time_in_milliseconds(&m_impl->engine);
+    if (!demarrage || m_impl->arret) {
+        m_impl->partBoucle += (1.0f - m_impl->partBoucle) * 0.1f;
+        if (demarrage && m_impl->partBoucle > 0.99f) {
+            ma_sound_stop(&m_impl->startSound);
+        }
+    } else if (enMontee) {
+        m_impl->finMonteeMs = maintenantMs;
+    } else {
+        m_impl->partBoucle =
+            clamp01(static_cast<float>(maintenantMs - m_impl->finMonteeMs) / (1000.0f * RELAIS_S));
+    }
+
+    /* Son d'arrêt : il remplace la boucle, qui ralentie sonnait comme une bande qui
+     * s'arrête. Pas de version cabine : là, la boucle reste. */
+    m_impl->partArret += ((m_impl->arret ? 1.0f : 0.0f) - m_impl->partArret) * 0.1f;
+    const float partArret = interior ? 0.0f : m_impl->partArret;
+    if (m_impl->stopLoaded) {
+        if (!m_impl->arret && m_impl->partArret < 0.01f) {
+            ma_sound_stop(&m_impl->stopSound);
+        }
+        ma_sound_set_volume(&m_impl->stopSound, STOP_VOLUME * mix.turbineVol * helicoGain
+                                                    * std::sqrt(partArret));
+        ma_sound_set_pitch(&m_impl->stopSound, doppler);
+    }
 
     /* Turbine : la boucle est enregistrée au régime nominal (raie à 8 971 Hz, soit
      * 16 fois 33 600 tr/min), sa hauteur est donc le régime lui-même. Le collectif
      * ne joue que sur le volume : le régulateur tient le régime. Plein volume dès
-     * le ralenti accéléré, pour ne pas creuser le son au moment du relais. */
+     * les bas régimes : une turbine coupée en plein démarrage ne doit pas
+     * s'effacer d'un coup. */
     const float c          = clamp01(collective);
-    const float turbineVol = (0.35f + 0.55f * c) * clamp01(turbine / physics::RALENTI_ACCELERE)
-                           * mix.turbineVol * helicoGain * m_impl->partBoucle;
+    const float turbineVol = (0.35f + 0.55f * c) * clamp01(turbine / REGIME_PLEIN_VOLUME)
+                           * mix.turbineVol * helicoGain
+                           * std::sqrt(m_impl->partBoucle * (1.0f - partArret));
     routeSource(m_impl->engineSound, m_impl->engineLoaded, m_impl->engineInside,
                 m_impl->engineInsideLoaded, turbineVol, turbineFraction);
 
@@ -233,7 +264,7 @@ void AudioEngine::update(float collective, float airspeed, float turbineFraction
     if (demarrage) {
         const float muffle = interior ? mix.tone : 1.0f;
         ma_sound_set_volume(&m_impl->startSound, START_VOLUME * mix.turbineVol * helicoGain
-                                                      * (1.0f - m_impl->partBoucle));
+                                                      * std::sqrt(1.0f - m_impl->partBoucle));
         ma_sound_set_pitch(&m_impl->startSound, muffle * doppler);
     }
 }

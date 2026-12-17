@@ -59,10 +59,14 @@ public:
      * n'agit qu'au changement d'état. */
     void setPaused(bool paused);
 
-    /* Déclenche (depuis le début) le son ponctuel de démarrage de la turbine, et
-     * l'arrête (par exemple si le pilote coupe la turbine en plein démarrage). */
+    /* Déclenche (depuis le début) le son ponctuel de démarrage de la turbine. */
     void playStartSound();
-    void stopStartSound();
+
+    /* Enchaîne sur le son d'arrêt, pris à 'debutS' secondes : une turbine coupée en
+     * plein démarrage entre dans la descente à son régime. cancelStopSound rend la
+     * main à la boucle (turbine rallumée, ou nouvelle partie). */
+    void playStopSound(float debutS);
+    void cancelStopSound();
 
     /* Musique de la démo : lecture en boucle depuis le fichier donné (rejouée depuis
      * le début à chaque appel), et arrêt. Fichier absent : silencieux, sans erreur. */

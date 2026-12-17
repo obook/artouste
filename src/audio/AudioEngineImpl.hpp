@@ -25,6 +25,9 @@ namespace artouste::audio {
 namespace audio_detail {
 
 inline constexpr float START_VOLUME = 0.7f;  /* volume de base du son de démarrage */
+inline constexpr float STOP_VOLUME  = 0.7f;  /* volume de base du son d'arrêt */
+inline constexpr float RELAIS_S     = 6.0f;  /* s : fondu du son de démarrage à la boucle turbine */
+inline constexpr float REGIME_PLEIN_VOLUME = 0.2f;  /* régime turbine où la boucle est déjà à plein volume */
 inline constexpr float MUSIC_VOLUME = 0.5f;  /* volume de la musique de la démo (sous les sons moteur) */
 
 inline float clamp01(float v) noexcept {
@@ -98,6 +101,7 @@ struct AudioEngine::Impl {
     ma_sound  engineInside{};  /* boucle turbine, vue cabine */
     ma_sound  rotorInside{};   /* boucle rotor,   vue cabine */
     ma_sound  startSound{};    /* son ponctuel de démarrage turbine (non bouclé) */
+    ma_sound  stopSound{};     /* son ponctuel d'arrêt turbine (non bouclé) */
     ma_sound  musicSound{};    /* musique de la démo (bouclée, chargée à la première lecture) */
     bool      engineInit         = false;
     bool      engineLoaded       = false;
@@ -105,6 +109,7 @@ struct AudioEngine::Impl {
     bool      engineInsideLoaded = false;
     bool      rotorInsideLoaded  = false;
     bool      startLoaded        = false;
+    bool      stopLoaded         = false;
     bool      musicLoaded        = false;
     bool      paused             = false;  /* boucles suspendues (pause du jeu) */
     float     radioMix           = 0.45f;  /* crossfade radio/hélico : 0 = tout hélico, 1 = tout radio */
@@ -165,6 +170,9 @@ struct AudioEngine::Impl {
     bool               msgBufferReady = false;
     bool               msgSoundReady  = false;
     float              partBoucle     = 1.0f;  /* fondu son de démarrage (0) -> boucle turbine (1) */
+    ma_uint64          finMonteeMs    = 0;     /* dernier instant de la montée : début de ce fondu */
+    bool               arret          = false; /* son d'arrêt engagé (voir playStopSound) */
+    float              partArret      = 0.0f;  /* fondu du reste (0) vers le son d'arrêt (1) */
     float              msgDuck        = 1.0f;  /* gain hélico abaissé pendant un message (lissé) */
 };
 

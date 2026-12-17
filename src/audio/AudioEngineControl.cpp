@@ -45,6 +45,14 @@ void AudioEngine::setPaused(bool paused) {
     if (paused && m_impl->startLoaded) {
         ma_sound_stop(&m_impl->startSound);
     }
+    /* Le son d'arrêt reprend, lui, où il en était : la turbine aussi était figée. */
+    if (m_impl->arret) {
+        if (paused) {
+            ma_sound_stop(&m_impl->stopSound);
+        } else if (ma_sound_at_end(&m_impl->stopSound) == MA_FALSE) {
+            ma_sound_start(&m_impl->stopSound);
+        }
+    }
     /* L'annonce vocale (message radio) est elle aussi ponctuelle : coupée en pause et
      * non reprise, pour qu'une vieille annonce ne reprenne pas au retour au jeu (ni ne
      * continue pendant le menu de démarrage). */
@@ -63,15 +71,34 @@ void AudioEngine::playStartSound() {
      * de démarrage de la turbine). */
     ma_sound_seek_to_pcm_frame(&m_impl->startSound, 0);
     ma_sound_set_volume(&m_impl->startSound, START_VOLUME);
+    /* Un arrêt qui finit de s'éteindre couvrirait le claquement du relais. */
+    if (m_impl->stopLoaded) {
+        ma_sound_stop(&m_impl->stopSound);
+    }
+    m_impl->arret      = false;
+    m_impl->partArret  = 0.0f;
     m_impl->partBoucle = 0.0f;  /* pas de fondu ici : la boucle est déjà muette */
     ma_sound_start(&m_impl->startSound);
 }
 
-void AudioEngine::stopStartSound() {
-    if (!m_impl->engineInit || !m_impl->startLoaded) {
+void AudioEngine::playStopSound(float debutS) {
+    if (!m_impl->engineInit || !m_impl->stopLoaded) {
+        /* Sans le fichier, la boucle prend la suite du son de démarrage. */
+        if (m_impl->engineInit && m_impl->startLoaded) {
+            ma_sound_stop(&m_impl->startSound);
+        }
         return;
     }
-    ma_sound_stop(&m_impl->startSound);
+    ma_uint32 cadence = 0;
+    ma_sound_get_data_format(&m_impl->stopSound, nullptr, nullptr, &cadence, nullptr, 0);
+    ma_sound_seek_to_pcm_frame(&m_impl->stopSound,
+                               static_cast<ma_uint64>(debutS * static_cast<float>(cadence)));
+    ma_sound_start(&m_impl->stopSound);
+    m_impl->arret = true;  /* update() fait le fondu */
+}
+
+void AudioEngine::cancelStopSound() {
+    m_impl->arret = false;
 }
 
 void AudioEngine::playMusic(const std::filesystem::path& file) {

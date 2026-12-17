@@ -5,6 +5,8 @@ Ajoute à turbine-start.wav le début qui lui manque. L'enregistrement de
 FlightGear commence turbine déjà lancée, à 6 % : on fabrique le claquement du
 relais, le démarreur électrique et le lancement depuis l'arrêt. Niveaux et
 durées sont calés sur la vidéo d'un démarrage réel ; rien n'en est extrait.
+Le palier final est prolongé, pour laisser au moteur audio le temps d'un fondu
+vers la boucle turbine (RELAIS_S dans AudioEngineImpl.hpp).
 
 Partir du son d'origine, jamais d'un fichier déjà traité :
     git show 8e3dc9b:assets/models/Alouette-II/Sounds/turbine-start.wav \\
@@ -32,6 +34,9 @@ LANCEMENT = 2.4        # s, de l'arrêt à la vitesse normale du son d'origine
 MARGE = 0.1            # s avant le relais
 AVANCE_RELAIS = 0.15   # s entre le relais et la mise en rotation
 DEMARREUR = 6.0        # s, effacement compris
+PALIER = (44.2, 45.6)  # s, passage stable du son d'origine, répété à la fin
+REPRISES = 8           # nombre de répétitions
+RACCORD = 0.4          # s de fondu entre deux répétitions
 
 
 def lancement(son, sr):
@@ -48,6 +53,26 @@ def lancement(son, sr):
     cible = 10 ** (np.interp(t, [0, 0.4, 1.4, 2.6, 5.5], [-46, -30, -20, -16.5, -15]) / 20)
     retour = np.clip((t - 4.0) / 2.0, 0, 1)
     return corps * (np.clip(cible / niveau, 0, 5) * (1 - retour) + retour)
+
+
+def prolonger(son, sr):
+    """Remplace l'extinction finale par le palier répété, puis un fondu d'une seconde."""
+    debut, fin = (int(t * sr) for t in PALIER)
+    n, jeu = int(RACCORD * sr), int(0.02 * sr)
+    montee = np.sin(np.linspace(0, np.pi / 2, n)) ** 2
+    sortie = son[:fin].copy()
+    for _ in range(REPRISES):
+        # Décalage qui met les sifflements en phase au raccord.
+        accord = np.correlate(son[debut:debut + n + jeu], sortie[-n:], "valid")
+        i = debut + int(np.argmax(accord))
+        a, b = sortie[-n:], son[i:i + n]
+        lien = np.sum(a * b) / np.sqrt(np.sum(a * a) * np.sum(b * b))
+        # Puissance constante quelle que soit la ressemblance des deux passages.
+        puissance = (1 - montee) ** 2 + montee ** 2 + 2 * lien * montee * (1 - montee)
+        sortie[-n:] = (a * (1 - montee) + b * montee) / np.sqrt(puissance)
+        sortie = np.concatenate([sortie, son[i + n:fin]])
+    sortie[-sr:] *= np.linspace(1, 0, sr)
+    return sortie
 
 
 def demarreur(sr, hasard):
@@ -83,7 +108,7 @@ def main():
     if son.ndim != 1 or son.dtype != np.int16 or abs(len(son) / sr - DUREE_ORIGINE) > 0.05:
         sys.exit("Ce n'est pas le turbine-start.wav d'origine (48,63 s, mono, 16 bits).")
     hasard = np.random.default_rng(3130)  # graine fixe : même fichier à chaque fois
-    corps = lancement(son / 32768, sr)
+    corps = lancement(prolonger(son / 32768, sr), sr)
     marge, avance = int(MARGE * sr), int(AVANCE_RELAIS * sr)
     sortie = np.zeros(marge + avance + len(corps))
 

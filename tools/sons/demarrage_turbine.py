@@ -92,8 +92,8 @@ def main():
 
     poser(corps, marge + avance)
     poser(demarreur(sr, hasard), marge + avance)
-    poser(contact(sr, hasard, 0.68), marge)
-    poser(contact(sr, hasard, 0.40), marge + int(0.018 * sr))  # rebond du relais
+    poser(contact(sr, hasard, 0.48), marge)
+    poser(contact(sr, hasard, 0.28), marge + int(0.018 * sr))  # rebond du relais
     if np.abs(sortie).max() >= 1:
         sys.exit("Le son sature.")
     wavfile.write(sys.argv[2], sr, np.round(sortie * 32767).astype(np.int16))

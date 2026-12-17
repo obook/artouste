@@ -1147,6 +1147,8 @@ Trois points à contrôler sur chacun :
 
 - [x] Ombre des pales : elle passait à moitié sous le sol, surtout sur les pads. Le voile du disque rotor ne tombait que sur les points plus loin du soleil que l'origine de l'appareil, qui est au ras du sol une fois posé : la moitié côté soleil manquait. Corrigé par une marge (`MARGE_VOILE` dans `src/render/OmbreHelico.cpp`) ; la boîte de la carte d'ombre passe de 7 à 7,5 m pour le bout de pale avant.
 
+- [ ] Étiquettes des lieux : elles passent devant l'hélico au lieu d'être cachées par lui, en vue poursuite, orbite et sol. Elles sont dessinées avec le HUD, par-dessus l'image (`src/app/hud/ApplicationHudNav.cpp`). Noté le 17 décembre 2026.
+
 ### Sons
 
 - [ ] pendant le début de montée de la rurbine, j'entends les pales => mettre le son des pales lorsque elles ont à 70% de 360 tr/min

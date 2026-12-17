@@ -227,7 +227,9 @@ jobs:
             echo "auteur reste le vôtre et non le compte du robot." >&2
             exit 1
           fi
-          gh release upload "$GITHUB_REF_NAME" artefacts/*/artouste-* --clobber
+          # Empreintes des archives, à vérifier par sha256sum -c SHA256SUMS.
+          (cd artefacts && sha256sum */artouste-* | sed 's#  .*/#  #') > SHA256SUMS
+          gh release upload "$GITHUB_REF_NAME" artefacts/*/artouste-* SHA256SUMS --clobber
 
   page:
     name: Inscrire le tag dans la page

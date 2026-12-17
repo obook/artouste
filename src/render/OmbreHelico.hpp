@@ -48,8 +48,8 @@ public:
        coordonnées de texture et z en profondeur, tous entre 0 et 1. */
     [[nodiscard]] const mat4& matrice() const noexcept { return m_matrice; }
 
-    /* Profondeur du centre de l'appareil dans la carte : le voile ne tombe
-       que sur ce qui est plus loin de l'astre. */
+    /* Profondeur où commence le voile, un peu avant l'appareil (MARGE_VOILE) : il
+       ne tombe que sur ce qui est plus loin de l'astre. */
     [[nodiscard]] float centreZ() const noexcept { return m_centreZ; }
 
     void lier() const;

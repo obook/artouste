@@ -259,7 +259,7 @@ uniform sampler2D       u_ombreProf;     /* la même carte, lue sans comparaison
 uniform sampler2D       u_ombreVoile;
 uniform mat4            u_ombreMat;
 uniform float           u_ombreForce;    /* 0 : pas d'ombre (nuit noire, autre pièce) */
-uniform float           u_ombreCentreZ;  /* profondeur du centre de l'appareil */
+uniform float           u_ombreCentreZ;  /* profondeur où commence le voile, juste avant l'appareil */
 const float OMBRE_BIAIS   = 0.00001;       /* 3 cm, la carte couvrant 3 km de profondeur */
 /* Rotor en régime : trois pales de 35 cm de corde couvrent 6 % du disque,
    son ombre n'est qu'un léger voile. Lue large pour fondre les secteurs du
@@ -269,7 +269,7 @@ const float VOILE_FLOU    = 16.0;          /* rayon de lecture du voile, en texe
 /* Mêmes valeurs que OmbreHelico.cpp : profondeur couverte (LOIN - 1) et côté
    d'un texel (2 x DEMI / TAILLE), en mètres. */
 const float OMBRE_PROF_M  = 2999.0;
-const float OMBRE_TEXEL_M = 14.0 / 2048.0;
+const float OMBRE_TEXEL_M = 15.0 / 2048.0;
 const float SOLEIL_PENTE  = 0.0093;        /* diamètre apparent du soleil, en radians */
 const float FLOU_MAX      = 32.0;          /* rayon de pénombre plafonné, en texels */
 const vec2  POISSON[16] = vec2[16](

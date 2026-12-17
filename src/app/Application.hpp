@@ -534,7 +534,7 @@ private:
     std::unique_ptr<render::OmbreHelico> m_ombreHelico; /* carte d'ombre de l'appareil */
     mat4  m_ombreMat{1.0f};    /* repère de rendu -> carte d'ombre, pour l'image en cours */
     float m_ombreForce = 0.0f; /* force de l'ombre de l'appareil, 0 sans astre levé */
-    float m_ombreCentreZ = 0.0f; /* profondeur du centre de l'appareil dans la carte */
+    float m_ombreCentreZ = 0.0f; /* profondeur où commence le voile dans la carte */
     std::unique_ptr<render::Shader> m_buildingShader; /* bâtiments extrudés (éclairage + brume) */
     std::unique_ptr<render::Shader> m_lampadairesShader; /* éclairage public, points additifs la nuit */
     std::unique_ptr<render::Shader> m_monumentShader; /* monuments 3D (test alpha + brume) */

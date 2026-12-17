@@ -19,9 +19,14 @@ namespace artouste::render {
 namespace {
 
 constexpr int   TAILLE = 2048;   /* texels de côté : 7 mm au sol, un tube en fait cinq */
-constexpr float DEMI   = 7.0f;   /* demi-côté de la boîte autour de l'appareil (m) */
+constexpr float DEMI   = 7.5f;   /* demi-côté de la boîte autour de l'appareil (m) : le bout de
+                                    pale avant passe à 7,15 m de son origine */
 constexpr float RECUL  = 50.0f;  /* l'oeil de la lumière, en amont de l'appareil (m) */
 constexpr float LOIN   = 3000.0f; /* portée : l'ombre d'un appareil en vol tombe loin */
+/* Marge vers le soleil du seuil 'centreZ'. Posé, l'origine de l'appareil est au ras du
+   sol : sans elle, la moitié du disque rotor côté soleil n'avait pas d'ombre. Son bord
+   le plus proche du soleil est à 7,15 m de l'origine. */
+constexpr float MARGE_VOILE = 8.0f;
 /* TAILLE, DEMI et LOIN sont recopiés dans ombreHelico() (terrain.frag, model.frag). */
 
 }  /* namespace */
@@ -105,7 +110,7 @@ mat4 OmbreHelico::commencer(const vec3& centre, const vec3& versLumiere) {
     const mat4 versTexture = glm::translate(mat4(1.0f), vec3{0.5f}) *
                              glm::scale(mat4(1.0f), vec3{0.5f});
     m_matrice = versTexture * vueProj;
-    m_centreZ = (m_matrice * vec4(centre, 1.0f)).z;
+    m_centreZ = (m_matrice * vec4(centre + versLumiere * MARGE_VOILE, 1.0f)).z;
     return vueProj;
 }
 

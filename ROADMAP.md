@@ -1145,7 +1145,7 @@ Trois points à contrôler sur chacun :
 
 - [X] Mettre un PDF du README dans les archives des binaires dans les releases
 
-- [ ] Ombre des pales : elle passe souvent à moitié sous le sol, surtout sur les pads. Pistes à vérifier : la hauteur de la dalle par rapport au terrain, et la boîte de la carte d'ombre (`DEMI` = 7 m dans `src/render/OmbreHelico.cpp`), peut-être trop juste pour un rotor de 10,2 m. Noté le 17 décembre 2026.
+- [x] Ombre des pales : elle passait à moitié sous le sol, surtout sur les pads. Le voile du disque rotor ne tombait que sur les points plus loin du soleil que l'origine de l'appareil, qui est au ras du sol une fois posé : la moitié côté soleil manquait. Corrigé par une marge (`MARGE_VOILE` dans `src/render/OmbreHelico.cpp`) ; la boîte de la carte d'ombre passe de 7 à 7,5 m pour le bout de pale avant.
 
 ### Sons
 

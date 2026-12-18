@@ -84,6 +84,7 @@ struct EchantillonDemo {
     vec3  mat{0.0f};       /* position du mât */
     float derapageDeg = 0.0f; /* écart entre le nez et la trajectoire (degrés) */
     bool  retour = false;
+    float cabrageDeg = 0.0f; /* nez au-dessus de l'horizon (degrés) */
 };
 
 using Relief = std::function<float(float, float)>;
@@ -143,7 +144,8 @@ std::vector<EchantillonDemo> volerRoute(float duree, const std::vector<DemoPilot
                          std::fabs(std::remainder(
                              cap - std::atan2(-model.body().velocity.z, model.body().velocity.x),
                              6.2831853f)) * 57.2958f,
-                         pilote.returning()});
+                         pilote.returning(),
+                         std::asin(std::clamp(fwd.y, -1.0f, 1.0f)) * 57.2958f});
     }
     return serie;
 }
@@ -262,6 +264,28 @@ TEST_CASE("Démo : virages entre les points inclinés en douceur et coordonnés"
     CHECK(roulisMax < 30.0f);
     CHECK(vitesseRoulisMax < 15.0f); /* degrés par seconde */
     CHECK(derapageMax < 10.0f);
+}
+
+TEST_CASE("Démo : pas de freinage avant un point de passage intermédiaire", "[demo][virage]") {
+    /* Le freinage à l'approche d'un point ne sert qu'au retour vers le pad :
+       avant, l'appareil se cabrait en arrivant sur chaque point. */
+    const auto serie = volerRoute(200.0f, {DemoPilot::Waypoint{vec3{0.0f, 0.0f, -4000.0f}, 300.0f},
+                                           DemoPilot::Waypoint{vec3{-3000.0f, 0.0f, -1500.0f}, 60.0f}});
+    bool croisiere = false;
+    float vMin = 1e9f, cabrageMax = 0.0f;
+    for (const auto& e : serie) {
+        if (e.retour) {
+            break;
+        }
+        croisiere = croisiere || e.vH > 40.0f;
+        if (croisiere) {
+            vMin = std::min(vMin, e.vH);
+            cabrageMax = std::max(cabrageMax, e.cabrageDeg);
+        }
+    }
+    INFO("vitesse min " << vMin << " cabrage max " << cabrageMax);
+    CHECK(vMin > 36.0f);
+    CHECK(cabrageMax < 3.0f);
 }
 
 TEST_CASE("Démo : la main du pilote est la même d'une démo à l'autre", "[demo]") {

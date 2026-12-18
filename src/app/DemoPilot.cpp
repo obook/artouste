@@ -314,7 +314,12 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
     /* Plafond de vitesse : croisière entre les points de passage, approche
        (V_APPROCHE_MAX, plus lente) une fois le retour vers le pad entamé. */
     const float vPlafond     = m_returning ? V_APPROCHE_MAX : V_CROISIERE;
-    const float vNorme       = std::max(clamp(GAIN_V_DIST * dist, 0.0f, vPlafond), vNormeMin);
+    /* Entre deux points de passage, on garde la croisière : freiner à l'approche
+       de chaque point cabrait l'appareil avant de le relancer vers le suivant. Le
+       freinage ne vaut que pour le retour au pad. */
+    const float vNorme       = m_returning
+                                   ? std::max(clamp(GAIN_V_DIST * dist, 0.0f, vPlafond), vNormeMin)
+                                   : vPlafond;
     const vec3  versCible    = (dist > 0.001f) ? vec3{std::cos(m_routeVisee), 0.0f, -std::sin(m_routeVisee)}
                                                : vec3{0.0f};
     const vec3  vitesseCible = versCible * vNorme;

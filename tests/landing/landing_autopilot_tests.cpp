@@ -156,3 +156,20 @@ TEST_CASE("Atterrissage automatique : pad perché sur un plateau", "[landing][pa
     CHECK(r.vitesseSolM < 3.0f);
     CHECK(r.distancePadM < 8.0f);
 }
+
+TEST_CASE("Atterrissage automatique avec le contact par patins", "[landing][patins]") {
+    const Resultat plat = simulerApproche(830.0f, 150.0f, 180.0f, {}, 0.0f, true);
+    REQUIRE(plat.pose);
+    CHECK(plat.tauxDescenteM < 2.5f);
+    CHECK(plat.vitesseSolM < 3.0f);
+    CHECK(plat.distancePadM < 8.0f);
+
+    constexpr float ALT_PAD = 60.0f;
+    const auto plateau = [](float x, float z) noexcept -> float {
+        return (x * x + z * z <= 64.0f) ? ALT_PAD : 0.0f;
+    };
+    const Resultat perche = simulerApproche(900.0f, 120.0f, 240.0f, plateau, ALT_PAD, true);
+    REQUIRE(perche.pose);
+    CHECK(perche.altMinSurPadM > -0.5f);
+    CHECK(perche.distancePadM < 8.0f);
+}

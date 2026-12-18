@@ -54,6 +54,7 @@ public:
     [[nodiscard]] mat4 view() const noexcept;
     [[nodiscard]] mat4 proj() const noexcept;
     [[nodiscard]] const vec3& position() const noexcept { return m_position; }
+    [[nodiscard]] const vec3& target() const noexcept { return m_target; }
 
 private:
     vec3  m_position{0.0f, 0.0f, 0.0f};

@@ -13,6 +13,7 @@
 #include "app/AppConstants.hpp"
 #include "app/Application.hpp"
 #include "input/InputSystem.hpp"
+#include "physics/constants.hpp"
 #include "render/Camera.hpp"
 #include "render/LoadedHelicopter.hpp"
 #include "util/Math.hpp"
@@ -221,7 +222,8 @@ void Application::updateAudio(const physics::RigidBody& body,
                        rotorFraction,
                        audioView,
                        m_closingSpeed,
-                       dist);
+                       dist,
+                       m_flight.lastThrust() / (physics::MASS * physics::G));
     }
     /* Finalise l'init du son de la radio dès que le tampon réseau est amorcé. */
     m_audio.pollRadio();

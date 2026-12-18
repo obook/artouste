@@ -12,6 +12,9 @@ add_executable(artouste_tests
     flight_model/flight_model_regimes_tests.cpp
     flight_model/flight_model_sustentation_tests.cpp
     flight_model/flight_model_turbine_tests.cpp
+    flight_model/flight_model_pivot_tests.cpp
+    flight_model/flight_model_patins_tests.cpp
+    flight_model/flight_model_rejeu_tests.cpp
     flight_assist_tests.cpp
     config/config_completion_tests.cpp
     config/config_lecture_tests.cpp
@@ -47,6 +50,8 @@ add_executable(artouste_tests
     bras_pilote_tests.cpp
     ligne_commande_tests.cpp
     livree_model_tests.cpp
+    camera_cut_tests.cpp
+    charge_rotor_tests.cpp
     demo_decollage_tests.cpp
     ${CMAKE_SOURCE_DIR}/src/app/Config.cpp
     ${CMAKE_SOURCE_DIR}/src/app/config/ConfigCles.cpp
@@ -89,6 +94,7 @@ add_executable(artouste_tests
     ${CMAKE_SOURCE_DIR}/src/physics/Raycast.cpp
     ${CMAKE_SOURCE_DIR}/src/render/buildings/BuildingsGeometrie.cpp
     ${CMAKE_SOURCE_DIR}/src/render/Dds.cpp
+    ${CMAKE_SOURCE_DIR}/src/render/Camera.cpp
     ${CMAKE_SOURCE_DIR}/src/render/Bc7.cpp
     ${CMAKE_SOURCE_DIR}/src/render/terrain/ChargerHeightmap.cpp
     ${CMAKE_SOURCE_DIR}/src/render/tuiles/Pyramide.cpp
@@ -120,6 +126,7 @@ target_include_directories(artouste_tests SYSTEM PRIVATE
 # qu'une option ne puisse pas exister d'un côté sans l'autre.
 target_compile_definitions(artouste_tests PRIVATE
     ARTOUSTE_CONFIG_MODELE="${CMAKE_SOURCE_DIR}/assets/config.default.txt"
+    ARTOUSTE_DONNEES_TESTS="${CMAKE_SOURCE_DIR}/tests/donnees"
 )
 
 target_link_libraries(artouste_tests

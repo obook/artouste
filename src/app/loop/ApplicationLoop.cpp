@@ -15,6 +15,9 @@
 #include "app/Clock.hpp"
 #include "input/InputSystem.hpp"
 #include "physics/RigidBody.hpp"
+#include "physics/constants.hpp"
+#include "render/ChargeRotor.hpp"
+#include "render/LoadedHelicopter.hpp"
 #include "render/Terrain.hpp"
 #include "ui/Hud.hpp"
 #include "util/Math.hpp"
@@ -111,7 +114,8 @@ bool Application::mainLoop() {
            de tenir le taux de descente visé, d'où une arrivée bien plus dure que prévu. */
         m_flight.setRealFlyPhysicsEnabled(!m_assist.active() && !m_demo.active() &&
                                           !m_autoland.active());
-
+        /* Relief sous chaque bout de patin (contact par les patins). */
+        m_flight.setGroundSampler([this](float x, float z) { return m_terrain->heightAt(x, z); });
         /* État physique avant le dernier pas, conservé pour interpoler le rendu. */
         physics::RigidBody prevBody = m_flight.body();
         if (frozen) {           /* pause ou panneau de confirmation : le vol est figé */
@@ -127,6 +131,7 @@ bool Application::mainLoop() {
 
         const physics::RigidBody& body = m_flight.body();
 
+
         /* Interpolation entre l'avant-dernier et le dernier état physique, selon le
          * reste de l'accumulateur. La physique tourne à pas fixe (240 Hz) et le rendu
          * à une autre cadence : sans cette interpolation, l'appareil avance d'un
@@ -137,7 +142,14 @@ bool Application::mainLoop() {
         const quat renderOri = glm::slerp(prevBody.orientation, body.orientation, alpha);
 
         /* Transformation monde de l'appareil : translation + orientation (quaternion). */
-        const mat4 base = glm::translate(mat4(1.0f), renderPos) * glm::mat4_cast(renderOri);
+        /* Charge du rotor (poussée / poids) : pales en cône et cellule délestée sur
+           ses patins quand le rotor la porte (voir render/ChargeRotor.hpp). */
+        const float chargeRotor = m_flight.lastThrust() / (physics::MASS * physics::G);
+        if (m_loadedHeli) {
+            m_loadedHeli->setChargeRotor(chargeRotor);
+        }
+        const mat4 base = glm::translate(mat4(1.0f), renderPos) *
+                          glm::mat4_cast(renderOri);
 
         /* Cap (lacet) extrait de l'orientation, utile pour la caméra de poursuite. */
         const vec3 forward = renderOri * vec3{1.0f, 0.0f, 0.0f};

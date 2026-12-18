@@ -67,7 +67,11 @@ void Camera::chase(const vec3& target, float yaw, float dt) noexcept {
     }
 
     if (m_position == vec3{0.0f, 0.0f, 0.0f}) {
-        m_position = desiredEye;  /* première image : on évite un glissement depuis l'origine */
+        /* Première image ou changement de vue : position ET point visé se calent
+           d'un coup. Un point visé qui glisse depuis la vue précédente (la vue du
+           sol vise un point tout près du spectateur) faisait basculer l'image. */
+        m_position = desiredEye;
+        m_target   = target + vec3{0.0f, LOOK_UP, 0.0f};
     }
     m_up       = vec3{0.0f, 1.0f, 0.0f};
     m_position = lowPass(m_position, desiredEye, dt, POS_TAU);

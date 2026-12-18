@@ -17,6 +17,7 @@
 #endif
 
 #include "audio/AudioEngine.hpp"
+#include "audio/ClaquementPales.hpp"
 
 /* L'implémentation de miniaudio (volumineuse) n'est générée qu'ici, dans cette
    seule unité de compilation. Les autres fichiers audio n'incluent que les
@@ -288,7 +289,7 @@ bool AudioEngine::init(const std::filesystem::path& soundsDir) {
 
 void AudioEngine::update(float collective, float airspeed, float turbineFraction,
                          float rotorFraction, View view, float closingSpeed,
-                         float distanceM) {
+                         float distanceM, float chargeRotor) {
     if (!m_impl->engineInit) {
         return;
     }
@@ -434,7 +435,8 @@ void AudioEngine::update(float collective, float airspeed, float turbineFraction
      * dans les derniers tours. La cadence vient de Pales, pas de la hauteur. */
     const float a        = airspeed > 40.0f ? 1.0f : airspeed / 40.0f;
     const float rotorVol = (0.35f + 0.20f * a) * std::pow(rotor, 0.75f) * clamp01(rotor / 0.2f)
-                         * mix.rotorVol * helicoGain;
+                         * mix.rotorVol * helicoGain
+                         * gainClaquementPales(chargeRotor); /* plus dur quand le rotor porte */
     routeSource(m_impl->rotorSound, m_impl->rotorLoaded, m_impl->rotorInside,
                 m_impl->rotorInsideLoaded, rotorVol, 1.0f);
     m_impl->pales.regime.store(rotorFraction, std::memory_order_relaxed);

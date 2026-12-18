@@ -17,6 +17,8 @@
 #include "physics/constants.hpp"
 
 #include <algorithm>
+#include <array>
+#include <functional>
 
 namespace artouste::physics {
 
@@ -73,9 +75,43 @@ public:
                                             vec3{0.0f, 1.0f, 0.0f});
     }
 
+    /* Réinitialise à une position et une orientation quelconques (essais). */
+    void reset(const vec3& position, const quat& orientation) noexcept {
+        reset(position);
+        m_body.orientation = orientation;
+    }
+    /* Repart d'un état enregistré (rejeu de la boîte noire en test). */
+    void reset(const RigidBody& etat) noexcept {
+        reset(etat.position);
+        m_body = etat;
+    }
+    void reset(const vec3& position, const quat& orientation, const vec3& velocity) noexcept {
+        reset(position, orientation);
+        m_body.velocity = velocity;
+    }
+
     /* Altitude du sol (m) sous l'appareil : le contact se fait à cette hauteur
        plutôt qu'au niveau de la mer, pour suivre le relief du terrain. */
     void setGroundHeight(float h) noexcept { m_groundHeight = h; }
+
+    /* Relief sous un point quelconque (x, z monde), pour le contact par les
+       patins : chaque bout de patin lit sa propre hauteur. Sans lui, le sol est
+       plat à setGroundHeight. */
+    void setGroundSampler(std::function<float(float, float)> sampler) {
+        m_groundSampler = std::move(sampler);
+    }
+
+    /* Contact par les bouts des patins et quelques points de la cellule
+       (ressorts amortis et frottement), actif par défaut. Coupé, on retrouve
+       l'ancien contact à point unique figé au sol, qui ne voit que le sol sous
+       l'origine et enterrait les patins amont posé en pente. */
+    void setContactPatins(bool enabled) noexcept { m_contactPatins = enabled; }
+    [[nodiscard]] bool contactPatinsActif() const noexcept { return m_contactPatins; }
+    /* Garde au sol de chaque bout de patin (m, négative = enfoncé). */
+    [[nodiscard]] std::array<float, 4> gardesPatins() const;
+
+    /* Points de contact : quatre bouts de patins et six points de cellule. */
+    static constexpr std::size_t NB_POINTS_CONTACT = 10;
 
     /* Active ou non les difficultés de pilotage (perte de puissance en altitude,
        traînée d'onde au-delà de la VNE, perte d'autorité au palonnier en vol
@@ -187,6 +223,16 @@ private:
        'dt' sert à mesurer la vitesse de rapprochement du sol. */
     void briderEtPoser(float dt) noexcept;
 
+    /* Contact par les patins : ajoute à force (monde) et torque (corps) les
+       efforts des quatre bouts, couples pris au pivot. Défini dans
+       FlightModelContact.cpp. */
+    void effortsPatins(vec3& force, vec3& torque) noexcept;
+    /* Le même, après l'intégration : choc, état au sol, garde-fou d'enfoncement. */
+    void poserSurPatins(float dt) noexcept;
+    [[nodiscard]] float hauteurSol(float x, float z) const {
+        return m_groundSampler ? m_groundSampler(x, z) : m_groundHeight;
+    }
+
     /* Repositionner l'appareil ne doit pas laisser derrière lui un contact non
        lu : la partie suivante encaisserait les dégâts d'un posé qui n'a pas eu
        lieu. On oublie aussi l'état "au sol", le nouveau point de départ pouvant
@@ -194,6 +240,7 @@ private:
     void clearGroundImpact() noexcept {
         m_groundImpactMs  = 0.0f;
         m_inGroundContact = false;
+        m_patinAccroche   = {};
         /* La garde au sol repart d'ici, sinon le premier pas après un saut de
            position lirait l'écart comme un rapprochement. */
         m_clearancePrev = m_body.position.y - m_groundHeight;
@@ -223,6 +270,10 @@ private:
        donne la vitesse de rapprochement du sol, seule grandeur qui fasse mal. */
     float     m_clearancePrev = 0.0f;
     bool      m_realFlyPhysicsEnabled = true;  /* coupé en mode assisté et en démo */
+    bool      m_contactPatins = true;          /* voir setContactPatins */
+    std::function<float(float, float)> m_groundSampler;
+    std::array<vec3, NB_POINTS_CONTACT> m_ancrePatin{};  /* accroche au sol de chaque point */
+    std::array<bool, NB_POINTS_CONTACT> m_patinAccroche{};
     float     m_cyclicLateralLagged      = 0.0f;  /* bascule du plan de pales, retard gyroscopique */
     float     m_cyclicLongitudinalLagged = 0.0f;
 };

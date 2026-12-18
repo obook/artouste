@@ -41,7 +41,9 @@ TEST_CASE("Sans poussée, l'appareil reste au sol (garde-fou)", "[flight]") {
     idle.collective = 0.0f;
     advance(model, idle, 3.0f);
 
-    REQUIRE(model.body().position.y >= 0.0f);
+    /* Les patins sont des ressorts : posés, ils s'écrasent de quelques
+       centimètres, sans que l'appareil traverse le sol. */
+    REQUIRE(model.body().position.y > -0.05f);
 }
 
 TEST_CASE("Au sol collectif à zéro, l'appareil reste immobile", "[flight]") {
@@ -55,9 +57,10 @@ TEST_CASE("Au sol collectif à zéro, l'appareil reste immobile", "[flight]") {
     advance(model, input, 3.0f);
 
     const auto& b = model.body();
-    REQUIRE(std::fabs(b.position.x) < 0.001f);
-    REQUIRE(std::fabs(b.position.y) < 0.001f);
-    REQUIRE(std::fabs(b.position.z) < 0.001f);
+    /* Quelques millimètres : l'accroche des patins au sol est un ressort. */
+    REQUIRE(std::fabs(b.position.x) < 0.01f);
+    REQUIRE(std::fabs(b.position.y) < 0.05f); /* patins écrasés de quelques cm */
+    REQUIRE(std::fabs(b.position.z) < 0.01f);
     REQUIRE(std::fabs(b.angularVelocity.y) < 0.001f);
 }
 

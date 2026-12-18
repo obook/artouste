@@ -69,11 +69,18 @@ struct Resultat {
    (setGroundHeight, comme Application::mainLoop) et sur l'anticipation de relief de
    LandingAutopilot (hauteurMinRelief), pour rejouer fidèlement le cas réel. */
 inline Resultat simulerApproche(float distanceInitialeM, float altitudeInitialeM, float dureeMaxS,
-                         const TerrainFn& terrain = {}, float altitudePadM = 0.0f) {
+                         const TerrainFn& terrain = {}, float altitudePadM = 0.0f,
+                         bool contactPatins = false) {
     FlightModel model;
     model.reset(vec3{0.0f, altitudeInitialeM, distanceInitialeM}, 0.0f);
     model.turbine().forceRunning();
     model.setRealFlyPhysicsEnabled(false);
+    if (contactPatins) { /* essai : contact par les bouts de patins */
+        model.setContactPatins(true);
+        if (terrain) {
+            model.setGroundSampler(terrain);
+        }
+    }
 
     /* Collectif de départ à la sustentation : comme en jeu (toggleAutoland passe
        m_lastControls, les commandes réelles du pilote au moment de l'engagement, pas

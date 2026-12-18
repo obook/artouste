@@ -71,6 +71,10 @@ public:
        marquages dessinés par drawLivery. */
     void setLivery(Livery livery);
 
+    /* Charge du rotor (poussée / poids) pour la conicité des pales : 1 en
+       stationnaire, 0 collectif en bas. Affichage seul. */
+    void setChargeRotor(float charge) noexcept { m_chargeRotor = charge; }
+
     /* Rayon du rotor principal, en mètres (longueur d'une pale). */
     static constexpr float MAIN_ROTOR_RADIUS = 5.0f;
 
@@ -155,6 +159,7 @@ private:
     Model              m_equipageDroit;   /* pilote, siège droit, sans la tête */
     Model              m_tetePilote;      /* sa tête et son casque (cachés en vue cockpit) */
     Model              m_equipageGauche;  /* copilote, siège gauche */
+    float              m_chargeRotor            = 1.0f;     /* voir setChargeRotor */
     const Texture*     m_liveryBlanche          = nullptr;  /* livrée blanche (fuselage) */
     const Texture*     m_liveryGendarmerie      = nullptr;  /* livrée bleue (fuselage) */
     const Texture*     m_liveryArmeeDeTerre     = nullptr;  /* livrée olive (fuselage) */

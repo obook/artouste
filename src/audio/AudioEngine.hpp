@@ -48,7 +48,8 @@ public:
      * et le régime rotor [0, 1] (souffle des pales). 'view' choisit le rendu par
      * caméra ; 'closingSpeed' est la vitesse de rapprochement caméra<->appareil
      * (m/s, positive si la caméra se rapproche), pour l'effet Doppler ;
-     * 'distanceM' ne sert qu'à la vue du sol, les autres suivent l'appareil. Au repos,
+     * 'distanceM' ne sert qu'à la vue du sol, les autres suivent l'appareil ;
+     * 'chargeRotor' (poussée / poids) durcit le claquement des pales. Au repos,
      * tout est silencieux ; au démarrage, la turbine siffle avant le rotor. */
     void update(float collective,
                 float airspeed,
@@ -56,7 +57,8 @@ public:
                 float rotorFraction,
                 View view,
                 float closingSpeed,
-                float distanceM);
+                float distanceM,
+                float chargeRotor = 1.0f);
 
     /* Suspend les boucles sonores (pause du jeu) ou les reprend. Idempotent :
      * n'agit qu'au changement d'état. */

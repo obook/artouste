@@ -13,6 +13,7 @@
 
 #include "physics/constants.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <iterator>
 
@@ -382,9 +383,27 @@ void FlightModel::update(const Controls& controls, float dt) noexcept {
                + rappelHorizon * levelBody.z - DAMP_PITCH * amortissementAero * w.z;
 
     const vec3 inertia{I_ROLL, I_YAW, I_PITCH};
-    m_body.integrate(force, torque, MASS, inertia, dt);
+    vec3 forceTotale = force;
+    const bool patins = contactPatinsActif();
+    if (patins) {
+        effortsPatins(forceTotale, torque);
+    }
+    const quat orientationAvant = m_body.orientation;
+    m_body.integrate(forceTotale, torque, MASS, inertia, dt);
+    /* En vol, l'appareil tourne autour du point sous le mât (PIVOT_*), pas de son
+       origine aux patins : on recale la position pour que ce point ne bouge que
+       par la translation. Au sol, les patins restent l'appui, sauf avec le
+       contact par patins dont les couples sont pris au même pivot. */
+    if (!m_inGroundContact || patins) {
+        const vec3 pivot{PIVOT_AVANT, PIVOT_HAUTEUR, 0.0f};
+        m_body.position += orientationAvant * pivot - m_body.orientation * pivot;
+    }
 
-    briderEtPoser(dt);
+    if (patins) {
+        poserSurPatins(dt);
+    } else {
+        briderEtPoser(dt);
+    }
 }
 
 }  /* namespace artouste::physics */

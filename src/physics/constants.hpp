@@ -30,6 +30,39 @@ inline constexpr float I_PITCH      = 3500.0f;  /* kg.m^2  autour de Z */
  * exactement le poids. */
 inline constexpr float COLL_HOVER   = 0.55f;    /* collectif nécessaire pour se sustenter */
 
+/* Point autour duquel l'appareil tourne, dans son repère (x vers l'avant, y vers
+ * le haut), à partir de l'origine du modèle (patins, en arrière du mât) : sous le
+ * mât, entre le centre de gravité (~1,2 m) et le moyeu. Un hélico tourne autour de
+ * son centre de gravité, presque à la verticale du mât ; tourner autour de
+ * l'origine faisait décrire un grand arc à la cabine et au rotor. Monter le point
+ * accentue l'impression d'appareil suspendu au rotor. */
+inline constexpr float PIVOT_AVANT   = 2.142f; /* m, comme ROTOR_FORWARD_OFFSET du rendu */
+inline constexpr float PIVOT_HAUTEUR = 1.5f;   /* m au-dessus des patins */
+
+/* Contact par les patins (FlightModel::setContactPatins) : les quatre bouts
+ * du plat des patins, en repère corps, mesurés sur alouette.ac (objet "patins",
+ * points les plus bas). Chaque bout est un ressort amorti vertical et un
+ * frottement accroché au sol. Raideur : 4 Hz de pompage pour la masse entière,
+ * soit 1,6 cm d'écrasement posé. */
+inline constexpr float PATIN_ARRIERE_X   = 1.34f;     /* m devant l'origine */
+inline constexpr float PATIN_AVANT_X     = 4.40f;
+inline constexpr float PATIN_DEMI_VOIE   = 1.22f;     /* m de l'axe à chaque patin */
+inline constexpr float PATIN_RAIDEUR     = 170000.0f; /* N/m par bout */
+inline constexpr float PATIN_AMORTI      = 9600.0f;   /* N.s/m par bout */
+inline constexpr float PATIN_RAIDEUR_SOL = 100000.0f; /* N/m, accroche horizontale */
+inline constexpr float PATIN_AMORTI_SOL  = 8000.0f;   /* N.s/m */
+inline constexpr float PATIN_FROTTEMENT  = 0.5f;      /* tient posé jusqu'à 26 degrés de pente */
+/* Appui maximal d'un point : au-delà c'est un choc, pas un appui. Sans borne,
+ * 30 cm d'enfoncement d'un seul côté donnaient 5 fois le poids en roulis. */
+inline constexpr float PATIN_APPUI_MAX   = 2.0f * MASS * G;
+inline constexpr float PATIN_ENFONCEMENT_MAX = 0.3f;  /* m, au-delà on remonte l'appareil */
+/* Points durs de la cellule (même ressort), mesurés sur alouette.ac. */
+inline constexpr float CELLULE_NEZ_X      = 4.87f;  /* bout de la verrière */
+inline constexpr float CELLULE_CABINE_X   = 3.7f;
+inline constexpr float CELLULE_FLANC_Z    = 0.85f;
+inline constexpr float CELLULE_MOYEU_Y    = 2.4f;   /* tête du rotor principal */
+inline constexpr float CELLULE_QUEUE_X    = -3.96f; /* moyeu du rotor de queue */
+
 /* --- Pas collectif réel (graduation en degrés) -------------------------------- */
 /* Le levier gradué en degrés de pas de pale, comme la machine réelle (manuel de
  * vol, planches FSHeli.ch, page 4) : plage utile 12 à 15 degrés, butée élastique

@@ -25,6 +25,11 @@ namespace artouste::app::demo_detail {
 inline constexpr float ROTOR_PRET      = 0.99f; /* régime rotor à atteindre avant de décoller (plein régime) */
 inline constexpr float DELAI_DECOLLAGE = 3.0f;  /* s : attente sur le pad après le plein régime rotor avant de décoller */
 inline constexpr float DUREE_MONTEE    = 9.0f;  /* s : décollage vertical doux avant de partir vers la dune */
+inline constexpr float V_TRANSITION       = 12.0f; /* m/s : vitesse acquise, la montée normale reprend */
+inline constexpr float AGL_FIN_TRANSITION = 40.0f; /* m : au-delà, la transition est finie quoi qu'il arrive */
+inline constexpr float HAUTEUR_STATIONNAIRE = 3.0f; /* m : la montée verticale s'arrête là ; l'appareil
+                                                       pique ensuite légèrement et prend de la vitesse en
+                                                       montant, comme un vrai décollage */
 inline constexpr float COLLECTIF_RATE  = 0.25f; /* 1/s : vitesse de variation du collectif (levier monté en douceur) */
 inline constexpr float COLLECTIF_MAX   = 0.72f; /* plafond du collectif : garde la tuyère sous ~480 deg en montée
                                                    (temp = 400 + 150*collectif^2 ; 0,72 -> ~478 deg, zone verte) */

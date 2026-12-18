@@ -39,6 +39,7 @@ void DemoPilot::start(const vec3& returnPad, const std::vector<Waypoint>& route,
     m_returning      = m_route.empty() && mission.retourAuPad;
     m_mission        = mission;
     m_auDela         = false;
+    m_transition     = !mission.departEnVol;
     if (mission.departEnVol) {
         /* Déjà en l'air : on se place après l'attente du rotor et la montée verticale,
            levier à la sustentation pour ne pas tomber à la première image. */
@@ -87,7 +88,7 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
     }
     const float tVol = depuisRegime - DELAI_DECOLLAGE;  /* temps écoulé depuis le décollage */
 
-    if (tVol < DUREE_MONTEE) {
+    if (tVol < DUREE_MONTEE && agl < HAUTEUR_STATIONNAIRE) {
         /* Phase 3 : décollage vertical pour quitter le pad, sans avancer encore. On
            asservit la vitesse de montée à une valeur douce (collectifDecollage) plutôt
            que de tirer le collectif à fond : l'appareil s'élève lentement, en douceur.
@@ -206,6 +207,12 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
         collectifCible = saturate(physics::COLL_HOVER + GAIN_VZ_POSE * (VZ_POSE - velocity.y));
     } else if (m_returning) {
         collectifCible = collectifApprocheGpws(hauteurCible, agl, velocity.y);
+    } else if (m_transition) {
+        /* Juste après le décollage : montée douce pendant que l'appareil, nez
+           légèrement bas, prend de la vitesse, comme un vrai décollage. */
+        collectifCible = collectifDecollage(velocity.y);
+        const float vH = std::sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+        m_transition   = vH < V_TRANSITION && agl < AGL_FIN_TRANSITION;
     } else {
         collectifCible = collectifPour(hauteurCible, agl, velocity.y);
     }

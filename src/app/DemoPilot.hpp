@@ -99,7 +99,8 @@ private:
     vec3                  m_returnPad{0.0f};  /* pad de départ et d'arrivée */
     std::vector<Waypoint> m_route;            /* points à survoler, dans l'ordre */
     Mission               m_mission;
-    bool                  m_auDela = false;   /* sans retour : dernier point passé, on file tout droit */
+    bool                  m_auDela = false;
+    bool                  m_transition = false; /* décollé du pad, vitesse pas encore acquise */   /* sans retour : dernier point passé, on file tout droit */
     vec3                  m_cibleAuDela{0.0f};
 };
 

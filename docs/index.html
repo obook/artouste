@@ -48,10 +48,10 @@
       <span class="nav-toggle-bars" aria-hidden="true"></span>
     </button>
     <nav class="navlinks" id="navmenu">
-      <a href="#apropos">À propos</a>
-      <a href="#caracteristiques">Caractéristiques</a>
       <a href="#video">Vidéo</a>
       <a href="#galerie">Galerie</a>
+      <a href="#apropos">À propos</a>
+      <a href="#caracteristiques">Caractéristiques</a>
       <a href="https://github.com/obook/artouste">Code</a>
     </nav>
   </header>
@@ -93,6 +93,73 @@
       </aside>
     </div>
   </div>
+
+  <section id="video">
+    <div class="sec-head">
+      <p class="eyebrow">Vidéo</p>
+      <h2>En vidéo</h2>
+    </div>
+    <!-- Façade de lecture : tant que le visiteur n'a pas cliqué, la page
+         n'émet aucune requête vers YouTube (donc aucun cookie tiers). Le
+         lien reste un vrai lien : sans JavaScript, il ouvre la vidéo sur
+         YouTube ; avec, index.js le remplace par le lecteur intégré. -->
+    <div class="video-frame">
+      <a class="video-facade" id="videoFacade"
+         href="https://www.youtube.com/watch?v=fn8MYf0BWu4"
+         data-embed="https://www.youtube-nocookie.com/embed/fn8MYf0BWu4?autoplay=1&amp;rel=0"
+         aria-label="Lire la vidéo de présentation d'Artouste">
+        <img src="video-poster.jpg" width="1280" height="720" loading="lazy"
+             alt="Alouette II en vol au-dessus des Pyrénées, image d'ouverture de la vidéo de présentation">
+        <span class="video-play" aria-hidden="true"></span>
+      </a>
+    </div>
+    <p class="video-cap">Vidéo de présentation &middot; hébergée sur YouTube</p>
+  </section>
+
+  <section id="galerie">
+    <div class="sec-head">
+      <p class="eyebrow">Galerie</p>
+      <h2>En images</h2>
+    </div>
+    <div class="gallery">
+      <button class="shot" type="button"
+              data-full="screenshots/mer-coucher-soleil.png"
+              data-cap="Coucher de soleil sur la côte landaise à Capbreton, livrée Protection civile.">
+        <img src="screenshots/mer-coucher-soleil.png" alt="Alouette II rouge de la Protection civile au-dessus des vagues à Capbreton, la plage à gauche et le soleil couchant sur la mer" loading="lazy">
+        <span class="cap">Coucher de soleil sur la côte landaise à Capbreton, livrée Protection civile.</span>
+      </button>
+      <button class="shot" type="button"
+              data-full="artouste-en-vol.png"
+              data-cap="Vol au-dessus de la vallée d'Ossau, livrée Gendarmerie, HUD complet.">
+        <img src="artouste-en-vol.png" alt="Alouette II bleue de la Gendarmerie vue de profil au-dessus des crêtes de la vallée d'Ossau, HUD complet" loading="lazy">
+        <span class="cap">Vol au-dessus de la vallée d'Ossau, livrée Gendarmerie, HUD complet.</span>
+      </button>
+      <button class="shot" type="button"
+              data-full="screenshots/bordeaux-nuit.png"
+              data-cap="La nuit tombe sur Bordeaux et le port de la Lune, vue du cockpit.">
+        <img src="screenshots/bordeaux-nuit.png" alt="Vue cockpit à la tombée de la nuit au-dessus de Bordeaux, cadrans éclairés en rouge, la Garonne et le port de la Lune allumés" loading="lazy">
+        <span class="cap">La nuit tombe sur Bordeaux et le port de la Lune, vue du cockpit.</span>
+      </button>
+      <button class="shot" type="button"
+              data-full="screenshots/cockpit.png"
+              data-cap="Vue cockpit face au pic du Midi d'Ossau : planche animée et commandes en main.">
+        <img src="screenshots/cockpit.png" alt="Vue cockpit face au pic du Midi d'Ossau, planche de bord et mains du pilote sur les commandes, HUD réduit" loading="lazy">
+        <span class="cap">Vue cockpit face au pic du Midi d'Ossau : planche animée et commandes en main, HUD réduit.</span>
+      </button>
+      <button class="shot" type="button"
+              data-full="screenshots/bassin-arcachon.png"
+              data-cap="Au-dessus de la dune du Pilat.">
+        <img src="screenshots/bassin-arcachon.png" alt="Alouette II au-dessus de la dune du Pilat, banc d'Arguin et bassin d'Arcachon au fond" loading="lazy">
+        <span class="cap">Au-dessus de la dune du Pilat.</span>
+      </button>
+      <button class="shot" type="button"
+              data-full="screenshots/gavarnie.png"
+              data-cap="Cap sur le cirque de Gavarnie, livrée Armée de terre.">
+        <img src="screenshots/gavarnie.png" alt="Alouette II vert olive de l'Armée de terre devant les falaises du cirque de Gavarnie" loading="lazy">
+        <span class="cap">Cap sur le cirque de Gavarnie, livrée Armée de terre.</span>
+      </button>
+    </div>
+  </section>
 
   <section id="apropos">
     <div class="sec-head">
@@ -211,73 +278,6 @@
           balance réglable entre les sons de l'hélicoptère et la radio. Un voyant
           RADIO s'allume dans le HUD.</p>
       </div>
-    </div>
-  </section>
-
-  <section id="video">
-    <div class="sec-head">
-      <p class="eyebrow">Vidéo</p>
-      <h2>En vidéo</h2>
-    </div>
-    <!-- Façade de lecture : tant que le visiteur n'a pas cliqué, la page
-         n'émet aucune requête vers YouTube (donc aucun cookie tiers). Le
-         lien reste un vrai lien : sans JavaScript, il ouvre la vidéo sur
-         YouTube ; avec, index.js le remplace par le lecteur intégré. -->
-    <div class="video-frame">
-      <a class="video-facade" id="videoFacade"
-         href="https://www.youtube.com/watch?v=fn8MYf0BWu4"
-         data-embed="https://www.youtube-nocookie.com/embed/fn8MYf0BWu4?autoplay=1&amp;rel=0"
-         aria-label="Lire la vidéo de présentation d'Artouste">
-        <img src="video-poster.jpg" width="1280" height="720" loading="lazy"
-             alt="Alouette II en vol au-dessus des Pyrénées, image d'ouverture de la vidéo de présentation">
-        <span class="video-play" aria-hidden="true"></span>
-      </a>
-    </div>
-    <p class="video-cap">Vidéo de présentation &middot; hébergée sur YouTube</p>
-  </section>
-
-  <section id="galerie">
-    <div class="sec-head">
-      <p class="eyebrow">Galerie</p>
-      <h2>En images</h2>
-    </div>
-    <div class="gallery">
-      <button class="shot" type="button"
-              data-full="screenshots/mer-coucher-soleil.png"
-              data-cap="Coucher de soleil sur la côte landaise à Capbreton, livrée Protection civile.">
-        <img src="screenshots/mer-coucher-soleil.png" alt="Alouette II rouge de la Protection civile au-dessus des vagues à Capbreton, la plage à gauche et le soleil couchant sur la mer" loading="lazy">
-        <span class="cap">Coucher de soleil sur la côte landaise à Capbreton, livrée Protection civile.</span>
-      </button>
-      <button class="shot" type="button"
-              data-full="artouste-en-vol.png"
-              data-cap="Vol au-dessus de la vallée d'Ossau, livrée Gendarmerie, HUD complet.">
-        <img src="artouste-en-vol.png" alt="Alouette II bleue de la Gendarmerie vue de profil au-dessus des crêtes de la vallée d'Ossau, HUD complet" loading="lazy">
-        <span class="cap">Vol au-dessus de la vallée d'Ossau, livrée Gendarmerie, HUD complet.</span>
-      </button>
-      <button class="shot" type="button"
-              data-full="screenshots/bordeaux-nuit.png"
-              data-cap="La nuit tombe sur Bordeaux et le port de la Lune, vue du cockpit.">
-        <img src="screenshots/bordeaux-nuit.png" alt="Vue cockpit à la tombée de la nuit au-dessus de Bordeaux, cadrans éclairés en rouge, la Garonne et le port de la Lune allumés" loading="lazy">
-        <span class="cap">La nuit tombe sur Bordeaux et le port de la Lune, vue du cockpit.</span>
-      </button>
-      <button class="shot" type="button"
-              data-full="screenshots/cockpit.png"
-              data-cap="Vue cockpit face au pic du Midi d'Ossau : planche animée et commandes en main.">
-        <img src="screenshots/cockpit.png" alt="Vue cockpit face au pic du Midi d'Ossau, planche de bord et mains du pilote sur les commandes, HUD réduit" loading="lazy">
-        <span class="cap">Vue cockpit face au pic du Midi d'Ossau : planche animée et commandes en main, HUD réduit.</span>
-      </button>
-      <button class="shot" type="button"
-              data-full="screenshots/bassin-arcachon.png"
-              data-cap="Au-dessus de la dune du Pilat.">
-        <img src="screenshots/bassin-arcachon.png" alt="Alouette II au-dessus de la dune du Pilat, banc d'Arguin et bassin d'Arcachon au fond" loading="lazy">
-        <span class="cap">Au-dessus de la dune du Pilat.</span>
-      </button>
-      <button class="shot" type="button"
-              data-full="screenshots/gavarnie.png"
-              data-cap="Cap sur le cirque de Gavarnie, livrée Armée de terre.">
-        <img src="screenshots/gavarnie.png" alt="Alouette II vert olive de l'Armée de terre devant les falaises du cirque de Gavarnie" loading="lazy">
-        <span class="cap">Cap sur le cirque de Gavarnie, livrée Armée de terre.</span>
-      </button>
     </div>
   </section>
 

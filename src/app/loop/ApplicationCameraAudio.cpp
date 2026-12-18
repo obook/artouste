@@ -71,7 +71,7 @@ void Application::updateCamera(
        courbe quadratique garde les petites déflexions lentes pour le pointage fin. */
     constexpr float HEAD_VITESSE_MAX = deg2rad(80.0f); /* rad/s */
     const float pasMax = HEAD_VITESSE_MAX * frameDt;
-    if (m_viewMode == 1 && m_input->lookHeld() && !m_tournage) { /* tournage : tête droite */
+    if (m_viewMode == 1 && m_input->lookHeld()) {
         /* Stick à droite = regard à droite, soit un angle négatif autour de up. */
         m_headYaw = clamp(m_headYaw - courbe(m_input->lookAxis()) * pasMax,
                           -HEAD_YAW_MAX,
@@ -149,9 +149,6 @@ void Application::updateCamera(
         m_camera.setFovYDeg(60.0f);
         m_camera.setNear(0.5f);
         m_camera.chase(lookTarget, yaw, frameDt);
-    }
-    if (m_tournage) {
-        cameraTournage(lookTarget, t);
     }
 }
 

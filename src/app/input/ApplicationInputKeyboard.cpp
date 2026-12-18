@@ -25,14 +25,6 @@ void Application::keyCallback(
     }
     auto* app = static_cast<Application*>(glfwGetWindowUserPointer(window));
 
-    /* Tournage : aucune touche ne doit déranger la prise, Échap l'arrête. */
-    if (app != nullptr && app->m_tournage) {
-        if (key == GLFW_KEY_ESCAPE) {
-            glfwSetWindowShouldClose(window, GLFW_TRUE);
-        }
-        return;
-    }
-
     /* F bascule le plein écran quel que soit l'état (menu, démo, vol) : traitée avant
        tout court-circuit ci-dessous pour rester active partout. */
     if (app != nullptr && key == GLFW_KEY_F) {

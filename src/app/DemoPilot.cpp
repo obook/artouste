@@ -19,11 +19,6 @@ namespace artouste::app {
 using namespace demo_detail;
 
 void DemoPilot::start(const vec3& returnPad, const std::vector<Waypoint>& route) noexcept {
-    start(returnPad, route, Mission{});
-}
-
-void DemoPilot::start(const vec3& returnPad, const std::vector<Waypoint>& route,
-                      Mission mission) noexcept {
     m_active         = true;
     m_elapsed        = 0.0f;
     m_rotorReadyTime = -1.0f;  /* on attendra le plein régime rotor avant de décoller */
@@ -36,17 +31,8 @@ void DemoPilot::start(const vec3& returnPad, const std::vector<Waypoint>& route,
     m_route          = route;
     /* Route vide : pas de point à survoler, on passe directement au retour (décollage
        puis pose sur le pad). */
-    m_returning      = m_route.empty() && mission.retourAuPad;
-    m_mission        = mission;
-    m_auDela         = false;
-    m_transition     = !mission.departEnVol;
-    if (mission.departEnVol) {
-        /* Déjà en l'air : on se place après l'attente du rotor et la montée verticale,
-           levier à la sustentation pour ne pas tomber à la première image. */
-        m_rotorReadyTime = 0.0f;
-        m_elapsed        = DELAI_DECOLLAGE + DUREE_MONTEE;
-        m_collective     = physics::COLL_HOVER;
-    }
+    m_returning      = m_route.empty();
+    m_transition     = true;
 }
 
 float DemoPilot::rampeCollectif(float cible, float dt) noexcept {
@@ -125,13 +111,7 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
        poser. */
     vec3  cible;
     float hauteurCible;
-    if (m_auDela) {
-        cible        = m_cibleAuDela;
-        hauteurCible = m_route.back().altitude;
-    } else if (!m_returning && m_route.empty()) {
-        cible        = position;  /* tournage sans route : il tient sa place */
-        hauteurCible = agl;
-    } else if (!m_returning) {
+    if (!m_returning) {
         cible        = m_route[m_index].point;
         hauteurCible = m_route[m_index].altitude;  /* hauteur de survol propre à ce point */
     } else {
@@ -149,19 +129,10 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
 
     /* Une fois assez proche du point courant, on passe au suivant ; après le dernier, on
        entame le retour vers le pad. */
-    if (!m_returning && !m_auDela && !m_route.empty() && dist < RAYON_POINT) {
+    if (!m_returning && dist < RAYON_POINT) {
         ++m_index;
         if (m_index >= m_route.size()) {
-            if (m_mission.retourAuPad) {
-                m_returning = true;
-            } else {
-                /* Sans retour : on prolonge le dernier tronçon de 5 km, assez pour
-                   garder la vitesse de croisière jusqu'à la fin du plan. */
-                const vec3 sens = dist > 1.0f ? vec3{dx / dist, 0.0f, dz / dist} : vec3{0.0f};
-                m_cibleAuDela   = cible + sens * 5000.0f;
-                m_auDela        = true;
-                m_index         = m_route.size() - 1;
-            }
+            m_returning = true;
         }
     }
 

@@ -38,13 +38,6 @@ public:
         float altitude = 0.0f;
     };
 
-    /* Variante du tournage (voir ApplicationTournage.cpp). Par défaut, la démo :
-       décollage du pad, points de passage, retour et pose. */
-    struct Mission {
-        bool departEnVol = false; /* apparu en l'air, rotor au régime : ni attente, ni montée */
-        bool retourAuPad = true;  /* faux : après le dernier point, il garde cap, vitesse et hauteur */
-    };
-
     /* Ce que la démo demande à l'application à chaque image. */
     struct Output {
         physics::Controls controls;            /* commandes à appliquer à l'appareil */
@@ -60,8 +53,6 @@ public:
        z sud, y au sol). Si la route est vide, la démo se contente d'un décollage et d'une
        pose. */
     void start(const vec3& returnPad, const std::vector<Waypoint>& route) noexcept;
-    void start(const vec3& returnPad, const std::vector<Waypoint>& route,
-               Mission mission) noexcept;
 
     /* Avance la démo d'un pas de temps et renvoie les commandes à appliquer.
        position et velocity sont l'état courant de l'appareil (repère monde) ; heading
@@ -98,10 +89,7 @@ private:
 
     vec3                  m_returnPad{0.0f};  /* pad de départ et d'arrivée */
     std::vector<Waypoint> m_route;            /* points à survoler, dans l'ordre */
-    Mission               m_mission;
-    bool                  m_auDela = false;
-    bool                  m_transition = false; /* décollé du pad, vitesse pas encore acquise */   /* sans retour : dernier point passé, on file tout droit */
-    vec3                  m_cibleAuDela{0.0f};
+    bool                  m_transition = false; /* décollé du pad, vitesse pas encore acquise */
 };
 
 }  /* namespace artouste::app */

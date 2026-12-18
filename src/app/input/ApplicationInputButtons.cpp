@@ -17,9 +17,6 @@
 namespace artouste::app {
 
 void Application::handleActionButtons() {
-    if (m_tournage) { /* tournage : la manette ne touche pas à la prise */
-        return;
-    }
     /* Croix directionnelle : radio internet, comme les touches K et +/- du clavier.
        Traitée avant tout le reste pour rester active en démo comme devant un panneau
        de confirmation, exactement comme au clavier. Un cran de balance par appui. */

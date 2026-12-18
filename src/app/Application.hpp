@@ -19,8 +19,6 @@
 #include "app/MiseAJour.hpp"
 #include "app/SouffleRotor.hpp"
 #include "app/cartes/EtatCarte.hpp"
-#include "app/tournage/Enregistreur.hpp"
-#include "app/tournage/PlanTournage.hpp"
 #include "app/types/EtatDemo.hpp"
 #include "app/types/EtatFenetre.hpp"
 #include "app/types/EtatPose.hpp"
@@ -44,7 +42,6 @@
 #include <cstddef>
 #include <filesystem>
 #include <memory>
-#include <optional>
 #include <string>
 #include <vector>
 
@@ -452,36 +449,6 @@ private:
     void attendreTuilesDeDetail();
 
     void captureScreenshot(const std::filesystem::path& path);
-
-    /* --- Tournage de la vidéo (voir ApplicationTournage.cpp) ------------------------------ */
-
-    /* Avant initScene : lit le plan demandé par ARTOUSTE_TOURNAGE et remplit les
-       options de lancement (carte, départ, heure). Faux si le plan est illisible. */
-    bool chargerTournage();
-    /* Après initScene : turbine, pilote automatique, réglages de t = 0. */
-    void demarrerTournage();
-    /* Par image, avant le calcul des commandes : attente des tuiles, puis
-       événements échus et fin du plan. */
-    void avancerTournage(float frameDt);
-    void appliquerAction(const tournage::Action& action);
-    [[nodiscard]] bool tuilesEnPlace() const;
-    /* Caméra de passage, orbite réglable et angle de champ du plan : posés
-       après la caméra du jeu. Défini dans ApplicationTournage.cpp. */
-    void cameraTournage(const vec3& cible, float t);
-
-    std::optional<tournage::Plan> m_tournage;
-    float         m_tournageT        = 0.0f;  /* secondes depuis le début de la prise */
-    float         m_tournageAttente  = 0.0f;  /* secondes passées à attendre les tuiles */
-    bool          m_tournageEnCours  = false; /* tuiles en place : la prise a commencé */
-    std::size_t   m_tournageProchain = 0;     /* indice du prochain événement */
-    tournage::Vue m_vueTournage;              /* vue imposée, lue par la caméra */
-    float         m_champTournage    = 0.0f;  /* 0 = angle de champ du jeu */
-    std::unique_ptr<tournage::Enregistreur> m_enregistreur; /* ARTOUSTE_TOURNAGE_SORTIE défini */
-    bool          m_tournageEchec    = false; /* ffmpeg arrêté : code de sortie 1 */
-    bool          m_tournageFini     = false; /* plan joué jusqu'au bout */
-    /* Après le rendu, avant l'échange des tampons : image de la prise. */
-    void enregistrerImage();
-    void ouvrirEnregistrement();
     void onResize(int width, int height);
 
     /* --- Actions diverses (livrée, reset, démo, atterrissage automatique) ------- */

@@ -24,6 +24,19 @@ namespace artouste::app::demo_detail {
 /* --- Découpage du début de la démo ------------------------------------------- */
 inline constexpr float ROTOR_PRET      = 0.99f; /* régime rotor à atteindre avant de décoller (plein régime) */
 inline constexpr float DELAI_DECOLLAGE = 3.0f;  /* s : attente sur le pad après le plein régime rotor avant de décoller */
+/* Délestage : pendant la fin de l'attente sur le pad, le collectif monte juste
+   sous la sustentation (COLL_DELESTAGE, le rotor porte environ 90 % du poids)
+   pour que les pales prennent leur cône et que l'appareil s'allège sur ses
+   patins avant l'envol. Durée prise dans DELAI_DECOLLAGE, sans rien décaler ;
+   0 = ancienne démo (collectif à zéro jusqu'à l'envol). Collectif mesuré en
+   physique assistée, celle de la démo : 0,8 x COLL_HOVER porte 89 % du poids
+   au ras du pad, effet de sol compris ; il décolle vers 0,9. */
+inline constexpr float DUREE_DELESTAGE = 3.0f;
+inline constexpr float COLL_DELESTAGE  = 0.80f * physics::COLL_HOVER;
+/* Main du pilote : petites corrections lentes au manche et au palonnier pendant
+   la montée verticale et la prise de vitesse, en fraction du débattement. Suite
+   de sinus fixe, la démo reste identique d'une fois à l'autre. 0 = cellule figée. */
+inline constexpr float MAIN_PILOTE     = 0.03f;
 inline constexpr float DUREE_MONTEE    = 9.0f;  /* s : décollage vertical doux avant de partir vers la dune */
 inline constexpr float V_TRANSITION       = 12.0f; /* m/s : vitesse acquise, la montée normale reprend */
 inline constexpr float AGL_FIN_TRANSITION = 40.0f; /* m : au-delà, la transition est finie quoi qu'il arrive */
@@ -198,5 +211,56 @@ inline float vitesseMinApproche(float dist, float aglSurPad) noexcept {
     return t * V_MIN_APPROCHE_HAUTE;
 }
 
+
+/* Vrai départ : envol lent jusqu'à 2 m, stationnaire, rotation sur place vers le
+   premier point, mise en translation nez bas près du sol, puis montée sur une
+   pente une fois la vitesse prise. Si le relief monte trop près devant le pad
+   (plan de dégagement), l'ancien départ vertical. false = ancien départ vertical
+   partout, au bit près. */
+inline constexpr bool  VRAI_DEPART             = true;
+inline constexpr float VZ_ENVOL                = 0.5f;   /* m/s : envol lent */
+inline constexpr float HAUTEUR_DEPART          = 2.0f;   /* m : garde aux patins en stationnaire */
+inline constexpr float DUREE_STATIONNAIRE_DEPART = 3.5f; /* s */
+inline constexpr float MAIN_PILOTE_STATIONNAIRE = 0.08f; /* près du sol, 3 % ne se voit pas */
+inline constexpr float PALONNIER_ENVOL         = 0.5f;  /* le nez part à l'envol ... */
+inline constexpr float DUREE_PALONNIER_ENVOL   = 0.3f;   /* ... avant que le palonnier le rattrape (s) */
+inline constexpr float SEUIL_ROTATION          = 0.26f;  /* rad (15 degrés) : en deçà, pas de rotation */
+inline constexpr float VITESSE_ROTATION        = 0.44f;  /* rad/s (25 degrés/s) au plus */
+inline constexpr float ACCEL_ROTATION          = 0.44f;  /* rad/s2 : entrée et sortie progressives */
+inline constexpr float CYCLIQUE_TRANSLATION    = 0.32f;  /* manche avant : nez bas vers 9 degrés */
+inline constexpr float DUREE_MISE_EN_TRANSLATION = 2.0f; /* s pour y amener le manche */
+inline constexpr float HAUTEUR_TRANSLATION     = 2.5f;   /* m tenus en accélérant */
+inline constexpr float V_MONTEE_DEPART         = 9.0f;   /* m/s : on monte une fois le rotor porté par la vitesse */
+inline constexpr float CYCLIQUE_MONTEE         = 0.06f;  /* nez bas d'environ 3 degrés en montée */
+inline constexpr float VZ_MONTEE_DEPART        = 3.0f;   /* m/s : montée sur une pente */
+inline constexpr float DIST_DEGAGEMENT         = 300.0f; /* m sondés devant le pad */
+inline constexpr float PENTE_DEGAGEMENT        = 0.05f;  /* plan de dégagement : 2 m + 5 % */
+inline constexpr float GAIN_HAUTEUR            = 0.8f;   /* (m/s) visés par mètre d'écart de hauteur */
+inline constexpr float GAIN_TRIM_COLLECTIF     = 0.1f;   /* intégrale de l'écart de vitesse verticale */
+inline constexpr float TRIM_COLLECTIF_MAX      = 0.15f;
+
+/* Relief devant le pad au-dessus du plan de dégagement (2 m + 5 %) sur
+   DIST_DEGAGEMENT, le long de la direction (dirX, dirZ) normée. */
+template <typename Relief>
+inline bool reliefBloqueDepart(const Relief& relief, const vec3& pad, float dirX, float dirZ) {
+    const float solPad = relief(pad.x, pad.z);
+    for (float d = 25.0f; d <= DIST_DEGAGEMENT; d += 25.0f) {
+        if (relief(pad.x + dirX * d, pad.z + dirZ * d) - solPad > HAUTEUR_DEPART + PENTE_DEGAGEMENT * d) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static_assert(DUREE_DELESTAGE <= DELAI_DECOLLAGE, "le délestage se prend dans l'attente sur le pad");
+
+/* Main du pilote à l'instant t : deux sinus de périodes premières entre elles par
+   axe, pour un mouvement lent et sans cycle visible. */
+inline void mainPilote(float t, float& lateral, float& longitudinal, float& palonnier) noexcept {
+    constexpr float DEUX_PI = 6.2831853f;
+    lateral      = MAIN_PILOTE * (0.6f * std::sin(DEUX_PI * t / 4.3f) + 0.4f * std::sin(DEUX_PI * t / 2.9f + 1.1f));
+    longitudinal = MAIN_PILOTE * (0.6f * std::sin(DEUX_PI * t / 5.1f + 0.7f) + 0.4f * std::sin(DEUX_PI * t / 3.3f + 2.0f));
+    palonnier    = MAIN_PILOTE * (0.6f * std::sin(DEUX_PI * t / 6.7f + 0.3f) + 0.4f * std::sin(DEUX_PI * t / 3.7f + 1.7f));
+}
 
 }  /* namespace artouste::app::demo_detail */

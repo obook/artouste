@@ -170,6 +170,8 @@ void Application::startDemo() {
     m_etatDemo.vueReprise = false;  /* la démo reprend la main sur la vue et le HUD */
     m_etatDemo.hudRepris  = false;
     m_etatDemo.graceS = 0.6f;  /* ignore un résidu d'entrée pilote juste après le lancement */
+    /* Relief lu devant le pad pour choisir le départ (voir DemoPilot::setTerrain). */
+    m_demo.setTerrain([this](float x, float z) { return m_terrain->heightAt(x, z); });
     m_demo.start(returnPad, route);
     /* Musique de la démo mise de côté pour l'instant : on ne la lance pas.
        (Tout le mécanisme reste en place ; décommenter pour la réactiver.) */

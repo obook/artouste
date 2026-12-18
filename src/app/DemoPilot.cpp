@@ -33,6 +33,100 @@ void DemoPilot::start(const vec3& returnPad, const std::vector<Waypoint>& route)
        puis pose sur le pad). */
     m_returning      = m_route.empty();
     m_transition     = true;
+    m_phase          = PhaseDepart::Choix;
+    m_departVertical = false;
+    m_envol          = -1.0f;
+    m_vitesseCap     = 0.0f;
+    m_trimCollectif  = 0.0f;
+}
+
+float DemoPilot::collectifHauteur(float hauteurVisee, float agl, float vy, float vzMax,
+                                  float dt) noexcept {
+    const float vzVisee = clamp(GAIN_HAUTEUR * (hauteurVisee - agl), -vzMax, vzMax);
+    const float ecart   = vzVisee - vy;
+    m_trimCollectif = clamp(m_trimCollectif + GAIN_TRIM_COLLECTIF * ecart * dt, -TRIM_COLLECTIF_MAX,
+                            TRIM_COLLECTIF_MAX);
+    return physics::COLL_HOVER + m_trimCollectif + GAIN_VZ_DECOLLAGE * ecart;
+}
+
+namespace {
+
+/* Cyclique pour suivre une vitesse visée (repère monde), comme le guidage. */
+void cycliquePour(const vec3& vitesseVisee, const vec3& velocity, float heading,
+                  physics::Controls& c) noexcept {
+    const vec3 ecartV{vitesseVisee.x - velocity.x, 0.0f, vitesseVisee.z - velocity.z};
+    const vec3 avant{std::cos(heading), 0.0f, -std::sin(heading)};
+    const vec3 droite{std::sin(heading), 0.0f, std::cos(heading)};
+    c.cyclicLongitudinal = clamp(GAIN_CYCLIQUE_LON * glm::dot(ecartV, avant), -CYCLIQUE_MAX_LON, CYCLIQUE_MAX_LON);
+    c.cyclicLateral      = clamp(GAIN_CYCLIQUE_LAT * glm::dot(ecartV, droite), -CYCLIQUE_MAX_LAT, CYCLIQUE_MAX_LAT);
+}
+
+/* Palonnier pour tenir un cap (rad), comme palonnierVers. */
+float palonnierCap(float capVise, float cap) noexcept {
+    return clamp(-GAIN_CAP * wrapPi(capVise - cap), -CAP_MAX, CAP_MAX);
+}
+
+} /* namespace */
+
+bool DemoPilot::departSurPlace(float dt, const vec3& position, const vec3& velocity, float heading,
+                               float agl, Output& out) noexcept {
+    const float dansPhase = m_elapsed - m_debutPhase;
+    const auto  passer    = [this](PhaseDepart p) {
+        m_phase      = p;
+        m_debutPhase = m_elapsed;
+    };
+    /* Petite vitesse de rappel du mât vers son point d'envol. Le mât, pas
+       l'origine : l'appareil tourne autour de lui (PIVOT_AVANT). */
+    const vec3 mat = position + vec3{std::cos(heading), 0.0f, -std::sin(heading)} * physics::PIVOT_AVANT;
+    const vec3 versPad{(m_pointEnvol.x - mat.x) * 0.3f, 0.0f, (m_pointEnvol.z - mat.z) * 0.3f};
+
+    if (m_phase == PhaseDepart::Envol) {
+        out.controls.collective = rampeCollectif(collectifHauteur(HAUTEUR_DEPART, agl, velocity.y, VZ_ENVOL, dt), dt);
+        if (m_envol < 0.0f && agl > 0.05f) {
+            m_envol = m_elapsed;
+        }
+        /* Le nez part à l'envol, le palonnier ne le rattrape qu'après un temps. */
+        const bool rattrape = m_envol >= 0.0f && m_elapsed - m_envol > DUREE_PALONNIER_ENVOL;
+        out.controls.pedals = rattrape ? palonnierCap(m_capDepart, heading)
+                                       : (m_envol >= 0.0f ? -PALONNIER_ENVOL : 0.0f);
+        if (m_envol >= 0.0f) {
+            cycliquePour(versPad, velocity, heading, out.controls);
+        }
+        if (agl > HAUTEUR_DEPART - 0.2f) {
+            passer(PhaseDepart::Stationnaire);
+        }
+    } else if (m_phase == PhaseDepart::Stationnaire) {
+        out.controls.collective = rampeCollectif(collectifHauteur(HAUTEUR_DEPART, agl, velocity.y, VZ_ENVOL, dt), dt);
+        cycliquePour(versPad, velocity, heading, out.controls);
+        out.controls.pedals = palonnierCap(m_capDepart, heading);
+        float lat = 0.0f, lon = 0.0f, pal = 0.0f;
+        mainPilote(m_elapsed, lat, lon, pal);
+        const float ampli = MAIN_PILOTE_STATIONNAIRE / MAIN_PILOTE;
+        out.controls.cyclicLateral      += ampli * lat;
+        out.controls.cyclicLongitudinal += ampli * lon;
+        out.controls.pedals             += ampli * pal;
+        if (dansPhase >= DUREE_STATIONNAIRE_DEPART) {
+            const bool tourner = std::fabs(wrapPi(m_capVise - heading)) > SEUIL_ROTATION;
+            passer(tourner ? PhaseDepart::Rotation : PhaseDepart::Translation);
+            m_capDepart = heading;
+        }
+    } else if (m_phase == PhaseDepart::Rotation) {
+        out.controls.collective = rampeCollectif(collectifHauteur(HAUTEUR_DEPART, agl, velocity.y, VZ_ENVOL, dt), dt);
+        cycliquePour(versPad, velocity, heading, out.controls);
+        /* Consigne de cap qui tourne à vitesse bornée, entrée et sortie progressives. */
+        const float reste  = wrapPi(m_capVise - m_capDepart);
+        const float visee  = std::copysign(std::min(VITESSE_ROTATION, std::sqrt(2.0f * ACCEL_ROTATION * std::fabs(reste))), reste);
+        m_vitesseCap += clamp(visee - m_vitesseCap, -ACCEL_ROTATION * dt, ACCEL_ROTATION * dt);
+        m_capDepart = wrapPi(m_capDepart + m_vitesseCap * dt);
+        out.controls.pedals = palonnierCap(m_capDepart, heading);
+        if (std::fabs(reste) < 0.01f && std::fabs(wrapPi(m_capVise - heading)) < 0.05f) {
+            passer(PhaseDepart::Translation);
+        }
+    } else {
+        return false;
+    }
+    out.viewMode = 4; /* vue du sol : envol, stationnaire et rotation */
+    return true;
 }
 
 float DemoPilot::rampeCollectif(float cible, float dt) noexcept {
@@ -70,17 +164,49 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
     const float depuisRegime = m_elapsed - m_rotorReadyTime;
     if (depuisRegime < DELAI_DECOLLAGE) {
         out.viewMode = 2;  /* toujours sur le pad, vue d'orbite */
-        return out;        /* collectif laissé à 0 */
+        if (depuisRegime >= DELAI_DECOLLAGE - DUREE_DELESTAGE) {
+            /* Délestage : le rotor prend presque tout le poids, l'appareil reste posé. */
+            out.controls.collective = rampeCollectif(COLL_DELESTAGE, dt);
+        }
+        return out;
     }
     const float tVol = depuisRegime - DELAI_DECOLLAGE;  /* temps écoulé depuis le décollage */
 
-    if (tVol < DUREE_MONTEE && agl < HAUTEUR_STATIONNAIRE) {
+    if (VRAI_DEPART && m_phase == PhaseDepart::Choix) {
+        /* Une fois, à l'envol : départ en translation vers le premier point, sauf si
+           le relief monte trop près devant (ou route vide : rien vers où partir). */
+        m_phase = PhaseDepart::Fini;
+        if (!m_route.empty()) {
+            const vec3  cible = m_route.front().point;
+            const float dx = cible.x - m_returnPad.x, dz = cible.z - m_returnPad.z;
+            const float d  = std::sqrt(dx * dx + dz * dz);
+            const auto  relief = [&](float x, float z) {
+                return m_terrain ? m_terrain(x, z) : groundHeight;
+            };
+            m_departVertical = d < 1.0f || reliefBloqueDepart(relief, m_returnPad, dx / d, dz / d);
+            if (!m_departVertical) {
+                m_phase      = PhaseDepart::Envol;
+                m_debutPhase = m_elapsed;
+                m_capDepart  = heading;
+                m_capVise    = bearing(dx, dz);
+                m_pointEnvol = position + vec3{std::cos(heading), 0.0f, -std::sin(heading)} * physics::PIVOT_AVANT;
+                m_transition = false;
+            }
+        }
+    }
+    if (departSurPlace(dt, position, velocity, heading, agl, out)) {
+        return out;
+    }
+
+    if ((!VRAI_DEPART || m_departVertical) && tVol < DUREE_MONTEE && agl < HAUTEUR_STATIONNAIRE) {
         /* Phase 3 : décollage vertical pour quitter le pad, sans avancer encore. On
            asservit la vitesse de montée à une valeur douce (collectifDecollage) plutôt
            que de tirer le collectif à fond : l'appareil s'élève lentement, en douceur.
            La rampe (rampeCollectif) lisse encore la mise en action du levier. */
         out.viewMode            = 4;  /* sol : on le voit s'élever depuis le bord du pad */
         out.controls.collective = rampeCollectif(collectifDecollage(velocity.y), dt);
+        mainPilote(m_elapsed, out.controls.cyclicLateral, out.controls.cyclicLongitudinal,
+                   out.controls.pedals);
         return out;
     }
 
@@ -184,8 +310,39 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
         collectifCible = collectifDecollage(velocity.y);
         const float vH = std::sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
         m_transition   = vH < V_TRANSITION && agl < AGL_FIN_TRANSITION;
+        float lat = 0.0f, lon = 0.0f, pal = 0.0f;
+        mainPilote(m_elapsed, lat, lon, pal);
+        out.controls.cyclicLateral      += lat;
+        out.controls.cyclicLongitudinal += lon;
+        out.controls.pedals             += pal;
     } else {
         collectifCible = collectifPour(hauteurCible, agl, velocity.y);
+    }
+    /* Vrai départ, suite : accélérer nez bas près du sol, puis monter sur une pente
+       une fois la vitesse prise ; le guidage garde le cap et la trajectoire. */
+    const float vSol = std::sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+    if (m_phase == PhaseDepart::Translation || m_phase == PhaseDepart::Montee) {
+        /* Tenue de trajectoire sur une vitesse visée proche de la vitesse acquise :
+           visée à la croisière, le moindre écart de cap demandait tout le manche
+           latéral (10 degrés de roulis au départ). */
+        physics::Controls suivi;
+        cycliquePour(versCible * (vSol + 2.0f), velocity, heading, suivi);
+        out.controls.cyclicLateral = suivi.cyclicLateral;
+    }
+    if (m_phase == PhaseDepart::Translation) {
+        const float mise = std::min(1.0f, (m_elapsed - m_debutPhase) / DUREE_MISE_EN_TRANSLATION);
+        out.controls.cyclicLongitudinal = mise * CYCLIQUE_TRANSLATION;
+        collectifCible = collectifHauteur(HAUTEUR_TRANSLATION, agl, velocity.y, VZ_ENVOL, dt);
+        if (vSol > V_MONTEE_DEPART) {
+            m_phase      = PhaseDepart::Montee;
+            m_debutPhase = m_elapsed;
+        }
+    } else if (m_phase == PhaseDepart::Montee) {
+        out.controls.cyclicLongitudinal = std::min(out.controls.cyclicLongitudinal, CYCLIQUE_MONTEE);
+        collectifCible = saturate(physics::COLL_HOVER + GAIN_VZ_DECOLLAGE * (VZ_MONTEE_DEPART - velocity.y));
+        if (agl > AGL_FIN_TRANSITION) {
+            m_phase = PhaseDepart::Fini;
+        }
     }
     out.controls.collective = rampeCollectif(collectifCible, dt);
 

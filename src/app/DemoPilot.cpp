@@ -38,6 +38,8 @@ void DemoPilot::start(const vec3& returnPad, const std::vector<Waypoint>& route)
     m_envol          = -1.0f;
     m_vitesseCap     = 0.0f;
     m_trimCollectif  = 0.0f;
+    m_routeInit      = false;
+    m_integraleCap   = 0.0f;
 }
 
 float DemoPilot::collectifHauteur(float hauteurVisee, float agl, float vy, float vzMax,
@@ -262,10 +264,41 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
         }
     }
 
-    /* On garde le nez pointé vers la cible, sauf tout près (le cap n'aurait plus de
-       sens et l'appareil se mettrait à tourner sur lui-même). */
+    /* Direction visée : elle rejoint celle de la cible au taux d'un virage incliné
+       (voir INCLINAISON_VIRAGE), avec entrée et sortie progressives. */
+    const float vSolGuidage = std::sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+    const float routeCible  = bearing(dx, dz);
+    if (!m_routeInit) {
+        m_routeVisee = vSolGuidage > 3.0f ? bearing(velocity.x, velocity.z) : heading;
+        m_tauxVirage = 0.0f;
+        m_routeInit  = true;
+    }
+    if (dist < DIST_VIRAGE_DIRECT) {
+        m_routeVisee = routeCible;
+        m_tauxVirage = 0.0f;
+    } else {
+        const float reste    = wrapPi(routeCible - m_routeVisee);
+        const float tauxMax  = physics::G * std::tan(INCLINAISON_VIRAGE) / std::max(vSolGuidage, 15.0f);
+        const float tauxVise = std::copysign(tauxMax * std::min(1.0f, std::fabs(reste) / ANGLE_SORTIE_VIRAGE), reste);
+        const float pas      = tauxMax / DUREE_MISE_EN_VIRAGE * dt;
+        m_tauxVirage += clamp(tauxVise - m_tauxVirage, -pas, pas);
+        m_routeVisee = wrapPi(m_routeVisee + m_tauxVirage * dt);
+    }
+
+    /* Vol coordonné : le nez suit la trajectoire réelle une fois la vitesse prise,
+       la direction visée avant. Rien tout près (le cap n'aurait plus de sens et
+       l'appareil se mettrait à tourner sur lui-même). */
     if (dist > DIST_CAP_MIN) {
-        out.controls.pedals = palonnierVers(cible, position, heading);
+        const float capVise = vSolGuidage > 10.0f ? bearing(velocity.x, velocity.z) : m_routeVisee;
+        /* Plus une intégrale de l'écart de cap : en virage établi, le couple de
+           réaction et l'amortissement en lacet laissaient le nez 18 degrés en
+           retard sur la trajectoire. */
+        m_integraleCap = clamp(m_integraleCap + wrapPi(capVise - heading) * dt, -INTEGRALE_CAP_MAX,
+                               INTEGRALE_CAP_MAX);
+        out.controls.pedals = clamp(palonnierCap(capVise, heading) - GAIN_INTEGRALE_CAP * m_integraleCap,
+                                    -1.0f, 1.0f);
+    } else {
+        m_integraleCap = 0.0f;
     }
 
     /* Asservissement horizontal en vitesse : vitesse visée dirigée vers la cible, dont
@@ -282,7 +315,8 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
        (V_APPROCHE_MAX, plus lente) une fois le retour vers le pad entamé. */
     const float vPlafond     = m_returning ? V_APPROCHE_MAX : V_CROISIERE;
     const float vNorme       = std::max(clamp(GAIN_V_DIST * dist, 0.0f, vPlafond), vNormeMin);
-    const vec3  versCible    = (dist > 0.001f) ? vec3{dx / dist, 0.0f, dz / dist} : vec3{0.0f};
+    const vec3  versCible    = (dist > 0.001f) ? vec3{std::cos(m_routeVisee), 0.0f, -std::sin(m_routeVisee)}
+                                               : vec3{0.0f};
     const vec3  vitesseCible = versCible * vNorme;
     const vec3  ecartV{vitesseCible.x - velocity.x, 0.0f, vitesseCible.z - velocity.z};
     const vec3  avant{std::cos(heading), 0.0f, -std::sin(heading)};  /* nez, au sol */

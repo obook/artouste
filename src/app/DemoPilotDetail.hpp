@@ -252,6 +252,22 @@ inline bool reliefBloqueDepart(const Relief& relief, const vec3& pad, float dirX
     return false;
 }
 
+/* Virages entre les points : la direction visée tourne au taux d'un virage
+   incliné à INCLINAISON_VIRAGE, prend DUREE_MISE_EN_VIRAGE pour s'incliner et se
+   redresse sur les ANGLE_SORTIE_VIRAGE derniers radians ; le palonnier suit cette
+   direction au lieu de pointer le nez sur le point suivant. Sans quoi le nez
+   pivotait jusqu'à 150 degrés de la trajectoire, en virage à plat. Sous
+   DIST_VIRAGE_DIRECT, on vise le point directement (approche du pad).
+   10 degrés : en physique assistée, le rappel à l'horizontale plafonne
+   l'inclinaison vers 12,5 degrés à vitesse établie (ROLL_CTRL contre LEVEL_GAIN) ;
+   viser plus mettait le manche latéral en butée et le nez en retard. */
+inline constexpr float INCLINAISON_VIRAGE   = 0.17f;  /* rad (10 degrés) */
+inline constexpr float DUREE_MISE_EN_VIRAGE = 2.0f;   /* s */
+inline constexpr float ANGLE_SORTIE_VIRAGE  = 0.35f;  /* rad (20 degrés) */
+inline constexpr float DIST_VIRAGE_DIRECT   = 150.0f; /* m */
+inline constexpr float GAIN_INTEGRALE_CAP   = 0.6f;   /* palonnier par radian.seconde d'écart de cap */
+inline constexpr float INTEGRALE_CAP_MAX    = 0.8f;   /* rad.s */
+
 static_assert(DUREE_DELESTAGE <= DELAI_DECOLLAGE, "le délestage se prend dans l'attente sur le pad");
 
 /* Main du pilote à l'instant t : deux sinus de périodes premières entre elles par

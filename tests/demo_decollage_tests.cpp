@@ -82,21 +82,31 @@ struct EchantillonDemo {
     float ecartCap = 0.0f; /* écart du cap au premier point de passage (degrés) */
     bool  departVertical = false;
     vec3  mat{0.0f};       /* position du mât */
+    float derapageDeg = 0.0f; /* écart entre le nez et la trajectoire (degrés) */
+    bool  retour = false;
 };
 
 using Relief = std::function<float(float, float)>;
 
 /* Premier point de passage au nord par défaut (aucune rotation au départ, le
    nez est au nord) ; relief plat si aucun n'est donné. */
+std::vector<EchantillonDemo> volerRoute(float duree, const std::vector<DemoPilot::Waypoint>& route,
+                                        const Relief& relief = {});
+
 std::vector<EchantillonDemo> volerDemo(float duree, vec3 cible = vec3{0.0f, 0.0f, -3000.0f},
                                        const Relief& relief = {}) {
+    return volerRoute(duree, {DemoPilot::Waypoint{cible, 150.0f}}, relief);
+}
+
+std::vector<EchantillonDemo> volerRoute(float duree, const std::vector<DemoPilot::Waypoint>& route,
+                                        const Relief& relief) {
+    const vec3 cible = route.front().point;
     FlightModel model;
     model.reset(vec3{0.0f, relief ? relief(0.0f, 0.0f) : 0.0f, 0.0f}, 0.0f);
     model.setRealFlyPhysicsEnabled(false);
     DemoPilot pilote;
     pilote.setTerrain(relief);
-    pilote.start(vec3{0.0f, relief ? relief(0.0f, 0.0f) : 0.0f, 0.0f},
-                 {DemoPilot::Waypoint{cible, 150.0f}});
+    pilote.start(vec3{0.0f, relief ? relief(0.0f, 0.0f) : 0.0f, 0.0f}, route);
     /* Démarrage de la turbine comme dans le jeu (rotor lancé, puis plein régime). */
     model.turbine().forceRunning();
 
@@ -129,7 +139,11 @@ std::vector<EchantillonDemo> volerDemo(float duree, vec3 cible = vec3{0.0f, 0.0f
                                               -1.0f, 1.0f)) * 57.2958f,
                          std::hypot(model.body().velocity.x, model.body().velocity.z),
                          std::fabs(std::remainder(vise - cap, 6.2831853f)) * 57.2958f,
-                         pilote.departVertical(), mat});
+                         pilote.departVertical(), mat,
+                         std::fabs(std::remainder(
+                             cap - std::atan2(-model.body().velocity.z, model.body().velocity.x),
+                             6.2831853f)) * 57.2958f,
+                         pilote.returning()});
     }
     return serie;
 }
@@ -226,6 +240,28 @@ TEST_CASE("Vrai départ : relief qui monte devant, départ vertical", "[demo][de
     const Relief versant = [](float, float z) { return z < -10.0f ? 0.15f * (-z - 10.0f) : 0.0f; };
     const auto serie = volerDemo(20.0f, vec3{0.0f, 0.0f, -3000.0f}, versant);
     CHECK(serie.back().departVertical);
+}
+
+TEST_CASE("Démo : virages entre les points inclinés en douceur et coordonnés", "[demo][virage]") {
+    /* Comme la démo d'Arcachon : un point au loin, un second à 135 degrés de
+       là, puis le retour au pad. */
+    const auto serie = volerRoute(400.0f, {DemoPilot::Waypoint{vec3{0.0f, 0.0f, -4000.0f}, 300.0f},
+                                           DemoPilot::Waypoint{vec3{-3000.0f, 0.0f, -1500.0f}, 60.0f}});
+    float roulisMax = 0.0f, vitesseRoulisMax = 0.0f, derapageMax = 0.0f;
+    for (std::size_t i = 1; i < serie.size(); ++i) {
+        const auto& e = serie[i];
+        if (e.vH < 25.0f || e.ecartPad < 400.0f) {
+            continue; /* départ et approche finale : autres règles */
+        }
+        roulisMax = std::max(roulisMax, std::fabs(e.roulisDeg));
+        vitesseRoulisMax = std::max(vitesseRoulisMax, std::fabs(e.roulisDeg - serie[i - 1].roulisDeg) / SIM_DT);
+        derapageMax = std::max(derapageMax, e.derapageDeg);
+    }
+    INFO("roulis max " << roulisMax << " vitesse de roulis max " << vitesseRoulisMax
+                       << " dérapage max " << derapageMax);
+    CHECK(roulisMax < 30.0f);
+    CHECK(vitesseRoulisMax < 15.0f); /* degrés par seconde */
+    CHECK(derapageMax < 10.0f);
 }
 
 TEST_CASE("Démo : la main du pilote est la même d'une démo à l'autre", "[demo]") {

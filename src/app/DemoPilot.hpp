@@ -120,6 +120,10 @@ private:
     float       m_vitesseCap     = 0.0f;   /* vitesse de rotation commandée (rad/s) */
     float       m_trimCollectif  = 0.0f;   /* voir collectifHauteur */
     vec3        m_pointEnvol{0.0f};        /* mât au moment de l'envol : point tenu en stationnaire */
+    bool        m_routeInit      = false;  /* direction visée initialisée (guidage) */
+    float       m_routeVisee     = 0.0f;   /* direction visée (rad), voir INCLINAISON_VIRAGE */
+    float       m_tauxVirage     = 0.0f;   /* sa vitesse de rotation (rad/s) */
+    float       m_integraleCap   = 0.0f;   /* intégrale de l'écart de cap (rad.s) */
 };
 
 }  /* namespace artouste::app */

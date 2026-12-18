@@ -170,6 +170,14 @@ void Application::buildNavHud(ui::HudData& hud, const vec3& heliPos, float headi
         }
     }
 
+    /* Vue du sol : pas d'étiquettes dans la scène, elles passaient devant
+       l'appareil au décollage et à la pose. La minimap garde ses points. */
+    if (m_viewMode == 4) {
+        for (ui::HudLabel& label : hud.labels) {
+            label.onScreen = false;
+        }
+    }
+
     /* Mode zombie : points de repérage sur la minimap (voir
        Hud::renderMinimap). Même formule u/v que le marqueur de l'appareil et
        les lieux remarquables ci-dessus, pas de vraie étiquette 3D -- l'usager

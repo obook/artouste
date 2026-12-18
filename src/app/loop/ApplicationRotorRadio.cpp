@@ -162,7 +162,8 @@ void Application::updateRadioMessage(float turbineFraction, float t, float frame
        pas de sens. Le verrou de rotor qui l'accompagne saute avec elle, sans quoi
        l'appareil resterait cloué au pad en attendant une réplique qui ne vient
        pas (voir la fin de cette fonction). */
-    if (m_combat.active()) {
+    /* Tournage de la vidéo : la musique seule, sans voix ni sous-titre. */
+    if (m_combat.active() || m_tournage) {
         m_radio.afficheS = 0.0f;  /* ni voix ni sous-titre */
         m_flight.turbine().setRotorHold(false);
         return;

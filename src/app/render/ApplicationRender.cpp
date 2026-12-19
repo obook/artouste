@@ -133,6 +133,16 @@ void Application::renderScene(const mat4& base,
     const RenderContext ctx{lightDir, proj, view, toRel, camPosRel, fogColor, isDay,
                             partFenetresAllumees(timeOfDaySeconds(timeSeconds))};
 
+    /* Projecteur : sous le nez, incliné vers l'avant et le bas, il suit le
+       tangage de l'appareil. Éteint hors mode zombie et en plein jour. */
+    constexpr float PROJECTEUR_JOUR_MAX = 0.05f; /* lueur du soleil au-delà de laquelle il est inutile */
+    m_projecteurOn = (m_combat.active() && m_projecteurVoulu) ? nuitLampadaires(lightDir) : 0.0f;
+    if (m_projecteurOn < PROJECTEUR_JOUR_MAX) {
+        m_projecteurOn = 0.0f;
+    }
+    m_projecteurPos = vec3(base * vec4{PROJECTEUR_POS, 1.0f}) - m_renderOrigin;
+    m_projecteurDir = glm::normalize(vec3(base * vec4{PROJECTEUR_DIR, 0.0f}));
+
     preparerOmbre(ctx, base, rotorAngle, rotorFraction, rudder, cyclicLong, cyclicLat,
                   collective);
     if (!poison) {

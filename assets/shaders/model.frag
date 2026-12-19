@@ -25,6 +25,9 @@ uniform vec3      u_camPos;    /* position de la caméra (sert de lumière d'app
 uniform float     u_opacity;   /* 1 = opaque, < 1 = translucide */
 uniform int       u_glass;     /* 1 = vitrage : ajouter le reflet de Fresnel */
 uniform float     u_damage;    /* 0 = verrière intacte, 1 = en miettes (mode zombie) */
+uniform vec3      u_spotPos;   /* projecteur d'appareil, posé seulement pendant le dessin du pad */
+uniform vec3      u_spotDir;
+uniform float     u_spotOn;    /* 0 hors pad : l'appareil ne s'éclaire pas lui-même */
 uniform int       u_nbFeux;    /* feux posés sur la pièce (hélipad la nuit), 0 sinon */
 uniform vec3      u_feux[6];   /* leur position, repère de rendu */
 const vec3        FEU_VERT  = vec3(0.25, 1.00, 0.40); /* même teinte que lampadaires.vert */
@@ -104,7 +107,7 @@ float fissures(vec3 p, float degats) {
 
     /* Trait plus épais à mesure que ça casse, bords adoucis sur un pixel : la
        verrière est trop près de l'oeil pour être nette. */
-    float demi = 0.02 + 0.05 * degats;
+    float demi = 0.008 + 0.017 * degats;
     float flou = max(fwidth(arete), 0.004);
     return 1.0 - smoothstep(demi - flou, demi + flou, arete);
 }
@@ -239,6 +242,23 @@ float ombreHelico(vec3 p) {
     return max(1.0 - clair / 16.0, min(voile, 1.0)) * u_ombreForce;
 }
 
+/* Éclairement du projecteur d'appareil en un point : cône net au centre, doux
+   sur le bord (demi-angles 8 et 18 degrés), en 1/d2 comme un vrai projecteur (type Nightsun : étroit, très puissant). Même
+   code dans zombie_skinned.frag (pas d'include GLSL). */
+float projecteur(vec3 p, vec3 n) {
+    vec3  v = p - u_spotPos;
+    float d = max(length(v), 0.01);
+    float c = dot(v / d, u_spotDir);
+    /* Lambert adouci : à plat sur un sol lointain le faisceau rase la surface,
+       et sans plancher il s'éteindrait bien avant la portée voulue. */
+    float lam = mix(0.35, 1.0, max(dot(n, -v / d), 0.0));
+    float e = smoothstep(0.951, 0.990, c) * (1.0 - smoothstep(600.0, 1400.0, d))
+            * 2.0 * 6400.0 / max(d * d, 400.0) * lam * u_spotOn; /* 1/d2, 2 fois la référence à 80 m */
+    /* Épaule douce : le centre plafonne à la clarté du plein jour au lieu de
+       cramer, et le lointain, peu éclairé, garde son rang. */
+    return 1.0 - exp(-2.5 * e);
+}
+
 void main() {
     vec4 albedo = texture(u_texture, v_uv);
 
@@ -289,6 +309,7 @@ void main() {
         float d = distance(v_worldPos, u_feux[i]) / FEU_RAYON;
         color += albedo.rgb * FEU_VERT * exp(-d * d) * 0.6;
     }
+    color += albedo.rgb * vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, n);
     /* Lampes de planche : lumière rouge tombant du haut sur les cadrans. Multipliée
        par l'albédo, elle fait ressortir chiffres et aiguilles et laisse le fond noir. */
     float planche = u_planche;
@@ -322,8 +343,10 @@ void main() {
            pièce vitrée, il est masqué par le tableau de bord comme le reste. */
         if (u_damage > 0.0) {
             float trait = fissures(v_pos, u_damage);
-            color = mix(color, vec3(0.92, 0.95, 1.00), trait);
-            alpha = clamp(alpha + trait * 0.85, 0.0, 1.0);
+            /* Le trait suit la nuit : blanc éclatant en plein jour, gris la nuit
+               (sinon il éblouit sous un ciel noir). */
+            color = mix(color, vec3(0.92, 0.95, 1.00) * mix(0.22, 1.0, nuit), trait);
+            alpha = clamp(alpha + trait * 0.7, 0.0, 1.0);
         }
     }
 

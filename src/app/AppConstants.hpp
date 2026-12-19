@@ -32,6 +32,11 @@ inline const vec3 COCKPIT_EYE{3.55f, 1.296f, 0.46f};
    COCKPIT_EYE, réglé pour l'ancien poste. Voir Application::cockpitEye. */
 inline const vec3 COCKPIT_EYE_POSTE_FBX{3.70f, 1.55f, 0.365f};
 
+/* Projecteur d'appareil (mode zombie), repère corps : sous le nez, braqué vers
+   l'avant et à ~15 degrés sous l'horizontale, pour porter loin. */
+inline const vec3 PROJECTEUR_POS{4.20f, 0.25f, 0.0f};
+inline const vec3 PROJECTEUR_DIR{0.966f, -0.259f, 0.0f};
+
 /*
  * Amplitude maximale des vibrations du rotor ressenties en vue cockpit (mètres).
  * Le rotor tripale génère trois impulsions par tour (3/rev, ~18 Hz à 360 tr/min) :

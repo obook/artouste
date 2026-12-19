@@ -66,6 +66,9 @@ void Application::renderTerrainAndBuildings(const RenderContext& ctx) {
         m_terrainShader->setMat4("u_proj", ctx.proj);
         m_terrainShader->setMat4("u_model", ctx.toRel);
         m_terrainShader->setVec3("u_lightDir", ctx.lightDir);
+        m_terrainShader->setVec3("u_spotPos", m_projecteurPos);
+        m_terrainShader->setVec3("u_spotDir", m_projecteurDir);
+        m_terrainShader->setFloat("u_spotOn", m_projecteurOn);
         m_terrainShader->setMat4("u_ombreMat", m_ombreMat);
         m_terrainShader->setFloat("u_ombreForce", m_ombreForce);
         m_terrainShader->setFloat("u_ombreCentreZ", m_ombreCentreZ);
@@ -114,7 +117,7 @@ void Application::renderTerrainAndBuildings(const RenderContext& ctx) {
             m_terrainEau->bind(8);
         }
         m_terrainShader->setInt("u_lampes", 9);
-        m_terrainShader->setFloat("u_lampesNuit", m_terrainLampes ? nuitLampadaires(ctx.lightDir) : 0.0f);
+        m_terrainShader->setFloat("u_lampesNuit", (m_terrainLampes && !m_combat.active()) ? nuitLampadaires(ctx.lightDir) : 0.0f);
         if (m_terrainLampes) {
             m_terrainLampes->bind(9);
         }
@@ -316,7 +319,8 @@ void Application::renderLampadaires(const RenderContext& ctx) {
     /* Éclairage public : des points additifs, seulement quand le jour baisse.
        Après les bâtiments, qui cachent les rues derrière eux, et après les
        hélipads : leurs feux sont posés sur le disque, qui les recouvrirait. */
-    const float nuit = nuitLampadaires(ctx.lightDir);
+    /* Mode zombie : arène noire, seul le projecteur de l'appareil éclaire. */
+    const float nuit = m_combat.active() ? 0.0f : nuitLampadaires(ctx.lightDir);
     if (m_lampadaires && m_lampadaires->built() && nuit > 0.0f) {
         m_lampadairesShader->use();
         m_lampadairesShader->setMat4("u_model", ctx.toRel);

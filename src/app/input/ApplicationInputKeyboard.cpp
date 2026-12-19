@@ -163,6 +163,11 @@ void Application::keyCallback(
                 app->cycleLivery();
             }
             break;
+        case GLFW_KEY_G: /* projecteur d'appareil (mode zombie) */
+            if (app != nullptr) {
+                app->m_projecteurVoulu = !app->m_projecteurVoulu;
+            }
+            break;
         case GLFW_KEY_J: /* bascule l'atterrissage automatique vers le pad le plus proche */
             if (app != nullptr) {
                 app->toggleAutoland();

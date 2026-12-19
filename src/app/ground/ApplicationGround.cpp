@@ -106,7 +106,7 @@ void Application::drawHelipads(const mat4& view, const mat4& proj, const vec3& l
                halo sur la dalle ; remis à zéro ensuite, le shader sert aussi à
                l'appareil. */
             m_modelShader->setFloat("u_isDay", isDay);
-            if (nuitLampadaires(lightDir) > 0.0f) {
+            if (nuitLampadaires(lightDir) > 0.0f && !m_combat.active()) { /* zombie : arène noire */
                 std::vector<vec3> feux;
                 for (const vec4& f : feuxDuPad(x, z)) {
                     feux.push_back(vec3{f.x, f.y, f.z} - m_renderOrigin);
@@ -114,6 +114,10 @@ void Application::drawHelipads(const mat4& view, const mat4& proj, const vec3& l
                 m_modelShader->setInt("u_nbFeux", static_cast<int>(feux.size()));
                 m_modelShader->setVec3Array("u_feux", &feux[0].x, static_cast<int>(feux.size()));
             }
+            /* Mode zombie : la dalle reçoit le phare de l'appareil. */
+            m_modelShader->setVec3("u_spotPos", m_projecteurPos);
+            m_modelShader->setVec3("u_spotDir", m_projecteurDir);
+            m_modelShader->setFloat("u_spotOn", m_projecteurOn);
             /* L'ombre de l'appareil sur la dalle ; coupée ensuite, le même
                shader dessinant l'appareil. */
             m_modelShader->setMat4("u_ombreMat", m_ombreMat);
@@ -121,6 +125,7 @@ void Application::drawHelipads(const mat4& view, const mat4& proj, const vec3& l
             m_modelShader->setFloat("u_ombreCentreZ", m_ombreCentreZ);
             m_helipadModel->draw(*m_modelShader, render::Pass::Opaque);
             m_modelShader->setInt("u_nbFeux", 0);
+            m_modelShader->setFloat("u_spotOn", 0.0f);
             m_modelShader->setFloat("u_ombreForce", 0.0f);
         } else {
             /* Repli procédural (aplats de couleur). */

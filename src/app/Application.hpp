@@ -779,6 +779,12 @@ private:
     ui::HudMode m_hudMode = ui::HudMode::Overlay; /* HUD complet au lancement ; H fait défiler coins
                                                      -> superposé -> rien */
     bool m_paused = false;
+    /* Projecteur d'appareil (mode zombie, la nuit) : interrupteur (touche G) et
+       cône du faisceau de l'image courante, repère de rendu (voir renderScene). */
+    bool  m_projecteurVoulu = true;
+    float m_projecteurOn    = 0.0f;
+    vec3  m_projecteurPos{0.0f};
+    vec3  m_projecteurDir{0.0f, -1.0f, 0.0f};
     bool m_confirmReset = false; /* panneau Oui/Non avant un reset (touche X/R) */
     bool m_confirmDemo = false;  /* panneau Oui/Non avant de lancer la démo (réservé) */
 

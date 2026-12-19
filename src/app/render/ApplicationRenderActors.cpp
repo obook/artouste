@@ -143,6 +143,9 @@ void Application::renderCombatEntities(const RenderContext& ctx, float timeSecon
         m_zombieShader->setMat4("u_view", ctx.view);
         m_zombieShader->setMat4("u_proj", ctx.proj);
         m_zombieShader->setVec3("u_lightDir", ctx.lightDir);
+        m_zombieShader->setVec3("u_spotPos", m_projecteurPos);
+        m_zombieShader->setVec3("u_spotDir", m_projecteurDir);
+        m_zombieShader->setFloat("u_spotOn", m_projecteurOn);
         m_zombieShader->setVec3("u_camPos", ctx.camPosRel);
         m_zombieShader->setVec3("u_fogColor", ctx.fogColor);
         m_zombieShader->setFloat("u_fogStart", m_fogStart);

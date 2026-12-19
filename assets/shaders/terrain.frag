@@ -59,6 +59,9 @@ uniform sampler2D u_lampes;     /* halo des lampadaires au sol (lampadaires.png)
 uniform float     u_lampesNuit;  /* 0 le jour ou sans masque, 1 la nuit tombée */
 const vec3        SODIUM = vec3(0.98, 0.63, 0.27); /* orangé des photos aériennes, même teinte que lampadaires.vert */
 uniform vec3      u_camPos;     /* position de la caméra (pour la distance de brume) */
+uniform vec3      u_spotPos;    /* projecteur d'appareil : origine, repère de rendu */
+uniform vec3      u_spotDir;    /* sens du faisceau, normalisé */
+uniform float     u_spotOn;     /* 0 éteint, jusqu'à 1 la nuit */
 uniform vec3      u_fogColor;   /* teinte de l'horizon vers laquelle on fond */
 uniform float     u_fogStart;   /* distance où la brume commence (m) */
 uniform float     u_fogEnd;     /* distance où tout est noyé dans la brume (m) */
@@ -348,6 +351,23 @@ vec2 refletEau(vec2 q, vec3 versCam, vec3 versSoleil, float dist, float t) {
     return vec2(spec * jour * (0.7 + 1.0 * fresnel), 0.35 * fresnel);
 }
 
+/* Éclairement du projecteur d'appareil en un point : cône net au centre, doux
+   sur le bord (demi-angles 8 et 18 degrés), en 1/d2 comme un vrai projecteur (type Nightsun : étroit, très puissant). Même
+   code dans zombie_skinned.frag (pas d'include GLSL). */
+float projecteur(vec3 p, vec3 n) {
+    vec3  v = p - u_spotPos;
+    float d = max(length(v), 0.01);
+    float c = dot(v / d, u_spotDir);
+    /* Lambert adouci : à plat sur un sol lointain le faisceau rase la surface,
+       et sans plancher il s'éteindrait bien avant la portée voulue. */
+    float lam = mix(0.35, 1.0, max(dot(n, -v / d), 0.0));
+    float e = smoothstep(0.951, 0.990, c) * (1.0 - smoothstep(600.0, 1400.0, d))
+            * 2.0 * 6400.0 / max(d * d, 400.0) * lam * u_spotOn; /* 1/d2, 2 fois la référence à 80 m */
+    /* Épaule douce : le centre plafonne à la clarté du plein jour au lieu de
+       cramer, et le lointain, peu éclairé, garde son rang. */
+    return 1.0 - exp(-2.5 * e);
+}
+
 void main() {
     /* La grille de la fenêtre de relief est un carré centré sur l'appareil :
        près d'un bord de carte, elle DÉBORDE de l'emprise. Les textures de la
@@ -473,7 +493,8 @@ void main() {
        jour (sinon la chaussée prend le beige de la photo, comme du sable). */
     float rue     = texture(u_lampes, v_uv).r * u_lampesNuit;
     float clarte  = dot(albedo, vec3(0.30, 0.59, 0.11));
-    vec3  color   = albedo * min(light, 1.3) + SODIUM * clarte * rue;
+    vec3  color   = albedo * min(light, 1.3) + SODIUM * clarte * rue
+                  + albedo * vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, n);
 
     /* La mer du terrain est rendue dans la couleur unie du plan de mer (même
        éclairage), partout où l'altitude est ~ 0. Cela donne une surface d'eau

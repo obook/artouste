@@ -292,6 +292,9 @@ void Application::renderTerrainAndBuildings(const RenderContext& ctx) {
         m_buildingShader->setMat4("u_proj", ctx.proj);
         m_buildingShader->setMat4("u_model", ctx.toRel);
         m_buildingShader->setVec3("u_lightDir", ctx.lightDir);
+        m_buildingShader->setVec3("u_spotPos", m_projecteurPos);
+        m_buildingShader->setVec3("u_spotDir", m_projecteurDir);
+        m_buildingShader->setFloat("u_spotOn", m_projecteurOn);
         m_buildingShader->setVec3("u_camPos", ctx.camPosRel);
         m_buildingShader->setVec3("u_fogColor", ctx.fogColor);
         m_buildingShader->setFloat("u_fogStart", m_fogStart);
@@ -345,6 +348,9 @@ void Application::renderVegetationAndClouds(const RenderContext& ctx) {
         m_vegetationShader->setMat4("u_proj", ctx.proj);
         m_vegetationShader->setMat4("u_model", ctx.toRel);
         m_vegetationShader->setVec3("u_lightDir", ctx.lightDir);
+        m_vegetationShader->setVec3("u_spotPos", m_projecteurPos);
+        m_vegetationShader->setVec3("u_spotDir", m_projecteurDir);
+        m_vegetationShader->setFloat("u_spotOn", m_projecteurOn);
         m_vegetationShader->setFloat("u_isDay", ctx.isDay);
         m_vegetationShader->setVec3("u_camPos", ctx.camPosRel);
         m_vegetationShader->setVec3("u_fogColor", ctx.fogColor);

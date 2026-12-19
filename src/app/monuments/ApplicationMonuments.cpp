@@ -160,6 +160,9 @@ void Application::renderMonuments(const RenderContext& ctx) {
     m_monumentShader->setMat4("u_view", ctx.view);
     m_monumentShader->setMat4("u_proj", ctx.proj);
     m_monumentShader->setVec3("u_lightDir", ctx.lightDir);
+    m_monumentShader->setVec3("u_spotPos", m_projecteurPos);
+    m_monumentShader->setVec3("u_spotDir", m_projecteurDir);
+    m_monumentShader->setFloat("u_spotOn", m_projecteurOn);
     m_monumentShader->setFloat("u_isDay", ctx.isDay);
     m_monumentShader->setVec3("u_camPos", ctx.camPosRel);
     m_monumentShader->setVec3("u_fogColor", ctx.fogColor);

@@ -26,9 +26,29 @@ uniform sampler2D u_texture;
 uniform vec3      u_lightDir;   /* direction VERS le soleil, normalisée */
 uniform float     u_isDay;      /* 1 en plein jour, 0 soleil couché (ApplicationRender.cpp) */
 uniform vec3      u_camPos;     /* position caméra (distance de brume) */
+uniform vec3  u_spotPos;    /* projecteur d'appareil : origine, repère de rendu */
+uniform vec3  u_spotDir;    /* sens du faisceau, normalisé */
+uniform float u_spotOn;     /* 0 éteint, jusqu'à 1 la nuit */
 uniform vec3      u_fogColor;   /* teinte d'horizon */
 uniform float     u_fogStart;
 uniform float     u_fogEnd;
+
+/* Éclairement du projecteur d'appareil en un point : cône net au centre, doux
+   sur le bord (demi-angles 8 et 18 degrés), en 1/d2 comme un vrai projecteur (type Nightsun : étroit, très puissant). Même
+   code dans zombie_skinned.frag (pas d'include GLSL). */
+float projecteur(vec3 p, vec3 n) {
+    vec3  v = p - u_spotPos;
+    float d = max(length(v), 0.01);
+    float c = dot(v / d, u_spotDir);
+    /* Lambert adouci : à plat sur un sol lointain le faisceau rase la surface,
+       et sans plancher il s'éteindrait bien avant la portée voulue. */
+    float lam = mix(0.35, 1.0, max(dot(n, -v / d), 0.0));
+    float e = smoothstep(0.951, 0.990, c) * (1.0 - smoothstep(600.0, 1400.0, d))
+            * 2.0 * 6400.0 / max(d * d, 400.0) * lam * u_spotOn; /* 1/d2, 2 fois la référence à 80 m */
+    /* Épaule douce : le centre plafonne à la clarté du plein jour au lieu de
+       cramer, et le lointain, peu éclairé, garde son rang. */
+    return 1.0 - exp(-2.5 * e);
+}
 
 void main() {
     vec4 texel = texture(u_texture, v_uv);
@@ -42,7 +62,9 @@ void main() {
     /* Très léger assombrissement du pied (occlusion ambiante) : le sprite photo est
        déjà ombré, on se contente d'accentuer un peu. */
     float ao    = mix(0.85, 1.0, clamp(v_vfrac * 1.6, 0.0, 1.0));
-    vec3  color = texel.rgb * day * ao;
+    /* Sprite sans normale : on la prend face à la lampe. */
+    vec3  vers  = normalize(u_spotPos - v_worldPos);
+    vec3  color = texel.rgb * (day * ao + vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, vers));
 
     /* Brume : proportion croissante de couleur d'horizon avec la distance. */
     float dist = length(u_camPos - v_worldPos);

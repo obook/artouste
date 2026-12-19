@@ -512,7 +512,8 @@ void main() {
     float redLow  = 1.0 - smoothstep(0.22, 0.40, ortho.r);      /* 1 si rouge faible */
     float blueDom = smoothstep(0.04, 0.12, ortho.b - ortho.r);  /* 1 si bleu domine (eau, pas une ombre) */
     float sea     = lowAlt * redLow * blueDom;                  /* eau = bas ET couleur d'eau */
-    vec3  seaLit   = u_seaColor * min(light, 1.3);
+    vec3  seaLit   = u_seaColor * (min(light, 1.3)
+                   + vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, vec3(0.0, 1.0, 0.0)));
     color          = mix(color, seaLit, sea);
 
     /* Reflet du soleil (voir refletEau) sur l'eau du masque de la carte (BD

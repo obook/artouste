@@ -57,6 +57,9 @@ void Application::renderSkyAndSea(const RenderContext& ctx, float timeSeconds) {
         m_seaShader->setMat4("u_model", ctx.toRel);
         m_seaShader->setVec3("u_seaColor", SEA_COLOR);
         m_seaShader->setVec3("u_lightDir", ctx.lightDir);
+        m_seaShader->setVec3("u_spotPos", m_projecteurPos);
+        m_seaShader->setVec3("u_spotDir", m_projecteurDir);
+        m_seaShader->setFloat("u_spotOn", m_projecteurOn);
         m_seaShader->setFloat("u_isDay", ctx.isDay);
         m_seaShader->setVec3("u_camPos", ctx.camPosRel);
         m_seaShader->setVec3("u_fogColor", ctx.fogColor);

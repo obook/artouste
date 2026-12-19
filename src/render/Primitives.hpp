@@ -72,6 +72,11 @@ struct MeshData {
 [[nodiscard]] MeshData tube(float radius, float depth, int segments, const vec3& topColor,
                             const vec3& bottomColor);
 
+/* Cône ouvert (sans fond) d'axe +X : pointe à l'origine, base à x = length. La
+   coordonnée u de chaque sommet vaut 0 à la pointe et 1 à la base ; les normales
+   sont celles de la paroi. Sert au faisceau du projecteur. */
+[[nodiscard]] MeshData cone(float length, float halfAngleRad, int segments);
+
 [[nodiscard]] MeshData helipad(float radius, int segments, const vec3& padColor,
                                const vec3& ringColor, const vec3& letterColor);
 

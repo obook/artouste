@@ -21,6 +21,9 @@ void Application::handleActionButtons() {
        Traitée avant tout le reste pour rester active en démo comme devant un panneau
        de confirmation, exactement comme au clavier. Un cran de balance par appui. */
     constexpr float PAS_BALANCE = 0.05f;
+    if (m_input->projecteurTogglePressed()) { /* croix gauche : projecteur (touche G) */
+        m_projecteurVoulu = !m_projecteurVoulu;
+    }
     if (m_input->radioTogglePressed()) { /* croix droite : allume ou coupe la radio */
         m_audio.toggleRadio(m_radioUrl);
     }

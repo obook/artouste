@@ -134,9 +134,9 @@ void Application::renderScene(const mat4& base,
                             partFenetresAllumees(timeOfDaySeconds(timeSeconds))};
 
     /* Projecteur : sous le nez, incliné vers l'avant et le bas, il suit le
-       tangage de l'appareil. Éteint hors mode zombie et en plein jour. */
+       tangage de l'appareil. Éteint en plein jour. */
     constexpr float PROJECTEUR_JOUR_MAX = 0.05f; /* lueur du soleil au-delà de laquelle il est inutile */
-    m_projecteurOn = (m_combat.active() && m_projecteurVoulu) ? nuitLampadaires(lightDir) : 0.0f;
+    m_projecteurOn = m_projecteurVoulu ? nuitLampadaires(lightDir) : 0.0f;
     if (m_projecteurOn < PROJECTEUR_JOUR_MAX) {
         m_projecteurOn = 0.0f;
     }

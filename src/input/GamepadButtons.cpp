@@ -141,6 +141,15 @@ bool Gamepad::autolandTogglePressed() noexcept {
     return nouvelAppui;
 }
 
+bool Gamepad::projecteurTogglePressed() noexcept {
+    GLFWgamepadstate state;
+    if (!readState(state)) {
+        m_prevDpadLeft = false;
+        return false;
+    }
+    return risingEdge(state, GLFW_GAMEPAD_BUTTON_DPAD_LEFT, m_prevDpadLeft);
+}
+
 bool Gamepad::radioTogglePressed() noexcept {
     GLFWgamepadstate state;
     if (!readState(state)) {
@@ -193,7 +202,7 @@ void Gamepad::primeButtons() noexcept {
         /* Pas de manette : rien à tenir, tous les fronts repartent au repos. */
         m_prevY = m_prevStart = m_prevB = m_prevBack = m_prevX = m_prevMenu = m_prevA =
             m_prevLeftBumper = m_prevRightBumper = m_prevDpadRight = m_prevDpadUp =
-                m_prevDpadDown = false;
+                m_prevDpadDown = m_prevDpadLeft = false;
         return;
     }
     const auto down = [&](int b) { return state.buttons[b] == GLFW_PRESS; };
@@ -209,6 +218,7 @@ void Gamepad::primeButtons() noexcept {
     /* La croix sert aussi à naviguer dans le menu : sans amorçage, la croix encore
        tenue en entrant en vol changerait la radio dès la première image. */
     m_prevDpadRight = down(GLFW_GAMEPAD_BUTTON_DPAD_RIGHT);
+    m_prevDpadLeft = down(GLFW_GAMEPAD_BUTTON_DPAD_LEFT);
     m_prevDpadUp = down(GLFW_GAMEPAD_BUTTON_DPAD_UP);
     m_prevDpadDown = down(GLFW_GAMEPAD_BUTTON_DPAD_DOWN);
 }

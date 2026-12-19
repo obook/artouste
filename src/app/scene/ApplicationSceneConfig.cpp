@@ -232,10 +232,12 @@ void Application::initSceneConfig() {
     /* ARTOUSTE_SHOT_ZOMBIE : arme le mode zombie sans passer par le menu, qui est
        justement sauté en mode capture (voir ApplicationCapture) -- sans quoi
        aucune capture ne pourrait montrer la horde. */
+    m_projecteurVoulu = false; /* chaque session repart phare éteint */
     if (m_menu.combat || std::getenv("ARTOUSTE_SHOT_ZOMBIE") != nullptr) {
         m_combat.start(assets / "terrain" / m_terrainName,
                        [this](float x, float z) { return m_terrain->heightAt(x, z); });
         if (m_combat.active()) {
+            m_projecteurVoulu = true; /* phare allumé d'office dans l'arène */
             /* Vue bloquée en cockpit pendant tout le combat (voir ApplicationInput.cpp,
                qui empêche d'en sortir) : c'est la vue la plus immersive pour viser au
                canon fixe, et elle évite les vues externes qui ne serviraient à rien

@@ -111,6 +111,7 @@ Application::~Application() {
     m_sea.reset();
     m_shadowDisc.reset();
     m_glowSphere.reset();
+    m_faisceauCone.reset();
     m_bonusSphere.reset();
     m_bonusRocket.reset();
     m_bonusTexteCarburant.reset();
@@ -120,6 +121,7 @@ Application::~Application() {
     m_helipadModel.reset();
     m_sky.reset();
     m_flatShader.reset();
+    m_faisceauShader.reset();
     m_shadowShader.reset();
     m_ombreShader.reset();
     m_ombreHelico.reset();

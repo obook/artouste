@@ -529,6 +529,7 @@ private:
     std::unique_ptr<render::Shader> m_seaShader;      /* plan de mer avec brume */
     std::unique_ptr<render::Shader> m_skyShader;      /* ciel en dégradé */
     std::unique_ptr<render::Shader> m_flatShader;     /* couleur unie (lueurs) */
+    std::unique_ptr<render::Shader> m_faisceauShader; /* cône lumineux du projecteur */
     std::unique_ptr<render::Shader> m_shadowShader;   /* décalque sombre au dégradé doux */
     std::unique_ptr<render::Shader> m_ombreShader;    /* profondeur de l'appareil vue du soleil */
     std::unique_ptr<render::OmbreHelico> m_ombreHelico; /* carte d'ombre de l'appareil */
@@ -551,6 +552,7 @@ private:
         m_souffleShader; /* souffle rotor : poussière en billboards instanciés */
     std::unique_ptr<render::Skybox> m_sky;
     std::unique_ptr<render::Mesh> m_shadowDisc;
+    std::unique_ptr<render::Mesh> m_faisceauCone;  /* cône du projecteur (vue extérieure) */
     std::unique_ptr<render::Mesh> m_glowSphere;    /* petite sphère lumineuse (strombo, tuyère) */
     std::unique_ptr<render::Mesh> m_bonusSphere;     /* sphère du double kill (mode zombie) */
     std::unique_ptr<render::Mesh> m_bonusRocket;   /* tube noir de la fusée qui le porte */
@@ -781,7 +783,7 @@ private:
     bool m_paused = false;
     /* Projecteur d'appareil (mode zombie, la nuit) : interrupteur (touche G) et
        cône du faisceau de l'image courante, repère de rendu (voir renderScene). */
-    bool  m_projecteurVoulu = true;
+    bool  m_projecteurVoulu = false;
     float m_projecteurOn    = 0.0f;
     vec3  m_projecteurPos{0.0f};
     vec3  m_projecteurDir{0.0f, -1.0f, 0.0f};

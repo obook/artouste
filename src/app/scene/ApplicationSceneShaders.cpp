@@ -95,6 +95,8 @@ void Application::initSceneShaders() {
                                                    assets / "shaders" / "sky.frag");
     m_flatShader = std::make_unique<render::Shader>(assets / "shaders" / "flat.vert",
                                                     assets / "shaders" / "flat.frag");
+    m_faisceauShader = std::make_unique<render::Shader>(assets / "shaders" / "faisceau.vert",
+                                                        assets / "shaders" / "faisceau.frag");
     m_shadowShader = std::make_unique<render::Shader>(assets / "shaders" / "shadow.vert",
                                                       assets / "shaders" / "shadow.frag");
     m_ombreShader = std::make_unique<render::Shader>(assets / "shaders" / "ombre_helico.vert",
@@ -182,6 +184,10 @@ void Application::initSceneShaders() {
        strombo et la lueur de la tuyère. Le shader plat ne lit que la position. */
     const auto sphereData = render::primitives::sphere(1.0f, 12, 16, vec3{1.0f, 1.0f, 1.0f});
     m_glowSphere = std::make_unique<render::Mesh>(sphereData.vertices, sphereData.indices);
+
+    /* Cône du faisceau du projecteur : 180 m de long, 10 degrés de demi-angle. */
+    const auto coneData = render::primitives::cone(180.0f, glm::radians(10.0f), 48);
+    m_faisceauCone = std::make_unique<render::Mesh>(coneData.vertices, coneData.indices);
 
     /* Bonus du mode zombie, à sa taille définitive : sphère de
        BONUS_SPHERE_HALF_M de rayon, lettrée par une texture (voir u_texMix dans

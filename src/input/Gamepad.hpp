@@ -133,6 +133,8 @@ public:
      * pressée (allume ou coupe la radio internet, comme la touche K).
      * Définie dans GamepadButtons.cpp. */
     [[nodiscard]] bool radioTogglePressed() noexcept;
+    /* Croix gauche : allume ou coupe le projecteur (touche G). */
+    [[nodiscard]] bool projecteurTogglePressed() noexcept;
 
     /* Vrai une seule fois, au moment où la croix directionnelle haut (ou bas) vient
      * d'être pressée : balance radio/hélico vers la radio (ou vers l'hélico), comme
@@ -212,6 +214,7 @@ private:
     bool m_prevA = false;           /* état du bouton A à l'image précédente */
     bool m_prevLeftBumper = false;  /* état de LB à l'image précédente */
     bool m_prevRightBumper = false; /* état de RB à l'image précédente */
+    bool m_prevDpadLeft = false;    /* croix gauche à l'image précédente */
     bool m_prevDpadRight = false;   /* état de la croix droite à l'image précédente */
     bool m_prevDpadUp = false;      /* état de la croix haut à l'image précédente */
     bool m_prevDpadDown = false;    /* état de la croix bas à l'image précédente */

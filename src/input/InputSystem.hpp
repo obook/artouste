@@ -80,6 +80,7 @@ public:
 
     /* La croix droite vient-elle d'être pressée ? (radio internet on/off, comme K) */
     [[nodiscard]] bool radioTogglePressed() noexcept { return m_gamepad.radioTogglePressed(); }
+    [[nodiscard]] bool projecteurTogglePressed() noexcept { return m_gamepad.projecteurTogglePressed(); }
 
     /* La croix haut ou bas vient-elle d'être pressée ? (balance radio/hélico, comme +/-) */
     [[nodiscard]] bool radioMixUpPressed() noexcept { return m_gamepad.radioMixUpPressed(); }

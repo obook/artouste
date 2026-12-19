@@ -104,7 +104,8 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
        développe. */
     const std::vector<RocketSystem::ExplosionView> blasts =
         m_combat.active() ? m_combat.explosions() : std::vector<RocketSystem::ExplosionView>{};
-    if (!engineGlows && !muzzleFlash && rockets.empty() && blasts.empty() && nuit <= 0.0f) {
+    if (!engineGlows && !muzzleFlash && rockets.empty() && blasts.empty() && nuit <= 0.0f &&
+        m_projecteurOn <= 0.0f) {
         return;
     }
 
@@ -249,6 +250,37 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
         const float r = 1.6f + 2.2f * (1.0f - k);  /* enfle en s'éteignant */
         drawGlow(c, r, vec4{1.0f, 0.95f, 0.75f, 0.85f * k});
         drawGlow(c, r * 0.5f, vec4{1.0f, 1.0f, 0.9f, 0.9f * k});
+    }
+
+    /* --- Faisceau du projecteur (vues extérieures) --------------------------
+     * Cône très léger à bords fondus (voir faisceau.frag), plus un point
+     * d'éblouissement à la lampe. Caché en cockpit : on est dans le faisceau. */
+    if (m_projecteurOn > 0.0f && m_viewMode != 1 && m_faisceauCone && m_faisceauShader) {
+        const vec3 lampe = m_projecteurPos + m_renderOrigin;
+        drawGlow(lampe, 0.15f, vec4{1.0f, 0.98f, 0.9f, 0.9f * m_projecteurOn});
+        drawGlow(lampe, 0.40f, vec4{1.0f, 0.95f, 0.8f, 0.22f * m_projecteurOn});
+
+        const vec3 x   = m_projecteurDir;
+        const vec3 ref = std::abs(x.y) < 0.99f ? vec3{0.0f, 1.0f, 0.0f} : vec3{1.0f, 0.0f, 0.0f};
+        const vec3 z   = glm::normalize(glm::cross(x, ref));
+        mat4       rot(1.0f);
+        rot[0] = vec4{x, 0.0f};
+        rot[1] = vec4{glm::cross(z, x), 0.0f};
+        rot[2] = vec4{z, 0.0f};
+        m_faisceauShader->use();
+        m_faisceauShader->setMat4("u_view", m_camera.view() * glm::translate(mat4(1.0f), m_renderOrigin));
+        m_faisceauShader->setMat4("u_proj", m_camera.proj());
+        m_faisceauShader->setMat4("u_model", glm::translate(mat4(1.0f), m_projecteurPos) * rot);
+        m_faisceauShader->setVec3("u_camPos", m_camera.position() - m_renderOrigin);
+        m_faisceauShader->setFloat("u_intensite", m_projecteurOn);
+        const GLboolean cull = glIsEnabled(GL_CULL_FACE);
+        glDisable(GL_CULL_FACE);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        m_faisceauCone->draw();
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        if (cull) {
+            glEnable(GL_CULL_FACE);
+        }
     }
 
     glDepthMask(GL_TRUE);

@@ -212,6 +212,25 @@ MeshData tube(float radius, float depth, int segments, const vec3& topColor,
     return out;
 }
 
+MeshData cone(float length, float halfAngleRad, int segments) {
+    MeshData    out;
+    const float radius = length * std::tan(halfAngleRad);
+    const float sa     = std::sin(halfAngleRad);
+    const float ca     = std::cos(halfAngleRad);
+    for (int i = 0; i <= segments; ++i) {
+        const float a = static_cast<float>(i) * (TWO_PI / static_cast<float>(segments));
+        const vec3  n{-sa, ca * std::cos(a), ca * std::sin(a)};
+        out.vertices.push_back({{0.0f, 0.0f, 0.0f}, n, vec3{1.0f}, {0.0f, 0.0f}});
+        out.vertices.push_back(
+            {{length, radius * std::cos(a), radius * std::sin(a)}, n, vec3{1.0f}, {1.0f, 0.0f}});
+    }
+    for (int i = 0; i < segments; ++i) {
+        const unsigned int b = static_cast<unsigned int>(2 * i);
+        out.indices.insert(out.indices.end(), {b, b + 1, b + 3});
+    }
+    return out;
+}
+
 MeshData helipad(float radius, int segments, const vec3& padColor, const vec3& ringColor,
                  const vec3& letterColor) {
     MeshData   out;

@@ -131,7 +131,7 @@
   \draw[fill=gray!60] ( 1.26, 0.26) circle (0.30);
 
   % Croix directionnelle : radio internet (droite) et balance radio / hélico
-  % (haut et bas). La gauche n'a pas de fonction.
+  % (haut et bas), phare (gauche).
   \draw[fill=gray!30] (-1.76, 0.11) rectangle (-0.76, 0.41);
   \draw[fill=gray!30] (-1.41, -0.24) rectangle (-1.11, 0.76);
 
@@ -151,7 +151,7 @@
   \draw[->] (-2.40, 3.18) -- (-7.2,  3.6) node[lbl,anchor=east] {LT : \textbf{Collectif} $-$};
   \draw[->] (-3.05, 2.70) -- (-7.2,  2.6) node[lbl,anchor=east] {LB : \textbf{Assisté} / Menu};
   \draw[->] (-2.46, 1.82) -- (-7.2,  1.5) node[lbl,anchor=east] {Stick gauche : \textbf{Cyclique}};
-  \draw[->] (-1.41, 0.26) -- (-7.2,  0.4) node[lbl,anchor=east] {Croix : \textbf{Radio} et balance};
+  \draw[->] (-1.41, 0.26) -- (-7.2,  0.4) node[lbl,anchor=east] {Croix : \textbf{Radio}, balance, phare};
   \draw[->] (-0.83, 1.57) -- (-2.0,  3.7) node[lbl,anchor=south] {\texttt{Back} : \textbf{Pause}};
   \draw[->] ( 0.83, 1.57) -- ( 2.0,  3.7) node[lbl,anchor=south] {\texttt{Start} : \textbf{Turbine}};
   \draw[->] ( 2.40, 3.18) -- ( 7.2,  3.6) node[lbl,anchor=west] {RT : \textbf{Collectif} $+$};
@@ -202,7 +202,7 @@
   \draw[fill=gray!60] ( 1.37, 0.00) circle (0.34);
 
   % Croix directionnelle : radio internet (droite) et balance radio / hélico
-  % (haut et bas). La gauche n'a pas de fonction.
+  % (haut et bas), phare (gauche).
   \draw[fill=gray!30] (-3.22, 1.05) rectangle (-2.22, 1.35);
   \draw[fill=gray!30] (-2.87, 0.70) rectangle (-2.57, 1.70);
 
@@ -220,7 +220,7 @@
 
   \draw[->] (-2.28, 2.95) -- (-7.2,  3.4) node[lbl,anchor=east] {L2 : \textbf{Collectif} $-$};
   \draw[->] (-2.90, 2.72) -- (-7.2,  2.4) node[lbl,anchor=east] {L1 : \textbf{Assisté} / Menu};
-  \draw[->] (-2.87, 1.20) -- (-7.2,  0.6) node[lbl,anchor=east] {Croix : \textbf{Radio} et balance};
+  \draw[->] (-2.87, 1.20) -- (-7.2,  0.6) node[lbl,anchor=east] {Croix : \textbf{Radio}, balance, phare};
   \draw[->] (-1.37, 0.00) -- (-7.2, -1.2) node[lbl,anchor=east] {Stick gauche : \textbf{Cyclique}};
   \draw[->] (-1.75, 2.14) -- (-2.4,  3.5) node[lbl,anchor=south] {\texttt{Share} : \textbf{Pause}};
   \draw[->] ( 1.75, 2.14) -- ( 2.4,  3.5) node[lbl,anchor=south] {\texttt{Options} : \textbf{Turbine}};
@@ -331,6 +331,8 @@ Radio internet & K & croix directionnelle droite \\
 \hline
 Volume radio / hélico & - / + & croix directionnelle haut (radio) et bas (hélico) \\
 \hline
+Phare de l'appareil (de nuit) & G & croix directionnelle gauche \\
+\hline
 Position de départ & R & bouton \boutonxbox{xbox_X_bleu}{white}{X} \\
 \hline
 Gestionnaire de cartes (depuis le menu) & C au menu & - \\
@@ -343,7 +345,7 @@ Retour au menu (quitter depuis le menu) & \texttt{Échap} & LB + RB \\
 
 \medskip
 \noindent
-\footnotesize\emph{Sur une carte dédiée au mode zombie (par exemple Happy DeathHour), le combat démarre directement au lancement normal de la carte : pas besoin du raccourci ci-dessus. Pendant le combat, le retour à la position de départ est refusé, comme le mode assisté et l'atterrissage automatique : il referait le plein.}\normalsize
+\footnotesize\emph{Sur une carte dédiée au mode zombie (par exemple Happy DeathHour), le combat démarre directement au lancement normal de la carte : pas besoin du raccourci ci-dessus. Pendant le combat, le retour à la position de départ est refusé, comme le mode assisté et l'atterrissage automatique : il referait le plein. Le phare n'éclaire que la nuit : il est allumé d'office en mode zombie et éteint sur les autres cartes. En vue extérieure, son faisceau se voit.}\normalsize
 
 \vfill
 \noindent
@@ -442,6 +444,8 @@ Radio internet & K & croix directionnelle droite \\
 \hline
 Volume radio / hélico & - / + & croix directionnelle haut (radio) et bas (hélico) \\
 \hline
+Phare de l'appareil (de nuit) & G & croix directionnelle gauche \\
+\hline
 Position de départ & R & bouton \symcarre{} \\
 \hline
 Gestionnaire de cartes (depuis le menu) & C au menu & - \\
@@ -454,7 +458,7 @@ Retour au menu (quitter depuis le menu) & \texttt{Échap} & L1 + R1 \\
 
 \medskip
 \noindent
-\footnotesize\emph{Sur une carte dédiée au mode zombie (par exemple Happy DeathHour), le combat démarre directement au lancement normal de la carte : pas besoin du raccourci ci-dessus. Pendant le combat, le retour à la position de départ est refusé, comme le mode assisté et l'atterrissage automatique : il referait le plein.}\normalsize
+\footnotesize\emph{Sur une carte dédiée au mode zombie (par exemple Happy DeathHour), le combat démarre directement au lancement normal de la carte : pas besoin du raccourci ci-dessus. Pendant le combat, le retour à la position de départ est refusé, comme le mode assisté et l'atterrissage automatique : il referait le plein. Le phare n'éclaire que la nuit : il est allumé d'office en mode zombie et éteint sur les autres cartes. En vue extérieure, son faisceau se voit.}\normalsize
 
 \vfill
 \noindent

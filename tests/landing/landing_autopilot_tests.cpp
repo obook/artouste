@@ -173,3 +173,22 @@ TEST_CASE("Atterrissage automatique avec le contact par patins", "[landing][pati
     CHECK(perche.altMinSurPadM > -0.5f);
     CHECK(perche.distancePadM < 8.0f);
 }
+
+TEST_CASE("Atterrissage automatique : toucher du sol très doux", "[landing][toucher]") {
+    /* Mesuré avant l'arrondi : descente de 0,76 m/s au contact (collectif coupé à
+       0,2 m du sol), vitesse horizontale de 0,3 à 0,8 m/s. Mesuré depuis, à l'instant
+       où les deux patins touchent : moins de 0,03 m/s en horizontal, 0,1 m/s en
+       vertical. */
+    const Resultat longue = simulerApproche(830.0f, 150.0f, 180.0f);
+    const Resultat courte = simulerApproche(100.0f, 6.0f, 60.0f);
+    REQUIRE(longue.pose);
+    REQUIRE(courte.pose);
+    CHECK(longue.distancePadM < 8.0f);
+    CHECK(courte.distancePadM < 8.0f);
+    CHECK(longue.vitessePatinsM < 0.1f);
+    CHECK(courte.vitessePatinsM < 0.1f);
+    CHECK(longue.vzPatinsM < 0.15f);
+    CHECK(courte.vzPatinsM < 0.15f);
+    CHECK(longue.vitessePatinsM >= 0.0f);  /* les deux patins ont bien touché */
+    CHECK(courte.vitessePatinsM >= 0.0f);
+}

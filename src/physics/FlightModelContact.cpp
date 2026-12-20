@@ -118,6 +118,12 @@ std::array<float, 4> FlightModel::gardesPatins() const {
     return gardes;
 }
 
+bool FlightModel::patinsPoses(float seuil) const {
+    const std::array<float, 4> g = gardesPatins();
+    /* Indices : 0 et 2 sont le patin droit (z > 0), 1 et 3 le gauche (voir POINTS_CONTACT). */
+    return std::min(g[0], g[2]) <= seuil && std::min(g[1], g[3]) <= seuil;
+}
+
 void FlightModel::poserSurPatins(float dt) noexcept {
     brider(m_body);
 

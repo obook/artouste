@@ -109,6 +109,8 @@ public:
     [[nodiscard]] bool contactPatinsActif() const noexcept { return m_contactPatins; }
     /* Garde au sol de chaque bout de patin (m, négative = enfoncé). */
     [[nodiscard]] std::array<float, 4> gardesPatins() const;
+    /* Les deux patins touchent le sol (un bout au moins de chacun à moins de seuil, m). */
+    [[nodiscard]] bool patinsPoses(float seuil = 0.02f) const;
 
     /* Points de contact : quatre bouts de patins et six points de cellule. */
     static constexpr std::size_t NB_POINTS_CONTACT = 10;

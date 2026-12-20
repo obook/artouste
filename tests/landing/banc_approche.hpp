@@ -41,6 +41,9 @@ struct Resultat {
     bool  pose            = false;  /* landing.active() est devenu faux (posé) dans le temps imparti */
     float vitesseSolM     = 0.0f;   /* vitesse horizontale au posé (m/s) */
     float tauxDescenteM   = 0.0f;   /* |vitesse verticale| au posé (m/s) */
+    float vzContactM      = 0.0f;   /* descente à la dernière image en l'air, au contact (m/s) */
+    float vitessePatinsM  = -1.0f;  /* vitesse horizontale quand les deux patins touchent (m/s) */
+    float vzPatinsM       = 0.0f;   /* descente à cet instant (m/s) */
     float distancePadM    = 0.0f;   /* distance horizontale au centre du pad au posé (m) */
     float dureeS          = 0.0f;
     float clearanceMinM   = 0.0f;   /* plus petite hauteur-sol observée (hauteur - relief réel)
@@ -99,6 +102,9 @@ inline Resultat simulerApproche(float distanceInitialeM, float altitudeInitialeM
        (tant que l'appareil est encore en l'air, proche du sol). */
     float pireDescenteM = 0.0f;
     float vitesseAvantContactM = 0.0f;
+    float vzContactM = 0.0f;
+    float vitessePatinsM = -1.0f;
+    float vzPatinsM = 0.0f;
     float clearanceMinM = 1.0e6f;
     float excesMaxM = 0.0f;
     float vitesseSolMinPendantExcesM = -1.0f;
@@ -118,9 +124,14 @@ inline Resultat simulerApproche(float distanceInitialeM, float altitudeInitialeM
         }
         clearanceMinM = std::min(clearanceMinM, agl);
 
+        if (vitessePatinsM < 0.0f && model.patinsPoses()) {
+            vitessePatinsM = std::sqrt(vel.x * vel.x + vel.z * vel.z);
+            vzPatinsM      = -vel.y;
+        }
         if (agl > 0.0f && agl < 30.0f) {
             pireDescenteM        = std::max(pireDescenteM, -vel.y);
             vitesseAvantContactM = std::sqrt(vel.x * vel.x + vel.z * vel.z);
+            vzContactM           = -vel.y;
         }
 
         /* Écart à la pente standard, hors finale (dist < DIST_POSE, où l'écart
@@ -147,6 +158,9 @@ inline Resultat simulerApproche(float distanceInitialeM, float altitudeInitialeM
             res.pose                         = true;
             res.vitesseSolM                  = vitesseAvantContactM;
             res.tauxDescenteM                = pireDescenteM;
+            res.vzContactM                   = vzContactM;
+            res.vitessePatinsM               = vitessePatinsM;
+            res.vzPatinsM                    = vzPatinsM;
             res.distancePadM                 = std::sqrt(pos.x * pos.x + pos.z * pos.z);
             res.dureeS                       = t;
             res.clearanceMinM                = clearanceMinM;
@@ -155,7 +169,7 @@ inline Resultat simulerApproche(float distanceInitialeM, float altitudeInitialeM
             res.vitesseSolMinPendantExcesM    = vitesseSolMinPendantExcesM;
             break;
         }
-        const Controls controls = landing.update(SIM_DT, pos, vel, heading, agl, terrain);
+        const Controls controls = landing.update(SIM_DT, pos, vel, heading, agl, model.patinsPoses(), terrain);
         model.update(controls, SIM_DT);
         t += SIM_DT;
     }

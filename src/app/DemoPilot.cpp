@@ -25,6 +25,8 @@ void DemoPilot::start(const vec3& returnPad, const std::vector<Waypoint>& route)
     m_index          = 0;      /* on commence par le premier point de passage */
     m_collective     = 0.0f;   /* levier au repos */
     m_landed         = false;
+    m_tempsPose      = 0.0f;
+    m_tempsFinale    = 0.0f;
     m_turbineCut     = false;
     m_stoppedTime    = -1.0f;
     m_returnPad      = returnPad;
@@ -140,7 +142,8 @@ float DemoPilot::rampeCollectif(float cible, float dt) noexcept {
 
 DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& velocity,
                                     float heading, float groundHeight,
-                                    float rotorFraction, float sunElevation) noexcept {
+                                    float rotorFraction, float sunElevation,
+                                    bool patinsPoses) noexcept {
     Output out;
     if (!m_active) {
         return out;
@@ -217,6 +220,15 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
        libre) et de quelques secondes avant de relancer la démo. Conforme à la
        procédure : collectif à zéro, coupure carburant, le rotor ralentit puis s'arrête. */
     if (m_landed) {
+        /* Collectif et turbine ne sont coupés que lorsque les deux patins sont au sol
+           (ou après DELAI_PATINS_S, sur un pad en pente) : jusque-là, descente très lente. */
+        m_tempsPose += dt;
+        if (!patinsPoses && m_tempsPose < DELAI_PATINS_S) {
+            out.viewMode            = 4;
+            out.controls.collective = rampeCollectif(collectifPose(agl, velocity.y, 0.0f), dt);
+            out.controls.cyclicLateral = balancementPose(m_elapsed, agl);
+            return out;
+        }
         out.viewMode = 2;  /* orbite : on voit le rotor ralentir puis s'immobiliser */
         if (!m_turbineCut) {
             out.cutTurbine = true;  /* demande à l'application de couper la turbine (une fois) */
@@ -317,19 +329,23 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
     /* Entre deux points de passage, on garde la croisière : freiner à l'approche
        de chaque point cabrait l'appareil avant de le relancer vers le suivant. Le
        freinage ne vaut que pour le retour au pad. */
-    const float vNorme       = m_returning
+    float       vNorme       = m_returning
                                    ? std::max(clamp(GAIN_V_DIST * dist, 0.0f, vPlafond), vNormeMin)
                                    : vPlafond;
+    if (m_returning && dist < DIST_POSE) {
+        vNorme *= facteurArretPose(agl);  /* arrêt en l'air avant le contact */
+    }
     const vec3  versCible    = (dist > 0.001f) ? vec3{std::cos(m_routeVisee), 0.0f, -std::sin(m_routeVisee)}
                                                : vec3{0.0f};
     const vec3  vitesseCible = versCible * vNorme;
     const vec3  ecartV{vitesseCible.x - velocity.x, 0.0f, vitesseCible.z - velocity.z};
     const vec3  avant{std::cos(heading), 0.0f, -std::sin(heading)};  /* nez, au sol */
     const vec3  droite{std::sin(heading), 0.0f, std::cos(heading)};  /* flanc droit, au sol */
+    const float renfort = (m_returning && dist < DIST_POSE) ? renfortFinale(agl) : 1.0f;
     out.controls.cyclicLongitudinal =
-        clamp(GAIN_CYCLIQUE_LON * glm::dot(ecartV, avant), -CYCLIQUE_MAX_LON, CYCLIQUE_MAX_LON);
+        clamp(renfort * GAIN_CYCLIQUE_LON * glm::dot(ecartV, avant), -CYCLIQUE_MAX_LON, CYCLIQUE_MAX_LON);
     out.controls.cyclicLateral =
-        clamp(GAIN_CYCLIQUE_LAT * glm::dot(ecartV, droite), -CYCLIQUE_MAX_LAT, CYCLIQUE_MAX_LAT);
+        clamp(renfort * GAIN_CYCLIQUE_LAT * glm::dot(ecartV, droite), -CYCLIQUE_MAX_LAT, CYCLIQUE_MAX_LAT);
 
     /* Collectif : en croisière (points de passage), on suit la hauteur visée sans
        contrainte de taux de descente (collectifPour). Au retour vers le pad, le taux
@@ -340,7 +356,10 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
        conforme à la procédure). */
     float collectifCible;
     if (m_returning && dist < DIST_POSE) {
-        collectifCible = saturate(physics::COLL_HOVER + GAIN_VZ_POSE * (VZ_POSE - velocity.y));
+        m_tempsFinale += dt;
+        const float vH = std::sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+        collectifCible = collectifPose(agl, velocity.y, (m_tempsFinale < DELAI_STABILISATION_S) ? vH : 0.0f);
+        out.controls.cyclicLateral += balancementPose(m_elapsed, agl);
     } else if (m_returning) {
         collectifCible = collectifApprocheGpws(hauteurCible, agl, velocity.y);
     } else if (m_transition) {

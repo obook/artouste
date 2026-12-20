@@ -115,6 +115,22 @@ inline constexpr float GAIN_ALT_RETOUR = 0.06f;   /* pente d'approche du retour 
 inline constexpr float DIST_CAP_MIN    = 30.0f;   /* en deçà, on ne pivote plus le nez (la cible est trop proche) */
 inline constexpr float VZ_POSE         = -0.8f;   /* m/s : vitesse de descente visée à la pose (douce mais sans traîner) */
 inline constexpr float GAIN_VZ_POSE    = 0.15f;   /* collectif par (m/s) d'écart de vitesse verticale, à la pose */
+inline constexpr float VZ_FIN_POSE     = -0.47f;  /* m/s : descente visée juste au-dessus du sol (atterrissage automatique) :
+                                                     avec l'effet de sol, l'appareil descend alors d'environ 0,2 m/s */
+inline constexpr float AGL_ARRONDI     = 1.0f;    /* m : sous cette hauteur, la descente visée passe de VZ_POSE à VZ_FIN_POSE */
+inline constexpr float DELAI_PATINS_S  = 6.0f;    /* s : si les deux patins ne touchent pas après ce délai (pad en pente), on rend quand même la main */
+inline constexpr float AGL_STATIONNAIRE_M = 2.0f;  /* m : sous cette hauteur, la descente attend l'arrêt horizontal */
+inline constexpr float V_STATIONNAIRE_MIN = 0.1f;  /* m/s : sous cette vitesse horizontale, descente normale */
+inline constexpr float V_STATIONNAIRE_MAX = 0.5f;  /* m/s : au-dessus, stationnaire (pas de descente) */
+inline constexpr float DELAI_STABILISATION_S = 10.0f;  /* s : après ce délai dans la finale, on descend quand même */
+inline constexpr float AGL_RENFORT_M   = 3.0f;    /* m : le gain du cyclique monte sous cette hauteur */
+inline constexpr float RENFORT_FINALE  = 0.0f;    /* surcroît de gain au sol (1 + 1,5 = x2,5) */
+inline constexpr float AGL_ARRET_M     = 0.5f;    /* m : sous cette hauteur, plus de vitesse horizontale visée */
+inline constexpr float ETALE_ARRET_M   = 2.5f;    /* m : hauteur sur laquelle la vitesse visée s'éteint */
+inline constexpr float BALANCE_AMP     = 0.25f;   /* cyclique latéral du balancement de la pose (petits roulis gauche-droite) */
+inline constexpr float BALANCE_FOND    = 0.1f;    /* part du balancement conservée au contact */
+inline constexpr float BALANCE_FIN_M   = 1.5f;    /* m : hauteur sous laquelle il retombe vers BALANCE_FOND */
+inline constexpr float BALANCE_AGL_M   = 8.0f;    /* m : le balancement apparaît sous cette hauteur et s'éteint au contact */
 
 /* --- Vues de la finale ------------------------------------------------------- */
 inline constexpr float DIST_APPROCHE_FINALE = 250.0f;  /* au retour, en deçà : vue pilote (cockpit) pour l'approche */
@@ -148,6 +164,47 @@ inline float collectifPour(float hauteurCible, float hauteurSol, float vitesseVe
     }
     const float corr = termeAlt - GAIN_VZ * vitesseVerticale;
     return saturate(physics::COLL_HOVER + corr);
+}
+
+/* Collectif de la finale (atterrissage automatique et retour au pad de la démo) :
+   descente à VZ_POSE, ralentie vers VZ_FIN_POSE sous AGL_ARRONDI pour toucher
+   très doucement. */
+inline float collectifPose(float agl, float vitesseVerticale, float vitesseHorizontale) noexcept {
+    const float t        = clamp(agl / AGL_ARRONDI, 0.0f, 1.0f);
+    float       vzVoulue = VZ_FIN_POSE + (VZ_POSE - VZ_FIN_POSE) * t;
+    /* Sous AGL_STATIONNAIRE_M, on ne descend que si l'appareil est quasi arrêté
+       (vitesse horizontale sous V_STATIONNAIRE_MIN) : sinon stationnaire, le temps de
+       finir de freiner. Les deux patins touchent alors à vitesse horizontale nulle. */
+    if (agl < AGL_STATIONNAIRE_M) {
+        vzVoulue *= clamp((V_STATIONNAIRE_MAX - vitesseHorizontale)
+                              / (V_STATIONNAIRE_MAX - V_STATIONNAIRE_MIN), 0.0f, 1.0f);
+    }
+    return saturate(physics::COLL_HOVER + GAIN_VZ_POSE * (vzVoulue - vitesseVerticale));
+}
+
+/* Facteur appliqué à la vitesse horizontale visée dans la finale (au-dessus du pad) :
+   1 au-dessus de AGL_ARRET_M + ETALE_ARRET_M, 0 sous AGL_ARRET_M. L'appareil s'arrête
+   en l'air avant le contact, au lieu de glisser jusqu'au sol. */
+inline float facteurArretPose(float agl) noexcept {
+    return clamp((agl - AGL_ARRET_M) / ETALE_ARRET_M, 0.0f, 1.0f);
+}
+
+/* Renfort du gain du cyclique dans la finale, pour tenir la vitesse horizontale
+   visée malgré le balancement : 1 au-dessus de AGL_RENFORT_M, 1 + RENFORT_FINALE au sol. */
+inline float renfortFinale(float agl) noexcept {
+    return 1.0f + RENFORT_FINALE * (1.0f - clamp(agl / AGL_RENFORT_M, 0.0f, 1.0f));
+}
+
+/* Balancement de la pose : deux sinusoïdes lentes, de périodes sans rapport entre
+   elles, donc jamais deux roulis identiques. Il croît à l'approche du sol. */
+inline float balancementPose(float temps, float agl) noexcept {
+    /* Il croît à l'approche du sol, puis retombe à BALANCE_FOND dans les derniers
+       BALANCE_FIN_M : un roulis fort à l'arrivée fait glisser l'appareil de côté, or
+       la vitesse horizontale doit être nulle au contact. */
+    const float force = clamp(1.0f - agl / BALANCE_AGL_M, 0.0f, 1.0f)
+                        * (BALANCE_FOND + (1.0f - BALANCE_FOND) * clamp(agl / BALANCE_FIN_M, 0.0f, 1.0f));
+    const float onde  = std::sin(temps * 2.4f) + 0.5f * std::sin(temps * 5.0f + 1.0f);
+    return BALANCE_AMP * force * onde;
 }
 
 /* --- Approche en descente contrôlée (façon GPWS) ------------------------------ */

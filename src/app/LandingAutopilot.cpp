@@ -44,6 +44,8 @@ void LandingAutopilot::start(const vec3& target, const physics::Controls& initia
     m_collective = initialControls.collective;
     m_baseline   = initialControls;
     m_grounded   = false;
+    m_tempsPose  = 0.0f;
+    m_tempsFinale = 0.0f;
 
     /* Partir des commandes du pilote au moment de l'engagement plutôt que du
        neutre : la première commande calculée par le guidage se lisse depuis là où
@@ -52,6 +54,7 @@ void LandingAutopilot::start(const vec3& target, const physics::Controls& initia
     m_cyclicLateralOut      = initialControls.cyclicLateral;
     m_pedalsOut             = initialControls.pedals;
     m_tempsEngagement       = 0.0f;
+    m_tempsBalance          = 0.0f;
 }
 
 float LandingAutopilot::rampeCollectif(float cible, float dt) noexcept {
@@ -62,7 +65,7 @@ float LandingAutopilot::rampeCollectif(float cible, float dt) noexcept {
 }
 
 physics::Controls LandingAutopilot::update(float dt, const vec3& position, const vec3& velocity,
-                                           float heading, float agl,
+                                           float heading, float agl, bool patinsPoses,
                                            const std::function<float(float, float)>& terrainHeight) noexcept {
     physics::Controls out;
     if (!m_active) {
@@ -73,6 +76,16 @@ physics::Controls LandingAutopilot::update(float dt, const vec3& position, const
        main tout de suite au collectif de pose, proche de la sustentation) pour
        sortir franchement de l'effet de sol et ne pas redécoller tout seul. */
     if (m_grounded) {
+        /* Le collectif ne tombe à zéro que lorsque les deux patins sont au sol (ou
+           après DELAI_PATINS_S, sur un pad en pente) : le couper dès AGL_POSE (0,2 m)
+           laissait l'appareil accélérer sur les derniers centimètres. */
+        m_tempsPose += dt;
+        if (!patinsPoses && m_tempsPose < DELAI_PATINS_S) {
+            out.collective     = rampeCollectif(collectifPose(agl, velocity.y, 0.0f), dt);
+            out.cyclicLateral  = balancementPose(m_tempsBalance, agl);
+            m_tempsBalance    += dt;
+            return out;
+        }
         out.collective = rampeCollectif(0.0f, dt);
         if (out.collective <= 0.0f) {
             m_active = false;
@@ -81,6 +94,7 @@ physics::Controls LandingAutopilot::update(float dt, const vec3& position, const
     }
 
     m_tempsEngagement += dt;
+    const float vitesseHoriz = std::sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
     const float tau = tauEngagement(m_tempsEngagement);
 
     const float dx   = m_target.x - position.x;
@@ -98,17 +112,21 @@ physics::Controls LandingAutopilot::update(float dt, const vec3& position, const
        filet de vitesse (vitesseMinApproche) maintient un peu d'avance tant que
        l'appareil est plus haut que la pente ne l'exige à cette distance, sinon il
        s'immobiliserait au-dessus du pad avant d'avoir fini de descendre. */
-    const float vNorme       = std::max(clamp(GAIN_V_DIST * dist, 0.0f, V_APPROCHE_MAX),
-                                        vitesseMinApproche(dist, agl));
+    float vNorme = std::max(clamp(GAIN_V_DIST * dist, 0.0f, V_APPROCHE_MAX),
+                            vitesseMinApproche(dist, agl));
+    if (dist < DIST_POSE) {
+        vNorme *= facteurArretPose(agl);  /* arrêt en l'air avant le contact */
+    }
     const vec3  versCible    = (dist > 0.001f) ? vec3{dx / dist, 0.0f, dz / dist} : vec3{0.0f};
     const vec3  vitesseCible = versCible * vNorme;
     const vec3  ecartV{vitesseCible.x - velocity.x, 0.0f, vitesseCible.z - velocity.z};
     const vec3  avant{std::cos(heading), 0.0f, -std::sin(heading)};
     const vec3  droite{std::sin(heading), 0.0f, std::cos(heading)};
+    const float renfort = (dist < DIST_POSE) ? renfortFinale(agl) : 1.0f;
     const float cyclicLongitudinalCible =
-        clamp(GAIN_CYCLIQUE_LON * glm::dot(ecartV, avant), -CYCLIQUE_MAX_LON, CYCLIQUE_MAX_LON);
+        clamp(renfort * GAIN_CYCLIQUE_LON * glm::dot(ecartV, avant), -CYCLIQUE_MAX_LON, CYCLIQUE_MAX_LON);
     const float cyclicLateralCible =
-        clamp(GAIN_CYCLIQUE_LAT * glm::dot(ecartV, droite), -CYCLIQUE_MAX_LAT, CYCLIQUE_MAX_LAT);
+        clamp(renfort * GAIN_CYCLIQUE_LAT * glm::dot(ecartV, droite), -CYCLIQUE_MAX_LAT, CYCLIQUE_MAX_LAT);
     /* Lissage à l'engagement (voir tauEngagement, m_cyclicLongitudinalOut) : le
        manche rejoint la commande calculée en douceur plutôt que d'y sauter d'un
        coup. */
@@ -116,6 +134,14 @@ physics::Controls LandingAutopilot::update(float dt, const vec3& position, const
     m_cyclicLateralOut      = lowPass(m_cyclicLateralOut, cyclicLateralCible, dt, tau);
     out.cyclicLongitudinal  = m_cyclicLongitudinalOut;
     out.cyclicLateral       = m_cyclicLateralOut;
+
+    /* Balancement de la pose : deux sinusoïdes lentes, de périodes sans rapport
+       entre elles, donc jamais deux roulis identiques. Il croît à l'approche du sol
+       et s'éteint au contact (m_grounded remet les commandes à zéro). */
+    if (dist < DIST_APPROCHE_FINALE) {
+        m_tempsBalance += dt;
+        out.cyclicLateral += balancementPose(m_tempsBalance, agl);
+    }
 
     /* Collectif : hauteur d'approche proportionnelle à la distance, avec un taux de
        descente plafonné sous le seuil de l'alerte GPWS du HUD (collectifApprocheGpws,
@@ -127,7 +153,11 @@ physics::Controls LandingAutopilot::update(float dt, const vec3& position, const
        relief prime toujours sur rester bas. */
     float collectifCible;
     if (dist < DIST_POSE) {
-        collectifCible = saturate(physics::COLL_HOVER + GAIN_VZ_POSE * (VZ_POSE - velocity.y));
+        /* Si la finale s'éternise, la vitesse horizontale n'est plus attendue :
+           descente libre. */
+        m_tempsFinale += dt;
+        const float vitesseGarde = (m_tempsFinale < DELAI_STABILISATION_S) ? vitesseHoriz : 0.0f;
+        collectifCible = collectifPose(agl, velocity.y, vitesseGarde);
     } else {
         const float hauteurPente  = clamp(GAIN_ALT_RETOUR * dist, 0.0f, ALT_PLAFOND);
         const float hauteurRelief = terrainHeight ? hauteurMinRelief(position, m_target, dist, terrainHeight)

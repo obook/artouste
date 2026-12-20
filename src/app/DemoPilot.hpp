@@ -63,7 +63,8 @@ public:
        la hauteur du soleil (composante y de sa direction, > 0 le jour) : la vue d'orbite
        solaire n'est proposée que de jour. */
     Output update(float dt, const vec3& position, const vec3& velocity, float heading,
-                  float groundHeight, float rotorFraction, float sunElevation) noexcept;
+                  float groundHeight, float rotorFraction, float sunElevation,
+                  bool patinsPoses = true) noexcept;
 
     [[nodiscard]] bool active() const noexcept { return m_active; }
 
@@ -103,6 +104,8 @@ private:
     std::size_t m_index   = 0;      /* indice du point de passage courant (tant qu'on n'est pas au retour) */
     float m_collective    = 0.0f;   /* collectif lissé (monte/descend progressivement) */
     bool  m_landed        = false;  /* posé sur le pad : on entame la séquence d'arrêt */
+    float m_tempsPose     = 0.0f;   /* s écoulées depuis m_landed */
+    float m_tempsFinale   = 0.0f;   /* s passées à moins de DIST_POSE du pad, au retour */
     bool  m_turbineCut    = false;  /* la coupure de la turbine a déjà été demandée */
     float m_stoppedTime   = -1.0f;  /* instant (m_elapsed) où le rotor s'est arrêté, < 0 sinon */
 

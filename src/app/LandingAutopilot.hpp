@@ -55,7 +55,7 @@ public:
        Se désengage de lui-même (active() devient faux) une fois le collectif ramené
        au sol (voir m_grounded). */
     physics::Controls update(float dt, const vec3& position, const vec3& velocity,
-                             float heading, float agl,
+                             float heading, float agl, bool patinsPoses,
                              const std::function<float(float, float)>& terrainHeight = {}) noexcept;
 
 private:
@@ -75,11 +75,14 @@ private:
     float m_cyclicLateralOut      = 0.0f;
     float m_pedalsOut             = 0.0f;
     float m_tempsEngagement       = 0.0f;  /* s écoulées depuis start() */
+    float m_tempsBalance          = 0.0f;  /* phase du balancement de la pose (s) */
 
     /* Vrai dès le contact avec le pad : on ramène alors le collectif à zéro (au lieu
        de rendre la main directement) pour sortir de l'effet de sol, sans quoi le
        collectif de pose (proche de la sustentation) ferait redécoller l'appareil. */
     bool  m_grounded = false;
+    float m_tempsFinale = 0.0f;  /* s passées à moins de DIST_POSE du pad */
+    float m_tempsPose = 0.0f;  /* s écoulées depuis le premier contact (m_grounded) */
 };
 
 }  /* namespace artouste::app */

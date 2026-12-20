@@ -59,7 +59,8 @@ Application::computeControls(const physics::Controls& rawInput, float frameDt, f
                                                         demoHeading,
                                                         demoGround,
                                                         m_flight.turbine().rotorFraction(),
-                                                        sunDirection(t).y);
+                                                        sunDirection(t).y,
+                                                        m_flight.patinsPoses());
         controls = demoOut.controls;
         /* Fin de vol : la démo demande de couper la turbine une fois posée. */
         if (demoOut.cutTurbine) {
@@ -127,7 +128,8 @@ Application::computeControls(const physics::Controls& rawInput, float frameDt, f
             const float agl =
                 body.position.y - m_terrain->heightAt(body.position.x, body.position.z);
             controls = m_autoland.update(
-                frameDt, body.position, body.velocity, heading, agl, [this](float x, float z) {
+                frameDt, body.position, body.velocity, heading, agl, m_flight.patinsPoses(),
+                [this](float x, float z) {
                     return m_terrain->heightAt(x, z);
                 });
             if (!m_autoland.active()) {

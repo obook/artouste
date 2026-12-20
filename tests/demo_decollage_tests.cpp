@@ -310,15 +310,21 @@ TEST_CASE("Démo complète avec le contact par patins : retour et pose sur le pa
     pilote.start(vec3{0.0f, 0.0f, 0.0f}, {DemoPilot::Waypoint{vec3{0.0f, 0.0f, -800.0f}, 120.0f}});
 
     float t = 0.0f, tImage = 0.0f, inclinaisonApresPose = 0.0f, tPose = -1.0f;
+    float vitessePatins = -1.0f, vzPatins = 0.0f;  /* à l'instant où les deux patins touchent */
     bool fini = false, coupe = false;
     DemoPilot::Output sortie;
     while (t < 400.0f && !fini) {
         const vec3& pos = model.body().position;
         const vec3  fwd = model.body().orientation * vec3{1.0f, 0.0f, 0.0f};
+        if (vitessePatins < 0.0f && model.patinsPoses()) {
+            const vec3& v = model.body().velocity;
+            vitessePatins = std::hypot(v.x, v.z);
+            vzPatins      = -v.y;
+        }
         if (tImage <= 0.0f) {
             sortie = pilote.update(1.0f / 60.0f, pos, model.body().velocity,
                                    std::atan2(-fwd.z, fwd.x), 0.0f,
-                                   model.turbine().rotorFraction(), 0.5f);
+                                   model.turbine().rotorFraction(), 0.5f, model.patinsPoses());
             tImage += 1.0f / 60.0f;
             if (sortie.cutTurbine && !coupe) {
                 coupe = true;
@@ -340,4 +346,8 @@ TEST_CASE("Démo complète avec le contact par patins : retour et pose sur le pa
     CHECK(std::hypot(pos.x, pos.z) < 8.0f);
     CHECK(inclinaisonApresPose < 3.0f);
     CHECK(model.auSol());
+    /* Les deux patins touchent presque à l'arrêt : horizontal nul, descente très lente. */
+    CHECK(vitessePatins >= 0.0f);
+    CHECK(vitessePatins < 0.1f);
+    CHECK(vzPatins < 0.2f);
 }

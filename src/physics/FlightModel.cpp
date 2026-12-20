@@ -361,7 +361,7 @@ void FlightModel::update(const Controls& controls, float dt) noexcept {
     torque.x = m_cyclicLateralLagged * ROLL_CTRL           /* roulis (autour de X) */
                - TRANSVERSE_ROLL * fluxTransversal         /* flux transversal : à gauche */
                + RBS_ROLL * m_retreatingStall              /* pale reculante : à droite */
-               + rappelHorizon * levelBody.x - DAMP_ROLL * amortissementAero * w.x;
+               + rappelHorizon * m_facteurRappelRoulis * levelBody.x - DAMP_ROLL * amortissementAero * w.x;
     /* Lacet (autour de Y). Sur l'Alouette II, le rotor tourne dans le sens horaire
      * vu de dessus : son couple de réaction fait partir le nez vers la gauche, et le
      * pilote compense au palonnier droit. D'où le signe + sur l'anti-couple, qui croît

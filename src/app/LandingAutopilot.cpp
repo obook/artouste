@@ -76,9 +76,8 @@ physics::Controls LandingAutopilot::update(float dt, const vec3& position, const
        main tout de suite au collectif de pose, proche de la sustentation) pour
        sortir franchement de l'effet de sol et ne pas redécoller tout seul. */
     if (m_grounded) {
-        /* Le collectif ne tombe à zéro que lorsque les deux patins sont au sol (ou
-           après DELAI_PATINS_S, sur un pad en pente) : le couper dès AGL_POSE (0,2 m)
-           laissait l'appareil accélérer sur les derniers centimètres. */
+        /* Collectif gardé tant que les deux patins ne sont pas au sol (6 s au plus,
+           pad en pente) : le couper à 0,2 m faisait accélérer l'appareil au contact. */
         m_tempsPose += dt;
         if (!patinsPoses && m_tempsPose < DELAI_PATINS_S) {
             out.collective     = rampeCollectif(collectifPose(agl, velocity.y, 0.0f), dt);
@@ -122,11 +121,10 @@ physics::Controls LandingAutopilot::update(float dt, const vec3& position, const
     const vec3  ecartV{vitesseCible.x - velocity.x, 0.0f, vitesseCible.z - velocity.z};
     const vec3  avant{std::cos(heading), 0.0f, -std::sin(heading)};
     const vec3  droite{std::sin(heading), 0.0f, std::cos(heading)};
-    const float renfort = (dist < DIST_POSE) ? renfortFinale(agl) : 1.0f;
     const float cyclicLongitudinalCible =
-        clamp(renfort * GAIN_CYCLIQUE_LON * glm::dot(ecartV, avant), -CYCLIQUE_MAX_LON, CYCLIQUE_MAX_LON);
+        clamp(GAIN_CYCLIQUE_LON * glm::dot(ecartV, avant), -CYCLIQUE_MAX_LON, CYCLIQUE_MAX_LON);
     const float cyclicLateralCible =
-        clamp(renfort * GAIN_CYCLIQUE_LAT * glm::dot(ecartV, droite), -CYCLIQUE_MAX_LAT, CYCLIQUE_MAX_LAT);
+        clamp(GAIN_CYCLIQUE_LAT * glm::dot(ecartV, droite), -CYCLIQUE_MAX_LAT, CYCLIQUE_MAX_LAT);
     /* Lissage à l'engagement (voir tauEngagement, m_cyclicLongitudinalOut) : le
        manche rejoint la commande calculée en douceur plutôt que d'y sauter d'un
        coup. */
@@ -135,9 +133,7 @@ physics::Controls LandingAutopilot::update(float dt, const vec3& position, const
     out.cyclicLongitudinal  = m_cyclicLongitudinalOut;
     out.cyclicLateral       = m_cyclicLateralOut;
 
-    /* Balancement de la pose : deux sinusoïdes lentes, de périodes sans rapport
-       entre elles, donc jamais deux roulis identiques. Il croît à l'approche du sol
-       et s'éteint au contact (m_grounded remet les commandes à zéro). */
+    /* Balancement de la pose (voir balancementPose). */
     if (dist < DIST_APPROCHE_FINALE) {
         m_tempsBalance += dt;
         out.cyclicLateral += balancementPose(m_tempsBalance, agl);
@@ -153,8 +149,7 @@ physics::Controls LandingAutopilot::update(float dt, const vec3& position, const
        relief prime toujours sur rester bas. */
     float collectifCible;
     if (dist < DIST_POSE) {
-        /* Si la finale s'éternise, la vitesse horizontale n'est plus attendue :
-           descente libre. */
+        /* Passé DELAI_STABILISATION_S, on n'attend plus l'arrêt horizontal. */
         m_tempsFinale += dt;
         const float vitesseGarde = (m_tempsFinale < DELAI_STABILISATION_S) ? vitesseHoriz : 0.0f;
         collectifCible = collectifPose(agl, velocity.y, vitesseGarde);

@@ -48,6 +48,7 @@ Application::computeControls(const physics::Controls& rawInput, float frameDt, f
      * sinon les commandes du pilote passées par le mode assisté (qui les corrige
      * et les adoucit s'il est actif, sinon les laisse intactes). */
     physics::Controls controls;
+    m_flight.setFacteurRappelRoulis(1.0f);
     if (m_demo.active()) {
         const physics::RigidBody& demoBody = m_flight.body();
         const vec3 demoFwd = demoBody.orientation * vec3{1.0f, 0.0f, 0.0f};
@@ -62,6 +63,7 @@ Application::computeControls(const physics::Controls& rawInput, float frameDt, f
                                                         sunDirection(t).y,
                                                         m_flight.patinsPoses());
         controls = demoOut.controls;
+        m_flight.setFacteurRappelRoulis(demoOut.rappelRoulis);
         /* Fin de vol : la démo demande de couper la turbine une fois posée. */
         if (demoOut.cutTurbine) {
             m_flight.turbine().toggle();

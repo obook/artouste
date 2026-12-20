@@ -26,6 +26,7 @@ void DemoPilot::start(const vec3& returnPad, const std::vector<Waypoint>& route)
     m_collective     = 0.0f;   /* levier au repos */
     m_landed         = false;
     m_tempsPose      = 0.0f;
+    m_rappelRoulis   = 1.0f;
     m_tempsFinale    = 0.0f;
     m_turbineCut     = false;
     m_stoppedTime    = -1.0f;
@@ -220,8 +221,8 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
        libre) et de quelques secondes avant de relancer la démo. Conforme à la
        procédure : collectif à zéro, coupure carburant, le rotor ralentit puis s'arrête. */
     if (m_landed) {
-        /* Collectif et turbine ne sont coupés que lorsque les deux patins sont au sol
-           (ou après DELAI_PATINS_S, sur un pad en pente) : jusque-là, descente très lente. */
+        /* Ni collectif ni turbine coupés tant que les deux patins ne sont pas au sol
+           (6 s au plus, pad en pente) : descente très lente. */
         m_tempsPose += dt;
         if (!patinsPoses && m_tempsPose < DELAI_PATINS_S) {
             out.viewMode            = 4;
@@ -307,7 +308,9 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
            retard sur la trajectoire. */
         m_integraleCap = clamp(m_integraleCap + wrapPi(capVise - heading) * dt, -INTEGRALE_CAP_MAX,
                                INTEGRALE_CAP_MAX);
-        out.controls.pedals = clamp(palonnierCap(capVise, heading) - GAIN_INTEGRALE_CAP * m_integraleCap,
+        /* Le palonnier anticipe le taux de virage visé : le nez traîne moins. */
+        out.controls.pedals = clamp(palonnierCap(capVise, heading) - GAIN_INTEGRALE_CAP * m_integraleCap
+                                        - GAIN_PALONNIER_VIRAGE * m_tauxVirage,
                                     -1.0f, 1.0f);
     } else {
         m_integraleCap = 0.0f;
@@ -325,7 +328,9 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
     const float vNormeMin    = m_returning ? vitesseMinApproche(dist, agl) : 0.0f;
     /* Plafond de vitesse : croisière entre les points de passage, approche
        (V_APPROCHE_MAX, plus lente) une fois le retour vers le pad entamé. */
-    const float vPlafond     = m_returning ? V_APPROCHE_MAX : V_CROISIERE;
+    const float versLoin     = clamp((dist - DIST_RETOUR_PRES) / (DIST_RETOUR_LOIN - DIST_RETOUR_PRES), 0.0f, 1.0f);
+    const float vPlafond     = m_returning ? V_APPROCHE_MAX + (V_RETOUR - V_APPROCHE_MAX) * versLoin
+                                           : V_CROISIERE;
     /* Entre deux points de passage, on garde la croisière : freiner à l'approche
        de chaque point cabrait l'appareil avant de le relancer vers le suivant. Le
        freinage ne vaut que pour le retour au pad. */
@@ -338,14 +343,28 @@ DemoPilot::Output DemoPilot::update(float dt, const vec3& position, const vec3& 
     const vec3  versCible    = (dist > 0.001f) ? vec3{std::cos(m_routeVisee), 0.0f, -std::sin(m_routeVisee)}
                                                : vec3{0.0f};
     const vec3  vitesseCible = versCible * vNorme;
+    /* Virage de croisière : rappel de roulis assoupli et roulis anticipé d'après le
+       taux de virage (virage coordonné : tan(inclinaison) = taux * v / g). */
+    const bool  virageCroisiere = dist >= DIST_VIRAGE_DIRECT && vSolGuidage > V_VIRAGE_MIN;
+    const float rappelVise      = virageCroisiere ? RAPPEL_ROULIS_VIRAGE : 1.0f;
+    m_rappelRoulis += clamp(rappelVise - m_rappelRoulis, -dt / DUREE_RAPPEL_S, dt / DUREE_RAPPEL_S);
+    out.rappelRoulis = m_rappelRoulis;
     const vec3  ecartV{vitesseCible.x - velocity.x, 0.0f, vitesseCible.z - velocity.z};
     const vec3  avant{std::cos(heading), 0.0f, -std::sin(heading)};  /* nez, au sol */
     const vec3  droite{std::sin(heading), 0.0f, std::cos(heading)};  /* flanc droit, au sol */
-    const float renfort = (m_returning && dist < DIST_POSE) ? renfortFinale(agl) : 1.0f;
     out.controls.cyclicLongitudinal =
-        clamp(renfort * GAIN_CYCLIQUE_LON * glm::dot(ecartV, avant), -CYCLIQUE_MAX_LON, CYCLIQUE_MAX_LON);
+        clamp(GAIN_CYCLIQUE_LON * glm::dot(ecartV, avant), -CYCLIQUE_MAX_LON, CYCLIQUE_MAX_LON);
     out.controls.cyclicLateral =
-        clamp(renfort * GAIN_CYCLIQUE_LAT * glm::dot(ecartV, droite), -CYCLIQUE_MAX_LAT, CYCLIQUE_MAX_LAT);
+        clamp(GAIN_CYCLIQUE_LAT * glm::dot(ecartV, droite), -CYCLIQUE_MAX_LAT, CYCLIQUE_MAX_LAT);
+    if (virageCroisiere) {
+        /* Cyclique qui tient l'inclinaison contre le rappel
+           (couple du rappel = LEVEL_GAIN * rappelRoulis * sin(inclinaison)). */
+        const float inclinaison = std::atan(m_tauxVirage * vSolGuidage / physics::G);
+        const float anticipe    = SENS_ROULIS_VIRAGE * physics::LEVEL_GAIN * m_rappelRoulis
+                                  * std::sin(inclinaison) / physics::ROLL_CTRL;
+        /* Borné : dans un long virage, la boucle de vitesse seule saturerait le manche. */
+        out.controls.cyclicLateral = clamp(out.controls.cyclicLateral + anticipe, -CYCLIQUE_VIRAGE_MAX, CYCLIQUE_VIRAGE_MAX);
+    }
 
     /* Collectif : en croisière (points de passage), on suit la hauteur visée sans
        contrainte de taux de descente (collectifPour). Au retour vers le pad, le taux

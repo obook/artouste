@@ -80,6 +80,13 @@ inline constexpr float RAYON_POINT = 300.0f;  /* distance à un point de passage
  * "début d'approche", d'où une approche perçue comme trop rapide. */
 inline constexpr float V_APPROCHE_MAX = 36.0f;  /* m/s, 130 km/h (~70 kt) : plafond de vitesse en approche */
 
+/* Retour au pad depuis loin : presque la VNE (54,2 m/s). Le plafond descend de
+ * V_RETOUR à V_APPROCHE_MAX entre DIST_RETOUR_LOIN et DIST_RETOUR_PRES ; la finale
+ * ne change pas. */
+inline constexpr float V_RETOUR         = 51.0f;   /* m/s, 184 km/h (94 % de la VNE) */
+inline constexpr float DIST_RETOUR_LOIN = 1500.0f; /* m : au-delà, plafond V_RETOUR */
+inline constexpr float DIST_RETOUR_PRES = 500.0f;  /* m : en deçà, plafond V_APPROCHE_MAX */
+
 /* --- Gains du guidage proportionnel ------------------------------------------ */
 inline constexpr float GAIN_ALT        = 0.020f;  /* collectif par mètre d'erreur d'altitude */
 inline constexpr float GAIN_VZ         = 0.04f;   /* amortissement par la vitesse verticale (m/s) */
@@ -115,22 +122,19 @@ inline constexpr float GAIN_ALT_RETOUR = 0.06f;   /* pente d'approche du retour 
 inline constexpr float DIST_CAP_MIN    = 30.0f;   /* en deçà, on ne pivote plus le nez (la cible est trop proche) */
 inline constexpr float VZ_POSE         = -0.8f;   /* m/s : vitesse de descente visée à la pose (douce mais sans traîner) */
 inline constexpr float GAIN_VZ_POSE    = 0.15f;   /* collectif par (m/s) d'écart de vitesse verticale, à la pose */
-inline constexpr float VZ_FIN_POSE     = -0.47f;  /* m/s : descente visée juste au-dessus du sol (atterrissage automatique) :
-                                                     avec l'effet de sol, l'appareil descend alors d'environ 0,2 m/s */
+inline constexpr float VZ_FIN_POSE     = -0.47f;  /* m/s : descente visée près du sol (l'effet de sol la ramène vers -0,2) */
 inline constexpr float AGL_ARRONDI     = 1.0f;    /* m : sous cette hauteur, la descente visée passe de VZ_POSE à VZ_FIN_POSE */
-inline constexpr float DELAI_PATINS_S  = 6.0f;    /* s : si les deux patins ne touchent pas après ce délai (pad en pente), on rend quand même la main */
+inline constexpr float DELAI_PATINS_S  = 6.0f;    /* s : sans les deux patins au sol après ce délai (pad en pente), on rend la main */
 inline constexpr float AGL_STATIONNAIRE_M = 2.0f;  /* m : sous cette hauteur, la descente attend l'arrêt horizontal */
 inline constexpr float V_STATIONNAIRE_MIN = 0.1f;  /* m/s : sous cette vitesse horizontale, descente normale */
-inline constexpr float V_STATIONNAIRE_MAX = 0.5f;  /* m/s : au-dessus, stationnaire (pas de descente) */
-inline constexpr float DELAI_STABILISATION_S = 10.0f;  /* s : après ce délai dans la finale, on descend quand même */
-inline constexpr float AGL_RENFORT_M   = 3.0f;    /* m : le gain du cyclique monte sous cette hauteur */
-inline constexpr float RENFORT_FINALE  = 0.0f;    /* surcroît de gain au sol (1 + 1,5 = x2,5) */
+inline constexpr float V_STATIONNAIRE_MAX = 0.5f;  /* m/s : au-dessus, stationnaire */
+inline constexpr float DELAI_STABILISATION_S = 10.0f;  /* s : passé ce délai dans la finale, on descend quand même */
 inline constexpr float AGL_ARRET_M     = 0.5f;    /* m : sous cette hauteur, plus de vitesse horizontale visée */
-inline constexpr float ETALE_ARRET_M   = 2.5f;    /* m : hauteur sur laquelle la vitesse visée s'éteint */
-inline constexpr float BALANCE_AMP     = 0.25f;   /* cyclique latéral du balancement de la pose (petits roulis gauche-droite) */
-inline constexpr float BALANCE_FOND    = 0.1f;    /* part du balancement conservée au contact */
-inline constexpr float BALANCE_FIN_M   = 1.5f;    /* m : hauteur sous laquelle il retombe vers BALANCE_FOND */
-inline constexpr float BALANCE_AGL_M   = 8.0f;    /* m : le balancement apparaît sous cette hauteur et s'éteint au contact */
+inline constexpr float ETALE_ARRET_M   = 2.5f;    /* m : au-dessus de AGL_ARRET_M, la vitesse visée remonte sur cette hauteur */
+inline constexpr float BALANCE_AMP     = 0.25f;   /* cyclique latéral du balancement de la pose */
+inline constexpr float BALANCE_FOND    = 0.1f;    /* part du balancement gardée au sol */
+inline constexpr float BALANCE_FIN_M   = 1.5f;    /* m : sous cette hauteur, le balancement tombe vers BALANCE_FOND */
+inline constexpr float BALANCE_AGL_M   = 8.0f;    /* m : le balancement commence sous cette hauteur */
 
 /* --- Vues de la finale ------------------------------------------------------- */
 inline constexpr float DIST_APPROCHE_FINALE = 250.0f;  /* au retour, en deçà : vue pilote (cockpit) pour l'approche */
@@ -167,14 +171,12 @@ inline float collectifPour(float hauteurCible, float hauteurSol, float vitesseVe
 }
 
 /* Collectif de la finale (atterrissage automatique et retour au pad de la démo) :
-   descente à VZ_POSE, ralentie vers VZ_FIN_POSE sous AGL_ARRONDI pour toucher
-   très doucement. */
+   descente à VZ_POSE, puis plus lente sous AGL_ARRONDI. */
 inline float collectifPose(float agl, float vitesseVerticale, float vitesseHorizontale) noexcept {
     const float t        = clamp(agl / AGL_ARRONDI, 0.0f, 1.0f);
     float       vzVoulue = VZ_FIN_POSE + (VZ_POSE - VZ_FIN_POSE) * t;
-    /* Sous AGL_STATIONNAIRE_M, on ne descend que si l'appareil est quasi arrêté
-       (vitesse horizontale sous V_STATIONNAIRE_MIN) : sinon stationnaire, le temps de
-       finir de freiner. Les deux patins touchent alors à vitesse horizontale nulle. */
+    /* Sous AGL_STATIONNAIRE_M, on attend d'être presque arrêté pour descendre :
+       les patins touchent alors sans vitesse horizontale. */
     if (agl < AGL_STATIONNAIRE_M) {
         vzVoulue *= clamp((V_STATIONNAIRE_MAX - vitesseHorizontale)
                               / (V_STATIONNAIRE_MAX - V_STATIONNAIRE_MIN), 0.0f, 1.0f);
@@ -182,25 +184,16 @@ inline float collectifPose(float agl, float vitesseVerticale, float vitesseHoriz
     return saturate(physics::COLL_HOVER + GAIN_VZ_POSE * (vzVoulue - vitesseVerticale));
 }
 
-/* Facteur appliqué à la vitesse horizontale visée dans la finale (au-dessus du pad) :
-   1 au-dessus de AGL_ARRET_M + ETALE_ARRET_M, 0 sous AGL_ARRET_M. L'appareil s'arrête
-   en l'air avant le contact, au lieu de glisser jusqu'au sol. */
+/* Facteur sur la vitesse horizontale visée au-dessus du pad : 0 sous AGL_ARRET_M,
+   1 à AGL_ARRET_M + ETALE_ARRET_M. L'appareil s'arrête en l'air avant de toucher. */
 inline float facteurArretPose(float agl) noexcept {
     return clamp((agl - AGL_ARRET_M) / ETALE_ARRET_M, 0.0f, 1.0f);
 }
 
-/* Renfort du gain du cyclique dans la finale, pour tenir la vitesse horizontale
-   visée malgré le balancement : 1 au-dessus de AGL_RENFORT_M, 1 + RENFORT_FINALE au sol. */
-inline float renfortFinale(float agl) noexcept {
-    return 1.0f + RENFORT_FINALE * (1.0f - clamp(agl / AGL_RENFORT_M, 0.0f, 1.0f));
-}
-
-/* Balancement de la pose : deux sinusoïdes lentes, de périodes sans rapport entre
-   elles, donc jamais deux roulis identiques. Il croît à l'approche du sol. */
+/* Balancement de la pose : cyclique latéral fait de deux sinusoïdes de périodes
+   différentes. Il apparaît sous BALANCE_AGL_M et tombe près du sol : un roulis fort
+   au contact ferait glisser l'appareil de côté. */
 inline float balancementPose(float temps, float agl) noexcept {
-    /* Il croît à l'approche du sol, puis retombe à BALANCE_FOND dans les derniers
-       BALANCE_FIN_M : un roulis fort à l'arrivée fait glisser l'appareil de côté, or
-       la vitesse horizontale doit être nulle au contact. */
     const float force = clamp(1.0f - agl / BALANCE_AGL_M, 0.0f, 1.0f)
                         * (BALANCE_FOND + (1.0f - BALANCE_FOND) * clamp(agl / BALANCE_FIN_M, 0.0f, 1.0f));
     const float onde  = std::sin(temps * 2.4f) + 0.5f * std::sin(temps * 5.0f + 1.0f);
@@ -312,15 +305,20 @@ inline bool reliefBloqueDepart(const Relief& relief, const vec3& pad, float dirX
 /* Virages entre les points : la direction visée tourne au taux d'un virage
    incliné à INCLINAISON_VIRAGE, prend DUREE_MISE_EN_VIRAGE pour s'incliner et se
    redresse sur les ANGLE_SORTIE_VIRAGE derniers radians ; le palonnier suit cette
-   direction au lieu de pointer le nez sur le point suivant. Sans quoi le nez
-   pivotait jusqu'à 150 degrés de la trajectoire, en virage à plat. Sous
+   direction au lieu de pointer le nez sur le point suivant. Sous
    DIST_VIRAGE_DIRECT, on vise le point directement (approche du pad).
-   10 degrés : en physique assistée, le rappel à l'horizontale plafonne
-   l'inclinaison vers 12,5 degrés à vitesse établie (ROLL_CTRL contre LEVEL_GAIN) ;
-   viser plus mettait le manche latéral en butée et le nez en retard. */
-inline constexpr float INCLINAISON_VIRAGE   = 0.17f;  /* rad (10 degrés) */
-inline constexpr float DUREE_MISE_EN_VIRAGE = 2.0f;   /* s */
-inline constexpr float ANGLE_SORTIE_VIRAGE  = 0.35f;  /* rad (20 degrés) */
+   Le rappel à l'horizontale limite le roulis à environ 12 degrés : en virage de
+   croisière, la démo en garde RAPPEL_ROULIS_VIRAGE pour incliner jusqu'à 22 degrés
+   environ. */
+inline constexpr float INCLINAISON_VIRAGE   = 0.32f;  /* rad (18 degrés visés, environ 23 mesurés) */
+inline constexpr float DUREE_MISE_EN_VIRAGE = 4.0f;   /* s : durée de l'entrée dans le virage */
+inline constexpr float ANGLE_SORTIE_VIRAGE  = 0.50f;  /* rad (29 degrés) : on se redresse sur cet angle */
+inline constexpr float RAPPEL_ROULIS_VIRAGE = 0.40f;  /* part du rappel de roulis gardée en virage de croisière */
+inline constexpr float SENS_ROULIS_VIRAGE  = -0.7f;   /* roulis anticipé : un virage à gauche (taux > 0) demande un cyclique négatif ; 0,7 car la boucle de vitesse ajoute le reste */
+inline constexpr float GAIN_PALONNIER_VIRAGE = -2.5f; /* palonnier par rad/s de taux de virage visé */
+inline constexpr float CYCLIQUE_VIRAGE_MAX  = 0.70f;  /* cyclique latéral maximal en virage de croisière (22 degrés environ) */
+inline constexpr float DUREE_RAPPEL_S       = 2.0f;   /* s : durée du passage entre rappel complet et rappel assoupli */
+inline constexpr float V_VIRAGE_MIN         = 25.0f;  /* m/s : en dessous, ni roulis anticipé ni rappel assoupli */
 inline constexpr float DIST_VIRAGE_DIRECT   = 150.0f; /* m */
 inline constexpr float GAIN_INTEGRALE_CAP   = 0.6f;   /* palonnier par radian.seconde d'écart de cap */
 inline constexpr float INTEGRALE_CAP_MAX    = 0.8f;   /* rad.s */

@@ -121,6 +121,9 @@ public:
        garder un vol facile et prévisible. Les effets qui aident le pilote (effet de
        sol, effet de translation) restent toujours actifs. */
     void setRealFlyPhysicsEnabled(bool enabled) noexcept { m_realFlyPhysicsEnabled = enabled; }
+    /* Part du rappel à l'horizontale conservée en roulis (1 = tout). La démo l'abaisse
+       dans ses virages de croisière pour incliner l'appareil au-delà de 12 degrés. */
+    void setFacteurRappelRoulis(float facteur) noexcept { m_facteurRappelRoulis = facteur; }
 
     [[nodiscard]] const RigidBody& body() const noexcept { return m_body; }
 
@@ -271,6 +274,7 @@ private:
     /* Garde au sol (position.y - m_groundHeight) au pas précédent. Sa baisse
        donne la vitesse de rapprochement du sol, seule grandeur qui fasse mal. */
     float     m_clearancePrev = 0.0f;
+    float     m_facteurRappelRoulis = 1.0f;    /* voir setFacteurRappelRoulis */
     bool      m_realFlyPhysicsEnabled = true;  /* coupé en mode assisté et en démo */
     bool      m_contactPatins = true;          /* voir setContactPatins */
     std::function<float(float, float)> m_groundSampler;

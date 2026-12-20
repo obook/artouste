@@ -126,6 +126,7 @@ std::vector<EchantillonDemo> volerRoute(float duree, const std::vector<DemoPilot
         }
         tImage -= SIM_DT;
         model.setGroundHeight(sol(pos));
+        model.setFacteurRappelRoulis(sortie.rappelRoulis);
         model.update(sortie.controls, SIM_DT);
         t += SIM_DT;
         const vec3 haut = model.body().orientation * vec3{0.0f, 1.0f, 0.0f};
@@ -261,9 +262,31 @@ TEST_CASE("Démo : virages entre les points inclinés en douceur et coordonnés"
     }
     INFO("roulis max " << roulisMax << " vitesse de roulis max " << vitesseRoulisMax
                        << " dérapage max " << derapageMax);
-    CHECK(roulisMax < 30.0f);
+    /* Virage plus incliné depuis le 20/12/2026 : 22 degrés environ (10 avant),
+       dérapage de 13 degrés au plus. */
+    CHECK(roulisMax < 25.0f);
+    CHECK(roulisMax > 15.0f);        /* le virage est bien incliné */
     CHECK(vitesseRoulisMax < 15.0f); /* degrés par seconde */
-    CHECK(derapageMax < 10.0f);
+    CHECK(derapageMax < 15.0f);
+}
+
+TEST_CASE("Démo : retour rapide depuis le dernier point, puis finale inchangée", "[demo][retour]") {
+    const auto serie = volerRoute(560.0f, {DemoPilot::Waypoint{vec3{0.0f, 0.0f, -4000.0f}, 300.0f},
+                                           DemoPilot::Waypoint{vec3{-3000.0f, 0.0f, -1500.0f}, 60.0f}});
+    float vRetourMax = 0.0f, vFinaleMax = 0.0f;
+    for (const auto& e : serie) {
+        if (!e.retour) {
+            continue;
+        }
+        vRetourMax = std::max(vRetourMax, e.vH);
+        if (e.ecartPad < 300.0f) {
+            vFinaleMax = std::max(vFinaleMax, e.vH);
+        }
+    }
+    INFO("vitesse max au retour " << vRetourMax << " à moins de 300 m du pad " << vFinaleMax);
+    CHECK(vRetourMax > 48.0f);   /* presque la VNE (54,2 m/s) */
+    CHECK(vRetourMax < 54.0f);   /* mais jamais au-delà */
+    CHECK(vFinaleMax < 36.0f);   /* la finale garde son plafond d'approche */
 }
 
 TEST_CASE("Démo : pas de freinage avant un point de passage intermédiaire", "[demo][virage]") {
@@ -346,7 +369,7 @@ TEST_CASE("Démo complète avec le contact par patins : retour et pose sur le pa
     CHECK(std::hypot(pos.x, pos.z) < 8.0f);
     CHECK(inclinaisonApresPose < 3.0f);
     CHECK(model.auSol());
-    /* Les deux patins touchent presque à l'arrêt : horizontal nul, descente très lente. */
+    /* Quand les deux patins touchent : presque à l'arrêt, descente très lente. */
     CHECK(vitessePatins >= 0.0f);
     CHECK(vitessePatins < 0.1f);
     CHECK(vzPatins < 0.2f);

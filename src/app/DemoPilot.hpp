@@ -46,6 +46,7 @@ public:
         int               hudStyle   = 0;      /* HUD souhaité (0 aucun, 1 complet, 2 quatre coins) */
         bool              cutTurbine = false;  /* couper la turbine (une fois posé) */
         bool              finished   = false;  /* séquence d'arrêt terminée : relancer la démo */
+        float             rappelRoulis = 1.0f; /* part du rappel de roulis à garder (virages de croisière) */
     };
 
     /* (Re)lance la démo au temps zéro. returnPad est le pad de départ et d'arrivée (on
@@ -104,6 +105,7 @@ private:
     std::size_t m_index   = 0;      /* indice du point de passage courant (tant qu'on n'est pas au retour) */
     float m_collective    = 0.0f;   /* collectif lissé (monte/descend progressivement) */
     bool  m_landed        = false;  /* posé sur le pad : on entame la séquence d'arrêt */
+    float m_rappelRoulis  = 1.0f;   /* rappel de roulis courant, lissé (voir Output::rappelRoulis) */
     float m_tempsPose     = 0.0f;   /* s écoulées depuis m_landed */
     float m_tempsFinale   = 0.0f;   /* s passées à moins de DIST_POSE du pad, au retour */
     bool  m_turbineCut    = false;  /* la coupure de la turbine a déjà été demandée */

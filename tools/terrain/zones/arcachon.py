@@ -55,6 +55,26 @@ ZONE = {
         # Hélistation officielle absente du relevé OpenStreetMap d'origine
         # (IGN BD TOPO, couche aerodrome, nature Héliport).
         ("Clinique Wallerstein (Arès)", -1.13148, 44.75323),
+        # Aérodromes et sites de posé relevés dans l'IGN BD TOPO (couche
+        # aerodrome) et OpenStreetMap (aeroway=helipad, emergency=landing_site).
+        ("Aérodrome d'Andernos-les-Bains (LFCD)", -1.0662895002912385, 44.75516912510579),
+        ("Aérodrome de Biscarrosse-Parentis (LFBS)", -1.1270578314479847, 44.36955791061478),
+        ("Hydrobase des Hourtiquets (Biscarrosse)", -1.2063513959076886, 44.376891665429525),
+        ("Biscarrosse-Plage, poste de secours central", -1.255388769688091, 44.44645861343559),
+        ("Biscarrosse, plage du Vivier", -1.253821602514884, 44.458588418475806),
+        ("Cap Ferret, plage de l'Horizon", -1.2585678935813416, 44.654144758778564),
+        ("Cazaux-Lac", -1.164970, 44.527078),
+        ("Plage de Navarrosse sud (Biscarrosse)", -1.262532, 44.396705),
+        ("Plage de Navarrosse nord (Biscarrosse)", -1.251763, 44.413730),
+        ("Stade municipal de Biganos", -0.9758701841160952, 44.63889430588993),
+        ("Stade Paulon (Mios)", -0.8639513914111596, 44.64928443282601),
+        ("Stade de Biscarrosse", -1.1591102596659928, 44.41553292143619),
+        ("Caserne de pompiers de Mios", -0.932771759996623, 44.60125097252511),
+        ("Stade de Salles", -0.8810207034502775, 44.549450647143715),
+        ("Terrain de Marcheprime", -0.859225023446552, 44.68924725939194),
+        ("Caserne de pompiers de Sanguinet", -1.0716792576742467, 44.475173302466075),
+        ("Parking du Teich", -1.0199949092663843, 44.6365843528341),
+        ("Plage nord (Biscarrosse)", -1.246933, 44.431299),
     ],
     # Zones sans végétation (nom, lon, lat, rayon_m) : les pistes et bandes
     # enherbées des aérodromes sont vertes dans l'ortho et seraient sinon

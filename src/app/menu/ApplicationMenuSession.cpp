@@ -104,10 +104,12 @@ void Application::applyMenuSession() {
     /* Mode zombie demandé au menu : démarre (ou arrête) la session de combat sur
        le terrain courant, comme au premier lancement (voir ApplicationScene.cpp
        ::initScene). Sans effet si la carte n'a pas de zombies.txt. */
+    m_projecteurVoulu = false; /* chaque session repart phare éteint */
     if (m_menu.combat) {
         m_combat.start(m_assetsDir / "terrain" / m_terrainName,
                        [this](float x, float z) { return m_terrain->heightAt(x, z); });
         if (m_combat.active()) {
+            m_projecteurVoulu = true; /* phare allumé d'office dans l'arène */
             m_viewMode =
                 1; /* vue bloquée en cockpit pendant le combat (voir ApplicationInput.cpp) */
             /* Confort de pilotage et pilote automatique coupés en arène, comme

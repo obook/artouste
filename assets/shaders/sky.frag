@@ -85,17 +85,39 @@ void main()
 	vec3 moonColor = vec3(0.85, 0.88, 0.98);             /* blanc légèrement bleuté */
 	color += moonColor * (moonGlow + moonCore) * moonMask * night * moonUp;
 
-	/* Étoiles : champ procédural (pas de texture), une "étoile" par cellule d'une
-	   grille 3D imaginaire dont dir est quantifié -- pas parfaitement uniforme sur
-	   la sphère (grille cubique), mais invisible à l'oeil pour de simples points.
-	   Visibles seulement la nuit (night) et au-dessus de l'horizon (fondu progressif,
-	   comme la lune) pour ne pas cribler l'horizon encore éclairci par le crépuscule. */
-	vec3 starCell = floor(dir * 400.0);
+	/* Étoiles : champ procédural, sans texture. La direction est projetée sur une face
+	   du cube et découpée en cellules 2D, avec une étoile au plus par cellule, placée
+	   au hasard. Chaque étoile est un point rond à bords doux (une cellule uniforme
+	   donnait un carré net dès que la caméra zoomait). La densité tient compte de la
+	   déformation de la projection. Visibles la nuit et au-dessus de l'horizon, en
+	   fondu, comme la lune. */
+	vec3 ad = abs(dir);
+	vec2 uv;
+	float face;
+	if (ad.x >= ad.y && ad.x >= ad.z) {
+		uv = dir.yz / ad.x;
+		face = dir.x > 0.0 ? 0.0 : 1.0;
+	} else if (ad.y >= ad.z) {
+		uv = dir.xz / ad.y;
+		face = dir.y > 0.0 ? 2.0 : 3.0;
+	} else {
+		uv = dir.xy / ad.z;
+		face = dir.z > 0.0 ? 4.0 : 5.0;
+	}
+	vec2 starGrid = uv * 400.0;
+	vec3 starCell = vec3(floor(starGrid), face * 131.0);
 	vec3 hp = fract(starCell * 0.3183099 + vec3(0.10, 0.20, 0.30)) * 17.0;
 	float starHash = fract(hp.x * hp.y * hp.z * (hp.x + hp.y + hp.z));
-	float starPresence = smoothstep(0.996, 1.0, starHash);
+	float starSeuil = 1.0 - 0.004 * pow(1.0 + dot(uv, uv), -1.5);
+	float starPresence = smoothstep(starSeuil, starSeuil + 0.4 * (1.0 - starSeuil), starHash);
 	vec3 bp = fract((starCell + 7.0) * 0.3183099 + vec3(0.10, 0.20, 0.30)) * 17.0;
 	float starBright = fract(bp.x * bp.y * bp.z * (bp.x + bp.y + bp.z));
+	/* Forme : centre entre 0,3 et 0,7 de la cellule, halo coupé à 0,3, donc contenu
+	   dans la cellule. */
+	vec2 starCentre = 0.3 + 0.4 * vec2(fract(starHash * 7.31), fract(starBright * 5.17));
+	float starDist  = length(fract(starGrid) - starCentre);
+	float starShape = 3.0 * exp(-starDist * starDist / (2.0 * 0.2 * 0.2))
+	                  * (1.0 - smoothstep(0.2, 0.3, starDist));
 	float starMask = smoothstep(0.0, 0.25, dir.y);
 	/* Scintillement : déphasage et vitesse propres à chaque étoile (tirés de ses
 	   propres hash, starHash/starBright, déjà calculés) pour qu'elles ne clignotent
@@ -103,7 +125,7 @@ void main()
 	float twinklePhase = starBright * 6.28318;
 	float twinkleSpeed = mix(0.6, 2.2, fract(starHash * 13.0));
 	float twinkle = mix(0.55, 1.0, 0.5 + 0.5 * sin(u_time * twinkleSpeed + twinklePhase));
-	float stars = starPresence * mix(0.4, 1.0, starBright) * twinkle * starMask * night;
+	float stars = starPresence * starShape * mix(0.4, 1.0, starBright) * twinkle * starMask * night;
 	color += vec3(stars);
 
 	/* Tone mapping. */

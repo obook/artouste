@@ -73,7 +73,7 @@ Lister les cartes de la machine :
 ./build/bin/artouste --gpu
 ```
 
-La carte réellement utilisée est affichée au démarrage, ligne `Renderer`, et
+La carte graphique utilisée est affichée au démarrage, ligne `Renderer`, et
 dans le coin bas-droit du HUD.
 
 Si c'est la puce intégrée, le lanceur bascule sur la carte dédiée tout seul,

@@ -453,8 +453,8 @@ private:
 
     /* --- Actions diverses (livrée, reset, démo, atterrissage automatique) ------- */
 
-    /* Fait défiler la livrée (partagée par la touche L et le bouton A) : origine ->
-       Gendarmerie -> armée de terre -> origine. */
+    /* Fait défiler la livrée (touche L, bouton A, et chaque nouveau tour de démo) :
+       blanche -> Gendarmerie -> armée de terre -> Protection civile -> blanche. */
     void cycleLivery();
 
     /* Ouvre le panneau de confirmation du retour au pad (touches R et X). Refusé

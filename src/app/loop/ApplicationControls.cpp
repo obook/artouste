@@ -90,6 +90,7 @@ Application::computeControls(const physics::Controls& rawInput, float frameDt, f
             }
         }
         if (demoOut.finished) {
+            cycleLivery(); /* une livrée différente à chaque tour */
             startDemo(); /* la démo est terminée : on la rejoue en boucle */
         }
     } else if (m_autoland.active()) {

@@ -1,0 +1,68 @@
+"""
+marquages.py
+Peint les inscriptions blanches d'une livrée dans l'atlas du fuselage et efface
+les cocardes d'origine. Emplacements relevés sur la livrée Gendarmerie
+d'Emmanuel Baranger, en fraction de l'atlas : un centre par flanc.
+
+Auteur : O. Booklage
+Licence : GPL v2
+"""
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+POLICES = "/usr/share/fonts/truetype/dejavu/"
+DROITE = POLICES + "DejaVuSansCondensed-Bold.ttf"
+PENCHEE = POLICES + "DejaVuSansCondensed-BoldOblique.ttf"
+BLANC = (235, 235, 230)
+
+SOUS_PORTE = ((0.256, 0.3845), (0.767, 0.3845))
+RESERVOIR = ((0.810, 0.652), (0.909, 0.652))  # milieu de la face plate
+ARRIERE = ((0.802, 0.519), (0.921, 0.519))
+# Cocardes : centre et rayon, une par flanc.
+COCARDES_PORTE = ((0.3815, 0.3590, 0.0185), (0.6435, 0.3590, 0.0185))
+COCARDES_ARRIERE = ((0.8145, 0.519, 0.027), (0.908, 0.519, 0.027))
+LISERE = 0.88  # bord extérieur du liseré jaune, en fraction du rayon ci-dessus
+ECLAT = 1.2    # le blanc d'origine est à 195, celui des textes à 235
+
+
+def ecrire(chemin, texte, centres, largeur, police):
+    """Écrit le texte sur chaque flanc ; largeur en fraction de l'atlas."""
+    img = Image.open(chemin).convert("RGB")
+    cote = img.width
+    # Taille de police déduite de la largeur voulue.
+    essai = ImageFont.truetype(police, 100)
+    taille = round(100 * largeur * cote / essai.getlength(texte))
+    fonte = ImageFont.truetype(police, taille)
+    dessin = ImageDraw.Draw(img)
+    for x, y in centres:
+        dessin.text((x * cote, y * cote), texte, font=fonte, fill=BLANC, anchor="mm")
+    img.save(chemin)
+
+
+def reprendre_cocardes(chemin, src, cocardes):
+    """Recopie les cocardes de src : le repeint a pris leur blanc pour du métal."""
+    a = np.asarray(Image.open(chemin).convert("RGB")).astype(np.float32)
+    origine = np.asarray(Image.open(src).convert("RGB")).astype(np.float32) * ECLAT
+    cote = a.shape[1]
+    yy, xx = np.mgrid[0:a.shape[0], 0:cote]
+    for cx, cy, rayon in cocardes:
+        d = np.hypot(xx - cx * cote, yy - cy * cote)
+        # Bord fondu sur deux pixels.
+        t = np.clip((rayon * LISERE * cote - d) / 2.0 + 0.5, 0.0, 1.0)[..., None]
+        a = a + (origine - a) * t
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(chemin)
+
+
+def effacer_cocardes(chemin, cocardes):
+    """Remplace chaque cocarde par un dégradé entre ses bords, ligne par ligne."""
+    a = np.asarray(Image.open(chemin).convert("RGB")).astype(np.float32).copy()
+    cote = a.shape[1]
+    for cx, cy, rayon in cocardes:
+        x, y, r = (round(v * cote) for v in (cx, cy, rayon))
+        for dy in range(-r, r + 1):
+            demi = int((r * r - dy * dy) ** 0.5)
+            g, d = x - demi, x + demi
+            t = np.linspace(0.0, 1.0, d - g + 1)[:, None]
+            a[y + dy, g:d + 1] = (1.0 - t) * a[y + dy, g] + t * a[y + dy, d]
+    Image.fromarray(a.astype(np.uint8)).save(chemin)

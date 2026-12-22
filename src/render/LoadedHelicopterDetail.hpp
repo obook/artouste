@@ -200,26 +200,6 @@ inline Model loadPart(const std::filesystem::path& path, const std::vector<std::
     return model;
 }
 
-/* Construit un décalque : un quad texturé dans le plan XY (face +Z), centré sur
-   l'origine, côté 1 x 1, coordonnées de texture 0..1. Rangé comme une unique
-   partie transparente d'un Model, pour réutiliser tout le rendu existant. */
-inline Model makeDecal(const std::filesystem::path& texPath) {
-    std::vector<Vertex> verts(4);
-    verts[0].position = vec3{-0.5f, -0.5f, 0.0f}; verts[0].uv = vec2{0.0f, 0.0f};
-    verts[1].position = vec3{ 0.5f, -0.5f, 0.0f}; verts[1].uv = vec2{1.0f, 0.0f};
-    verts[2].position = vec3{ 0.5f,  0.5f, 0.0f}; verts[2].uv = vec2{1.0f, 1.0f};
-    verts[3].position = vec3{-0.5f,  0.5f, 0.0f}; verts[3].uv = vec2{0.0f, 1.0f};
-    for (Vertex& v : verts) {
-        v.normal = vec3{0.0f, 0.0f, 1.0f};
-        v.color  = vec3{1.0f};
-    }
-    const std::vector<unsigned int> idx{0, 1, 2, 0, 2, 3};
-    Model model;
-    const Texture* tex = model.acquireTexture(texPath);
-    model.addPart(Mesh(verts, idx), tex, /*transparent=*/true);
-    return model;
-}
-
 /* Transformation d'un avant-bras articulé : il pivote autour du coude (point fixe
    rattaché au haut du bras) pour amener son extrémité de sa position de repos 'end0'
    vers la cible 'end1' (poignée du manche cyclique ou du collectif), avec un léger
@@ -242,23 +222,6 @@ inline mat4 forearmTransform(const mat4& pilotBase, const vec3& elbowLocal, cons
     const mat4  scale   = mat4(mat3(1.0f) + (stretch - 1.0f) * glm::outerProduct(d0, d0));
     return pilotBase * glm::translate(mat4(1.0f), elbowLocal) * aim * scale *
            glm::translate(mat4(1.0f), -elbowLocal);
-}
-
-/* Pose un décalque sur un flanc. 'fgPos' est la position de son centre (coordonnées
-   FlightGear), 'w' et 'h' sa largeur et sa hauteur en mètres. Le quad regarde vers
-   l'extérieur du côté correspondant (demi-tour pour le côté gauche, fg.y < 0), avec
-   un léger décalage pour ne pas vibrer (z-fighting) contre la coque. */
-inline void drawDecal(Shader& shader, const mat4& root, const Model& decal, const vec3& fgPos,
-                      float w, float h) {
-    vec3 pos = fgToAssimp(fgPos);
-    pos.z += (fgPos.y >= 0.0f ? 0.02f : -0.02f);
-    mat4 local = glm::translate(mat4(1.0f), pos);
-    if (fgPos.y < 0.0f) {
-        local = local * glm::rotate(mat4(1.0f), PI, vec3{0.0f, 1.0f, 0.0f});
-    }
-    const mat4 m = root * local * glm::scale(mat4(1.0f), vec3{w, h, 1.0f});
-    shader.setMat4("u_model", m);
-    decal.draw(shader, Pass::Transparent);
 }
 
 }  /* namespace artouste::render::heli_detail */

@@ -40,8 +40,8 @@ ne sont pas reprises pour l'instant, mais peuvent servir de variantes.
   principal orange.
 - [ ] Marine nationale : bleu foncé, "MARINE" sous la porte, numéro "163" sur
   la cabine et le nez, arceau jaune.
-- [ ] Anciens textes du modèle libre : F-BRHP (Gendarmerie), 341-HN (armée de
-  terre).
+- [x] Anciens textes du modèle libre : F-BRHP (Gendarmerie) remplacé par JAY,
+  341-HN (armée de terre) par BBN.
 
 ### Mode assisté conservé d'une carte à l'autre
 

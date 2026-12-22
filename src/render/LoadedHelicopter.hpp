@@ -67,8 +67,7 @@ public:
 
     /* Applique une livrée : origine (métal), Gendarmerie (bleu) ou armée de terre
        (olive). Commute la texture du fuselage, des pales et de l'arceau de queue,
-       la tenue (chemise et casque) de tous les segments du pilote, et choisit les
-       marquages dessinés par drawLivery. */
+       et la tenue (chemise et casque) de tous les segments du pilote. */
     void setLivery(Livery livery);
 
     /* Charge du rotor (poussée / poids) pour la conicité des pales : 1 en
@@ -122,8 +121,8 @@ private:
     void drawRotors(Shader& shader, const mat4& root, float rotorAngle,
                     float rotorFraction) const;
 
-    /* Passe transparente : marquages de la livrée courante puis vitrages. */
-    void drawLivery(Shader& shader, const mat4& root) const;
+    /* Passe transparente : vitrages. */
+    void drawVitrages(Shader& shader, const mat4& root) const;
 
     /* Tenue de rechange (chemise et casque) d'un segment du pilote : une texture
        de rechange par livrée non blanche (la blanche garde la tenue d'origine,
@@ -167,7 +166,6 @@ private:
     const Texture*     m_tailBladeLivery   = nullptr;  /* pales de queue Gendarmerie (jaune zébré rouge) */
     const Texture*     m_tailGuardLivery   = nullptr;  /* arceau de queue Gendarmerie (jaune uni) */
     const Texture*     m_tailGuardOrigine  = nullptr;  /* arceau de queue livrée d'origine (gris métal) */
-    Livery             m_livery = Livery::Blanche;      /* livrée active (choix des marquages) */
     Model              m_interior;
     Model              m_pilot;         /* pilote entier (vues externes) */
     Model              m_pilotCockpit;  /* pilote sans tête, casque ni jambes (vue cockpit) */
@@ -232,10 +230,6 @@ private:
     Model              m_tailBlur;
     Model              m_tailDisc;
     Model              m_tailGuard;          /* arceau de protection du rotor de queue */
-    Model              m_decalArmee;        /* texte "armée de TERRE" (flancs de cabine) */
-    Model              m_decalReg341;      /* code d'appareil "341-HN" (armée de terre) */
-    Model              m_decalProtCiv;      /* texte "PROTECTION CIVILE" (flancs de cabine) */
-    Model              m_decalRegAyem;      /* immatriculation "F-AYEM" (Protection civile) */
 };
 
 }  /* namespace artouste::render */

@@ -2,7 +2,7 @@
  * LoadedHelicopterDraw.cpp
  * Dessin de l'hélicoptère : orchestration (draw) puis la cellule et ses commandes
  * animées (drawAirframe), les rotors (drawRotors) et la passe transparente des
- * marquages de livrée et des vitrages (drawLivery). Les instruments du tableau de
+ * vitrages (drawVitrages). Les instruments du tableau de
  * bord sont dessinés par LoadedHelicopterInstruments.cpp.
  *
  * Auteur : O. Booklage
@@ -36,11 +36,11 @@ void LoadedHelicopter::draw(Shader& shader, const mat4& base, float rotorAngle,
     const mat4 root = base * correction;
 
     /* Passe opaque : cellule et commandes, instruments du tableau de bord, puis
-       rotors. Enfin la passe transparente (marquages et vitrages). */
+       rotors. Enfin la passe transparente (vitrages). */
     drawAirframe(shader, root, fullPilot, rudder, cyclicLong, cyclicLat, collective);
     drawInstruments(shader, root, altitudeFt, varioFpm, airspeedKt);
     drawRotors(shader, root, rotorAngle, rotorFraction);
-    drawLivery(shader, root);
+    drawVitrages(shader, root);
 }
 
 void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullPilot,

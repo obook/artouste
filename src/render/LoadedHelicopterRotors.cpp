@@ -117,33 +117,11 @@ void LoadedHelicopter::drawRotors(Shader& shader, const mat4& root, float rotorA
     glDisable(GL_BLEND);
 }
 
-void LoadedHelicopter::drawLivery(Shader& shader, const mat4& root) const {
-    /* Passe transparente : marquages de livrée (posés sur la coque opaque) puis
-       vitrages, dessinés en dernier. */
+void LoadedHelicopter::drawVitrages(Shader& shader, const mat4& root) const {
+    /* Vitrages, dessinés en dernier. Les marquages sont dans les textures. */
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDepthMask(GL_FALSE);
-    /* Pas de décalque sur la cellule glTF ni sur la livrée Gendarmerie : leurs
-       marquages sont dans la texture. Positions en coordonnées FlightGear,
-       affinées visuellement. */
-    if (m_gltf) {
-    } else if (m_livery == Livery::ArmeeDeTerre) {
-        /* "armée de TERRE" sur le bas des flancs de cabine et code d'appareil
-           "341-HN" de l'ALAT sur le caisson arrière, sur chaque flanc. La cocarde tricolore est déjà dans l'atlas olive (préservée du
-           marquage d'origine), inutile de la poser en décalque. */
-        drawDecal(shader, root, m_decalArmee, vec3{-3.66f, 0.90f, -0.88f}, 0.86f, 0.10f);
-        drawDecal(shader, root, m_decalArmee, vec3{-3.66f, -0.90f, -0.88f}, 0.86f, 0.10f);
-        drawDecal(shader, root, m_decalReg341, vec3{-1.92f, 0.62f, -0.05f}, 0.42f, 0.11f);
-        drawDecal(shader, root, m_decalReg341, vec3{-1.92f, -0.62f, -0.05f}, 0.42f, 0.11f);
-    } else if (m_livery == Livery::ProtectionCivile) {
-        /* "PROTECTION CIVILE" en blanc sur le bas des flancs de cabine et le code
-           "F-AYEM" sur le caisson arrière, sur chaque flanc. La cocarde tricolore
-           est déjà dans l'atlas rouge (préservée du marquage d'origine). */
-        drawDecal(shader, root, m_decalProtCiv, vec3{-3.55f, 0.90f, -0.78f}, 1.30f, 0.12f);
-        drawDecal(shader, root, m_decalProtCiv, vec3{-3.55f, -0.90f, -0.78f}, 1.30f, 0.12f);
-        drawDecal(shader, root, m_decalRegAyem, vec3{-1.92f, 0.62f, -0.05f}, 0.42f, 0.11f);
-        drawDecal(shader, root, m_decalRegAyem, vec3{-1.92f, -0.62f, -0.05f}, 0.42f, 0.11f);
-    }
     drawModel(shader, m_fuselage, root * m_fuselageFix, Pass::Transparent);
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);

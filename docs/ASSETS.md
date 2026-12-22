@@ -107,8 +107,10 @@ for l in blanche armeedeterre protectioncivile; do
     PYTHONPATH=tools/livree tools/.venv/bin/python tools/livree/make_$l.py \
         $W/texture-fond.png $M/texture-$l.png
 done
-python3 tools/livree/make_decals.py            # -> décalques (textes et immatriculations)
 ```
+
+`marquages.py` peint les textes dans l'atlas ("armée de TERRE", BBN,
+"PROTECTION CIVILE", F-AYEM) et efface les cocardes de la Protection civile.
 
 `cuisson/texture-turbine.obj` est la zone UV de la turbine (faces du maillage
 "moteur" assombries à 0,10 de luminance) : il est versionné de force, `*.obj`

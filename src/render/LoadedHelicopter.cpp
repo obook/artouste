@@ -146,13 +146,6 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
     m_tailGuard        = loadPart(dir / "tailguard.ac", {});
     m_tailGuardLivery  = m_tailGuard.acquireTexture(dir / "tailguard-gendarmerie.png");
     m_tailGuardOrigine = m_tailGuard.acquireTexture(dir / "tailguard-origine.png");
-
-    /* Marquages posés sur les flancs en 3D (voir drawLivery) : armée de terre et
-       Protection civile. Ceux de la Gendarmerie sont peints dans sa texture. */
-    m_decalArmee   = makeDecal(dir / "decal-armeedeterre.png");
-    m_decalReg341  = makeDecal(dir / "decal-341hn.png");
-    m_decalProtCiv = makeDecal(dir / "decal-protectioncivile.png");
-    m_decalRegAyem = makeDecal(dir / "decal-fayem.png");
 }
 
 void LoadedHelicopter::loadPilotSkin(const std::filesystem::path& pilotDir, Model& model) {
@@ -165,8 +158,6 @@ void LoadedHelicopter::loadPilotSkin(const std::filesystem::path& pilotDir, Mode
 }
 
 void LoadedHelicopter::setLivery(Livery livery) {
-    m_livery = livery;
-
     /* Fuselage : texture de rechange selon la livrée (nullptr = texture d'origine). */
     const Texture* fuselageTex = nullptr;
     switch (livery) {

@@ -182,7 +182,7 @@ void Application::initSceneConfig() {
      */
     /* ARTOUSTE_MODELE : chemin d'un autre .ac de fuselage, pour essayer un appareil
        FlightGear tiers sans toucher au code. Les pièces manquantes (pilote, planche
-       de bord, décalques) restent simplement vides, et les repères des rotors sont
+       de bord) restent simplement vides, et les repères des rotors sont
        ceux de l'Alouette : c'est un essai, pas un deuxième appareil jouable. */
     /* Cellule 3dexport en glTF si elle est là (fichier local hors dépôt, ou
        fondue dans le binaire des releases, voir docs/ASSETS.md), sinon le

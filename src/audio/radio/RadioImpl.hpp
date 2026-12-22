@@ -38,6 +38,8 @@ struct RadioStream::Impl {
     /* Levé par netLoop() juste avant de rendre la main : signale qu'un join sur
        netThread ne bloquera plus (voir reapNetThread). */
     std::atomic<bool> netFinished{false};
+    /* Station à lancer dès que l'ancien fil réseau a fini. */
+    std::string urlEnAttente;
 
     /* Côté lecture, créé dans poll() une fois le tampon amorcé. */
     ma_decoder      decoder{};

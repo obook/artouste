@@ -55,8 +55,8 @@ void Application::keyCallback(
             case GLFW_KEY_P: /* pause/reprise sans couper la démo (vol et démo figés) */
                 app->m_paused = !app->m_paused;
                 break;
-            case GLFW_KEY_K: /* radio internet on/off */
-                app->m_audio.toggleRadio(app->m_radioUrl);
+            case GLFW_KEY_K: /* radio internet : station suivante, puis coupure */
+                app->m_audio.nextRadio(app->m_radioUrls);
                 break;
             case GLFW_KEY_MINUS:
             case GLFW_KEY_KP_SUBTRACT: /* balance vers l'hélico */
@@ -189,9 +189,9 @@ void Application::keyCallback(
                 app->m_paused = !app->m_paused;
             }
             break;
-        case GLFW_KEY_K: /* allume ou coupe le flux radio internet (en vol libre) */
+        case GLFW_KEY_K: /* radio internet : station suivante, puis coupure (en vol libre) */
             if (app != nullptr) {
-                app->m_audio.toggleRadio(app->m_radioUrl);
+                app->m_audio.nextRadio(app->m_radioUrls);
             }
             break;
         case GLFW_KEY_MINUS: /* balance radio/hélico : vers l'hélico (moins de radio) */

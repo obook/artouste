@@ -166,13 +166,10 @@ void Application::initSceneConfig() {
        toxic_throw.wav, toxic_impact.wav, wave_start.wav). */
     m_audio.initCombatSounds(assets / "sounds" / "combat");
 
-    /* Flux radio internet : URL de la clé "radio_url" de la config, surchargée par
-       la variable d'environnement ARTOUSTE_RADIO_URL (prioritaire). Vide = pas de
-       radio. On mémorise l'URL sans démarrer le flux : la radio est coupée au
-       lancement, c'est la touche K qui l'allume ou la coupe. */
-    m_radioUrl = config.radioUrl;
+    /* Radio coupée au lancement : on retient seulement les stations. */
+    m_radioUrls = config.radioUrls;
     if (const char* env = std::getenv("ARTOUSTE_RADIO_URL"); env != nullptr && env[0] != '\0') {
-        m_radioUrl = env;
+        m_radioUrls = {env};
     }
 
     /*

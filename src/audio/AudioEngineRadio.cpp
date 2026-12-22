@@ -165,14 +165,18 @@ void AudioEngine::startRadio(const std::string& url) {
 
 void AudioEngine::stopRadio() {
     m_radio.stop();
+    m_radioStation = -1;
 }
 
-void AudioEngine::toggleRadio(const std::string& url) {
-    if (m_radio.playing()) {
-        m_radio.stop();
-    } else {
-        startRadio(url);
+void AudioEngine::nextRadio(const std::vector<std::string>& urls) {
+    const int suivante =
+        stationSuivante(m_radioStation, static_cast<int>(urls.size()), m_radio.playing());
+    if (suivante < 0) {
+        stopRadio();
+        return;
     }
+    m_radioStation = suivante;
+    startRadio(urls[static_cast<std::size_t>(suivante)]);
 }
 
 void AudioEngine::pollRadio() {

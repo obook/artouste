@@ -20,6 +20,7 @@
 #include <filesystem>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace artouste::audio {
 
@@ -125,12 +126,13 @@ public:
 
     /* Flux radio internet branché sur le moteur audio. URL vide ou libcurl absente :
      * no-op silencieux. startRadio (re)démarre le flux, stopRadio le coupe,
-     * toggleRadio bascule (touche K), pollRadio finalise l'init du son une fois le
-     * tampon amorcé (à appeler chaque image), radioPlaying indique si un flux tourne.
+     * nextRadio passe à la station suivante et coupe après la dernière (touche K),
+     * pollRadio finalise l'init du son une fois le tampon amorcé (à appeler chaque
+     * image), radioPlaying indique si un flux tourne.
      * Définies dans AudioEngineRadio.cpp. */
     void startRadio(const std::string& url);
     void stopRadio();
-    void toggleRadio(const std::string& url);
+    void nextRadio(const std::vector<std::string>& urls);
     void pollRadio();
     [[nodiscard]] bool radioPlaying() const;
 
@@ -158,6 +160,7 @@ private:
     struct Impl;
     std::unique_ptr<Impl> m_impl;
     RadioStream m_radio; /* lecteur du flux radio (pImpl autonome, sans miniaudio dans l'en-tête) */
+    int m_radioStation = -1; /* rang de la station en cours, -1 = radio coupée */
 };
 
 } /* namespace artouste::audio */

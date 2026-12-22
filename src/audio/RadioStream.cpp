@@ -45,6 +45,7 @@ bool RadioStream::playing() const {
 
 #    include <chrono>
 #    include <thread>
+#    include <utility>
 
 namespace artouste::audio {
 
@@ -62,29 +63,26 @@ RadioStream::~RadioStream() {
 
 void RadioStream::start(ma_engine* engine, const std::string& url) {
     stop(); /* coupe un éventuel flux précédent */
-    /* stop() ne joint plus l'ancien thread : on le fait ici avant d'en relancer un,
-       sans quoi les deux tourneraient de concert sur le même Impl. Bloquant, mais
-       sans danger : redémarrer la radio juste après l'avoir coupée est rare, et
-       le thread a déjà eu tout le temps de finir depuis le stop() qui précède. */
-    if (m_impl->netThread.joinable()) {
-        m_impl->netThread.join();
-        m_impl->netFinished.store(false);
-    }
     if (engine == nullptr || url.empty()) {
         return;
     }
     m_impl->engine = engine;
-    m_impl->url = url;
     m_impl->channels = ma_engine_get_channels(engine);
     m_impl->sampleRate = ma_engine_get_sample_rate(engine);
-    m_impl->buffer.clear();
-    m_impl->running.store(true);
-    m_impl->netThread = std::thread([impl = m_impl.get()] { impl->netLoop(); });
+    /* Attendre ici la fin de l'ancien fil figerait l'image : poll() s'en charge. */
+    m_impl->urlEnAttente = url;
 }
 
 void RadioStream::poll() {
     Impl* impl = m_impl.get();
     impl->reapNetThread(); /* absorbe ici le coût du join, hors du chemin de stop() */
+    if (!impl->urlEnAttente.empty() && !impl->netThread.joinable()) {
+        impl->url = std::move(impl->urlEnAttente);
+        impl->urlEnAttente.clear();
+        impl->buffer.clear();
+        impl->running.store(true);
+        impl->netThread = std::thread([impl] { impl->netLoop(); });
+    }
     if (!impl->running.load() || impl->soundReady) {
         return; /* pas en marche, ou déjà prêt */
     }
@@ -107,6 +105,7 @@ void RadioStream::poll() {
 
 void RadioStream::stop() {
     Impl* impl = m_impl.get();
+    impl->urlEnAttente.clear();
     impl->running.store(false);
     impl->buffer.close(); /* débloque un write en attente */
     /* Le thread réseau n'est PAS joint ici : le join peut prendre de quelques ms
@@ -114,8 +113,8 @@ void RadioStream::stop() {
        voir onCurlProgress), ce qui gelait l'image à chaque coupure de la radio.
        teardownSound(), lui, ne coûte rien à mesurer (miniaudio ne bloque pas sur
        l'arrêt d'un son) : rien à différer de ce côté. netThread sera rejoint sans
-       bloquer par reapNetThread(), appelée depuis poll() ; start() et le
-       destructeur, eux, joignent au besoin de façon bloquante (voir plus haut). */
+       bloquer par reapNetThread(), appelée depuis poll() ; seul le destructeur
+       joint de façon bloquante (voir plus haut). */
     impl->teardownSound();
     impl->engine = nullptr;
 }
@@ -141,7 +140,7 @@ void RadioStream::setVolume(float volume) {
 }
 
 bool RadioStream::playing() const {
-    return m_impl->running.load();
+    return m_impl->running.load() || !m_impl->urlEnAttente.empty();
 }
 
 } /* namespace artouste::audio */

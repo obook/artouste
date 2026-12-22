@@ -93,9 +93,10 @@ Les clés disponibles :
   vérification a besoin de libcurl à la compilation : sans elle, elle n'a pas
   lieu.
 * `radio_url` : URL d'un **flux radio internet** (MP3 sur HTTP) joué dans le
-  cockpit, sous les sons moteur. Vide par défaut (pas de radio). La radio est
-  **coupée au lancement** : la touche `K` l'allume puis la coupe en vol. La
-  variable d'environnement `ARTOUSTE_RADIO_URL` a la priorité. La radio est une
+  cockpit, sous les sons moteur. Vide par défaut (pas de radio). Mettre une
+  ligne par station. La radio est **coupée au lancement** : la touche `K` passe à
+  la station suivante, puis coupe après la dernière. La variable d'environnement
+  `ARTOUSTE_RADIO_URL` remplace la liste. La radio est une
   fonctionnalité optionnelle : sans libcurl à la compilation, URL vide ou réseau
   coupé, le simulateur reste silencieux sur ce point, sans erreur. Un voyant
   `RADIO` s'affiche dans le HUD tant que le flux joue, suivi de la part de la radio

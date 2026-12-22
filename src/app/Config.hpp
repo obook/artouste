@@ -17,6 +17,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <vector>
 
 namespace artouste::app {
 
@@ -73,10 +74,9 @@ struct Config {
        vérification quelle que soit cette clé. */
     bool checkUpdate = true;
 
-    /* URL d'un flux radio internet (MP3 sur HTTP) joué dans le cockpit, allumé
-       par la touche K en vol libre. Vide par défaut = pas de radio. La variable
-       d'environnement ARTOUSTE_RADIO_URL, si définie, a la priorité. */
-    std::string radioUrl = "";
+    /* Stations de radio internet (MP3 sur HTTP), une par ligne "radio_url".
+       La variable d'environnement ARTOUSTE_RADIO_URL remplace la liste. */
+    std::vector<std::string> radioUrls;
 
     /* Cycle jour/nuit : vitesse d'écoulement du temps pour la course du soleil. Le
        soleil part toujours de l'heure locale du PC au lancement. Durée réelle d'une

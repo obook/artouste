@@ -10,6 +10,7 @@
 #include "config/aide_config.hpp"
 
 #include "app/Config.hpp"
+#include "audio/RadioStream.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -57,17 +58,31 @@ TEST_CASE("valeur vide : la clé garde son défaut", "[config]") {
     effacerTemp(path);
 }
 
-TEST_CASE("clé radio_url lue", "[config]") {
-    const auto path =
-        writeTemp("artouste_cfg_radio.txt", "radio_url https://exemple.test/flux.mp3\n");
+TEST_CASE("radio_url répétée : toutes les stations, dans l'ordre", "[config]") {
+    const auto path = writeTemp("artouste_cfg_radio.txt",
+                                "radio_url https://exemple.test/a.mp3\n"
+                                "radio_url\n"
+                                "radio_url https://exemple.test/b.mp3\n");
     const Config cfg = loadConfig(path);
-    REQUIRE(cfg.radioUrl == "https://exemple.test/flux.mp3");
+    REQUIRE(cfg.radioUrls == std::vector<std::string>{"https://exemple.test/a.mp3",
+                                                      "https://exemple.test/b.mp3"});
     effacerTemp(path);
 }
 
-TEST_CASE("radio_url absente : chaîne vide par défaut", "[config]") {
+TEST_CASE("radio_url absente : aucune station par défaut", "[config]") {
     const Config cfg = loadConfig("/chemin/inexistant/config.txt");
-    REQUIRE(cfg.radioUrl.empty());
+    REQUIRE(cfg.radioUrls.empty());
+}
+
+TEST_CASE("radio : station suivante, puis coupure après la dernière", "[config]") {
+    using artouste::audio::stationSuivante;
+    CHECK(stationSuivante(-1, 3, false) == 0);
+    CHECK(stationSuivante(0, 3, true) == 1);
+    CHECK(stationSuivante(2, 3, true) == -1);
+    CHECK(stationSuivante(0, 1, true) == -1);
+    CHECK(stationSuivante(1, 3, false) == 2); /* station en panne */
+    CHECK(stationSuivante(2, 3, false) == 0); /* dernière station en panne */
+    CHECK(stationSuivante(-1, 0, false) == -1);
 }
 
 TEST_CASE("brume : une fin avant le début est rétablie", "[config]") {
@@ -103,7 +118,9 @@ TEST_CASE("chaque option annoncée est réellement lue", "[config]") {
         {"verifier_maj", {"verifier_maj 0", [](const Config& c) { return !c.checkUpdate; }}},
         {"radio_url",
          {"radio_url https://exemple.test/f.mp3",
-          [](const Config& c) { return c.radioUrl == "https://exemple.test/f.mp3"; }}},
+          [](const Config& c) {
+              return c.radioUrls == std::vector<std::string>{"https://exemple.test/f.mp3"};
+          }}},
         {"soleil_vitesse",
          {"soleil_vitesse 144", [](const Config& c) { return c.sunTimeScale == 144.0f; }}},
         {"lune_vitesse",

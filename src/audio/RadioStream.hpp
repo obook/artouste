@@ -20,6 +20,15 @@ struct ma_engine;
 
 namespace artouste::audio {
 
+/* Station suivante, ou -1 pour couper. Si la dernière est en panne, retour à la
+   première. */
+constexpr int stationSuivante(int courante, int nombre, bool enMarche) {
+    if (courante + 1 < nombre) {
+        return courante + 1;
+    }
+    return (enMarche || nombre == 0) ? -1 : 0;
+}
+
 class RadioStream {
 public:
     RadioStream();

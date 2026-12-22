@@ -613,7 +613,7 @@ private:
     /* --- Audio et radio --------------------------------------------------------------- */
 
     std::filesystem::path m_musicPath; /* musique jouée pendant la démo (assets/music/demo.mp3) */
-    std::string m_radioUrl; /* URL du flux radio résolue au démarrage (touche K l'allume/coupe) */
+    std::vector<std::string> m_radioUrls; /* stations radio, parcourues par la touche K */
 
     /* Brume de ce lancement, lue dans la configuration (clés brume_debut et
        brume_fin) : distances où le terrain commence à se fondre dans le ciel et

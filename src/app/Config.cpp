@@ -129,7 +129,7 @@ Config loadConfig(const std::filesystem::path& path) {
             cfg.checkUpdate = !(value == "0" || value == "non" || value == "false");
         } else if (key == "radio_url") {
             if (!value.empty()) {
-                cfg.radioUrl = value;
+                cfg.radioUrls.push_back(value);
             }
         } else if (key == "soleil_vitesse") {
             try {

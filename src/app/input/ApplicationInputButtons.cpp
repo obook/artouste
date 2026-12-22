@@ -24,8 +24,8 @@ void Application::handleActionButtons() {
     if (m_input->projecteurTogglePressed()) { /* croix gauche : projecteur (touche G) */
         m_projecteurVoulu = !m_projecteurVoulu;
     }
-    if (m_input->radioTogglePressed()) { /* croix droite : allume ou coupe la radio */
-        m_audio.toggleRadio(m_radioUrl);
+    if (m_input->radioTogglePressed()) { /* croix droite : station suivante, puis coupure */
+        m_audio.nextRadio(m_radioUrls);
     }
     if (m_input->radioMixUpPressed()) { /* croix haut : balance vers la radio */
         m_audio.adjustRadioMix(PAS_BALANCE);

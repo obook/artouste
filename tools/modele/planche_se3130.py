@@ -226,6 +226,47 @@ def boite_arrondie(p, centre, n, eu, es, a, b, r, rb, avant, arriere, uv=None, n
     p.face([pos(*q) for q in fond], [gris] * len(fond), -n)
 
 
+def poignee_frein(p, n_tour=24, n_haut=12):
+    """Olive dos contre le col, plaque sur le devant et tige. La tige part du
+    fond du col : elle ne se voit que poignée tirée."""
+    u0, u1, s0, s1 = D.FREIN_ROTOR
+    uc, sc = (u0 + u1) / 2, (s0 + s1) / 2
+    n, eu, es = axes(sc)
+    a, b, c = (t / 2 for t in D.FREIN_OLIVE)
+    centre = V(D.point(uc, sc)) + n * c
+    pos = lambda x, y, z: centre + eu * x + es * y + n * z
+    tours = [2.0 * math.pi * k / n_tour for k in range(n_tour + 1)]
+
+    def olive(i, t):
+        h = math.pi * i / n_haut
+        return pos(a * math.cos(h), b * math.sin(h) * math.cos(t), c * math.sin(h) * math.sin(t))
+
+    rouge, metal = aplat("rouge"), aplat("metal")
+    for t0, t1 in zip(tours, tours[1:]):
+        for i in range(n_haut):
+            quad = [olive(i, t0), olive(i + 1, t0), olive(i + 1, t1), olive(i, t1)]
+            if i == 0:
+                quad = quad[1:]  # aux deux bouts, un triangle
+            elif i == n_haut - 1:
+                quad = quad[:2] + quad[3:]
+            p.face(quad, [rouge] * len(quad), sum(quad, V((0.0, 0.0, 0.0))) / len(quad) - centre)
+        r, fond = D.FREIN_TIGE_RAYON, -c - D.FREIN_ROTOR_COURSE - 0.005
+        bord = [(r * math.cos(t), r * math.sin(t)) for t in (t0, t1)]
+        quad = [pos(*bord[0], fond), pos(*bord[1], fond), pos(*bord[1], 0.0), pos(*bord[0], 0.0)]
+        p.face(quad, [metal] * 4, eu * (bord[0][0] + bord[1][0]) + es * (bord[0][1] + bord[1][1]))
+
+    # Plaque : bande qui épouse l'olive, 0,3 mm devant.
+    lp, hp = D.FREIN_PLAQUE
+    ud, sd, ld, hd = D.FREIN_PLAQUE_DESSIN
+    coin = lambda x, y: (
+        pos(x, y, c * math.sqrt(1.0 - (x / a) ** 2 - (y / b) ** 2) + 0.0003),
+        D.uv(ud + x / lp * ld, sd + y / hp * hd))
+    xs = [lp * (i / 12 - 0.5) for i in range(13)]
+    for x0, x1 in zip(xs, xs[1:]):
+        quad = [coin(x0, -hp / 2), coin(x1, -hp / 2), coin(x1, hp / 2), coin(x0, hp / 2)]
+        p.face([q for q, _ in quad], [t for _, t in quad], n)
+
+
 def construire():
     caisse, faces, frein = Pieces(), Pieces(), Pieces()
     recul = (-D.PROFONDEUR, 0.0, 0.0)
@@ -244,13 +285,7 @@ def construire():
     n, eu, es = axes(sc)
     boite_arrondie(caisse, D.point(uc, sc), n, eu, es, (u1 - u0) / 2, (s1 - s0) / 2, 0.012,
                    0.004, D.BOITIER_SERVO_AVANCE, -0.05, lambda x, y: D.uv(uc + x, sc + y))
-    # Poignée de frein rotor : ovale allongé, bouts en demi-cercle.
-    u0, u1, s0, s1 = D.FREIN_ROTOR
-    uc, sc = (u0 + u1) / 2, (s0 + s1) / 2
-    n, eu, es = axes(sc)
-    b = (s1 - s0) / 2
-    boite_arrondie(frein, D.point(uc, sc), n, eu, es, (u1 - u0) / 2, b, b - 0.0005, 0.004,
-                   D.FREIN_ROTOR_AVANCE, -0.01, teinte="orange")
+    poignee_frein(frein)
 
     for nom, u, s, r_lun, r_face, base in D.CADRANS:
         if r_face > 0.0:
@@ -274,7 +309,7 @@ def construire():
     return caisse, faces, frein
 
 
-def objet(nom, pieces, materiau):
+def objet(nom, pieces, materiau, lisse=False):
     maillage = bpy.data.meshes.new(nom)
     bm = bmesh.new()
     couche = bm.loops.layers.uv.new("UVMap")
@@ -282,6 +317,9 @@ def objet(nom, pieces, materiau):
         f = bm.faces.new([bm.verts.new(vers_blender(q)) for q in pts])
         for boucle, t in zip(f.loops, uvs):
             boucle[couche].uv = t
+        f.smooth = lisse
+    if lisse:
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     bm.to_mesh(maillage)
     bm.free()
     ob = bpy.data.objects.new(nom, maillage)
@@ -311,7 +349,7 @@ def main():
     m = materiau(image)
     objet("caisse", caisse, m)
     objet("faces", faces, m)
-    objet("frein-rotor", frein, m)
+    objet("frein-rotor", frein, m, lisse=True)
     bpy.ops.export_scene.gltf(filepath=sortie, export_format="GLB", export_yup=True,
                               export_image_format="JPEG", export_jpeg_quality=90)
     print("planche_se3130 : écrit", sortie)

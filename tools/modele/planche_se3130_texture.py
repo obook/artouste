@@ -163,12 +163,15 @@ def dessiner():
     d = ImageDraw.Draw(img)
 
     # Aplats des pièces sans dessin.
-    couleurs = {"peinture": (34, 36, 23), "lunette": (40, 40, 42), "orange": (225, 95, 20),
-                "noir": (6, 6, 6)}
+    couleurs = {"peinture": (34, 36, 23), "lunette": (40, 40, 42), "rouge": (165, 20, 20),
+                "noir": (6, 6, 6), "metal": (140, 140, 140)}
     for nom, (u, s) in D.APLATS.items():
         a = px(u - D.APLAT_DEMI, s + D.APLAT_DEMI)
         b = px(u + D.APLAT_DEMI, s - D.APLAT_DEMI)
         d.rectangle([a, b], fill=couleurs[nom])
+    u, s, l, h = D.FREIN_PLAQUE_DESSIN
+    d.rectangle([px(u - l / 2, s + h / 2), px(u + l / 2, s - h / 2)], fill=(190, 190, 182))
+    texte(d, u, s, "FREIN ROTOR", 0.0056, (35, 35, 35))
 
     # Plaques : capot, col, trois rangées du bandeau, trois du pupitre.
     plaque(d, D.CAPOT[0], D.CAPOT[1], D.CAPOT[2], D.ARC_DEPART)

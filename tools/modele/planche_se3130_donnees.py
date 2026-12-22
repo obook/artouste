@@ -132,10 +132,13 @@ VISIERE_EPAISSEUR = 0.003
 VISIERE_DEPUIS = _R1 - 0.04
 LAMPES = [(-0.090, _R1 + 0.094), (0.090, _R1 + 0.094)]
 
-# Poignée de frein rotor (12), orange, en haut du col : un ovale allongé,
-# presque à fleur, comme sur le schéma et la photo.
+# Poignée de frein rotor (12), en haut du col : olive rouge et sa plaque, sur
+# une tige qui sort du col quand le moteur la tire. Mêmes cotes que sur la
+# cellule 3dexport (convertir_3dexport.py), en mètres.
 FREIN_ROTOR = (-0.100, -0.045, S_CAPOT - 0.026, S_CAPOT - 0.010)
-FREIN_ROTOR_AVANCE = 0.012  # poignée rentrée, frein lâché
+FREIN_OLIVE = (0.070, 0.020, 0.016)  # longueur, hauteur, épaisseur
+FREIN_PLAQUE = (0.034, 0.005)
+FREIN_TIGE_RAYON = 0.004
 FREIN_ROTOR_COURSE = 0.025  # tirée de 25 mm vers le pilote, frein serré
 
 # Graduations relevées sur le manuel de vol (figure 1-1, al2m10.jpeg) :
@@ -183,10 +186,14 @@ LARGEUR, HAUTEUR = 1024, 2048
 APLATS = {
     "peinture": (-0.16, 0.81),
     "lunette": (-0.08, 0.81),
-    "orange": (0.0, 0.81),
+    "rouge": (0.0, 0.81),
     "noir": (0.08, 0.81),
+    "metal": (0.16, 0.81),
 }
 APLAT_DEMI = 0.03  # demi-côté d'un aplat, m
+# Dessin de la plaque du frein, agrandi, au bas de l'aplat "metal" : (u, s) du
+# centre, largeur, hauteur.
+FREIN_PLAQUE_DESSIN = (0.16, 0.792, 0.0544, 0.008)
 
 
 def uv(u, s):

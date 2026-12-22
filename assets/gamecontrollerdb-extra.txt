@@ -70,3 +70,33 @@
 # une commande à vitesse. Au milieu, le collectif reste immobile ; d'un côté il
 # monte, de l'autre il descend. La zone neutre est étroite.
 030000006d04000015c2000011010000,Logitech Extreme 3D Pro,a:b8,b:b9,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b2,leftx:a0,lefty:a1,rightshoulder:b3,rightx:a2,righttrigger:a3,start:b7,x:b4,y:b5,leftstick:b1,rightstick:b0,platform:Linux,
+
+# Turtle Beach VelocityOne Flightstick (USB 10f5:7055) sous Linux, mode PC.
+# Numéros relevés par un utilisateur (ticket #5), pas encore validés en vol.
+#
+# Axes
+#   a0  manche gauche/droite        cyclique latéral (leftx)
+#   a1  manche avant/arrière        cyclique longitudinal (lefty)
+#   a2  torsion du manche           palonnier (rightx)
+#   a3  mini-manche gauche/droite   sans action
+#   a4  mini-manche avant/arrière   sans action
+#   a5  manette des gaz gauche      collectif (RT), commande à vitesse (voir plus haut)
+#   a6  manette des gaz droite      sans action
+#   a7  molette de trim             sans action
+# Boutons
+#   b0  turbine : démarrer/couper (Start)
+#   b1  atterrissage automatique (RB)
+#   b2  mode assisté (LB)
+#   b3  pause (Back)
+#   b4  livrée (A)
+#   b5  position de départ (X)
+#   b6  HUD, 4 modes (B)
+#   b7  vue 3D (Y)
+#   b17 tir du mode zombie (R3)
+#   b18 appui sur le mini-manche, tenu + torsion : regard du pilote (L3)
+# Chapeau (gamepad_probe le montre en b24 à b27, mais il faut l'écrire h0.x)
+#   h0.1 haut                       balance vers la radio
+#   h0.2 droite                     radio marche/arrêt
+#   h0.4 bas                        balance vers l'hélicoptère
+#   h0.8 gauche                     phare, visible la nuit seulement
+03000000f51000005570000011010000,Turtle Beach VelocityOne Flightstick,a:b4,b:b6,back:b3,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b2,leftx:a0,lefty:a1,rightshoulder:b1,rightx:a2,righttrigger:a5,start:b0,x:b5,y:b7,leftstick:b18,rightstick:b17,platform:Linux,

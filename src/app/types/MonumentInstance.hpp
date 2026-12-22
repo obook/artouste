@@ -28,6 +28,8 @@ struct MonumentInstance {
     std::unique_ptr<render::Model> model;
     mat4                           transform{1.0f};
     std::string                    name;
+    bool                           tourEiffel = false; /* éclairage doré et phare la nuit */
+    vec3                           phare{0.0f};        /* axe du phare, en monde absolu */
 };
 
 } /* namespace artouste::app */

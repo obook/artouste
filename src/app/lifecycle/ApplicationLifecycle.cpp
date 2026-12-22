@@ -112,6 +112,7 @@ Application::~Application() {
     m_shadowDisc.reset();
     m_glowSphere.reset();
     m_faisceauCone.reset();
+    m_phareCone.reset();
     m_bonusSphere.reset();
     m_bonusRocket.reset();
     m_bonusTexteCarburant.reset();

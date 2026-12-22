@@ -149,7 +149,7 @@ void Application::renderScene(const mat4& base,
         renderSkyAndSea(ctx, timeSeconds);
     }
     renderTerrainAndBuildings(ctx);
-    renderMonuments(ctx);
+    renderMonuments(ctx, timeSeconds);
     renderVegetationAndClouds(ctx);
     renderCombatEntities(ctx, timeSeconds);
 
@@ -158,6 +158,7 @@ void Application::renderScene(const mat4& base,
     renderLampadaires(ctx); /* après les pads : leurs feux sont sur le disque */
     drawHapi(view, proj, timeSeconds);
     drawScorchMarks(view, proj); /* traces d'impact des roquettes (mode zombie) */
+    drawPhare(ctx, timeSeconds); /* avant l'appareil : la verrière se mélange par-dessus */
 
     if (m_loadedHeli) {
         m_loadedHeli->setEtatPlanche(etatPlanche(base, turbineFraction, rotorFraction, timeSeconds));

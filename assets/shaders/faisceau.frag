@@ -18,13 +18,15 @@ in float v_t;
 out vec4 frag_color;
 
 uniform vec3  u_camPos;
-uniform float u_intensite;   /* 0 éteint, 1 la nuit */
+uniform float u_proche;      /* surcroît d'éclat à la lampe, où le faisceau est concentré */
+uniform vec3  u_couleur;     /* teinte de la lampe */
+uniform float u_intensite;   /* 0 éteint, 1 la nuit (plus pour le phare) */
 
 void main() {
     vec3  viewDir = normalize(u_camPos - v_worldPos);
     float face    = abs(dot(normalize(v_normal), viewDir));
     float centre  = pow(face, 2.0);
-    float axe     = (1.0 - v_t) * (1.0 - v_t);
+    float axe     = (1.0 - v_t) * (1.0 - v_t) * (1.0 + u_proche * exp(-30.0 * v_t));
     float a       = 0.10 * centre * axe * u_intensite;
-    frag_color    = vec4(vec3(1.0, 0.97, 0.85), a);
+    frag_color    = vec4(u_couleur, a);
 }

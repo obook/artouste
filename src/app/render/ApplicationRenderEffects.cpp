@@ -272,6 +272,8 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
         m_faisceauShader->setMat4("u_proj", m_camera.proj());
         m_faisceauShader->setMat4("u_model", glm::translate(mat4(1.0f), m_projecteurPos) * rot);
         m_faisceauShader->setVec3("u_camPos", m_camera.position() - m_renderOrigin);
+        m_faisceauShader->setVec3("u_couleur", vec3{1.0f, 0.97f, 0.85f});
+        m_faisceauShader->setFloat("u_proche", 0.0f); /* réglé par le phare, même shader */
         m_faisceauShader->setFloat("u_intensite", m_projecteurOn);
         const GLboolean cull = glIsEnabled(GL_CULL_FACE);
         glDisable(GL_CULL_FACE);

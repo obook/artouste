@@ -12,6 +12,7 @@
  */
 
 #include "app/CycleJourNuit.hpp"
+#include "app/types/RenderContext.hpp"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -31,6 +32,23 @@ constexpr float COUCHER = 18.0f * 3600.0f;
 constexpr float MINUIT = 0.0f;
 
 } /* namespace */
+
+TEST_CASE("la tour Eiffel s'éteint avant les premières lueurs du jour", "[cycle]") {
+    /* Même course du soleil que Application::sunDirection. */
+    const auto tour = [](float heure) {
+        const float a = artouste::TWO_PI * (heure / 24.0f - 0.25f);
+        return artouste::app::nuitTourEiffel(
+            glm::normalize(artouste::vec3{std::cos(a), std::sin(a), 0.35f}));
+    };
+    CHECK(tour(12.0f) == 0.0f);
+    CHECK(tour(17.0f) == 0.0f);
+    CHECK(tour(19.0f) == 1.0f);
+    CHECK(tour(23.9f) == 1.0f);
+    CHECK(tour(0.1f) == 1.0f);
+    CHECK(tour(5.0f) == 1.0f);
+    CHECK(tour(5.25f) == 0.0f); /* le ciel ne s'éclaircit qu'ensuite */
+    CHECK(tour(7.0f) == 0.0f);
+}
 
 TEST_CASE("la nuit passe deux fois plus vite que le jour", "[cycle]") {
     /* Réglages par défaut : jour accéléré 72 fois, nuit deux fois plus vite

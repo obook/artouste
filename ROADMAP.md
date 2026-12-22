@@ -136,6 +136,10 @@ ne sont pas reprises pour l'instant, mais peuvent servir de variantes.
 
 - [x] Prévoir dans le fichier de configuration une URL pour un flux radio + commandes radio on/off et mixage Heli/Music (balance entre les deux) : fait, clé `radio_url` de config.txt, touche `K` et balance `-`/`+`
 
+- [x] Plusieurs stations de radio : une ligne `radio_url` par station, `K` passe à la suivante puis coupe après la dernière
+
+- [ ] Station en panne : le voyant `RADIO` reste allumé sans son. Afficher `RADIO ...` tant que le son n'est pas arrivé
+
 - [x] Varier la clairance de décollage : six formulations tirées au sort dans `ApplicationRotorRadio.cpp`, sans jamais répéter celle du décollage précédent, avec salutation calée sur l'heure du cycle jour/nuit (`good morning`, `good afternoon`, `good evening`). Durée du sous-titre proportionnelle à la longueur du message.
 
 ### Séquence radio ATC complète
@@ -194,6 +198,14 @@ Aller au-delà de la simple clairance : un échange en plusieurs temps, conforme
 > et `cauterets` (Cauterets - Gavarnie : chemin des cascades, Pont d'Espagne, lac de
 > Gaube sous le Vignemale, cirque de Gavarnie ; montagne, `height_min` à 0 pour
 > garder cabanes et refuges).
+
+- [ ] Régler le relief fin carte par carte (`relief_fenetre` dans `options.txt`,
+  comme les arbres) : 1 sur Ossau, Cauterets et Bigorre, 0 ailleurs.
+  Constat : il coûte 11 ms par image à Paris, ville presque plate, et son raccord
+  se voit encore à l'approche. Le défaut général reste donc à 0.
+  Un joueur qui fabrique les tuiles de relief ne sait pas qu'il doit aussi
+  l'activer : le lui dire dans le gestionnaire de cartes.
+  À faire d'abord : mesurer son coût sur les trois cartes de montagne.
 
 ### Point de départ et nouvelles cartes
 
@@ -320,7 +332,14 @@ ou sortir de France.
   bassin d'Arcachon : ~187 000 bâtiments.
 
     Pistes plus tard : variété des toits (plat/2 pentes selon la nature BD TOPO),
-  niveaux de détail (LOD) pour les bâtiments lointains, bâtiments sur Ossau.
+  bâtiments sur Ossau.
+
+- [ ] Simplifier les bâtiments lointains (LOD). À Paris, ils prennent plus de la
+  moitié du temps d'image : 10,5 ms sur 18,4 (Quadro P2000, 1280 x 720, relief
+  fin coupé, 22/12/2026).
+  Cause : 16,9 millions de sommets, dessinés avec tous leurs détails même au loin.
+  À faire : une version simplifiée au-delà d'une certaine distance, avec des
+  images avant et après.
 
 - [x] Culling des bâtiments au rendu (champ de vue et brume). Le maillage unique est
   découpé en tuiles spatiales (grille d'environ 2 500 m), chacune dotée de sa boîte

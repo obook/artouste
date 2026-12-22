@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # play-linux.sh
-# Recompile puis lance artouste, en passant par gamemode si disponible
+# Demande le modèle (libre ou commercial), recompile puis lance artouste, en passant par gamemode si disponible
 # (le démon gamemoded optimise le CPU/GPU pendant la session de jeu).
 # Sans gamemode installé, propose l'installation ; en cas de refus ou
 # d'échec, lance le simulateur normalement.
@@ -46,6 +46,7 @@ done
 # ---------------------------------------------------------------------------
 
 CELLULE="assets/models/Alouette-II/Models/alouette-3dexport.glb"
+MODELE_LIBRE="$PWD/assets/models/Alouette-II/Models/alouette.ac"
 CELLULE_API="repos/obook/artouste-assets/contents/alouette-3dexport.glb"
 
 maj_cellule() {
@@ -69,14 +70,31 @@ maj_cellule() {
     return 1
 }
 
-echo ">> Récupération de la cellule 3dexport"
-if ! maj_cellule; then
-    echo "AVERTISSEMENT : cellule 3dexport non récupérée depuis GitHub" >&2
-    echo "(réseau coupé, gh absent ou non connecté, ou accès refusé)." >&2
-    if [ -f "$CELLULE" ]; then
-        echo "-> Repli sur la copie locale, peut-être ancienne : $CELLULE" >&2
-    else
-        echo "-> Repli sur le modèle libre alouette.ac." >&2
+# Choix du modèle. Sans terminal, ou si ARTOUSTE_MODELE est déjà posée, pas de
+# question.
+CHOIX=2
+if [ -t 0 ] && [ -z "${ARTOUSTE_MODELE:-}" ]; then
+    echo "Modèle de l'Alouette II :"
+    echo "  1) libre"
+    echo "  2) commercial (accès réservé)"
+    read -r -p "Ton choix [2] : " CHOIX || true
+fi
+
+if [ -n "${ARTOUSTE_MODELE:-}" ]; then
+    echo ">> Modèle imposé par ARTOUSTE_MODELE : $ARTOUSTE_MODELE"
+elif [ "$CHOIX" = 1 ]; then
+    echo ">> Modèle libre"
+    export ARTOUSTE_MODELE="$MODELE_LIBRE"
+else
+    echo ">> Récupération du modèle commercial"
+    if ! maj_cellule; then
+        if [ -f "$CELLULE" ]; then
+            echo "GitHub injoignable ou accès refusé : copie locale utilisée." >&2
+        else
+            echo "Tu n'as pas accès au modèle commercial (ou GitHub est injoignable)." >&2
+            echo "-> Modèle libre." >&2
+            export ARTOUSTE_MODELE="$MODELE_LIBRE"
+        fi
     fi
 fi
 

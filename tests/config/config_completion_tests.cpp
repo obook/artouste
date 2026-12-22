@@ -18,6 +18,7 @@
 #include <functional>
 #include <map>
 #include <set>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -71,6 +72,54 @@ TEST_CASE("deux lancements de suite : pas de doublon", "[config]") {
     REQUIRE(lireTout(dossier / "config.txt") == apresPremier);
 
     std::filesystem::remove_all(dossier);
+}
+
+TEST_CASE("option proposée en commentaire : recopiée une fois, sans effet", "[config]") {
+    const auto dossier = preparerDossier("artouste_cfg_proposee", "terrain bordeaux\n");
+    std::ofstream(dossier / "config.default.txt", std::ios::binary)
+        << "# Lissage des contours.\n# Défaut : 4.\n#msaa 2\n";
+
+    REQUIRE(loadConfig(dossier / "config.txt").msaa == 4);
+    const std::string apres = lireTout(dossier / "config.txt");
+    REQUIRE(apres.find("# Lissage des contours.\n# Défaut : 4.\n#msaa 2\n") != std::string::npos);
+
+    loadConfig(dossier / "config.txt");
+    REQUIRE(lireTout(dossier / "config.txt") == apres);
+
+    std::filesystem::remove_all(dossier);
+}
+
+TEST_CASE("modèle livré : les défauts annoncés sont ceux du jeu", "[config]") {
+    /* Écrire "cle defaut" doit donner la même configuration que ne rien écrire. */
+    const auto reglages = [](const Config& c) {
+        std::ostringstream s;
+        s << c.terrain << ' ' << c.turbineRunning << c.demo << c.trees << c.reliefWindow
+          << c.reliefDebug << c.zoneHv << c.checkUpdate << ' ' << c.sunTimeScale << ' '
+          << c.nightSpeedFactor << ' ' << c.fogStartM << ' ' << c.fogEndM << ' ' << c.treeBudget
+          << ' ' << c.msaa << ' ' << c.collectiveSensitivity << ' ' << c.detailWindowPx << ' '
+          << c.tilesDir << ' ' << c.reliefVertexBudget;
+        return s.str();
+    };
+    std::ifstream in(ARTOUSTE_CONFIG_MODELE);
+    const std::string prefixe = "# Défaut : ";
+    std::string ligne;
+    std::string defaut;
+    int verifiees = 0;
+    while (std::getline(in, ligne)) {
+        if (ligne.rfind(prefixe, 0) == 0) {
+            defaut = ligne.substr(prefixe.size());
+            defaut.pop_back(); /* point final */
+        } else if (ligne.size() > 1 && ligne[0] == '#' && ligne[1] != ' ') {
+            const std::string cle = ligne.substr(1, ligne.find(' ') - 1);
+            INFO(cle << " annonce le défaut " << defaut);
+            const auto path = writeTemp("artouste_cfg_defaut.txt", cle + " " + defaut + "\n");
+            CHECK(reglages(loadConfig(path)) == reglages(Config{}));
+            effacerTemp(path);
+            ++verifiees;
+        }
+    }
+    /* Toutes les options, sauf radio_url qui n'a pas de défaut. */
+    REQUIRE(verifiees == static_cast<int>(artouste::app::clesConnues().size()) - 1);
 }
 
 TEST_CASE("configuration en CRLF : les lignes ajoutées le sont aussi", "[config]") {

@@ -76,11 +76,12 @@ void completerDepuisModele(const std::filesystem::path& config,
             commentaires.clear(); /* une ligne vide ferme le bloc en cours */
             continue;
         }
-        if (clean[0] == '#') {
+        const std::string proposee = cleCommentee(clean);
+        if (clean[0] == '#' && proposee.empty()) {
             commentaires.push_back(ligne);
             continue;
         }
-        const std::string cle = cleDeLigne(clean);
+        const std::string cle = proposee.empty() ? cleDeLigne(clean) : proposee;
         /* Les commentaires ne valent que pour la clé qui suit : on les emporte ici
            et on remet le compteur à zéro pour le bloc suivant, quel que soit le
            sort de cette clé-ci. */

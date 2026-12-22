@@ -9,6 +9,8 @@
 
 #include "app/config/ConfigInterne.hpp"
 
+#include "app/Config.hpp"
+
 #include <sstream>
 
 namespace artouste::app {
@@ -34,6 +36,14 @@ std::string cleDeLigne(const std::string& ligneNettoyee) {
     std::string cle;
     iss >> cle;
     return cle;
+}
+
+std::string cleCommentee(const std::string& ligneNettoyee) {
+    if (ligneNettoyee.size() < 2 || ligneNettoyee[0] != '#' || ligneNettoyee[1] == ' ') {
+        return "";
+    }
+    const std::string cle = cleDeLigne(ligneNettoyee.substr(1));
+    return clesConnues().count(cle) == 1 ? cle : "";
 }
 
 } /* namespace artouste::app */

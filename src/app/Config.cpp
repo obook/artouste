@@ -90,7 +90,12 @@ Config loadConfig(const std::filesystem::path& path) {
         }
         const std::string clean = trim(line);
         if (clean.empty() || clean[0] == '#') {
-            continue; /* ligne vide ou commentaire */
+            /* Une option laissée en commentaire n'est pas à rajouter. */
+            const std::string proposee = cleCommentee(clean);
+            if (!proposee.empty()) {
+                clesPresentes.insert(proposee);
+            }
+            continue;
         }
         std::istringstream iss(clean);
         std::string key;

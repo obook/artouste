@@ -78,13 +78,11 @@ struct Config {
        La variable d'environnement ARTOUSTE_RADIO_URL remplace la liste. */
     std::vector<std::string> radioUrls;
 
-    /* Cycle jour/nuit : vitesse d'écoulement du temps pour la course du soleil. Le
-       soleil part toujours de l'heure locale du PC au lancement. Durée réelle d'une
-       journée complète = 86400 / sunTimeScale secondes.
-         1   -> temps réel (défaut), départ à l'heure locale du PC
-         144 -> journée complète en 10 min (départ à 8h du matin)
-         0   -> temps figé à 8h du matin (le soleil ne bouge pas) */
-    float sunTimeScale = 1.0f;
+    /* Vitesse du temps : une journée dure 86400 / sunTimeScale secondes.
+         1   -> temps réel, départ à l'heure locale du PC
+         72  -> journée complète en 20 min, départ à 8h (défaut)
+         0   -> temps figé à 8h */
+    float sunTimeScale = 72.0f;
 
     /* Brume atmosphérique : distances, en mètres, où le terrain commence à se
        fondre dans la teinte du ciel et où il y disparaît tout à fait. Réglable

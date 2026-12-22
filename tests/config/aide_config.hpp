@@ -89,10 +89,15 @@ inline std::set<std::string> clesDuModele() {
             ligne.pop_back();
         }
         const std::size_t debut = ligne.find_first_not_of(" \t");
-        if (debut == std::string::npos || ligne[debut] == '#') {
+        if (debut == std::string::npos) {
             continue;
         }
-        std::istringstream iss(ligne);
+        /* "#cle valeur" propose une option, "# texte" et "#" seul commentent. */
+        const bool diese = ligne[debut] == '#';
+        if (diese && (debut + 1 >= ligne.size() || ligne[debut + 1] == ' ')) {
+            continue;
+        }
+        std::istringstream iss(ligne.substr(debut + (diese ? 1 : 0)));
         std::string cle;
         iss >> cle;
         if (!cle.empty()) {

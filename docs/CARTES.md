@@ -39,7 +39,11 @@ s'il est là : des flottants bruts, en mètres, `cols` x `rows` d'après
 
 Le fichier `assets/config.txt` règle le lancement. C'est un simple fichier texte,
 modifiable dans **n'importe quel éditeur**. Chaque ligne est une `clé valeur` ;
-une ligne qui commence par `#` est un commentaire (ignoré).
+une ligne qui commence par `#` est ignorée.
+
+Le commentaire de chaque option donne sa valeur par défaut. La ligne qui suit,
+précédée d'un `#`, propose une autre valeur : retire ce `#` seulement pour changer
+le défaut.
 
 > Rien de tout cela n'est obligatoire pour voler : **un PC et une manette de jeu
 > suffisent**, l'archive extraite se lance telle quelle. Ces clés servent à régler
@@ -57,8 +61,9 @@ Ton fichier suit ensuite les versions du jeu tout seul, sans que tu aies à le
 refaire :
 
 * **une option nouvelle** apparue dans une version plus récente est ajoutée à la
-  fin de ton `config.txt`, avec les commentaires qui l'expliquent et sa valeur par
-  défaut. Tes réglages ne sont jamais réécrits, on n'ajoute qu'à la fin ;
+  fin de ton `config.txt`, avec les commentaires qui l'expliquent et une valeur
+  proposée, à activer si tu veux. Tes réglages ne sont jamais réécrits, on n'ajoute
+  qu'à la fin ;
 * **une option renommée** l'est aussi chez toi, en gardant la valeur que tu avais
   choisie et la place de la ligne. Sans cela, ton ancienne clé serait rejetée et
   ton réglage repasserait en silence au défaut ;
@@ -68,7 +73,7 @@ refaire :
 
 Les clés disponibles :
 
-* `terrain` : choisit la map chargée au démarrage (voir ci-dessous).
+* `terrain` : map déjà cochée à l'ouverture du menu de démarrage (voir ci-dessous).
 * `turbine_demarree` : `1` pour démarrer avec la **turbine et le rotor déjà au
   régime** (au lieu de la séquence de démarrage d'environ 90 s), pratique
   pour décoller tout de suite en test ; `0` (défaut) pour un démarrage normal à
@@ -130,26 +135,19 @@ Les clés disponibles :
   Sur un GPU intégré qui peine ou une tablette qui chauffe, `2` puis `0` sont les
   premiers réglages à essayer. La variable d'environnement `ARTOUSTE_MSAA` a la priorité.
 
-Par exemple, pour passer de la vallée d'Ossau à la côte landaise, ouvre
-`assets/config.txt` et remplace :
-
-```bash
-terrain ossau
-```
-
-par :
+Au lancement, un menu propose de choisir la map. Pour qu'il s'ouvre par exemple sur
+la côte landaise, remplace la ligne `#terrain bordeaux` de `assets/config.txt` par :
 
 ```bash
 terrain cote-landes
 ```
 
-Enregistre, puis relance le simulateur : la nouvelle map est chargée. La valeur
-doit être le nom exact d'un sous-dossier de `assets/terrain/` (ici `ossau`,
-`cote-landes`, `arcachon`, `cauterets`, `bordeaux`, `dax`, `dax-arene`, `pau`,
-`bigorre`, `paris` ou `toulouse`).
+Enregistre, puis relance le simulateur. La valeur doit être le nom exact d'un
+sous-dossier de `assets/terrain/` (ici `ossau`, `cote-landes`, `arcachon`,
+`cauterets`, `bordeaux`, `dax`, `dax-arene`, `pau`, `bigorre`, `paris` ou
+`toulouse`).
 
-Sans modifier le fichier, la variable d'environnement `ARTOUSTE_TERRAIN` a la
-priorité, pratique pour essayer une map ponctuellement :
+La variable d'environnement `ARTOUSTE_TERRAIN` impose une map et saute le menu :
 
 ```bash
 ARTOUSTE_TERRAIN=cote-landes ./build/bin/artouste

@@ -56,6 +56,7 @@ add_executable(artouste
     app/render/ApplicationRenderEffects.cpp
     app/render/ApplicationRenderSouffle.cpp
     app/monuments/ApplicationMonuments.cpp
+    app/monuments/ApplicationPhare.cpp
     app/ground/ApplicationGround.cpp
     app/ground/ApplicationGroundShadow.cpp
     app/ground/ApplicationGroundHapi.cpp

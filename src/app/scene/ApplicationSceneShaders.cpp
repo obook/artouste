@@ -189,6 +189,10 @@ void Application::initSceneShaders() {
     const auto coneData = render::primitives::cone(180.0f, glm::radians(10.0f), 48);
     m_faisceauCone = std::make_unique<render::Mesh>(coneData.vertices, coneData.indices);
 
+    /* Faisceau du phare de la tour Eiffel : étroit, 8 km avant de se perdre. */
+    const auto phareData = render::primitives::cone(8000.0f, glm::radians(0.7f), 32);
+    m_phareCone = std::make_unique<render::Mesh>(phareData.vertices, phareData.indices);
+
     /* Bonus du mode zombie, à sa taille définitive : sphère de
        BONUS_SPHERE_HALF_M de rayon, lettrée par une texture (voir u_texMix dans
        basic.frag). La couleur et l'opacité viennent des uniformes. */

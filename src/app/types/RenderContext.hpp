@@ -36,4 +36,12 @@ inline float nuitLampadaires(const vec3& lightDir) {
     return 1.0f - glm::smoothstep(-0.10f, 0.05f, lightDir.y);
 }
 
+/* Éclairage et phare de la tour Eiffel : allumés le soir avec les lampadaires,
+   coupés le matin vers 5h10, juste avant que le ciel s'éclaircisse (-0,15 dans
+   sky.frag). Le soleil est à l'est (x > 0) de minuit à midi. */
+inline float nuitTourEiffel(const vec3& lightDir) {
+    return lightDir.x > 0.0f ? 1.0f - glm::smoothstep(-0.22f, -0.20f, lightDir.y)
+                             : nuitLampadaires(lightDir);
+}
+
 } /* namespace artouste::app */

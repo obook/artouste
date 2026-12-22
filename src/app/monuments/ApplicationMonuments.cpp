@@ -132,6 +132,11 @@ void Application::loadMonuments() {
                          glm::translate(mat4(1.0f), -centre);
         inst.model = std::make_unique<render::Model>(std::move(model));
         inst.name  = mon.name;
+        /* Seul monument éclairé : reconnu à son modèle, sans colonne de plus dans
+           monuments.txt. Le phare est juste au-dessus de la plateforme du sommet,
+           à 243,5 m dans le repère du modèle. */
+        inst.tourEiffel = mon.file.find("TourEiffel") != std::string::npos;
+        inst.phare      = vec3(inst.transform * vec4{centre.x, 243.5f, centre.z, 1.0f});
         std::printf("[scène] monument \"%s\" posé (%.5f %.5f, %.1f m, cap %.0f, "
                     "échelle h x%.3f v x%.3f).\n",
                     mon.name.c_str(),
@@ -145,7 +150,7 @@ void Application::loadMonuments() {
     }
 }
 
-void Application::renderMonuments(const RenderContext& ctx) {
+void Application::renderMonuments(const RenderContext& ctx, float timeSeconds) {
     /*
      * Dessinés après les bâtiments extrudés, dont ils ont fait dégager l'emprise au
      * moment de bâtir le maillage. Test alpha et écriture de profondeur (voir
@@ -174,6 +179,14 @@ void Application::renderMonuments(const RenderContext& ctx) {
        tout à fait opaques) ; un seuil médian tranche donc dans la frange
        intermédiaire, sans ronger le treillis ni laisser de halo. */
     m_monumentShader->setFloat("u_alphaCutoff", 0.5f);
+    /* Tour Eiffel : elle scintille les cinq premières minutes de chaque heure. En
+       temps accéléré, cela ferait deux secondes toutes les 25 : on compte alors
+       en secondes réelles, 30 s toutes les 150 s, la première fois à 30 s de vol. */
+    const bool scintille =
+        m_soleil.vitesse > 1.0f
+            ? std::fmod(timeSeconds - m_soleil.origine + 120.0f, 150.0f) < 30.0f
+            : std::fmod(timeOfDaySeconds(timeSeconds), 3600.0f) < 300.0f;
+    m_monumentShader->setFloat("u_temps", std::fmod(timeSeconds, 100.0f));
 
     /* Aucun réglage d'élimination des faces arrière ici. Le moteur n'y touche
        nulle part et la laisse donc éteinte, valeur par défaut d'OpenGL : tout
@@ -204,6 +217,9 @@ void Application::renderMonuments(const RenderContext& ctx) {
         /* La matrice de pose est en coordonnées monde absolues ; ctx.toRel porte le
            recalage d'origine de l'image (rendu relatif à la caméra). */
         m_monumentShader->setMat4("u_model", ctx.toRel * mon.transform);
+        const float dore = mon.tourEiffel ? nuitTourEiffel(ctx.lightDir) : 0.0f;
+        m_monumentShader->setFloat("u_dore", dore);
+        m_monumentShader->setFloat("u_scintille", scintille ? dore : 0.0f);
         mon.model->draw(*m_monumentShader, render::Pass::All);
     }
     glPolygonOffset(0.0f, 0.0f);

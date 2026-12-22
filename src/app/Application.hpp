@@ -313,7 +313,11 @@ private:
     /* Monuments 3D de la carte (modèles ponctuels posés à une coordonnée), après
        les bâtiments extrudés. Ne dessine rien si la carte n'en déclare pas.
        Définie dans ApplicationMonuments.cpp. */
-    void renderMonuments(const RenderContext& ctx);
+    void renderMonuments(const RenderContext& ctx, float timeSeconds);
+
+    /* Phare tournant de la tour Eiffel, la nuit. Ne dessine rien si la carte n'a
+       pas la tour. Définie dans ApplicationPhare.cpp. */
+    void drawPhare(const RenderContext& ctx, float timeSeconds);
 
     /* Charge les modèles des monuments déclarés par la carte courante et calcule
        leur matrice de pose. Appelée par loadTerrain ; définie dans
@@ -553,6 +557,7 @@ private:
     std::unique_ptr<render::Skybox> m_sky;
     std::unique_ptr<render::Mesh> m_shadowDisc;
     std::unique_ptr<render::Mesh> m_faisceauCone;  /* cône du projecteur (vue extérieure) */
+    std::unique_ptr<render::Mesh> m_phareCone;     /* cône d'un faisceau du phare de la tour Eiffel */
     std::unique_ptr<render::Mesh> m_glowSphere;    /* petite sphère lumineuse (strombo, tuyère) */
     std::unique_ptr<render::Mesh> m_bonusSphere;     /* sphère du double kill (mode zombie) */
     std::unique_ptr<render::Mesh> m_bonusRocket;   /* tube noir de la fusée qui le porte */

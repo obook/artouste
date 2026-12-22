@@ -20,7 +20,7 @@ Python ajoute automatiquement le dossier du script lancé à `sys.path` : un
 script rangé directement dans un sous-dossier thématique (tools/livree/,
 tools/vegetation/...) importe donc sans rien ajouter les modules qui vivent
 à côté de lui dans le même dossier (par exemple tools/livree/retint.py
-depuis tools/livree/make_gendarmerie.py).
+depuis tools/livree/make_blanche.py).
 
 Les paquets communs (tools/common/, tools/terrain/) sont, eux, des dossiers
 FRÈRES du script appelant : pour les importer, un script ajoute le dossier

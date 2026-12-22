@@ -6,9 +6,7 @@ partir de l'atlas d'origine de l'Alouette II. On repeint en vert armée (olive
 drab, proche RAL 6014) #4b4e35 (RGB 75, 78, 53) uniquement les pixels neutres
 (le "métal" gris) et l'accent orange de la poutre, en laissant intacts les
 marquages saturés (cocardes tricolores). Voir retint.py pour le principe
-(partagé avec make_gendarmerie.py, make_blanche.py,
-make_protectioncivile.py) : c'est le pendant olive de make_gendarmerie.py, dont
-seule la couleur cible change. L'image d'origine n'est jamais modifiée : on
+(partagé avec make_blanche.py et make_protectioncivile.py). L'image d'origine n'est jamais modifiée : on
 écrit un fichier séparé.
 
 Usage : python3 tools/livree/make_armeedeterre.py [src] [dst]

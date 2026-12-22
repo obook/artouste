@@ -123,19 +123,10 @@ void LoadedHelicopter::drawLivery(Shader& shader, const mat4& root) const {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDepthMask(GL_FALSE);
-    /* Cellule glTF : ses marquages sont dans sa texture, les décalques du .ac
-       tomberaient à côté. */
+    /* Pas de décalque sur la cellule glTF ni sur la livrée Gendarmerie : leurs
+       marquages sont dans la texture. Positions en coordonnées FlightGear,
+       affinées visuellement. */
     if (m_gltf) {
-    } else if (m_livery == Livery::Gendarmerie) {
-        /* "GENDARMERIE" sur le bas des flancs de cabine, "F-BRHP" sur le caisson
-           arrière. Positions en coordonnées FlightGear, affinées visuellement.
-           Liséré blanc juste au-dessus du mot, sur chaque flanc. */
-        drawDecal(shader, root, m_decalStripe, vec3{-3.60f, 0.90f, -0.71f}, 1.15f, 0.015f);
-        drawDecal(shader, root, m_decalStripe, vec3{-3.60f, -0.90f, -0.71f}, 1.15f, 0.015f);
-        drawDecal(shader, root, m_decalGendarmerie, vec3{-3.60f, 0.90f, -0.80f}, 0.90f, 0.13f);
-        drawDecal(shader, root, m_decalGendarmerie, vec3{-3.60f, -0.90f, -0.80f}, 0.90f, 0.13f);
-        drawDecal(shader, root, m_decalReg, vec3{-1.92f, 0.62f, -0.05f}, 0.36f, 0.11f);
-        drawDecal(shader, root, m_decalReg, vec3{-1.92f, -0.62f, -0.05f}, 0.36f, 0.11f);
     } else if (m_livery == Livery::ArmeeDeTerre) {
         /* Code d'appareil "341-HN" de l'ALAT sur le caisson arrière, sur chaque
            flanc. La cocarde tricolore est déjà dans l'atlas olive (préservée du

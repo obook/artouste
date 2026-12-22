@@ -6,9 +6,7 @@ d'origine de l'Alouette II. On repeint en rouge Protection civile officiel
 #611716 (RGB 97, 23, 22, un rouge sombre et saturé) uniquement les pixels
 neutres (le "métal" gris) et l'accent orange de la poutre, en laissant intacts
 les marquages saturés (cocardes tricolores). Voir retint.py pour le principe
-(partagé avec make_gendarmerie.py, make_armeedeterre.py, make_blanche.py) :
-c'est le pendant rouge de make_gendarmerie.py, dont seule la couleur cible
-change -- avec en plus un gain d'ombrage plafonné à (0.45, 1.30) : sans borne
+(partagé avec make_armeedeterre.py et make_blanche.py), avec en plus un gain d'ombrage plafonné à (0.45, 1.30) : sans borne
 haute, les reflets brillants du métal saturent le canal rouge à 1.0 pendant que
 vert et bleu continuent de monter, ce qui délave le rouge vers le rose ; le
 plancher à 0.45 garde les creux d'un rouge sombre plutôt que noir. L'image

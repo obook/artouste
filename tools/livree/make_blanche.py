@@ -5,9 +5,7 @@ Génère une livrée toute blanche à partir de l'atlas d'origine de l'Alouette 
 On repeint en blanc cassé #f0f0ec (RGB 240, 240, 236) uniquement les pixels
 neutres (le "métal" gris) et l'accent orange de la poutre, en laissant intacts
 les marquages saturés (cocardes tricolores). Voir retint.py pour le principe
-(partagé avec make_gendarmerie.py, make_armeedeterre.py,
-make_protectioncivile.py) : c'est le pendant blanc de make_gendarmerie.py, dont
-seule la couleur cible change. Un blanc légèrement moins lumineux que le blanc
+(partagé avec make_armeedeterre.py et make_protectioncivile.py). Un blanc légèrement moins lumineux que le blanc
 pur (#ffffff) évite de saturer trop de pixels neutres en blanc absolu, ce qui
 aplatirait le modelé du fuselage et rendrait la livrée éblouissante en plein
 soleil : en visant #f0f0ec, les hautes lumières restent claires mais l'ombrage

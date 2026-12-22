@@ -2,8 +2,7 @@
 """
 make_pilot_gendarmerie.py
 Génère la tenue Gendarmerie du pilote à partir de l'atlas d'origine du modèle
-(general_pilot.png) : combinaison bleu gendarmerie #374f6b (même teinte que le
-fuselage, voir make_gendarmerie.py) et casque blanc. Voir pilot.py pour le
+(general_pilot.png) : combinaison bleu gendarmerie #374f6b et casque blanc. Voir pilot.py pour le
 principe (rectangles de l'atlas, étirement de luminance). L'image d'origine
 n'est jamais modifiée : on écrit un fichier séparé.
 

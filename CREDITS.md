@@ -38,6 +38,12 @@ Ressources tierces utilisées dans Artouste, avec leur licence d'origine.
 
 ## Modèle 3D
 
+- **Alouette II (modèle libre)** : modèle FlightGear d'Emmanuel Baranger
+  (helijah), sous licence GPL
+  (<http://helijah.free.fr/flightgear/les-appareils/alouette2/appareil.htm>).
+  Fichiers : `assets/models/Alouette-II/`. La livrée Gendarmerie
+  (`Models/texture-gendarmerie.png`) est la sienne, version du 20/12/2026.
+
 - **Zombies animés (mode zombie)** : "Polyart Zombies with Animations Free Pack"
   (<https://sketchfab.com/3d-models/polyart-zombies-with-animations-free-pack-d9bcfdd88f5348549bc947226af7c314>)
   par Denys Almaral, sous licence Sketchfab Standard (usage libre avec

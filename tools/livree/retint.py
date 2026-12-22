@@ -2,8 +2,8 @@
 retint.py
 Repeint le fuselage de l'Alouette II (le "métal" gris et l'accent orange de la
 poutre) dans une couleur cible, en conservant l'ombrage d'origine. Facteur
-commun aux quatre livrées du fuselage (make_gendarmerie.py, make_blanche.py,
-make_armeedeterre.py, make_protectioncivile.py), qui ne diffèrent que par leur
+commun à trois livrées du fuselage (make_blanche.py, make_armeedeterre.py,
+make_protectioncivile.py), qui ne diffèrent que par leur
 couleur cible et, pour la Protection civile, par un plafonnement du gain.
 
 Auteur : O. Booklage

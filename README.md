@@ -497,6 +497,10 @@ de problème : le jeu retombe sur l'orthophoto d'ensemble, comme avant.
 Le ciel réaliste et la vue d'orbite solaire proviennent d'une contribution de
 [CHAT-DISPARU](https://github.com/CHAT-DISPARU).
 
+Merci à Emmanuel Baranger ([helijah](https://github.com/helijah)), auteur du
+modèle libre de l'Alouette II, pour sa nouvelle livrée Gendarmerie et pour ses
+essais du joystick VelocityOne.
+
 ## Licence
 
 Ce projet est distribué sous licence **GPL v2** (voir `LICENSE`), comme le

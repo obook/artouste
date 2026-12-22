@@ -76,8 +76,11 @@ tools/.venv/bin/python tools/livree/check_tailrotor.py \
 ## Livrées du fuselage (régénérer les textures)
 
 La touche `L` (ou le bouton `A`) fait défiler quatre livrées : blanche,
-Gendarmerie (bleu), armée de terre (olive) et Protection civile (rouge). Chaque
-livrée peinte est produite à partir de l'atlas d'origine `texture.png` en
+Gendarmerie (bleu), armée de terre (olive) et Protection civile (rouge). Celle
+de la Gendarmerie est peinte par Emmanuel Baranger : `texture-gendarmerie.png`
+est la copie de `Models/Liveries/2048x2048/gendarmerie.png` de son archive
+FlightGear du 20/12/2026, marquages compris. Chacune des trois autres est
+produite à partir de l'atlas d'origine `texture.png` en
 reteintant les pixels neutres vers la couleur cible, sans toucher aux marquages
 saturés (cocardes tricolores). Les textures sont versionnées ; régénérer ne sert
 qu'après modification :
@@ -100,7 +103,7 @@ PYTHONPATH=tools/livree tools/.venv/bin/python tools/livree/make_fond.py \
 flatpak run org.blender.Blender -b --factory-startup \
     -P $PWD/tools/livree/cuire_geometrie.py -- $W/alouette.obj $W/geo 2048
 tools/.venv/bin/python tools/livree/usure.py $W/geo $W/texture-usure.png
-for l in blanche gendarmerie armeedeterre protectioncivile; do
+for l in blanche armeedeterre protectioncivile; do
     PYTHONPATH=tools/livree tools/.venv/bin/python tools/livree/make_$l.py \
         $W/texture-fond.png $M/texture-$l.png
 done

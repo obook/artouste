@@ -19,6 +19,13 @@ uniform vec3 u_fogColor; /* brume du lointain : la mer et le relief s'y fondent 
 const float EXPOSITION = 1.3; /* tone mapping final */
 uniform vec3 u_moonDir;  /* direction vers la lune (opposée au soleil) */
 uniform float u_time;    /* horloge d'animation (s), pour le scintillement des étoiles */
+uniform sampler2D u_lune; /* pleine lune, nord en haut, disque tangent aux bords */
+
+/* Rayon apparent de la lune : 1,1 degré, quatre fois le vrai. À sa taille réelle,
+   le disque ferait une dizaine de pixels et l'image ne se verrait pas. */
+const float LUNE_RAYON = 0.0192;
+/* Axe de la course du soleil et de la lune (voir sunDirection) : le nord du disque. */
+const vec3 NORD_CELESTE = vec3(0.0, 0.0, -1.0);
 
 void main()
 {
@@ -75,10 +82,16 @@ void main()
 	color += sunColor * sunGlow * glowMask * isDay;
 	color += vec3(1.0) * sunCore * coreMask * isDay;
 
-	/* Lune : disque doux à l'opposé du soleil, visible la nuit seulement. */
+	/* Lune : image du disque, à l'opposé du soleil (donc toujours pleine), visible la
+	   nuit seulement. */
 	float moonAlign = max(0.0, dot(dir, u_moonDir));
 	float moonGlow = pow(moonAlign, 128.0) * 0.12;       /* halo discret */
-	float moonCore = pow(moonAlign, 4096.0) * 1.5;       /* disque à ~70 % de la taille apparente du soleil */
+	vec3 moonRight = normalize(cross(u_moonDir, NORD_CELESTE));
+	vec3 moonTop = cross(moonRight, u_moonDir);
+	vec2 moonPos = vec2(dot(dir, moonRight), dot(dir, moonTop)) / LUNE_RAYON;
+	float moonDist = length(moonPos);
+	float moonDisc = (1.0 - smoothstep(1.0 - 1.5 * fwidth(moonDist), 1.0, moonDist)) * step(0.5, moonAlign);
+	vec3 moonCore = texture(u_lune, moonPos * 0.5 + 0.5).rgb * moonDisc * 2.6;
 	float night = 1.0 - isDay;                           /* 1 la nuit, 0 le jour */
 	float moonUp = smoothstep(-0.02, 0.08, u_moonDir.y); /* lune au-dessus de l'horizon */
 	float moonMask = smoothstep(-0.02, 0.05, dir.y);     /* rayon de vue au-dessus de l'horizon */
@@ -125,7 +138,8 @@ void main()
 	float twinklePhase = starBright * 6.28318;
 	float twinkleSpeed = mix(0.6, 2.2, fract(starHash * 13.0));
 	float twinkle = mix(0.55, 1.0, 0.5 + 0.5 * sin(u_time * twinkleSpeed + twinklePhase));
-	float stars = starPresence * starShape * mix(0.4, 1.0, starBright) * twinkle * starMask * night;
+	float stars = starPresence * starShape * mix(0.4, 1.0, starBright) * twinkle * starMask * night
+	              * (1.0 - moonDisc); /* pas d'étoile devant la lune */
 	color += vec3(stars);
 
 	/* Tone mapping. */

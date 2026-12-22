@@ -2,7 +2,8 @@
  * Skybox.hpp
  * Ciel en dégradé : un grand triangle qui couvre tout l'écran et dont
  * la couleur varie selon la hauteur visée (plus clair vers l'horizon,
- * plus foncé vers le haut). Pas d'image de ciel, tout est calculé.
+ * plus foncé vers le haut). Tout est calculé, sauf le disque de la lune,
+ * qui vient d'une image.
  *
  * Auteur : O. Booklage
  * Date : juin 2026
@@ -11,7 +12,10 @@
 
 #pragma once
 
+#include "render/Texture.hpp"
 #include "util/Math.hpp"
+
+#include <filesystem>
 
 namespace artouste::render {
 
@@ -19,7 +23,9 @@ class Shader;
 
 class Skybox {
 public:
-    Skybox();
+    /* 'cheminLune' : image du disque lunaire (tools/textures/disque_lune.py).
+       Absente, il ne reste que le halo de la lune. */
+    explicit Skybox(const std::filesystem::path& cheminLune);
     ~Skybox();
 
     Skybox(const Skybox&)            = delete;
@@ -38,6 +44,7 @@ public:
 
 private:
     unsigned int m_vao = 0;
+    Texture      m_lune;
 };
 
 }  /* namespace artouste::render */

@@ -20,6 +20,12 @@ Ressources tierces utilisées dans Artouste, avec leur licence d'origine.
 
 <img src="docs/IGN_logo_2012.png" alt="IGN" width="64" />
 
+## Image de la lune
+
+- **Disque lunaire** : [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/), mosaïque
+  de la sonde LRO par le Scientific Visualization Studio de la NASA. Fichier :
+  `assets/textures/lune.jpg`, projeté par `tools/textures/disque_lune.py`.
+
 ## Code tiers versionné
 
 - **bc7enc** (<https://github.com/richgel999/bc7enc_rdo>) par Richard Geldreich,

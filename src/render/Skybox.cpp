@@ -17,8 +17,11 @@
 
 namespace artouste::render {
 
-Skybox::Skybox() {
+Skybox::Skybox(const std::filesystem::path& cheminLune) {
     glGenVertexArrays(1, &m_vao);
+    if (std::filesystem::exists(cheminLune)) {
+        m_lune = Texture(cheminLune);
+    }
 }
 
 Skybox::~Skybox() {
@@ -35,6 +38,8 @@ void Skybox::draw(Shader& shader, const mat4& invRotProj, const vec3& sunDir, co
     shader.setVec3("u_moonDir", moonDir);
     shader.setVec3("u_fogColor", fogColor);
     shader.setFloat("u_time", timeSeconds);
+    shader.setInt("u_lune", 0);
+    m_lune.bind(0);
 
     /*
      * On désactive le test et l'écriture de profondeur le temps de

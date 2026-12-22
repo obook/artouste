@@ -128,9 +128,11 @@ void LoadedHelicopter::drawLivery(Shader& shader, const mat4& root) const {
        affinées visuellement. */
     if (m_gltf) {
     } else if (m_livery == Livery::ArmeeDeTerre) {
-        /* Code d'appareil "341-HN" de l'ALAT sur le caisson arrière, sur chaque
-           flanc. La cocarde tricolore est déjà dans l'atlas olive (préservée du
+        /* "armée de TERRE" sur le bas des flancs de cabine et code d'appareil
+           "341-HN" de l'ALAT sur le caisson arrière, sur chaque flanc. La cocarde tricolore est déjà dans l'atlas olive (préservée du
            marquage d'origine), inutile de la poser en décalque. */
+        drawDecal(shader, root, m_decalArmee, vec3{-3.66f, 0.90f, -0.88f}, 0.86f, 0.10f);
+        drawDecal(shader, root, m_decalArmee, vec3{-3.66f, -0.90f, -0.88f}, 0.86f, 0.10f);
         drawDecal(shader, root, m_decalReg341, vec3{-1.92f, 0.62f, -0.05f}, 0.42f, 0.11f);
         drawDecal(shader, root, m_decalReg341, vec3{-1.92f, -0.62f, -0.05f}, 0.42f, 0.11f);
     } else if (m_livery == Livery::ProtectionCivile) {

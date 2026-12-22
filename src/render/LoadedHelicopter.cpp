@@ -149,6 +149,7 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
 
     /* Marquages posés sur les flancs en 3D (voir drawLivery) : armée de terre et
        Protection civile. Ceux de la Gendarmerie sont peints dans sa texture. */
+    m_decalArmee   = makeDecal(dir / "decal-armeedeterre.png");
     m_decalReg341  = makeDecal(dir / "decal-341hn.png");
     m_decalProtCiv = makeDecal(dir / "decal-protectioncivile.png");
     m_decalRegAyem = makeDecal(dir / "decal-fayem.png");

@@ -232,7 +232,8 @@ private:
     Model              m_tailBlur;
     Model              m_tailDisc;
     Model              m_tailGuard;          /* arceau de protection du rotor de queue */
-    Model              m_decalReg341;       /* code d'appareil "341-HN" (armée de terre) */
+    Model              m_decalArmee;        /* texte "armée de TERRE" (flancs de cabine) */
+    Model              m_decalReg341;      /* code d'appareil "341-HN" (armée de terre) */
     Model              m_decalProtCiv;      /* texte "PROTECTION CIVILE" (flancs de cabine) */
     Model              m_decalRegAyem;      /* immatriculation "F-AYEM" (Protection civile) */
 };

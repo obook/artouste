@@ -42,6 +42,8 @@ def make_text(text, w, h, font_px, dst, tracking=0):
 def main():
     # Code d'appareil de la livrée armée de terre (ALAT), sur la poutre de queue.
     make_text("341-HN", 640, 200, 150, "decal-341hn.png", tracking=4)
+    # Même graphie que sur la cellule 3dexport.
+    make_text("armée de TERRE", 1100, 150, 110, "decal-armeedeterre.png", tracking=4)
     # Livrée Protection civile : le texte des flancs et l'immatriculation de l'appareil.
     make_text("PROTECTION CIVILE", 1400, 150, 110, "decal-protectioncivile.png", tracking=4)
     make_text("F-AYEM", 640, 200, 150, "decal-fayem.png", tracking=4)

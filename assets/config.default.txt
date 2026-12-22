@@ -70,10 +70,11 @@
 # Radio internet dans le cockpit, au format MP3 : une ligne par station, autant
 # que voulu. Touche K : station suivante, puis arrêt après la dernière.
 # Variable : ARTOUSTE_RADIO_URL remplace la liste.
-# Défaut : aucune station. Ces trois-là sont actives, ajoutez les vôtres.
+# Défaut : aucune station. Celles-ci sont actives, ajoutez les vôtres.
 radio_url https://stream2.madein80.live/listen/madein80/playhd.mp3
 radio_url https://stream.discofactory.fm/listen/discofactory/radio.mp3
 radio_url https://stream3.rcast.net/72991
+radio_url https://ais-sa5.cdnstream1.com/b68000_128mp3
 
 
 # ==============================================================================

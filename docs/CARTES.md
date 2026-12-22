@@ -77,7 +77,8 @@ Les clés disponibles :
 * `turbine_demarree` : `1` pour démarrer avec la **turbine et le rotor déjà au
   régime** (au lieu de la séquence de démarrage d'environ 90 s), pratique
   pour décoller tout de suite en test ; `0` (défaut) pour un démarrage normal à
-  froid. La variable d'environnement `ARTOUSTE_TURBINE_DEMARREE` a la priorité
+  froid. À `1`, la case du menu est déjà cochée ; tu peux la décocher. La variable
+  d'environnement `ARTOUSTE_TURBINE_DEMARREE` a la priorité
   (`ARTOUSTE_TURBINE_DEMARREE=1 ./build/bin/artouste`).
 * `demo` : `1` pour lancer le **mode démo automatique** au démarrage (vol joué tout
   seul, en boucle ; le terrain est alors forcé sur `arcachon`) ; `0` (défaut) sinon.

@@ -58,7 +58,7 @@ bool Application::runStartupMenu() {
     }
     /* Position du curseur clavier/manette : les cartes, puis les deux cases à cocher. */
     std::size_t curseur = selection;
-    bool turbine = false;          /* turbine et rotor déjà démarrés au lancement ? */
+    bool turbine = m_config.turbineRunning; /* turbine et rotor déjà démarrés ? */
     bool finApresMidi = false;     /* départ à midi pour voir la nuit tomber ? */
     bool lancer = false;           /* passe à true quand l'utilisateur valide */
     bool demoChoisi = false;       /* passe à true si l'utilisateur choisit la démo */

@@ -29,8 +29,8 @@
 # Défaut : ossau.
 #terrain bordeaux
 
-# Turbine et rotor déjà au régime, sans la minute de démarrage. Le menu a sa propre
-# case, qui l'emporte sur ce réglage.
+# Turbine et rotor déjà au régime, sans la minute de démarrage. À 1, la case du
+# menu est déjà cochée.
 # Variable : ARTOUSTE_TURBINE_DEMARREE.
 # Défaut : 0.
 #turbine_demarree 1

@@ -49,9 +49,15 @@ bool Application::runStartupMenu() {
         return true; /* aucune carte recensée : on laisse initScene décider (config/défaut) */
     }
 
-    std::size_t selection = 0;     /* carte en surbrillance (défaut : la première) */
+    /* Carte cochée : celle de config.txt, ou la première si elle est introuvable. */
+    std::size_t selection = 0;
+    for (std::size_t i = 0; i < cartes.size(); ++i) {
+        if (cartes[i].dir == m_config.terrain) {
+            selection = i;
+        }
+    }
     /* Position du curseur clavier/manette : les cartes, puis les deux cases à cocher. */
-    std::size_t curseur = 0;
+    std::size_t curseur = selection;
     bool turbine = false;          /* turbine et rotor déjà démarrés au lancement ? */
     bool finApresMidi = false;     /* départ à midi pour voir la nuit tomber ? */
     bool lancer = false;           /* passe à true quand l'utilisateur valide */

@@ -95,6 +95,14 @@
 2.312541 48.855060 0 0 1 1 1 - Dégagement Invalides
 2.312601 48.855520 0 0 1 1 1 - Dégagement Invalides
 
+# Centre Pompidou.
+#
+# Modèle calé sur le LiDAR HD (accord 0,84), puis remis à ses vraies cotes avec
+# tools/monuments/pompidou.py. Altitude écrite à la main, sans asseoir_ac.py : le
+# terrain descend de 3,5 m vers la piazza et le toit doit rester plat.
+2.352136 48.860603 30.53 110.3 1 1 0 paris/Beaubourg-ba.ac Centre Pompidou
+2.352359 48.860376 0 0 1 1 1 - Dégagement Pompidou
+
 # Panthéon.
 #
 # Le modèle d'origine fait 263 x 132 m : il embarque un pâté de maisons voisin,

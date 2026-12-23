@@ -636,16 +636,9 @@ qui peuvent se mener séparément.
         figurent donc, et le même écart entre la photo et un modèle 3D actuel se
         reposera ailleurs. Vérifier si la Géoplateforme propose une prise de vue
         plus récente ; la refabrication imposerait de retuiler la carte.
-    13. Centre Pompidou : bande noire sur la façade est, non résolue. Sont
-        écartés : l'élimination des faces arrière (réactivée, bande identique),
-        la moitié nuit de l'atlas (tous les UV sont dans la moitié jour, même
-        après répétition), un objet sans texture (il n'en reste qu'un) et la
-        zone noire de l'atlas (un carré de 64 px qu'aucune des 6 222 faces ne
-        recouvre). Le rendu est pourtant du noir pur, donc un texel noir est
-        bien lu quelque part. Deux défauts du même modèle ont en revanche été
-        corrigés : le cap était retourné de 180 deg, et une couche coplanaire
-        parasite (objet "jour1", 252 sommets, entièrement contenue dans le
-        corps) provoquait un scintillement ; elle a été retirée du fichier.
+    13. Centre Pompidou : bande noire RÉSOLUE le 23/12/2026 par
+        `tools/monuments/pompidou.py`. Un pan de la loggia, confondu avec le mur
+        et tourné à l'envers, annulait les normales, comme aux Invalides.
     14. Front de Seine (Beaugrenelle) : pose non résolue, reprise en cours.
         Le modèle a d'abord été trouvé dans la Seine, cap à -109,5 alors qu'il
         fallait environ 15 : la ligne de tours barrait le fleuve. Reposé au
@@ -750,7 +743,7 @@ Trois points à contrôler sur chacun :
 - [x] Palais du Louvre
 - [x] Bibliothèque nationale de France -- calée sur les quatre tours de BD TOPO.
   Accepté : le terrain ondule et fait des vagues au pied des marches
-- [ ] Centre Pompidou -- bande noire non résolue, voir le point 13
+- [x] Centre Pompidou -- recalé, bande noire résolue, voir le point 13
 - [x] Église Saint-Eustache -- modèle générique complété : mur ouest, tour et deux
   immeubles accolés refaits
 - [x] Église Saint-Sulpice -- construite aux cotes du LiDAR, façade reprise du

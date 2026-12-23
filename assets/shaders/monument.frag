@@ -43,6 +43,7 @@ uniform float u_fogEnd;      /* distance où tout est noyé dans la brume (m) */
 uniform float u_alphaCutoff; /* en deçà, le pixel est jeté (ajour du treillis) */
 uniform float u_isDay;       /* 1 en plein jour, 0 soleil couché (ApplicationRender.cpp) */
 uniform float u_dore;        /* éclairage doré de la tour Eiffel : 0 éteint, 1 la nuit */
+uniform float u_treillis;    /* 1 pour la tour Eiffel, faite de panneaux plats ajourés */
 uniform float u_projecteurs; /* façades de pierre éclairées d'en bas : 0 éteint, 1 la nuit */
 uniform float u_fenetres;    /* bâtiment moderne, fenêtres allumées : 0 éteint, 1 la nuit */
 uniform float u_partAllumees; /* part des fenêtres allumées, comme building.frag */
@@ -91,12 +92,21 @@ void main() {
         discard;
     }
 
-    /* Demi-Lambert : adoucit l'ombre sans aplatir le relief. Les poutrelles sont
-       des panneaux plats dont la normale ne dit pas grand-chose du volume ;
-       abs() évite qu'une face tournée à l'envers vire au noir. */
+    /* Même éclairage que building.frag de jour, sinon les monuments paraissent
+       posés sur une autre ville. Certaines faces sont tournées à l'envers dans les
+       modèles : on oriente la normale du côté que l'on voit. */
     vec3  n       = normalize(v_normal);
-    float diffuse = abs(dot(n, normalize(u_lightDir))) * 0.5 + 0.5;
-    vec3  color   = albedo.rgb * (0.45 + 0.55 * diffuse) * mix(NUIT, 1.0, u_isDay)
+    vec3  vue     = cross(dFdx(v_worldPos), dFdy(v_worldPos));
+    vue          *= sign(dot(vue, u_camPos - v_worldPos));
+    n            *= dot(n, vue) < 0.0 ? -1.0 : 1.0;
+    float ambient = mix(0.72, 0.55, u_isDay);
+    float diffuse = max(dot(n, normalize(u_lightDir)), 0.0);
+    /* Tour Eiffel : la normale d'un panneau de treillis ne dit rien du volume. */
+    if (u_treillis > 0.5) {
+        ambient = 0.725;
+        diffuse = abs(dot(n, normalize(u_lightDir)));
+    }
+    vec3  color   = albedo.rgb * (ambient + (1.0 - ambient) * diffuse) * mix(NUIT, 1.0, u_isDay)
                   + albedo.rgb * vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, n);
     /* Projecteurs au sodium logés dans la structure : la clarté de la texture
        garde le dessin des poutrelles, la teinte vient de la lampe. */

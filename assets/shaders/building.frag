@@ -141,8 +141,9 @@ void main() {
     vec3  albedo   = mix(v_color * relief * 2.0, tuile * v_color, wallMask);
 
     float diffuse = max(dot(n, normalize(u_lightDir)), 0.0);
-    float ambient = 0.4;
-    float light   = (ambient + (1.0 - ambient) * diffuse) * mix(NUIT, 1.0, u_isDay);
+    /* De jour, même part d'ombre que monument.frag. */
+    float ambient = mix(0.40, 0.55, u_isDay);
+    float light  = (ambient + (1.0 - ambient) * diffuse) * mix(NUIT, 1.0, u_isDay);
     /* Ombre au pied du mur, sur la hauteur du rez-de-chaussée. */
     float pied    = mix(OMBRE_PIED, 1.0, smoothstep(0.0, OMBRE_PIED_M, uv.y * ETAGE_M));
     light        *= mix(1.0, pied, wallMask);

@@ -223,6 +223,7 @@ void Application::renderMonuments(const RenderContext& ctx) {
         m_monumentShader->setMat4("u_model", ctx.toRel * mon.transform);
         const float dore = mon.tourEiffel ? nuitTourEiffel(ctx.lightDir) : 0.0f;
         m_monumentShader->setFloat("u_dore", dore);
+        m_monumentShader->setFloat("u_treillis", mon.tourEiffel ? 1.0f : 0.0f);
         using Nuit       = render::Monument::Nuit;
         const float nuit = mon.tourEiffel ? 0.0f : nuitLampadaires(ctx.lightDir);
         m_monumentShader->setFloat("u_projecteurs", mon.nuit == Nuit::Dore ? nuit : 0.0f);

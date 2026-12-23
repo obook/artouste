@@ -114,6 +114,15 @@ CREUX_MIN = 1.0
 # d'approche : au bout même, le MNT commence déjà à plonger sous l'ouvrage.
 RECUL_BOUT_M = 4.0
 
+# Un bout plus haut que cela au-dessus du sol n'y repose pas : la BD TOPO est
+# précise à 1,5 m. C'est un viaduc coupé en hauteur, comme le métro à Bir-Hakeim.
+# Un bout SOUS le sol, lui, est une erreur et rejoint le sol (pont au Change).
+ECART_APPUI_MAX_M = 3.0
+
+# Un rail ne plonge pas de plus que cela entre deux points voisins (m) : erreur
+# de saisie de la BD TOPO, relevée elle aussi à Bir-Hakeim.
+CREUX_RAIL_MAX_M = 3.0
+
 # Marge du relevé LiDAR autour d'un tronçon : le recul du bout, plus la moitié
 # du lissage de 16 m qui sépare le détail LiDAR du relief de la carte.
 MARGE_M = 25.0
@@ -150,6 +159,9 @@ COS_PARALLELE = math.cos(math.radians(30.0))
 # Points de l'axe où l'on mesure la largeur, en fraction de sa longueur : loin
 # des bouts, où l'emprise s'évase sur les culées.
 MESURES_LARGEUR = (0.25, 0.5, 0.75)
+
+# Direction du test "dans l'emprise", sans rapport avec celle d'un pont.
+DIRECTION_TEST = np.array([0.8137, 0.5813])
 
 MAGIC = b"ABRG"
 VERSION = 2
@@ -204,6 +216,20 @@ def lignes_de(geometrie):
     return []
 
 
+def combler_les_creux(points):
+    """Ramène sur la corde de ses voisins un point de rail tombé trop bas."""
+    points = list(points)
+    for i in range(1, len(points) - 1):
+        (x0, y0, z0), (x, y, z), (x1, y1, z1) = points[i - 1:i + 2]
+        if None in (z0, z, z1):
+            continue
+        d0, d1 = math.dist(en_metres(x0, y0), en_metres(x, y)), math.dist(en_metres(x, y), en_metres(x1, y1))
+        corde = z0 + (z1 - z0) * d0 / max(d0 + d1, 1e-9)
+        if corde - z > CREUX_RAIL_MAX_M:
+            points[i] = (x, y, corde)
+    return points
+
+
 def collecter(bbox):
     """Les tronçons portés de la zone : largeur et axe, altitude None si
        inconnue. "Gué ou radier" passe le filtre du serveur (comparaison de
@@ -222,7 +248,9 @@ def collecter(bbox):
                     continue
                 points = [(p[0], p[1], p[2] if len(p) > 2 and p[2] > NODATA + 1 else None)
                           for p in ligne]
-                troncons.append({"largeur": largeur, "points": points})
+                rail = couche.endswith("voie_ferree")
+                troncons.append({"largeur": largeur, "rail": rail,
+                                 "points": combler_les_creux(points) if rail else points})
         print(f"[ponts]   {couche} : {len(troncons)} tronçons portés")
     return troncons
 
@@ -265,7 +293,9 @@ def en_metres(lon, lat):
 
 def composantes(troncons):
     """Groupes de tronçons qui se touchent par un bout (un ouvrage coupé à
-       chaque intersection par la BD TOPO), et effectif de chaque bout."""
+       chaque intersection par la BD TOPO), et effectif de chaque bout. Une route
+       et un rail au même endroit sont l'un au-dessus de l'autre, jamais reliés :
+       au pont de Bercy, une piste sans altitude envoyait le métro à 53 m."""
     parent = list(range(len(troncons)))
 
     def racine(k):
@@ -277,7 +307,7 @@ def composantes(troncons):
     effectif, premier = {}, {}
     for k, t in enumerate(troncons):
         for bout in (t["points"][0], t["points"][-1]):
-            c = cle(bout)
+            c = (t["rail"], cle(bout))
             effectif[c] = effectif.get(c, 0) + 1
             if c in premier:
                 parent[racine(k)] = racine(premier[c])
@@ -340,8 +370,10 @@ def recaler(troncons, sols):
         for k in groupe:
             pts = troncons[k]["points"]
             for bout, sol in zip((pts[0], pts[-1]), sols[k]):
-                if effectif[cle(bout)] != 1:
+                if effectif[troncons[k]["rail"], cle(bout)] != 1:
                     continue  # bout partagé : pas un appui, le pont continue
+                if connue and bout[2] - sol > ECART_APPUI_MAX_M:
+                    continue
                 ancres.append((*en_metres(bout[0], bout[1]), sol - bout[2] if connue else sol))
         if not ancres and not connue:
             continue  # boucle sans appui ni altitude : rien de sûr à poser
@@ -428,13 +460,19 @@ def traversees(p, d, a, b):
 def bord_d_emprise(p, d, anneaux):
     """Distance de p au bord de l'emprise qui le contient, dans la direction d,
        ou None si p n'est dans aucune. Un nombre impair de traversées dit que p
-       est dedans, même dans une emprise concave."""
+       est dedans, même dans une emprise concave.
+
+       On les compte dans une direction quelconque et non selon d : l'axe d'un
+       pont finit souvent sur un sommet du contour, compté alors deux fois. La
+       moitié du pont de la Concorde y perdait sa largeur."""
     for anneau in anneaux:
         if not (anneau[:, 0].min() <= p[0] <= anneau[:, 0].max()
                 and anneau[:, 1].min() <= p[1] <= anneau[:, 1].max()):
             continue
+        if len(traversees(p, DIRECTION_TEST, anneau[:-1], anneau[1:])) % 2 == 0:
+            continue
         t = traversees(p, d, anneau[:-1], anneau[1:])
-        if len(t) % 2 == 1:
+        if len(t):
             return float(t.min())
     return None
 

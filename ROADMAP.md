@@ -766,7 +766,7 @@ Trois points à contrôler sur chacun :
   fichier du Luxembourg
 - [x] Sainte-Chapelle
 - [x] Tour Saint-Jacques
-- [ ] Hôtel Concorde Lafayette
+- [x] Hôtel Concorde Lafayette -- avec le palais des congrès, toits en photo IGN
 - [x] Grand Palais
 - [x] Palais de Chaillot -- calé sur repères, modèle 7 % trop long, échelle native
 - [x] Palais du Luxembourg -- séparé du Petit Luxembourg, de l'Orangerie et de
@@ -808,6 +808,10 @@ Trois points à contrôler sur chacun :
   - de près : chaussées dorées, lumière qui déborde sur les arbres et le bas des
     façades, toits sombres et bleutés, quelques fenêtres allumées ;
   - monuments éclairés en doré, tour Eiffel la plus vive.
+- [ ] Trou de 25 à 30 m de profondeur sur la place de la porte Maillot, devant le
+  palais des congrès (vers 2,2830 / 48,8779). Il est dans le relief de l'IGN,
+  carte et tuiles fines. Hypothèse : relevé fait pendant le chantier de la gare
+  souterraine. À combler au niveau des bords, vers 40 m.
 - [ ] Bassin octogonal des Tuileries bombé, comme une butte verte. Vu le
   23/12/2026, cause non cherchée.
 

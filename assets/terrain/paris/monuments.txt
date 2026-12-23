@@ -418,6 +418,11 @@
 2.335794 48.848930 39.09 3.0 0.97 0.72 36 paris/petit_luxembourg-ba.ac Petit Luxembourg
 2.334404 48.848506 39.22 2.0 1.05 0.70 20 paris/orangerie_luxembourg-ba.ac Orangerie du Luxembourg
 2.338748 48.849518 40.60 2.5 0.97 1.20 6 paris/odeon-ba.ac Théâtre de l'Odéon
+# Hôtel Concorde Lafayette et palais des congrès. Calés le 23/12/2026 sur le LiDAR
+# HD, accord 0,83, tour à 129 m. auvent_lafayette.py raccourcit l'auvent, qui
+# passait au-dessus des rues, et toits_photo.py plaque la photo IGN sur les toits
+# (y_min 20, inclinaison 0.048 -0.040). Puis asseoir_ac.py.
+2.283784 48.879540 33.46 28.6 0.871 0.94 80 paris/lafayette-ba.ac Hôtel Concorde Lafayette
 # École militaire. Posée à l'oeil le 08/08/2026, sur des repères marqués à
 # l'écran par l'utilisateur, en trois temps : deux lignes le long des ailes
 # donnent une rotation de +65,9 deg, reprise de 5 deg à la vue suivante, puis un

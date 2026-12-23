@@ -469,3 +469,13 @@
 # qui recouvrait celui du modèle. Altitude : colonnes posées à 39,1 m.
 2.318743 48.862205 33.54 -15.2 0.957 0.795 0 paris/assemblee_colonnade-ba.ac Colonnade du Palais Bourbon
 2.315909 48.861824 27.93 -15.2 0.957 0.85 40 paris/quai_orsay-ba.ac Ministère des Affaires étrangères
+# Place Vendôme. La dalle du fichier masquerait la photo, elle est retirée :
+#     decouper_ac.py vendome-ba.ac r.ac colonne_vendome.ac -10 10 -10 10 0.5
+#     decouper_ac.py r.ac r2.ac vendome.ac -110 110 -110 110 0.5
+# Façades : simple décor passant 50 cm devant les immeubles BD TOPO, donc sans
+# dégagement. Pose optimisée le 23/12/2026 sur leurs emprises. toits_vendome.py
+# baisse les toits et ferme l'arrière, puis asseoir_ac.py ajuste au terrain.
+# Colonne : position lue sur la photo, hauteur ramenée à 44 m (à confirmer, elle
+# manque dans le LiDAR HD), passée en vert par bronze_vendome.py.
+2.329436 48.867470 31.18 176.4 0.9305 0.90 0 paris/vendome-ba.ac Place Vendôme
+2.329444 48.867480 sol -3.6 0.93 0.91 0 paris/colonne_vendome-ba.ac Colonne Vendôme

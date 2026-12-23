@@ -9,7 +9,10 @@ par rapport à l'autre dans le fichier d'origine. On sépare donc la partie
 fautive pour lui donner sa propre ligne dans monuments.txt.
 
 Usage :
-    decouper_ac.py source.ac reste.ac region.ac x0 x1 z0 z1
+    decouper_ac.py source.ac reste.ac region.ac x0 x1 z0 z1 [y0]
+
+y0, facultatif, laisse dans reste.ac les surfaces dont le centre est plus bas,
+en mètres dans le repère du modèle : de quoi retirer une dalle posée au sol.
 
 Les bornes sont en mètres, relatives au CENTRE de la boîte englobante du modèle,
 qui est aussi le point sur lequel le moteur recentre (voir
@@ -80,6 +83,7 @@ def ecrire(chemin, entete, sommets, surfaces, garder):
 
 src, dstA, dstB = sys.argv[1], sys.argv[2], sys.argv[3]
 x0, x1, z0, z1 = map(float, sys.argv[4:8])
+y0 = float(sys.argv[8]) if len(sys.argv) > 8 else float('-inf')
 entete, sommets, surfaces = lire(src)
 xs = [s[0] for s in sommets]; zs = [s[2] for s in sommets]
 cx = (min(xs) + max(xs)) / 2; cz = (min(zs) + max(zs)) / 2
@@ -89,7 +93,8 @@ dansRegion = []
 for bloc, refs in surfaces:
     mx = sum(sommets[r[0]][0] for r in refs) / len(refs) - cx
     mz = sum(sommets[r[0]][2] for r in refs) / len(refs) - cz
-    dansRegion.append(x0 <= mx <= x1 and z0 <= mz <= z1)
+    my = sum(sommets[r[0]][1] for r in refs) / len(refs)
+    dansRegion.append(x0 <= mx <= x1 and z0 <= mz <= z1 and my >= y0)
 
 nv, ns = ecrire(dstA, entete, sommets, surfaces, [not d for d in dansRegion])
 print('  reste   : %4d sommets, %4d surfaces -> %s' % (nv, ns, dstA))

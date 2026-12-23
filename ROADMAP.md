@@ -779,7 +779,8 @@ Trois points à contrôler sur chacun :
 - [x] Maison de la Radio
 - [ ] Quartier de la Défense
 - [x] Opéra Bastille -- avec son portique et la colonne de Juillet, posés à part
-- [ ] Place Vendôme
+- [x] Place Vendôme -- avec sa colonne. À revoir : l'arrière des immeubles, un
+  simple mur ajouté derrière le décor d'origine
 - [ ] Place de la Concorde
 
 À vérifier aussi, mais qui ne concerne pas un monument en particulier :
@@ -791,6 +792,8 @@ Trois points à contrôler sur chacun :
   Front de Seine.
 - [ ] Voie de métro aérienne qui finit en l'air, près de Bercy. Vu en vol le
   23/12/2026, cause non cherchée.
+- [ ] Ponts déformés devant l'Assemblée nationale (pont de la Concorde) et devant
+  la BNF. Vus en vol le 23/12/2026, cause non cherchée.
 
 Écartés, avec la raison :
 

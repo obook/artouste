@@ -508,3 +508,12 @@
 2.359524 48.847372 32.09 4.3 0.972 1.02 12 paris/jussieu_quai_est-ba.ac Campus de Jussieu, quai est
 2.359363 48.846363 32.04 4.3 0.972 1.03 48 paris/jussieu_cuvier-ba.ac Campus de Jussieu, rue Cuvier
 2.357214 48.848933 31.83 4.3 0.972 1.07 21 paris/ima-ba.ac Institut du monde arabe
+# Église Saint-Eustache. Le modèle (corp_cathedrale-ba.ac) est un corps d'église
+# générique : la nef, le transept et le chevet collent au LiDAR HD, accord 0,74.
+# saint_eustache.py ferme l'ouest, ajoute la tour et retire les arcs-boutants
+# traversés par les immeubles accolés, bien réels. Puis asseoir_ac.py.
+2.345063 48.863386 32.38 17.7 1.050 0.917 27 paris/saint_eustache-ba.ac Église Saint-Eustache
+# Deux immeubles accolés au chevet, refaits par immeuble_accole.py : BD TOPO les
+# faisait mordre sur l'église, et donnait 24 m au premier au lieu de 16.
+2.345505 48.863583 32.46 0 1 1 5 paris/eustache_ne-ba.ac Immeuble nord de Saint-Eustache
+2.345636 48.863243 32.55 0 1 1 6 paris/eustache_se-ba.ac Immeuble sud de Saint-Eustache

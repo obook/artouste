@@ -760,7 +760,8 @@ Trois points à contrôler sur chacun :
 - [x] Bibliothèque nationale de France -- calée sur les quatre tours de BD TOPO.
   Accepté : le terrain ondule et fait des vagues au pied des marches
 - [ ] Centre Pompidou -- bande noire non résolue, voir le point 13
-- [ ] Église Saint-Eustache
+- [x] Église Saint-Eustache -- modèle générique complété : mur ouest, tour et deux
+  immeubles accolés refaits
 - [ ] Église Saint-Sulpice
 - [x] Sainte-Chapelle
 - [x] Tour Saint-Jacques

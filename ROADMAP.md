@@ -762,8 +762,8 @@ Trois points à contrôler sur chacun :
   effacent du bâti réel que le modèle ne remplace pas. La première série en
   écartait 2 087 et rasait des quartiers entiers autour de La Défense et du
   Front de Seine.
-- [ ] Voie de métro aérienne qui finit en l'air, près de Bercy. Vu en vol le
-  23/12/2026, cause non cherchée.
+- [x] Voie de métro aérienne qui finit en l'air, près de Bercy. Elle était posée
+  11 m trop haut, corrigée avec les ponts. Raccord jugé acceptable le 24/12/2026.
 - [x] Ponts déformés devant l'Assemblée nationale (pont de la Concorde) et devant
   la BNF. Vus en vol le 23/12/2026, corrigés le 24 dans `fetch_bridges.py` :
   largeur perdue à la Concorde, métro 11 m trop haut à Bercy et noyé sous la

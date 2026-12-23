@@ -493,3 +493,18 @@
 2.322212 48.866984 30.51 25.9 0.995 0.89 0 paris/concorde_facades-ba.ac Hôtels de la Concorde
 2.324077 48.865814 34.20 26.3 0.754 0.71 12 paris/jeu_de_paume-ba.ac Jeu de Paume
 2.322659 48.863766 32.97 26.4 0.93 0.80 12 paris/orangerie-ba.ac Musée de l'Orangerie
+# Campus de Jussieu et Institut du monde arabe. Pose commune calée le 23/12/2026
+# sur le LiDAR HD, accord 0,62. Découpé en tronçons par extraire_ac.py, un rayon
+# unique aurait effacé trente immeubles voisins. Le gril (nord, centre, sud) est
+# relevé de 20 à 30 m. Paramètres de extraire_ac.py, dans l'ordre des lignes :
+#     -99 29 -300 300 -300 -40 ; -99 29 -300 300 -40 85 ; -99 29 -300 300 85 300
+#     -117 44 ; 119 -84 -300 119 -300 300 ; 119 -84 119 400 -300 300 ; 176 81 ; -7 -200
+# Le tout passé par asseoir_ac.py.
+2.355945 48.848124 30.39 4.3 0.972 1.46 32 paris/jussieu_nord-ba.ac Campus de Jussieu, nord
+2.355778 48.847062 31.89 4.3 0.972 1.46 80 paris/jussieu_centre-ba.ac Campus de Jussieu
+2.356295 48.845871 32.32 4.3 0.972 1.46 50 paris/jussieu_sud-ba.ac Campus de Jussieu, sud
+2.355513 48.846878 37.17 4.3 0.972 1.03 2 paris/jussieu_tour-ba.ac Tour Zamansky
+2.358273 48.848164 31.85 4.3 0.972 1.02 30 paris/jussieu_quai-ba.ac Campus de Jussieu, quai
+2.359524 48.847372 32.09 4.3 0.972 1.02 12 paris/jussieu_quai_est-ba.ac Campus de Jussieu, quai est
+2.359363 48.846363 32.04 4.3 0.972 1.03 48 paris/jussieu_cuvier-ba.ac Campus de Jussieu, rue Cuvier
+2.357214 48.848933 31.83 4.3 0.972 1.07 21 paris/ima-ba.ac Institut du monde arabe

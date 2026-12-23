@@ -774,7 +774,8 @@ Trois points à contrôler sur chacun :
 - [x] Palais omnisports de Bercy -- salle seule, le ministère reste celui de BD TOPO.
   Flancs flous : le modèle étire une photo de 60 x 35 pixels sur chaque côté.
   Correctif possible : y mettre le gazon de la bande du dessus
-- [ ] Campus de Jussieu
+- [x] Campus de Jussieu -- avec l'Institut du monde arabe. Les tours carrées des
+  entrées semblent décalées : c'est la photo, prise de biais, pas leur position
 - [ ] Front de Seine -- EN COURS, voir le point 14
 - [x] Maison de la Radio
 - [ ] Quartier de la Défense

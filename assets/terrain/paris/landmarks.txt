@@ -45,6 +45,8 @@
 2.329444 48.867480 Place Vendôme
 2.322659 48.863766 Musée de l'Orangerie
 2.324077 48.865814 Jeu de Paume
+2.355513 48.846878 Campus de Jussieu
+2.357214 48.848933 Institut du monde arabe
 # Nord-est et sud-ouest de la carte, restés sans repère (OpenStreetMap).
 2.388400 48.894900 Parc de la Villette
 2.412300 48.898600 Pantin

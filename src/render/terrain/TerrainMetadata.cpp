@@ -38,7 +38,8 @@ bool readMetadata(const std::filesystem::path& path,
                   float& latMin,
                   float& latMax,
                   float& originX,
-                  float& originZ) {
+                  float& originZ,
+                  vec3& wallColor) {
     std::ifstream file(path);
     if (!file) {
         return false;
@@ -81,6 +82,8 @@ bool readMetadata(const std::filesystem::path& path,
             file >> originX;
         } else if (key == "origin_z") {
             file >> originZ;
+        } else if (key == "wall_color") { /* teinte des murs "r v b", facultative */
+            file >> wallColor.r >> wallColor.g >> wallColor.b;
         } else if (key == "lon_min") {
             file >> lonMin, hasLonMin = true;
         } else if (key == "lon_max") {

@@ -40,6 +40,9 @@ def write_metadata(elev_min, elev_max, width_m, height_m, ortho_w, start_x, star
         out.write(f"start_z {start_z:.1f}\n")
         # Cap initial de l'appareil (degrés boussole : 0 = nord, 90 = est).
         out.write(f"start_heading {config.START_HEADING:g}\n")
+        if config.WALL_COLOR:
+            # Teinte des façades, de 0 à 1 et au-delà.
+            out.write("wall_color %.2f %.2f %.2f\n" % config.WALL_COLOR)
     print(f"[meta] {path} écrit")
 
 

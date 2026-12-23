@@ -67,7 +67,8 @@ Terrain::Terrain(const std::filesystem::path& dir,
                       m_latMin,
                       m_latMax,
                       m_originX,
-                      m_originZ)) {
+                      m_originZ,
+                      m_wallColor)) {
         std::fprintf(stderr,
                      "[Terrain] calage absent (%s), repli sur un sol plat.\n",
                      meta.string().c_str());

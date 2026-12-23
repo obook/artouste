@@ -31,6 +31,7 @@ ZONE = {
     # immeuble, seulement kiosques, pavillons de jardin et petites annexes, et
     # ramène le fichier à 124 235 bâtiments, 13,6 Mo -- comparable à Bordeaux.
     "height_min": 10.0,
+    "wall_color": (1.18, 1.12, 1.03),  # pierre de taille
     "grid": 1024,      # mailles ~17 m au lieu de ~34 m (défaut 512)
     # Zone plus large que haute (18,0 km E-O contre 9,7 km N-S), à l'inverse des
     # autres cartes : ortho_px fixe la HAUTEUR en pixels, donc c'est la LARGEUR

@@ -18,8 +18,6 @@
 
 namespace artouste::render {
 
-const vec3 WALL_COLOR{0.86f, 0.84f, 0.80f};
-
 namespace {
 
 /* Palette de repli, quand l'orthophoto est absente ou l'emprise trop petite :

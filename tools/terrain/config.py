@@ -95,6 +95,7 @@ LAT_MIN, LAT_MAX = 0.0, 0.0
 RECOLOR_SEA = False
 START_LON, START_LAT = 0.0, 0.0
 START_HEADING = 90.0  # cap initial (deg boussole) ; 90 = est, l'orientation identité
+WALL_COLOR = None     # teinte des façades (r, v, b) ; None = celle du moteur
 ZONE_TITLE = ""
 ZONE_LANDMARKS = []
 ZONE_HELIPADS = []
@@ -125,7 +126,7 @@ def select_cropped_map(name, meta):
 def select_zone(name):
     """Fixe les réglages globaux (emprise, mer, départ, sortie) pour la zone donnée."""
     global LON_MIN, LON_MAX, LAT_MIN, LAT_MAX, RECOLOR_SEA, START_LON, START_LAT
-    global START_HEADING
+    global START_HEADING, WALL_COLOR
     global ZONE_TITLE, ZONE_LANDMARKS, ZONE_HELIPADS, ZONE_EXCLUSIONS, ZONE_HAPI, OUT_DIR
     global COLS, ROWS, ORTHO_HEIGHT
     if name not in ZONES:
@@ -136,6 +137,7 @@ def select_zone(name):
     RECOLOR_SEA = zone["recolor_sea"]
     START_LON, START_LAT = zone["start"]
     START_HEADING = float(zone.get("start_heading", 90.0))
+    WALL_COLOR = zone.get("wall_color")
     ZONE_TITLE = zone["title"]
     ZONE_LANDMARKS = zone["landmarks"]
     ZONE_HELIPADS = zone.get("helipads", [])

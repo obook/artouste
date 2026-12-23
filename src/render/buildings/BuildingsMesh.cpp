@@ -189,7 +189,7 @@ constexpr std::uint8_t MATERIAU_ARDOISE = 2;
 
         /* Seed du mur décorrélée de celle du toit : les deux ne doivent pas
            varier de concert. */
-        const vec3 mur  = WALL_COLOR * jitter(b * 2654435761u + 1u, 0.08f);
+        const vec3 mur  = terrain.wallColor() * jitter(b * 2654435761u + 1u, 0.08f);
         const vec3 toit = ortho.couleurToit(cx, cz, maxX - minX, maxZ - minZ, b);
         /* Colonne de l'atlas de façades : celles d'immeuble au-delà de la
            hauteur d'immeuble, de maison sinon, tirée au sort par bâtiment. */

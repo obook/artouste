@@ -10,6 +10,8 @@
 
 #pragma once
 
+#include "util/Math.hpp"
+
 #include <filesystem>
 
 namespace artouste::render {
@@ -34,6 +36,7 @@ bool readMetadata(const std::filesystem::path& path,
                   float&                       latMin,
                   float&                       latMax,
                   float&                       originX,
-                  float&                       originZ);
+                  float&                       originZ,
+                  vec3&                        wallColor);
 
 } /* namespace artouste::render */

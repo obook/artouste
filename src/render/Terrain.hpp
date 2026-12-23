@@ -115,6 +115,8 @@ public:
     [[nodiscard]] float startX() const noexcept { return m_startX; }
     [[nodiscard]] float startZ() const noexcept { return m_startZ; }
     [[nodiscard]] float startHeadingDeg() const noexcept { return m_startHeadingDeg; }
+    /* Teinte appliquée aux façades des immeubles (clé wall_color de terrain.txt). */
+    [[nodiscard]] const vec3& wallColor() const noexcept { return m_wallColor; }
 
     /* Le calage fournit-il les bornes géographiques (longitude / latitude) ? */
     [[nodiscard]] bool hasGeo() const noexcept { return m_hasGeo; }
@@ -284,6 +286,7 @@ private:
     float m_startX = 0.0f;           /* point de départ : est (m) */
     float m_startZ = 0.0f;           /* point de départ : sud (m) */
     float m_startHeadingDeg = 90.0f; /* cap initial (boussole) ; 90 = est (identité) */
+    vec3  m_wallColor{0.86f, 0.84f, 0.80f}; /* enduit clair, façon côte basque et Landes */
     bool m_hasGeo = false;           /* le calage fournit les bornes lon/lat */
     float m_lonMin = 0.0f;
     float m_lonMax = 0.0f;

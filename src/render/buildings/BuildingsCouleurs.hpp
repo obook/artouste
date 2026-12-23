@@ -23,9 +23,6 @@ namespace artouste::render {
 
 class Terrain;
 
-/* Enduit clair, façon côte basque et Landes. */
-extern const vec3 WALL_COLOR;
-
 /* Facteur dans [1-amp, 1+amp] tiré d'un entier : nuance une couleur sans état
    global et sans scintiller d'une image à l'autre. */
 [[nodiscard]] float jitter(std::uint32_t seed, float amp);

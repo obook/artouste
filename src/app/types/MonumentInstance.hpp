@@ -13,6 +13,7 @@
 
 #pragma once
 
+#include "render/Mesh.hpp"
 #include "util/Math.hpp"
 
 #include <memory>
@@ -30,6 +31,7 @@ struct MonumentInstance {
     std::string                    name;
     bool                           tourEiffel = false; /* éclairage doré et phare la nuit */
     vec3                           phare{0.0f};        /* axe du phare, en monde absolu */
+    std::unique_ptr<render::Mesh>  ampoules;           /* éclats de la tour Eiffel, sinon nul */
 };
 
 } /* namespace artouste::app */

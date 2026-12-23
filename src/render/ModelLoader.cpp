@@ -184,7 +184,7 @@ void processNode(Model& model, const aiScene* scene, const aiNode* node, const m
 
             /* On n'ajoute la partie que si elle contient vraiment de la géométrie. */
             if (!indices.empty()) {
-                model.recordVertices(vertices);
+                model.recordVertices(vertices, indices);
                 model.addPart(Mesh(vertices, indices),
                               resolveTexture(model, scene, mesh, baseDir), isTransparent,
                               opacity, resolveRelief(model, scene, mesh, baseDir),

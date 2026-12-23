@@ -43,8 +43,6 @@ uniform float u_fogEnd;      /* distance où tout est noyé dans la brume (m) */
 uniform float u_alphaCutoff; /* en deçà, le pixel est jeté (ajour du treillis) */
 uniform float u_isDay;       /* 1 en plein jour, 0 soleil couché (ApplicationRender.cpp) */
 uniform float u_dore;        /* éclairage doré de la tour Eiffel : 0 éteint, 1 la nuit */
-uniform float u_scintille;   /* scintillement horaire de la tour : 0 éteint, 1 la nuit */
-uniform float u_temps;       /* secondes réelles, repliées pour garder la précision */
 const float NUIT = 0.18;     /* part de l'éclairage qui reste la nuit, comme terrain.frag */
 
 /* Éclairement du projecteur d'appareil en un point : cône net au centre, doux
@@ -70,24 +68,6 @@ float bande(float y, float bas, float haut) {
     return smoothstep(bas - 0.5, bas + 0.5, y) * (1.0 - smoothstep(haut - 0.5, haut + 0.5, y));
 }
 
-float hasard(vec3 p) {
-    p = fract(p * vec3(0.1031, 0.1030, 0.0973));
-    p += dot(p, p.yxz + 33.33);
-    return fract((p.x + p.y) * p.z);
-}
-
-/* Ampoules à éclats : une par maille de 3 m, tirée au sort dix fois par seconde.
-   L'éclat couvre au moins un pixel, pour rester visible de loin. */
-float scintillement(vec3 p) {
-    const float MAILLE = 3.0;
-    vec3  cel    = floor(p / MAILLE);
-    vec3  ampoule = (cel + 0.25 + 0.5 * vec3(hasard(cel), hasard(cel + 17.0), hasard(cel + 43.0)))
-                  * MAILLE;
-    float rayon  = max(0.9, 1.3 * length(fwidth(p)));
-    float eclat  = step(0.72, hasard(cel + 7.0 * floor(u_temps * 10.0 + hasard(cel + 71.0))));
-    return eclat * (1.0 - smoothstep(0.4 * rayon, rayon, distance(p, ampoule)));
-}
-
 void main() {
     vec4 albedo = texture(u_texture, v_uv);
     if (albedo.a < u_alphaCutoff) {
@@ -103,15 +83,12 @@ void main() {
                   + albedo.rgb * vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, n);
     /* Projecteurs au sodium logés dans la structure : la clarté de la texture
        garde le dessin des poutrelles, la teinte vient de la lampe. */
-    float dore = u_dore * (1.0 - 0.85 * max(max(bande(v_localPos.y, 48.5, 61.5),
-                                                 bande(v_localPos.y, 103.0, 108.0)),
-                                             bande(v_localPos.y, 236.0, 242.0)));
-    /* Les socles en maçonnerie (10 m) ne portent ni projecteurs ni ampoules. */
+    float etages = max(max(bande(v_localPos.y, 48.5, 61.5), bande(v_localPos.y, 103.0, 108.0)),
+                       bande(v_localPos.y, 236.0, 242.0));
+    float dore   = u_dore * (1.0 - 0.85 * etages);
+    /* Les socles en maçonnerie (10 m) ne portent pas de projecteurs. */
     float charpente = smoothstep(9.5, 11.0, v_localPos.y);
     color += vec3(1.0, 0.62, 0.12) * dot(albedo.rgb, vec3(0.333)) * 1.4 * dore * charpente;
-    if (u_scintille > 0.0) {
-        color += vec3(0.9, 0.93, 1.0) * 1.5 * scintillement(v_localPos) * u_scintille * charpente;
-    }
 
     /* Brume : proportion croissante de couleur d'horizon avec la distance,
        réglée comme celle du terrain et des bâtiments. */

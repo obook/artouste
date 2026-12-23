@@ -429,8 +429,9 @@
 # 23/12/2026 par moindres carrés sur les angles extérieurs des quatre tours dans
 # BD TOPO. Écarts restants : 1 à 9 m, les tours du modèle n'étant pas toutes à
 # leur place. Hauteur : 90,5 m dans BD TOPO contre 112,3 dans le modèle, soit
-# 0,806. Sens et assise validés en vol.
-2.375848 48.833684 sol -39.7 0.790 0.806 150 paris/BNF-ba.ac Bibliothèque nationale de France
+# 0,806. Altitude chiffrée : "sol" lirait le fond du jardin creux, 11 m trop bas.
+# À 31,8 m, l'esplanade est à 43 m et les tours à 122 m, comme dans le LiDAR HD.
+2.375848 48.833684 31.8 -39.7 0.790 0.806 150 paris/BNF-ba.ac Bibliothèque nationale de France
 # Palais omnisports de Bercy. Le fichier d'origine contient aussi le ministère
 # des Finances, trop proche de la salle d'une vingtaine de mètres et haut de 93 m
 # au lieu de 35. Seule la salle est gardée, BD TOPO fournit le ministère :

@@ -48,7 +48,12 @@ void Model::addPart(Mesh&& mesh, const Texture* texture, bool transparent, float
     m_parts.push_back(Part{std::move(mesh), texture, relief, transparent, opacity, std::move(noeud)});
 }
 
-void Model::recordVertices(const std::vector<Vertex>& vertices) {
+void Model::recordVertices(const std::vector<Vertex>& vertices,
+                           const std::vector<unsigned int>& indices) {
+    const auto base = static_cast<unsigned int>(m_positions.size());
+    for (const unsigned int i : indices) {
+        m_triangles.push_back(base + i);
+    }
     m_positions.reserve(m_positions.size() + vertices.size());
     for (const Vertex& v : vertices) {
         m_positions.push_back(v.position);

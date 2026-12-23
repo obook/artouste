@@ -22,7 +22,7 @@ uniform mat4 u_proj;
 out vec3 v_normal;
 out vec2 v_uv;
 out vec3 v_worldPos;
-out vec3 v_localPos; /* repère du modèle : les ampoules y restent fixes */
+out vec3 v_localPos; /* repère du modèle, pour les étages de la tour Eiffel */
 
 /* La matrice de pose porte une échelle non uniforme (voir monuments.txt : les
    modèles ne sont pas toujours aux proportions de l'édifice), que mat3(u_model)

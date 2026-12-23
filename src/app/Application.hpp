@@ -313,11 +313,17 @@ private:
     /* Monuments 3D de la carte (modèles ponctuels posés à une coordonnée), après
        les bâtiments extrudés. Ne dessine rien si la carte n'en déclare pas.
        Définie dans ApplicationMonuments.cpp. */
-    void renderMonuments(const RenderContext& ctx, float timeSeconds);
+    void renderMonuments(const RenderContext& ctx);
 
     /* Phare tournant de la tour Eiffel, la nuit. Ne dessine rien si la carte n'a
        pas la tour. Définie dans ApplicationPhare.cpp. */
     void drawPhare(const RenderContext& ctx, float timeSeconds);
+
+    /* Scintillement de la tour Eiffel : semis des ampoules au chargement, heure
+       des éclats et dessin. Définis dans ApplicationAmpoules.cpp. */
+    static std::unique_ptr<render::Mesh> semerAmpoules(const render::Model& tour);
+    bool tourScintille(float timeSeconds) const;
+    void drawAmpoules(const RenderContext& ctx, float timeSeconds);
 
     /* Charge les modèles des monuments déclarés par la carte courante et calcule
        leur matrice de pose. Appelée par loadTerrain ; définie dans
@@ -543,6 +549,7 @@ private:
     std::unique_ptr<render::Shader> m_buildingShader; /* bâtiments extrudés (éclairage + brume) */
     std::unique_ptr<render::Shader> m_lampadairesShader; /* éclairage public, points additifs la nuit */
     std::unique_ptr<render::Shader> m_monumentShader; /* monuments 3D (test alpha + brume) */
+    std::unique_ptr<render::Shader> m_ampoulesShader; /* éclats de la tour Eiffel (additif) */
     std::unique_ptr<render::Shader> m_vegetationShader; /* arbres en billboards instanciés */
     std::unique_ptr<render::Shader> m_cloudShader;      /* nuages en billboards (mélange alpha) */
     std::unique_ptr<render::Shader> m_zombieShader; /* mode zombie : modèle 3D skinné instancié */

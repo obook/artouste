@@ -118,6 +118,8 @@ void Application::initSceneShaders() {
         assets / "shaders" / "lampadaires.vert", assets / "shaders" / "lampadaires.frag");
     m_monumentShader = std::make_unique<render::Shader>(assets / "shaders" / "monument.vert",
                                                         assets / "shaders" / "monument.frag");
+    m_ampoulesShader = std::make_unique<render::Shader>(assets / "shaders" / "ampoules.vert",
+                                                        assets / "shaders" / "ampoules.frag");
     m_vegetationShader = std::make_unique<render::Shader>(assets / "shaders" / "vegetation.vert",
                                                           assets / "shaders" / "vegetation.frag");
     m_cloudShader = std::make_unique<render::Shader>(assets / "shaders" / "clouds.vert",

@@ -98,8 +98,11 @@ public:
     /* Mémorise les positions des sommets (repère local du modèle), pendant le
        chargement. Sert à retrouver le point de jonction réel entre deux pièces
        (le coude, le poignet), en cherchant la paire de sommets la plus proche. */
-    void recordVertices(const std::vector<Vertex>& vertices);
+    void recordVertices(const std::vector<Vertex>& vertices,
+                        const std::vector<unsigned int>& indices);
     [[nodiscard]] const std::vector<vec3>& positions() const noexcept { return m_positions; }
+    /* Triangles du modèle entier, en indices dans positions(). */
+    [[nodiscard]] const std::vector<unsigned int>& triangles() const noexcept { return m_triangles; }
 
 private:
     /* Une partie du modèle : un morceau de géométrie avec sa texture et son
@@ -124,6 +127,7 @@ private:
     const Texture*                                           m_livery = nullptr;
     const Texture*                                           m_liveryCible = nullptr;
     std::vector<vec3>                                        m_positions;
+    std::vector<unsigned int>                                m_triangles;
 };
 
 }  /* namespace artouste::render */

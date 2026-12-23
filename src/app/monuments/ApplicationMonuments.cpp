@@ -137,6 +137,9 @@ void Application::loadMonuments() {
            à 243,5 m dans le repère du modèle. */
         inst.tourEiffel = mon.file.find("TourEiffel") != std::string::npos;
         inst.phare      = vec3(inst.transform * vec4{centre.x, 243.5f, centre.z, 1.0f});
+        if (inst.tourEiffel) {
+            inst.ampoules = semerAmpoules(*inst.model);
+        }
         std::printf("[scène] monument \"%s\" posé (%.5f %.5f, %.1f m, cap %.0f, "
                     "échelle h x%.3f v x%.3f).\n",
                     mon.name.c_str(),
@@ -150,7 +153,7 @@ void Application::loadMonuments() {
     }
 }
 
-void Application::renderMonuments(const RenderContext& ctx, float timeSeconds) {
+void Application::renderMonuments(const RenderContext& ctx) {
     /*
      * Dessinés après les bâtiments extrudés, dont ils ont fait dégager l'emprise au
      * moment de bâtir le maillage. Test alpha et écriture de profondeur (voir
@@ -179,14 +182,6 @@ void Application::renderMonuments(const RenderContext& ctx, float timeSeconds) {
        tout à fait opaques) ; un seuil médian tranche donc dans la frange
        intermédiaire, sans ronger le treillis ni laisser de halo. */
     m_monumentShader->setFloat("u_alphaCutoff", 0.5f);
-    /* Tour Eiffel : elle scintille les cinq premières minutes de chaque heure. En
-       temps accéléré, cela ferait deux secondes toutes les 25 : on compte alors
-       en secondes réelles, 30 s toutes les 150 s, la première fois à 30 s de vol. */
-    const bool scintille =
-        m_soleil.vitesse > 1.0f
-            ? std::fmod(timeSeconds - m_soleil.origine + 120.0f, 150.0f) < 30.0f
-            : std::fmod(timeOfDaySeconds(timeSeconds), 3600.0f) < 300.0f;
-    m_monumentShader->setFloat("u_temps", std::fmod(timeSeconds, 100.0f));
 
     /* Aucun réglage d'élimination des faces arrière ici. Le moteur n'y touche
        nulle part et la laisse donc éteinte, valeur par défaut d'OpenGL : tout
@@ -219,7 +214,6 @@ void Application::renderMonuments(const RenderContext& ctx, float timeSeconds) {
         m_monumentShader->setMat4("u_model", ctx.toRel * mon.transform);
         const float dore = mon.tourEiffel ? nuitTourEiffel(ctx.lightDir) : 0.0f;
         m_monumentShader->setFloat("u_dore", dore);
-        m_monumentShader->setFloat("u_scintille", scintille ? dore : 0.0f);
         mon.model->draw(*m_monumentShader, render::Pass::All);
     }
     glPolygonOffset(0.0f, 0.0f);

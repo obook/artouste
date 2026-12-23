@@ -33,21 +33,23 @@ FACADE = (0.28, 0.41, 0.0, 0.098)      # u0, u1, v0, v1 dans Texture01.png
 TOIT = (0.30, 0.35, 0.105, 0.125)
 
 
-def emprise(carte, lon, lat, mx, mz):
-    """Emprise la plus proche, en mètres est et sud depuis (lon, lat)."""
+def emprises(carte):
+    """Toutes les emprises BD TOPO de la carte, en longitude et latitude."""
     d = open(RACINE / 'assets/terrain' / carte / 'buildings.bin', 'rb').read()
     version, n = struct.unpack_from('<II', d, 4)
     assert d[:4] == b'ABLD' and version == 2, 'buildings.bin inattendu'
-    meilleur, o = (1e9, None), 12
+    tous, o = [], 12
     for _ in range(n):
         k = struct.unpack_from('<ffBH', d, o)[3]
-        p = np.frombuffer(d, '<f4', 2 * k, o + 11).reshape(k, 2).astype(float)
+        tous.append(np.frombuffer(d, '<f4', 2 * k, o + 11).reshape(k, 2).astype(float))
         o += 11 + 8 * k
-        q = np.c_[(p[:, 0] - lon) * mx, (lat - p[:, 1]) * mz]
-        e = float(np.hypot(*q.mean(0)))
-        if e < meilleur[0]:
-            meilleur = (e, q)
-    return meilleur[1]
+    return tous
+
+
+def emprise(carte, lon, lat, mx, mz):
+    """Emprise la plus proche, en mètres est et sud depuis (lon, lat)."""
+    return min((np.c_[(p[:, 0] - lon) * mx, (lat - p[:, 1]) * mz] for p in emprises(carte)),
+               key=lambda q: np.hypot(*q.mean(0)))
 
 
 def aire(p):

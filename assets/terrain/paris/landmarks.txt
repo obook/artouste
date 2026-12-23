@@ -48,6 +48,9 @@
 2.355513 48.846878 Campus de Jussieu
 2.357214 48.848933 Institut du monde arabe
 2.338748 48.849518 Théâtre de l'Odéon
+2.239220 48.892780 CNIT
+2.243910 48.890960 Coeur Défense
+2.227300 48.889500 Tours Nuages
 # Nord-est et sud-ouest de la carte, restés sans repère (OpenStreetMap).
 2.388400 48.894900 Parc de la Villette
 2.412300 48.898600 Pantin

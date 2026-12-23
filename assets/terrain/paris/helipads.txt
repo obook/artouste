@@ -6,3 +6,5 @@
 2.2748 48.8397 Hôpital européen Georges-Pompidou
 2.3531 48.8829 Hôpital Lariboisière
 2.361280 48.837170 Hôpital de la Pitié-Salpêtrière
+# Sur le toit, à l'emplacement du H du modèle 3D (absent de la photo de 2024).
+2.235823 48.892588 32 @177.4 Toit de la Grande Arche

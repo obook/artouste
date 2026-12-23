@@ -781,7 +781,8 @@ Trois points à contrôler sur chacun :
   entrées semblent décalées : c'est la photo, prise de biais, pas leur position
 - [ ] Front de Seine -- EN COURS, voir le point 14
 - [x] Maison de la Radio
-- [ ] Quartier de la Défense
+- [x] Quartier de la Défense -- 40 bâtiments recalés un par un, avec les tours
+  Nuages. Pad sur le toit de l'Arche : poser et passage dessous à essayer en vol
 - [x] Opéra Bastille -- avec son portique et la colonne de Juillet, posés à part
 - [x] Place Vendôme -- avec sa colonne. À revoir : l'arrière des immeubles, un
   simple mur ajouté derrière le décor d'origine
@@ -808,10 +809,10 @@ Trois points à contrôler sur chacun :
   - de près : chaussées dorées, lumière qui déborde sur les arbres et le bas des
     façades, toits sombres et bleutés, quelques fenêtres allumées ;
   - monuments éclairés en doré, tour Eiffel la plus vive.
-- [ ] Trou de 25 à 30 m de profondeur sur la place de la porte Maillot, devant le
-  palais des congrès (vers 2,2830 / 48,8779). Il est dans le relief de l'IGN,
-  carte et tuiles fines. Hypothèse : relevé fait pendant le chantier de la gare
-  souterraine. À combler au niveau des bords, vers 40 m.
+- [~] Défauts du relevé IGN : trou de 25 m sur la place de la porte Maillot, et
+  pic de 50 m sous la Grande Arche, qui s'y trouvait perchée. Corrigés dans
+  `heightmap.png` par `corriger_relief.py`, à relancer si la carte est refaite.
+  Reste les tuiles de relief fin, éteint par défaut chez l'utilisateur.
 - [ ] Bassin octogonal des Tuileries bombé, comme une butte verte. Vu le
   23/12/2026, cause non cherchée.
 

@@ -28,6 +28,9 @@ DOSSIER = RACINE / 'assets/terrain/paris'
 DEFAUTS = (
     (2.235868, 48.892569, 80, None, 65.5, "toit de la Grande Arche pris pour du sol, jusqu'à 143 m"),
     (2.283010, 48.877910, 70, 39.5, None, 'fouille de 25 m sur la place de la porte Maillot'),
+    (2.324145, 48.864525, 52, None, 32.1, 'bosse de 13 m dans le bassin des Tuileries'),
+    (2.335856, 48.861014, 60, 33.9, None, 'trou de 9 m sous la pyramide du Louvre, hall vu à travers le verre'),
+    (2.334050, 48.861450, 35, 33.9, None, 'trou de 9 m sous la pyramide inversée du Carrousel'),
 )
 
 

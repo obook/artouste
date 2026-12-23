@@ -748,7 +748,7 @@ Trois points à contrôler sur chacun :
 - [x] Front de Seine -- vingt bâtiments recalés et dalle refaite, voir le point 14
 - [x] Maison de la Radio
 - [x] Quartier de la Défense -- 40 bâtiments recalés un par un, avec les tours
-  Nuages. Pad sur le toit de l'Arche : poser et passage dessous à essayer en vol
+  Nuages. Pad sur le toit de l'Arche validé en vol le 23/12/2026
 - [x] Opéra Bastille -- avec son portique et la colonne de Juillet, posés à part
 - [x] Place Vendôme -- avec sa colonne. À revoir : l'arrière des immeubles, un
   simple mur ajouté derrière le décor d'origine
@@ -764,8 +764,10 @@ Trois points à contrôler sur chacun :
   Front de Seine.
 - [ ] Voie de métro aérienne qui finit en l'air, près de Bercy. Vu en vol le
   23/12/2026, cause non cherchée.
-- [ ] Ponts déformés devant l'Assemblée nationale (pont de la Concorde) et devant
-  la BNF. Vus en vol le 23/12/2026, cause non cherchée.
+- [x] Ponts déformés devant l'Assemblée nationale (pont de la Concorde) et devant
+  la BNF. Vus en vol le 23/12/2026, corrigés le 24 dans `fetch_bridges.py` :
+  largeur perdue à la Concorde, métro 11 m trop haut à Bercy et noyé sous la
+  route à Bir-Hakeim. Les ponts des autres cartes restent à régénérer.
 - [x] Éclairage de nuit de Paris : monuments (lignes "nuit" de `monuments.txt`) et
   débordement des lampadaires sur les façades et les arbres, validés en vol le
   23/12/2026. Rendu voulu, d'après deux photos aériennes montrées par l'utilisateur le
@@ -780,8 +782,10 @@ Trois points à contrôler sur chacun :
   pic de 50 m sous la Grande Arche, qui s'y trouvait perchée. Corrigés dans
   `heightmap.png` par `corriger_relief.py`, à relancer si la carte est refaite.
   Reste les tuiles de relief fin, éteint par défaut chez l'utilisateur.
-- [ ] Bassin octogonal des Tuileries bombé, comme une butte verte. Vu le
-  23/12/2026, cause non cherchée.
+- [x] Bassin octogonal des Tuileries bombé, comme une butte verte. Le relief IGN
+  y montait de 13 m, et creusait de 9 m sous les deux pyramides du Louvre :
+  `corriger_relief.py`. Bassin et jet construits, pyramide refaite en verre, arc
+  du Carrousel remis sur son axe (24/12/2026).
 
 Écartés, avec la raison :
 

@@ -444,6 +444,15 @@ nuit fenetres paris/defense-ba.ac
 # centre à donner : le moteur tourne toujours autour du point de pose ci-dessous.
 2.335185 48.861352 sol 20.2 1.0 1.0 350 paris/louvre-ba.ac Palais du Louvre
 
+# Pyramide du Louvre et ses bassins, sortis du modèle du palais où ils étaient à
+# 17 m de leur place. tools/monuments/cour_louvre.py déplace aussi l'arc du
+# Carrousel, resté dans le palais.
+2.335856 48.861014 sol 0 1 1 0 paris/pyramide_louvre-ba.ac Pyramide du Louvre
+
+# Bassin octogonal des Tuileries et son jet, construits par
+# tools/monuments/bassin_tuileries.py.
+2.324137 48.864525 31.10 0 1 1 0 paris/bassin_tuileries-ba.ac Bassin des Tuileries
+
 # ---------------------------------------------------------------------------
 # Quatre grands ensembles repris de la branche paris le 08/08/2026, POSE À
 # VALIDER. Méthode d'origine (voir monuments.txt de cette branche) : le centre

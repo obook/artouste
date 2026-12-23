@@ -767,7 +767,8 @@ Trois points à contrôler sur chacun :
 - [x] Grand Palais
 - [x] Palais de Chaillot -- calé sur repères, modèle 7 % trop long, échelle native
 - [x] Palais du Luxembourg -- calé sur repères, échelle 0,90
-- [ ] Assemblée nationale
+- [x] Assemblée nationale -- avec le ministère des Affaires étrangères, ajustés au
+  terrain par `asseoir_ac.py`
 - [x] École militaire
 - [x] Palais omnisports de Bercy -- salle seule, le ministère reste celui de BD TOPO.
   Flancs flous : le modèle étire une photo de 60 x 35 pixels sur chaque côté.

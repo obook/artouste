@@ -454,3 +454,17 @@
 # triangulaire voisin est réel, il reste.
 #     decouper_ac.py bastille-ba.ac reste.ac portique.ac -5 36 -105 -71
 2.369976 48.852775 sol -19.4 0.895 0.744 10 paris/bastille_portique-ba.ac Portique de l'Opéra Bastille
+# Assemblée nationale (Palais Bourbon et hôtel de Lassay) et ministère des
+# Affaires étrangères, réunis dans le fichier d'origine et bien placés l'un par
+# rapport à l'autre. Pose commune calée le 23/12/2026 sur le LiDAR HD. Séparés
+# seulement parce que leurs hauteurs demandent des échelles différentes :
+#     decouper_ac.py assemblee-ba.ac assemblee.ac quai_orsay.ac -170 -9 -140 140
+# Le terrain descend de 4 m vers le sud : posés à plat, les deux flottaient. Ils
+# ont été ajustés au terrain par asseoir_ac.py, d'où l'altitude chiffrée. Changer
+# la pose oblige à repasser l'outil sur les modèles découpés.
+2.318183 48.861697 29.11 -15.2 0.957 0.65 78 paris/assemblee-ba.ac Assemblée nationale
+# Colonnade séparée par colonnade_assemblee.py, avant asseoir_ac.py : le LiDAR la
+# donne plus haute que le reste, et le terrain contient déjà le vrai escalier,
+# qui recouvrait celui du modèle. Altitude : colonnes posées à 39,1 m.
+2.318743 48.862205 33.54 -15.2 0.957 0.795 0 paris/assemblee_colonnade-ba.ac Colonnade du Palais Bourbon
+2.315909 48.861824 27.93 -15.2 0.957 0.85 40 paris/quai_orsay-ba.ac Ministère des Affaires étrangères

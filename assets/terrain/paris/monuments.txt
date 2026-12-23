@@ -402,22 +402,22 @@
 # les autres grands ensembles ; c'est ce qui reste du résidu de 15 m entre les
 # deux repères.
 2.289353 48.861663 sol -46.0 1.0 1.0 160 paris/Trocadero-ba.ac Palais de Chaillot
-# Palais du Luxembourg. Modèle texturé avec une photo aérienne : il se confond
-# avec l'orthophoto, si bien que le calage automatique par silhouette (différence
-# de deux captures) ne voit que les structures dont la texture diffère et donne
-# un résultat faux. Posé donc à l'oeil, sur des repères marqués à l'écran par
-# l'utilisateur le 08/08/2026, rouge le modèle, vert la photo : deux équerres
-# tracées sur la cour du palais.
-#
-# Leur écart donne les trois réglages d'un coup : rotation +2,2 deg, translation
-# +90 m est et +125 m nord, et surtout un rapport de tailles de 0,81 (0,79 en
-# largeur, 0,83 en longueur). Ce modèle est donc un quart trop grand, comme la
-# plupart de ce jeu ; d'où l'échelle 0,81 au lieu de la valeur native.
-#
-# Rayon de dégagement 140 m : il efface les volumes BD TOPO du palais, un pâté
-# informe mais bien placé. Un modèle mal posé laisse donc ici un trou plat, pas
-# un doublon.
-2.336464 48.849390 sol 2.5 0.90 0.90 140 paris/Luxembourg-ba.ac Palais du Luxembourg
+# Palais du Luxembourg et ses voisins. Le fichier d'origine réunit le palais, le
+# Petit Luxembourg, l'Orangerie, le théâtre de l'Odéon et la façade de
+# Saint-Sulpice, décalés les uns des autres de 5 à 15 m. Un seul rayon de 140 m
+# vidait aussi une quarantaine d'immeubles des rues voisines. Séparés le
+# 23/12/2026, façade de Saint-Sulpice d'abord (voir plus bas), dans cet ordre,
+# chaque découpe partant du reste de la précédente :
+#     decouper_ac.py lux.ac r1.ac petit_luxembourg.ac -125 19.2 -46 27
+#     decouper_ac.py r1.ac r2.ac orangerie_luxembourg.ac -200 -110 5 80
+#     decouper_ac.py r1.ac r3.ac palais.ac 14 130 -47 125
+#     decouper_ac.py lux.ac r4.ac odeon.ac 140 215 -115 -40
+# Chacun est calé sur son emprise BD TOPO, accords de 0,67 à 0,90, et ses hauteurs
+# sur le LiDAR HD. Puis asseoir_ac.py.
+2.337288 48.848551 39.83 0.5 0.95 0.80 70 paris/Luxembourg-ba.ac Palais du Luxembourg
+2.335794 48.848930 39.09 3.0 0.97 0.72 36 paris/petit_luxembourg-ba.ac Petit Luxembourg
+2.334404 48.848506 39.22 2.0 1.05 0.70 20 paris/orangerie_luxembourg-ba.ac Orangerie du Luxembourg
+2.338748 48.849518 40.60 2.5 0.97 1.20 6 paris/odeon-ba.ac Théâtre de l'Odéon
 # École militaire. Posée à l'oeil le 08/08/2026, sur des repères marqués à
 # l'écran par l'utilisateur, en trois temps : deux lignes le long des ailes
 # donnent une rotation de +65,9 deg, reprise de 5 deg à la vue suivante, puis un
@@ -517,3 +517,12 @@
 # faisait mordre sur l'église, et donnait 24 m au premier au lieu de 16.
 2.345505 48.863583 32.46 0 1 1 5 paris/eustache_ne-ba.ac Immeuble nord de Saint-Eustache
 2.345636 48.863243 32.55 0 1 1 6 paris/eustache_se-ba.ac Immeuble sud de Saint-Eustache
+# Église Saint-Sulpice. Nef, transept et chevet construits par saint_sulpice.py aux
+# cotes du LiDAR HD. La façade et ses deux tours étaient dans le fichier du palais
+# du Luxembourg, où elles se dressaient de travers :
+#     decouper_ac.py Luxembourg-ba.ac luxembourg.ac tours.ac -195 -168 -182 -125
+# À l'échelle 1,213, elles retrouvent l'emprise et les hauteurs réelles (72 et
+# 67 m). tours_saint_sulpice.py refait leur étage carré, dont la texture était
+# pliée. Le tout passé par asseoir_ac.py.
+2.334975 48.851017 33.40 -7.6 1 1 35 paris/saint_sulpice-ba.ac Église Saint-Sulpice
+2.334145 48.850945 33.17 1.3 1.213 1.208 8 paris/saint_sulpice_tours-ba.ac Tours de Saint-Sulpice

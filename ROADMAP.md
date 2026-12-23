@@ -762,13 +762,15 @@ Trois points à contrôler sur chacun :
 - [ ] Centre Pompidou -- bande noire non résolue, voir le point 13
 - [x] Église Saint-Eustache -- modèle générique complété : mur ouest, tour et deux
   immeubles accolés refaits
-- [ ] Église Saint-Sulpice
+- [x] Église Saint-Sulpice -- construite aux cotes du LiDAR, façade reprise du
+  fichier du Luxembourg
 - [x] Sainte-Chapelle
 - [x] Tour Saint-Jacques
 - [ ] Hôtel Concorde Lafayette
 - [x] Grand Palais
 - [x] Palais de Chaillot -- calé sur repères, modèle 7 % trop long, échelle native
-- [x] Palais du Luxembourg -- calé sur repères, échelle 0,90
+- [x] Palais du Luxembourg -- séparé du Petit Luxembourg, de l'Orangerie et de
+  l'Odéon, chacun recalé
 - [x] Assemblée nationale -- avec le ministère des Affaires étrangères, ajustés au
   terrain par `asseoir_ac.py`
 - [x] École militaire
@@ -797,6 +799,15 @@ Trois points à contrôler sur chacun :
   23/12/2026, cause non cherchée.
 - [ ] Ponts déformés devant l'Assemblée nationale (pont de la Concorde) et devant
   la BNF. Vus en vol le 23/12/2026, cause non cherchée.
+- [ ] Éclairage de nuit de Paris, à faire une fois tous les monuments posés.
+  Rendu voulu, d'après deux photos aériennes montrées par l'utilisateur le
+  23/12/2026 :
+  - de loin : avenues en traînées dorées continues, plus vives que les petites
+    rues ; l'étoile de l'Arc de Triomphe bien lisible ; le reste de la ville
+    presque noir, piqueté de points blancs jusqu'à l'horizon ;
+  - de près : chaussées dorées, lumière qui déborde sur les arbres et le bas des
+    façades, toits sombres et bleutés, quelques fenêtres allumées ;
+  - monuments éclairés en doré, tour Eiffel la plus vive.
 - [ ] Bassin octogonal des Tuileries bombé, comme une butte verte. Vu le
   23/12/2026, cause non cherchée.
 

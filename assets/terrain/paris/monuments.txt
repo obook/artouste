@@ -431,3 +431,11 @@
 # leur place. Hauteur : 90,5 m dans BD TOPO contre 112,3 dans le modèle, soit
 # 0,806. Sens et assise validés en vol.
 2.375848 48.833684 sol -39.7 0.790 0.806 150 paris/BNF-ba.ac Bibliothèque nationale de France
+# Palais omnisports de Bercy. Le fichier d'origine contient aussi le ministère
+# des Finances, trop proche de la salle d'une vingtaine de mètres et haut de 93 m
+# au lieu de 35. Seule la salle est gardée, BD TOPO fournit le ministère :
+#     decouper_ac.py bercy-ba.ac reste.ac salle.ac -143 2 -131 39
+# Position et cap relevés le 23/12/2026 sur les quatre piliers. Échelle tirée du
+# LiDAR HD : 1,20 en plan, compromis entre la salle (1,26) et les piliers (1,13),
+# et 1,22 en hauteur pour un toit à 32,7 m. Salle absente de BD TOPO.
+2.378556 48.838599 sol -129.4 1.20 1.22 90 paris/bercy-ba.ac Palais omnisports de Bercy

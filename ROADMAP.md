@@ -769,7 +769,9 @@ Trois points à contrôler sur chacun :
 - [x] Palais du Luxembourg -- calé sur repères, échelle 0,90
 - [ ] Assemblée nationale
 - [x] École militaire
-- [ ] Palais omnisports de Bercy
+- [x] Palais omnisports de Bercy -- salle seule, le ministère reste celui de BD TOPO.
+  Flancs flous : le modèle étire une photo de 60 x 35 pixels sur chaque côté.
+  Correctif possible : y mettre le gazon de la bande du dessus
 - [ ] Campus de Jussieu
 - [ ] Front de Seine -- EN COURS, voir le point 14
 - [x] Maison de la Radio
@@ -785,6 +787,8 @@ Trois points à contrôler sur chacun :
   effacent du bâti réel que le modèle ne remplace pas. La première série en
   écartait 2 087 et rasait des quartiers entiers autour de La Défense et du
   Front de Seine.
+- [ ] Voie de métro aérienne qui finit en l'air, près de Bercy. Vu en vol le
+  23/12/2026, cause non cherchée.
 
 Écartés, avec la raison :
 

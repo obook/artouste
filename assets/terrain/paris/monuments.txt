@@ -32,6 +32,16 @@
 # dépend d'un relief plus grossier que le modèle. Chacun n'arrive donc ici
 # qu'après un passage en vol, avec sa case cochée dans la ROADMAP et son modèle
 # ramené de la branche paris dans le même commit.
+#
+# Éclairage de nuit : "nuit <mode> <fichier...>", "*" pour tous, la dernière ligne
+# l'emporte. dore : façades éclairées d'en bas. fenetres : une partie des fenêtres
+# allumées. La tour Eiffel garde le sien.
+nuit dore *
+nuit fenetres paris/Beaubourg-ba.ac paris/Radio-ba.ac paris/front_de_seine-ba.ac paris/dalle_seine-ba.ac
+nuit fenetres paris/Montparnasse-ba.ac paris/lafayette-ba.ac paris/BNF-ba.ac paris/bercy-ba.ac paris/bastille-ba.ac
+nuit fenetres paris/jussieu_nord-ba.ac paris/jussieu_centre-ba.ac paris/jussieu_sud-ba.ac paris/jussieu_tour-ba.ac
+nuit fenetres paris/jussieu_quai-ba.ac paris/jussieu_quai_est-ba.ac paris/jussieu_cuvier-ba.ac paris/ima-ba.ac
+nuit fenetres paris/defense-ba.ac
 
 # Tour Eiffel.
 #

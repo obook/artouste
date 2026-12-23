@@ -305,6 +305,7 @@ void Application::renderTerrainAndBuildings(const RenderContext& ctx) {
         m_buildingShader->setFloat("u_partAllumees", ctx.partFenetresAllumees);
         m_buildingShader->setInt("u_facade", 0);
         m_buildingShader->setInt("u_couverture", 1);
+        poserLueurRues(*m_buildingShader, ctx);
         if (m_buildingFacade) {
             m_buildingFacade->bind(0);
         }
@@ -316,6 +317,21 @@ void Application::renderTerrainAndBuildings(const RenderContext& ctx) {
            monde (m_camera.view()), et la caméra est prise en position monde. */
         m_buildings->draw(ctx.proj * m_camera.view(), m_camera.position());
     }
+}
+
+void Application::poserLueurRues(render::Shader& shader, const RenderContext& ctx) const {
+    const bool allumees = m_terrain && m_terrainLampes && !m_combat.active();
+    shader.setInt("u_lampes", 9);
+    shader.setFloat("u_lampesNuit", allumees ? nuitLampadaires(ctx.lightDir) : 0.0f);
+    if (!allumees) {
+        return;
+    }
+    m_terrainLampes->bind(9);
+    shader.setVec2("u_lampesCoin",
+                   vec2{m_terrain->originX() - m_terrain->halfWidth() - m_renderOrigin.x,
+                        m_terrain->originZ() - m_terrain->halfHeight() - m_renderOrigin.z});
+    shader.setVec2("u_lampesTailleM",
+                   vec2{2.0f * m_terrain->halfWidth(), 2.0f * m_terrain->halfHeight()});
 }
 
 void Application::renderLampadaires(const RenderContext& ctx) {
@@ -357,6 +373,7 @@ void Application::renderVegetationAndClouds(const RenderContext& ctx) {
         m_vegetationShader->setFloat("u_fogStart", m_fogStart);
         m_vegetationShader->setFloat("u_fogEnd", m_fogEnd);
         m_vegetationShader->setInt("u_texture", 0);
+        poserLueurRues(*m_vegetationShader, ctx);
         /* Alpha-to-coverage : le bord du feuillage est tramé sur les sous-échantillons
            (MSAA déjà actif), pour des contours doux plutôt qu'un seuil net. Sans
            mélange (le shader écrit une profondeur), donc l'ordre de dessin importe peu. */

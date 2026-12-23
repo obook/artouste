@@ -55,6 +55,13 @@ uniform float u_fogEnd;     /* distance où tout est noyé dans la brume (m) */
 uniform float u_isDay;      /* 1 en plein jour, 0 soleil couché (ApplicationRender.cpp) */
 const float NUIT = 0.18;    /* part de l'éclairage qui reste la nuit (lune) */
 uniform float u_partAllumees; /* part des fenêtres allumées à cette heure de la nuit */
+uniform sampler2D u_lampes;     /* halo des lampadaires (lampadaires.png), comme terrain.frag */
+uniform float     u_lampesNuit; /* 0 le jour ou sans masque, 1 la nuit tombée */
+uniform vec2      u_lampesCoin;    /* coin nord-ouest de la carte, repère de rendu */
+uniform vec2      u_lampesTailleM; /* emprise de la carte en mètres */
+const vec3  SODIUM = vec3(0.98, 0.63, 0.27);
+const float RECUL_RUE_M   = 5.0;  /* on lit le halo devant le mur, sur la chaussée */
+const float MONTEE_RUE_M  = 7.0;  /* hauteur où la lumière de la rue s'épuise */
 
 /* Découpe de l'atlas et des carreaux, recopiée de generer_facade.py : BAYS
    cellules par case, un étage par case, la fenêtre occupant win_w/win_h au
@@ -146,6 +153,14 @@ void main() {
        allumé ne dépend plus de la lune qui tombe dessus, et ne peut pas non plus
        saturer en blanc. */
     float nuit = 1.0 - u_isDay;
+
+    /* La rue éclairée déborde sur le bas des façades ; les toits bleuissent. */
+    vec2  carte = (v_worldPos.xz + n.xz * RECUL_RUE_M - u_lampesCoin) / u_lampesTailleM;
+    float rue   = texture(u_lampes, vec2(carte.x, 1.0 - carte.y)).r * u_lampesNuit;
+    color += SODIUM * dot(albedo, vec3(0.30, 0.59, 0.11)) * rue * wallMask
+           * 1.6 * exp(-max(uv.y, 0.0) * ETAGE_M / MONTEE_RUE_M);
+    color *= mix(vec3(1.0), vec3(0.80, 0.95, 1.30), u_lampesNuit * (1.0 - wallMask));
+
     if (nuit > 0.0 && wallMask > 0.5 && plein < 0.5) {
         vec2 cellule = uv * FACADE_GRILLE;
         /* Bords adoucis sur la largeur d'un pixel : sans cela, les carreaux

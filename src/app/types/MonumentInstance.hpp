@@ -14,6 +14,7 @@
 #pragma once
 
 #include "render/Mesh.hpp"
+#include "render/terrain/PointsCarte.hpp"
 #include "util/Math.hpp"
 
 #include <memory>
@@ -29,6 +30,9 @@ struct MonumentInstance {
     std::unique_ptr<render::Model> model;
     mat4                           transform{1.0f};
     std::string                    name;
+    render::Monument::Nuit         nuit = render::Monument::Nuit::Eteint;
+    float                          basY     = 0.0f; /* pied et hauteur, repère du modèle */
+    float                          hauteurY = 1.0f;
     bool                           tourEiffel = false; /* éclairage doré et phare la nuit */
     vec3                           phare{0.0f};        /* axe du phare, en monde absolu */
     std::unique_ptr<render::Mesh>  ampoules;           /* éclats de la tour Eiffel, sinon nul */

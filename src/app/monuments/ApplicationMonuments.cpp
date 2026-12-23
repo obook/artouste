@@ -137,8 +137,11 @@ void Application::loadMonuments() {
                          glm::translate(mat4(1.0f), -centre);
         inst.model = std::make_unique<render::Model>(std::move(model));
         inst.name  = mon.name;
-        /* Seul monument éclairé : reconnu à son modèle, sans colonne de plus dans
-           monuments.txt. Le phare est juste au-dessus de la plateforme du sommet,
+        inst.nuit     = mon.nuit;
+        inst.basY     = mn.y;
+        inst.hauteurY = std::max(mx.y - mn.y, 1.0f);
+        /* La tour Eiffel a son propre éclairage : reconnue à son modèle, sans
+           colonne de plus dans monuments.txt. Le phare est juste au-dessus de la plateforme du sommet,
            à 243,5 m dans le repère du modèle. */
         inst.tourEiffel = mon.file.find("TourEiffel") != std::string::npos;
         inst.phare      = vec3(inst.transform * vec4{centre.x, 243.5f, centre.z, 1.0f});
@@ -182,6 +185,7 @@ void Application::renderMonuments(const RenderContext& ctx) {
     m_monumentShader->setFloat("u_fogStart", m_fogStart);
     m_monumentShader->setFloat("u_fogEnd", m_fogEnd);
     m_monumentShader->setInt("u_texture", 0);
+    m_monumentShader->setFloat("u_partAllumees", ctx.partFenetresAllumees);
     /* Seuil du test alpha : la moitié. Les textures des monuments FlightGear sont
        franches (18 % de pixels tout à fait transparents pour la tour Eiffel, 75 %
        tout à fait opaques) ; un seuil médian tranche donc dans la frange
@@ -219,6 +223,12 @@ void Application::renderMonuments(const RenderContext& ctx) {
         m_monumentShader->setMat4("u_model", ctx.toRel * mon.transform);
         const float dore = mon.tourEiffel ? nuitTourEiffel(ctx.lightDir) : 0.0f;
         m_monumentShader->setFloat("u_dore", dore);
+        using Nuit       = render::Monument::Nuit;
+        const float nuit = mon.tourEiffel ? 0.0f : nuitLampadaires(ctx.lightDir);
+        m_monumentShader->setFloat("u_projecteurs", mon.nuit == Nuit::Dore ? nuit : 0.0f);
+        m_monumentShader->setFloat("u_fenetres", mon.nuit == Nuit::Fenetres ? nuit : 0.0f);
+        m_monumentShader->setFloat("u_basY", mon.basY);
+        m_monumentShader->setFloat("u_hauteurY", mon.hauteurY);
         mon.model->draw(*m_monumentShader, render::Pass::All);
     }
     glPolygonOffset(0.0f, 0.0f);

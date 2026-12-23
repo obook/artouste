@@ -32,6 +32,11 @@ uniform float u_spotOn;     /* 0 éteint, jusqu'à 1 la nuit */
 uniform vec3      u_fogColor;   /* teinte d'horizon */
 uniform float     u_fogStart;
 uniform float     u_fogEnd;
+uniform sampler2D u_lampes;        /* halo des lampadaires, comme building.frag */
+uniform float     u_lampesNuit;
+uniform vec2      u_lampesCoin;
+uniform vec2      u_lampesTailleM;
+const vec3        SODIUM = vec3(0.98, 0.63, 0.27);
 
 /* Éclairement du projecteur d'appareil en un point : cône net au centre, doux
    sur le bord (demi-angles 8 et 18 degrés), en 1/d2 comme un vrai projecteur (type Nightsun : étroit, très puissant). Même
@@ -65,6 +70,10 @@ void main() {
     /* Sprite sans normale : on la prend face à la lampe. */
     vec3  vers  = normalize(u_spotPos - v_worldPos);
     vec3  color = texel.rgb * (day * ao + vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, vers));
+    /* Les lampadaires éclairent le feuillage par en dessous. */
+    vec2  carte = (v_worldPos.xz - u_lampesCoin) / u_lampesTailleM;
+    float rue   = texture(u_lampes, vec2(carte.x, 1.0 - carte.y)).r * u_lampesNuit;
+    color += SODIUM * dot(texel.rgb, vec3(0.30, 0.59, 0.11)) * rue * mix(1.1, 0.35, v_vfrac);
 
     /* Brume : proportion croissante de couleur d'horizon avec la distance. */
     float dist = length(u_camPos - v_worldPos);

@@ -766,8 +766,9 @@ Trois points à contrôler sur chacun :
   23/12/2026, cause non cherchée.
 - [ ] Ponts déformés devant l'Assemblée nationale (pont de la Concorde) et devant
   la BNF. Vus en vol le 23/12/2026, cause non cherchée.
-- [ ] Éclairage de nuit de Paris, à faire une fois tous les monuments posés.
-  Rendu voulu, d'après deux photos aériennes montrées par l'utilisateur le
+- [x] Éclairage de nuit de Paris : monuments (lignes "nuit" de `monuments.txt`) et
+  débordement des lampadaires sur les façades et les arbres, validés en vol le
+  23/12/2026. Rendu voulu, d'après deux photos aériennes montrées par l'utilisateur le
   23/12/2026 :
   - de loin : avenues en traînées dorées continues, plus vives que les petites
     rues ; l'étoile de l'Arc de Triomphe bien lisible ; le reste de la ville

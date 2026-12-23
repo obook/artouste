@@ -12,6 +12,7 @@
 
 #include "util/Math.hpp"
 
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -87,6 +88,30 @@ struct Monument {
     float scaleH = 1.0f;
     float scaleV = 1.0f;
     float clearRadiusM = 0.0f;
+    /* Éclairage de nuit, lu des lignes "nuit" du fichier. */
+    enum class Nuit { Eteint, Dore, Fenetres };
+    Nuit nuit = Nuit::Eteint;
 };
+
+/* Éclairage d'un modèle d'après les lignes "nuit <mode> <fichier...>" d'une carte,
+   mode valant dore ou fenetres. "*" vaut pour tous ; la dernière ligne l'emporte. */
+[[nodiscard]] inline Monument::Nuit nuitDuMonument(const std::vector<std::string>& lignes,
+                                                   const std::string&              fichier) {
+    Monument::Nuit nuit = Monument::Nuit::Eteint;
+    for (const std::string& ligne : lignes) {
+        std::istringstream iss(ligne);
+        std::string        mot, mode;
+        iss >> mot >> mode;
+        const Monument::Nuit lue = mode == "dore"       ? Monument::Nuit::Dore
+                                   : mode == "fenetres" ? Monument::Nuit::Fenetres
+                                                        : Monument::Nuit::Eteint;
+        while (iss >> mot) {
+            if (mot == "*" || mot == fichier) {
+                nuit = lue;
+            }
+        }
+    }
+    return nuit;
+}
 
 } /* namespace artouste::render */

@@ -39,6 +39,7 @@ add_executable(artouste_tests
     texture_cache_tests.cpp
     ortho_tiles_tests.cpp
     relief_emboitement_tests.cpp
+    monument_nuit_tests.cpp
     pad_hauteur_tests.cpp
     fabrique_tuiles_tests.cpp
     fabrique_relief_tests.cpp

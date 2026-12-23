@@ -356,7 +356,8 @@ bool poserBoite(std::vector<Vertex>&       verts,
             return false;
         }
     }
-    const float v = static_cast<float>(facade) * FACADE_PAS_UV + 1.0f; /* un étage */
+    /* Un étage, compté loin du sol : la lumière des rues ne doit pas l'atteindre. */
+    const float v = static_cast<float>(facade) * FACADE_PAS_UV + 31.0f;
     for (int i = 0; i < 4; ++i) {
         const vec3& p = coin[i];
         const vec3& q = coin[(i + 1) % 4];

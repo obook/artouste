@@ -109,8 +109,13 @@ void Terrain::loadMonuments(const std::filesystem::path& path, std::vector<Monum
     if (!file) {
         return;  /* fichier absent pour ce terrain : tableau vide */
     }
-    std::string line;
+    std::string              line;
+    std::vector<std::string> nuits;  /* lignes "nuit", voir nuitDuMonument */
     while (std::getline(file, line)) {
+        if (line.rfind("nuit ", 0) == 0) {
+            nuits.push_back(line);
+            continue;
+        }
         std::istringstream iss(line);
         Monument           mon;
         std::string        altitude;
@@ -154,6 +159,9 @@ void Terrain::loadMonuments(const std::filesystem::path& path, std::vector<Monum
         const std::size_t last = mon.name.find_last_not_of(" \t\r\n");
         mon.name                = mon.name.substr(first, last - first + 1);
         out.push_back(std::move(mon));
+    }
+    for (Monument& mon : out) {
+        mon.nuit = nuitDuMonument(nuits, mon.file);
     }
     std::printf("[Terrain] %zu monument(s) 3D déclaré(s).\n", out.size());
 }

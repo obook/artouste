@@ -492,7 +492,9 @@ void main() {
        est quasi monochrome : seule la clarté du sol compte, pas sa couleur de
        jour (sinon la chaussée prend le beige de la photo, comme du sable). */
     float rue     = texture(u_lampes, v_uv).r * u_lampesNuit;
-    float clarte  = dot(albedo, vec3(0.30, 0.59, 0.11));
+    /* Rapprochée d'un gris moyen, pour que les ombres de la photo ne trouent pas
+       les avenues. */
+    float clarte  = mix(dot(albedo, vec3(0.30, 0.59, 0.11)), 0.36, 0.45);
     vec3  color   = albedo * min(light, 1.3) + SODIUM * clarte * rue
                   + albedo * vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, n);
 

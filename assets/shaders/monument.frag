@@ -43,7 +43,24 @@ uniform float u_fogEnd;      /* distance où tout est noyé dans la brume (m) */
 uniform float u_alphaCutoff; /* en deçà, le pixel est jeté (ajour du treillis) */
 uniform float u_isDay;       /* 1 en plein jour, 0 soleil couché (ApplicationRender.cpp) */
 uniform float u_dore;        /* éclairage doré de la tour Eiffel : 0 éteint, 1 la nuit */
+uniform float u_projecteurs; /* façades de pierre éclairées d'en bas : 0 éteint, 1 la nuit */
+uniform float u_fenetres;    /* bâtiment moderne, fenêtres allumées : 0 éteint, 1 la nuit */
+uniform float u_partAllumees; /* part des fenêtres allumées, comme building.frag */
+uniform float u_basY;        /* pied et hauteur du modèle, dans son repère */
+uniform float u_hauteurY;
 const float NUIT = 0.18;     /* part de l'éclairage qui reste la nuit, comme terrain.frag */
+const vec3  DORE = vec3(1.00, 0.70, 0.34); /* projecteurs des façades */
+
+/* Lueurs, même code que building.frag. */
+const vec3 LUEURS[3] = vec3[3](vec3(1.00, 0.82, 0.48), vec3(1.00, 0.92, 0.70),
+                               vec3(0.96, 0.94, 0.88));
+const vec2 FENETRE_M = vec2(2.8, 3.2);     /* largeur d'une travée, hauteur d'un étage */
+
+float alea(ivec3 p, uint graine) {
+    uint h = uint(p.x) * 374761393u + uint(p.y) * 668265263u + uint(p.z) * 2246822519u + graine;
+    h = (h ^ (h >> 13u)) * 1274126177u;
+    return float(h ^ (h >> 16u)) / 4294967296.0;
+}
 
 /* Éclairement du projecteur d'appareil en un point : cône net au centre, doux
    sur le bord (demi-angles 8 et 18 degrés), en 1/d2 comme un vrai projecteur (type Nightsun : étroit, très puissant). Même
@@ -89,6 +106,37 @@ void main() {
     /* Les socles en maçonnerie (10 m) ne portent pas de projecteurs. */
     float charpente = smoothstep(9.5, 11.0, v_localPos.y);
     color += vec3(1.0, 0.62, 0.12) * dot(albedo.rgb, vec3(0.333)) * 1.4 * dore * charpente;
+
+    /* Normale de la face elle-même : v_normal est lissée d'une face à l'autre et ne
+       distingue pas un mur d'un toit. Les dérivées se prennent hors des branches. */
+    vec3  face = normalize(cross(dFdx(v_localPos), dFdy(v_localPos)) + vec3(0.0, 0.0, 1e-9));
+    float mur  = 1.0 - smoothstep(0.55, 0.85, abs(face.y));
+
+    /* Projecteurs au pied des façades : vifs en bas, plus doux vers le haut. Les
+       toits restent dans l'ombre. */
+    if (u_projecteurs > 0.0) {
+        float haut   = clamp((v_localPos.y - u_basY) / u_hauteurY, 0.0, 1.0);
+        float clarte = dot(albedo.rgb, vec3(0.30, 0.59, 0.11));
+        vec3  pierre = mix(vec3(clarte), albedo.rgb, 0.5);
+        color += DORE * pierre * mix(0.78, 0.42, sqrt(haut)) * mix(0.10, 1.0, mur) * u_projecteurs;
+    }
+
+    /* Fenêtres : une grille de carreaux posée sur le mur, tirés au sort. */
+    vec2 cellule = vec2(abs(face.x) > abs(face.z) ? v_localPos.z : v_localPos.x,
+                        v_localPos.y - u_basY) / FENETRE_M;
+    vec2 flou    = min(fwidth(cellule), vec2(0.5)) * 0.5 + 1e-4;
+    if (u_fenetres > 0.0 && mur > 0.5) {
+        vec2  d       = abs(fract(cellule) - 0.5);
+        vec2  dedans  = 1.0 - smoothstep(vec2(0.32, 0.25) - flou, vec2(0.32, 0.25) + flou, d);
+        /* La profondeur du mur, par pas de 8 m, distingue deux façades parallèles. */
+        float fond    = abs(face.x) > abs(face.z) ? v_localPos.x : v_localPos.z;
+        ivec3 cle     = ivec3(floor(cellule), floor(fond / 8.0));
+        vec3  lueur   = LUEURS[int(alea(cle, 1u) * 3.0)] * (0.5 + 0.4 * alea(cle, 2u));
+        /* Pas de fenêtre sur le blanc : conduits, cheminées et poteaux. */
+        float blanc   = smoothstep(0.62, 0.74, dot(albedo.rgb, vec3(0.30, 0.59, 0.11)));
+        float allumee = dedans.x * dedans.y * step(alea(cle, 0u), u_partAllumees) * (1.0 - blanc);
+        color = mix(color, lueur, allumee * u_fenetres);
+    }
 
     /* Brume : proportion croissante de couleur d'horizon avec la distance,
        réglée comme celle du terrain et des bâtiments. */

@@ -309,6 +309,8 @@ private:
        Définie dans ApplicationRenderTerrain.cpp. */
     void renderTerrainAndBuildings(const RenderContext& ctx);
     void renderLampadaires(const RenderContext& ctx);
+    /* Halo des lampadaires (unité 9) pour un shader d'immeubles ou d'arbres. */
+    void poserLueurRues(render::Shader& shader, const RenderContext& ctx) const;
 
     /* Monuments 3D de la carte (modèles ponctuels posés à une coordonnée), après
        les bâtiments extrudés. Ne dessine rien si la carte n'en déclare pas.

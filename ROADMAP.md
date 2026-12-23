@@ -757,7 +757,7 @@ Trois points à contrôler sur chacun :
 - [x] Tour Montparnasse
 - [x] Hôtel de Ville -- imparfait (relief), accepté en l'état, point 16
 - [x] Palais du Louvre
-- [ ] Bibliothèque nationale de France
+- [x] Bibliothèque nationale de France -- calée sur les quatre tours de BD TOPO
 - [ ] Centre Pompidou -- bande noire non résolue, voir le point 13
 - [ ] Église Saint-Eustache
 - [ ] Église Saint-Sulpice

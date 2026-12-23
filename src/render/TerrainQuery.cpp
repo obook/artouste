@@ -15,10 +15,15 @@
 #include "render/Terrain.hpp"
 
 #include <cmath>
+#include <limits>
 
 namespace artouste::render {
 
 float Terrain::heightAt(float x, float z) const noexcept {
+    return heightUnder(x, z, std::numeric_limits<float>::infinity());
+}
+
+float Terrain::heightUnder(float x, float z, float y) const noexcept {
     float h = heightCoarse(x, z);
 
     /* Fenêtre de relief fin : ce qui est dessiné sous l'appareil fait foi. Elle
@@ -42,7 +47,8 @@ float Terrain::heightAt(float x, float z) const noexcept {
     for (const PadPlatform& pad : m_padPlatforms) {
         const float dx = x - pad.x;
         const float dz = z - pad.z;
-        if (dx * dx + dz * dz <= PAD_PLATFORM_RADIUS_M * PAD_PLATFORM_RADIUS_M && pad.top > h) {
+        if (dx * dx + dz * dz <= PAD_PLATFORM_RADIUS_M * PAD_PLATFORM_RADIUS_M && pad.top > h &&
+            padPorte(pad.enHauteur, pad.top, y)) {
             h = pad.top;
         }
     }

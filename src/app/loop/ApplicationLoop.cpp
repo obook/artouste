@@ -103,7 +103,7 @@ bool Application::mainLoop() {
 
         /* Hauteur du relief sous l'appareil : sert au contact avec le sol. */
         const vec3& pos = m_flight.body().position;
-        m_flight.setGroundHeight(m_terrain->heightAt(pos.x, pos.z));
+        m_flight.setGroundHeight(m_terrain->heightUnder(pos.x, pos.z, pos.y));
 
         /* Difficultés de pilotage (altitude, VNE, vol latéral, vortex ring state) :
            coupées en mode assisté, en démo et en atterrissage automatique, pour garder
@@ -115,7 +115,9 @@ bool Application::mainLoop() {
         m_flight.setRealFlyPhysicsEnabled(!m_assist.active() && !m_demo.active() &&
                                           !m_autoland.active());
         /* Relief sous chaque bout de patin (contact par les patins). */
-        m_flight.setGroundSampler([this](float x, float z) { return m_terrain->heightAt(x, z); });
+        m_flight.setGroundSampler([this](float x, float z) {
+            return m_terrain->heightUnder(x, z, m_flight.body().position.y);
+        });
         /* État physique avant le dernier pas, conservé pour interpoler le rendu. */
         physics::RigidBody prevBody = m_flight.body();
         if (frozen) {           /* pause ou panneau de confirmation : le vol est figé */

@@ -131,7 +131,8 @@ void Application::fillHud(ui::HudData& hud,
        descente sous ce même seuil (collectifApprocheGpws, DemoPilotDetail.hpp), donc
        l'alerte ne devrait normalement plus s'y déclencher plutôt que d'être masquée. */
     {
-        const float aglM = body.position.y - m_terrain->heightAt(body.position.x, body.position.z);
+        const float aglM = body.position.y - m_terrain->heightUnder(
+                                                 body.position.x, body.position.z, body.position.y);
         const float sink = -hud.varioMs; /* positif en descente */
         const bool surveille = !m_demo.active() || m_demo.returning();
         bool alert = false;

@@ -45,7 +45,19 @@ struct Landmark {
        par défaut, laisse le H montants nord-sud, comme avant l'existence du champ.
        Ignoré pour un lieu remarquable, qui n'a pas de marquage au sol. */
     float headingDeg = 0.0f;
+    /* Altitude du plateau en mètres, facultative, pour un hélipad posé sur un
+       monument (toit de la Grande Arche). Zéro : le pad est au sol. */
+    float altitudeM = 0.0f;
 };
+
+/* Un pad en hauteur ne porte que l'appareil arrivé par le dessus : le relief ne
+   connaît qu'une altitude par point, et le pad de la Grande Arche barrerait sinon
+   le passage dessous. La marge couvre l'enfoncement des patins au contact. */
+inline constexpr float PAD_HAUTEUR_MARGE_M = 2.0f;
+
+[[nodiscard]] inline bool padPorte(bool enHauteur, float plateau, float yAppareil) noexcept {
+    return !enHauteur || yAppareil >= plateau - PAD_HAUTEUR_MARGE_M;
+}
 
 /* Monument 3D posé sur la carte : un modèle ponctuel placé à une coordonnée
    WGS84, lu de monuments.txt dans le dossier du terrain. Les bâtiments extrudés

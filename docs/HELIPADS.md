@@ -18,6 +18,10 @@ Le fichier livré accepte aussi un cap facultatif, `lon lat cap nom`, qui orient
 le H au sol. Le générateur ne l'écrit pas : un cap saisi à la main dans
 `helipads.txt` est perdu si la zone est régénérée.
 
+Pour un pad posé sur un monument, ajouter l'altitude du plateau en mètres,
+précédée de `@` : `lon lat cap @altitude nom`. Il porte l'appareil qui arrive par
+le dessus, et on peut voler dessous.
+
 ## Les deux listes officielles
 
 À recouper avant d'ajouter quoi que ce soit.

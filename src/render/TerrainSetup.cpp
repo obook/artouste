@@ -29,8 +29,9 @@ namespace artouste::render {
 
 void Terrain::loadPlaces(const std::filesystem::path& path, std::vector<Landmark>& out,
                          const char* label) {
-    /* Format : un lieu par ligne "lon lat [cap] nom", le nom étant le reste de la
-       ligne (il peut contenir des espaces). Ligne vide ou commençant par # ignorée.
+    /* Format : un lieu par ligne "lon lat [cap] [@altitude] nom", le nom étant le
+       reste de la ligne (il peut contenir des espaces). Ligne vide ou commençant
+       par # ignorée. @altitude, en mètres, pose un hélipad sur un monument.
        Le cap est facultatif et n'a de sens que pour un hélipad (orientation du H,
        voir Landmark::headingDeg) : un nombre à cette place est donc lu comme un
        cap, et son absence laisse la valeur par défaut. Aucun lieu ne porte un nom
@@ -51,6 +52,12 @@ void Terrain::loadPlaces(const std::filesystem::path& path, std::vector<Landmark
             lm.headingDeg = 0.0f;  /* pas de cap : le nom commence ici */
             iss.clear();
             iss.seekg(avantCap);
+        }
+        if ((iss >> std::ws).peek() == '@') {
+            iss.get();
+            if (!(iss >> lm.altitudeM)) {
+                continue;  /* altitude illisible : ligne mal formée */
+            }
         }
         std::getline(iss, lm.name);
         const std::size_t first = lm.name.find_first_not_of(" \t\r\n");

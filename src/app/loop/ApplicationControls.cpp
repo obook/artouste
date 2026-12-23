@@ -53,7 +53,8 @@ Application::computeControls(const physics::Controls& rawInput, float frameDt, f
         const physics::RigidBody& demoBody = m_flight.body();
         const vec3 demoFwd = demoBody.orientation * vec3{1.0f, 0.0f, 0.0f};
         const float demoHeading = std::atan2(-demoFwd.z, demoFwd.x);
-        const float demoGround = m_terrain->heightAt(demoBody.position.x, demoBody.position.z);
+        const float demoGround = m_terrain->heightUnder(
+            demoBody.position.x, demoBody.position.z, demoBody.position.y);
         const DemoPilot::Output demoOut = m_demo.update(frameDt,
                                                         demoBody.position,
                                                         demoBody.velocity,
@@ -128,8 +129,8 @@ Application::computeControls(const physics::Controls& rawInput, float frameDt, f
             const physics::RigidBody& body = m_flight.body();
             const vec3 fwd = body.orientation * vec3{1.0f, 0.0f, 0.0f};
             const float heading = std::atan2(-fwd.z, fwd.x);
-            const float agl =
-                body.position.y - m_terrain->heightAt(body.position.x, body.position.z);
+            const float agl = body.position.y - m_terrain->heightUnder(
+                                                    body.position.x, body.position.z, body.position.y);
             controls = m_autoland.update(
                 frameDt, body.position, body.velocity, heading, agl, m_flight.patinsPoses(),
                 [this](float x, float z) {

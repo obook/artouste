@@ -33,9 +33,10 @@ void Application::updateSouffle(const mat4& base, float rotorFraction, float col
        chargé, on retombe sur le centre. */
     const float avance = m_loadedHeli ? render::LoadedHelicopter::ROTOR_FORWARD_OFFSET : 0.0f;
     const vec3  centreRotor = vec3(base * vec4(avance, 0.0f, 0.0f, 1.0f));
-    m_souffle.update(dt, centreRotor, rotorFraction, collective, [this](float x, float z) {
-        return m_terrain->heightAt(x, z);
-    });
+    m_souffle.update(dt, centreRotor, rotorFraction, collective,
+                     [this, y = centreRotor.y](float x, float z) {
+                         return m_terrain->heightUnder(x, z, y);
+                     });
 }
 
 void Application::drawSouffle(const RenderContext& ctx) {

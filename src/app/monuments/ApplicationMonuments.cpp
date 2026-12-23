@@ -63,6 +63,9 @@ void Application::loadMonuments() {
     const float origZ = m_terrain->originZ();
 
     for (const render::Monument& mon : m_terrain->monuments()) {
+        if (mon.file == "-") {
+            continue; /* ligne de dégagement seul, voir BuildingsEmprise.cpp */
+        }
         const std::filesystem::path file = dir / mon.file;
         if (!std::filesystem::exists(file)) {
             std::fprintf(stderr,
@@ -87,7 +90,9 @@ void Application::loadMonuments() {
             continue; /* ModelLoader a déjà dit pourquoi sur la sortie d'erreur */
         }
 
-        const float y = mon.onGround ? m_terrain->heightAt(x, z) : mon.altitudeM;
+        /* Vu d'en bas (y = 0) : le pad posé sur un monument ne doit pas lui servir
+           de sol, sans quoi la Grande Arche se pose sur son propre toit. */
+        const float y = mon.onGround ? m_terrain->heightUnder(x, z, 0.0f) : mon.altitudeM;
 
         /* Recalage du modèle sur son propre repère, avant toute pose.
 

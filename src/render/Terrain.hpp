@@ -78,6 +78,11 @@ public:
        Définie dans TerrainQuery.cpp. */
     [[nodiscard]] float heightAt(float x, float z) const noexcept;
 
+    /* Même altitude, pour un appareil à la hauteur y : un pad en hauteur n'y
+       compte que vu du dessus (voir padPorte). À employer pour le contact et la
+       hauteur sol de l'appareil. */
+    [[nodiscard]] float heightUnder(float x, float z, float y) const noexcept;
+
     [[nodiscard]] float halfWidth() const noexcept { return 0.5f * m_widthM; }
     [[nodiscard]] float halfHeight() const noexcept { return 0.5f * m_heightM; }
     /* Centre de l'emprise en coordonnées monde (0 sauf carte recadrée). */
@@ -295,6 +300,7 @@ private:
         float x = 0.0f;
         float z = 0.0f;
         float top = 0.0f;
+        bool  enHauteur = false; /* sur un monument : on peut passer dessous */
     };
     std::vector<PadPlatform> m_padPlatforms;
 };

@@ -48,6 +48,10 @@ void Terrain::buildPadPlatforms() {
         if (std::fabs(x - m_originX) > halfW || std::fabs(z - m_originZ) > halfH) {
             continue;
         }
+        if (pad.altitudeM > 0.0f) {
+            m_padPlatforms.push_back({x, z, pad.altitudeM, true});
+            continue;
+        }
         float top = heightAt(x, z);
         for (int ring = 1; ring <= 2; ++ring) {
             const float r = PAD_PLATFORM_RADIUS_M * static_cast<float>(ring) / 2.0f;
@@ -56,7 +60,7 @@ void Terrain::buildPadPlatforms() {
                 top = std::fmax(top, heightAt(x + r * std::cos(a), z + r * std::sin(a)));
             }
         }
-        m_padPlatforms.push_back({x, z, top});
+        m_padPlatforms.push_back({x, z, top, false});
     }
 }
 

@@ -19,6 +19,7 @@
 #include "render/LoadedHelicopter.hpp"
 #include "render/Terrain.hpp"
 #include "ui/HudWidgets.hpp"
+#include "VersionAffichee.hpp"
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>

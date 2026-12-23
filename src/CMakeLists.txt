@@ -29,6 +29,13 @@ if(GIT_FOUND)
 endif()
 message(STATUS "  version (pied de menu) : ${ARTOUSTE_VERSION_STRING}")
 
+# En-tête et non option de compilation : une option qui change à chaque commit
+# ferait recompiler toute la cible. Le fichier n'est réécrit que s'il change.
+file(CONFIGURE
+    OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/VersionAffichee.hpp"
+    CONTENT "#pragma once\n#define ARTOUSTE_VERSION_STRING \"${ARTOUSTE_VERSION_STRING}\"\n"
+)
+
 add_executable(artouste
     main.cpp
     app/lifecycle/ApplicationLifecycle.cpp
@@ -237,13 +244,13 @@ endif()
 # Racine des includes du projet : permet les chemins "render/...", "util/...".
 target_include_directories(artouste PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_BINARY_DIR}/generated
 )
 
 # Chemin des ressources (shaders, modèles) connu à la compilation. Pratique en
 # développement ; un packaging Release (M7) copiera les assets à côté du binaire.
 target_compile_definitions(artouste PRIVATE
     ARTOUSTE_ASSET_DIR="${CMAKE_SOURCE_DIR}/assets"
-    ARTOUSTE_VERSION_STRING="${ARTOUSTE_VERSION_STRING}"
     # Numéro de version seul (champ VERSION du projet, ex. 0.28.0), comparé au
     # tag de la dernière release publiée par la recherche de mise à jour (voir
     # app/MiseAJour.cpp). Contrairement à ARTOUSTE_VERSION_STRING, il ne dépend

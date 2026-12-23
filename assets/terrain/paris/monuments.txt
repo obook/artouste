@@ -216,6 +216,53 @@
 # l'union des emprises BD TOPO de l'anneau, qui donne 112 m.
 2.278472 48.852454 sol 5.2 1.0 1.0 95 paris/Radio-ba.ac Maison de la Radio
 
+# Front de Seine.
+#
+# Vingt bâtiments calés un par un sur le LiDAR HD (accord de 0,86 à 0,98), poses
+# dans tools/monuments/seine_poses.txt. front_de_seine.py refait les façades et
+# met la photo IGN sur les toits. Puis asseoir_ac.py.
+#
+# Les lignes "-" effacent chacune un immeuble BD TOPO, remplacé par le modèle.
+2.283182 48.849444 24.01 0 1 1 0 paris/front_de_seine-ba.ac Front de Seine
+2.286308 48.852113 0 0 1 1 1 - Dégagement Front de Seine
+2.287277 48.851056 0 0 1 1 1 - Dégagement Front de Seine
+2.286598 48.851829 0 0 1 1 1 - Dégagement Front de Seine
+2.285780 48.851665 0 0 1 1 1 - Dégagement Front de Seine
+2.286661 48.852315 0 0 1 1 1 - Dégagement Front de Seine
+2.286489 48.850271 0 0 1 1 1 - Dégagement Front de Seine
+2.283805 48.850192 0 0 1 1 1 - Dégagement Front de Seine
+2.283691 48.849641 0 0 1 1 1 - Dégagement Front de Seine
+2.284918 48.850490 0 0 1 1 1 - Dégagement Front de Seine
+2.285335 48.849771 0 0 1 1 1 - Dégagement Front de Seine
+2.284526 48.849585 0 0 1 1 1 - Dégagement Front de Seine
+2.284259 48.848898 0 0 1 1 1 - Dégagement Front de Seine
+2.283370 48.848644 0 0 1 1 1 - Dégagement Front de Seine
+2.281493 48.848480 0 0 1 1 1 - Dégagement Front de Seine
+2.284461 48.848427 0 0 1 1 1 - Dégagement Front de Seine
+2.286386 48.851211 0 0 1 1 1 - Dégagement Front de Seine
+2.279225 48.846741 0 0 1 1 1 - Dégagement Front de Seine
+2.280390 48.847837 0 0 1 1 1 - Dégagement Front de Seine
+2.280286 48.847275 0 0 1 1 1 - Dégagement Front de Seine
+2.281679 48.847826 0 0 1 1 1 - Dégagement Front de Seine
+
+# Dalle et immeubles bas du Front de Seine, que BD TOPO extrude d'un bloc à 18 m.
+# Paliers relevés sur le LiDAR HD par tools/monuments/dalle_seine.py, en altitudes
+# réelles : pas d'asseoir_ac.py.
+2.283417 48.849561 20.54 0 1 1 0 paris/dalle_seine-ba.ac Dalle du Front de Seine
+2.282400 48.848365 0 0 1 1 1 - Dégagement dalle
+2.282699 48.849104 0 0 1 1 1 - Dégagement dalle
+2.282360 48.848364 0 0 1 1 1 - Dégagement dalle
+2.284841 48.850078 0 0 1 1 1 - Dégagement dalle
+2.286904 48.851706 0 0 1 1 1 - Dégagement dalle
+2.283725 48.848793 0 0 1 1 1 - Dégagement dalle
+2.280638 48.847982 0 0 1 1 1 - Dégagement dalle
+2.279666 48.847313 0 0 1 1 1 - Dégagement dalle
+2.284697 48.849998 0 0 1 1 1 - Dégagement dalle
+2.284229 48.850536 0 0 1 1 1 - Dégagement dalle
+2.284757 48.848726 0 0 1 1 1 - Dégagement dalle
+2.283526 48.847740 0 0 1 1 1 - Dégagement dalle
+2.281559 48.848361 0 0 1 1 1 - Dégagement dalle
+
 # Église de la Madeleine.
 #
 # Le modèle le plus sain du jeu : origine centrée, socle à +0,33 m, 137 x 54 m

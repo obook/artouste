@@ -639,31 +639,13 @@ qui peuvent se mener séparément.
     13. Centre Pompidou : bande noire RÉSOLUE le 23/12/2026 par
         `tools/monuments/pompidou.py`. Un pan de la loggia, confondu avec le mur
         et tourné à l'envers, annulait les normales, comme aux Invalides.
-    14. Front de Seine (Beaugrenelle) : pose non résolue, reprise en cours.
-        Le modèle a d'abord été trouvé dans la Seine, cap à -109,5 alors qu'il
-        fallait environ 15 : la ligne de tours barrait le fleuve. Reposé au
-        centre des vingt-quatre tours de plus de 45 m relevées dans BD TOPO
-        (2,284600 / 48,850166) et au cap de leur axe principal (42,8 deg, soit
-        15,4 pour ce modèle), il tombe à peu près sur la rive gauche.
+    14. Front de Seine (Beaugrenelle) : RÉSOLU le 23/12/2026 par
+        `tools/monuments/front_de_seine.py`. Vingt bâtiments recalés un par un
+        sur le LiDAR HD, façades redessinées, photo IGN sur les toits.
 
-        Reste un désaccord non tranché, relevé sur une paire de repères tracés
-        à l'écran sur un même bord de bâtiment : ce bord est à 439 m du centre
-        du modèle et devrait être à 559. Une rotation conservant les distances,
-        il manque 120 m, et UNE SEULE paire de repères ne permet pas de savoir
-        s'il faut translater le modèle ou l'agrandir de 1,27. La translation a
-        été essayée et renvoie les tours dans le fleuve, donc c'est
-        vraisemblablement l'échelle ou le point d'ancrage qui est en cause.
-
-        Ce qui rend le diagnostic incertain : l'étendue du modèle (884 m) colle
-        pourtant à celle des tours relevées (918 m), ce qui contredit un facteur
-        de 1,27. L'hypothèse la plus probable est que le centre de la boîte
-        englobante du modèle ne correspond pas au centre des tours réelles.
-
-        Marche à suivre : relever DEUX paires de repères sur deux bâtiments
-        éloignés, ce qui détermine exactement rotation, échelle et translation.
-        Si les tours du modèle ne correspondent à rien de reconnaissable dans la
-        photo, leur espacement interne est faux comme aux Invalides : écarter
-        alors ce modèle et laisser l'extrusion BD TOPO, juste par construction.
+        BD TOPO extrudait la dalle d'un bloc à 18 m : `dalle_seine.py` la refait
+        par paliers, depuis les altitudes du LiDAR HD. Partir de la hauteur
+        au-dessus du sol donne de fausses rampes.
 
     15. Antennes de la tour Eiffel, à modéliser sous Blender. Le modèle s'arrête
        au sommet de la structure : après mise à l'échelle il culmine à 300 m,
@@ -763,7 +745,7 @@ Trois points à contrôler sur chacun :
   Correctif possible : y mettre le gazon de la bande du dessus
 - [x] Campus de Jussieu -- avec l'Institut du monde arabe. Les tours carrées des
   entrées semblent décalées : c'est la photo, prise de biais, pas leur position
-- [ ] Front de Seine -- EN COURS, voir le point 14
+- [x] Front de Seine -- vingt bâtiments recalés et dalle refaite, voir le point 14
 - [x] Maison de la Radio
 - [x] Quartier de la Défense -- 40 bâtiments recalés un par un, avec les tours
   Nuages. Pad sur le toit de l'Arche : poser et passage dessous à essayer en vol

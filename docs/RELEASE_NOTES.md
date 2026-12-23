@@ -1,3 +1,31 @@
+## v0.56.0 - 24 décembre 2026
+
+### Nouvelles fonctionnalités
+
+- **Paris en 3D.** De nouveaux monuments et quartiers entiers : la Défense, le Front de Seine, les Invalides, le Centre Pompidou, la BNF, Bercy, l'Opéra Bastille, l'Assemblée nationale, les places Vendôme et de la Concorde, Jussieu, Saint-Eustache, Saint-Sulpice, le palais des congrès. On se pose sur la Grande Arche et on passe dessous.
+- **Paris la nuit.** La tour Eiffel est dorée, avec son phare et ses éclats. Les façades des monuments sont éclairées, des fenêtres s'allument dans les tours.
+- **Rues éclairées.** Sur toutes les cartes, la lumière des lampadaires monte sur le bas des murs et sur les arbres.
+- **Phare.** Touche G ou croix gauche de la manette, dans tous les modes. Il éclaire le sol, la mer, les bâtiments et les arbres.
+- **Radios.** `config.txt` accepte plusieurs stations, la touche K passe de l'une à l'autre.
+- **Joystick VelocityOne Flightstick** reconnu.
+- **Arcachon.** 18 pads de plus, dont les aérodromes d'Andernos et de Biscarrosse.
+- La lune est dessinée à partir d'une image de la NASA.
+
+### Changements
+
+- L'appareil repose sur ses patins et penche avec le terrain. La pose automatique garde du collectif jusqu'à ce que les deux patins touchent.
+- La démo décolle en translation, incline ses virages et change de livrée à chaque tour.
+- Le menu s'ouvre sur la carte de `config.txt`, qui liste maintenant toutes les options en commentaire.
+- Sur le modèle libre, livrées Gendarmerie, armée de terre et Protection civile refaites.
+- De jour, les murs à l'ombre des immeubles sont moins sombres. Paris prend une teinte de pierre.
+
+### Corrections
+
+- Pont de la Concorde coupé en deux, métro trop haut à Bercy et trop bas à Bir-Hakeim. Les ponts des autres cartes ne sont pas encore refaits.
+- Bosse dans le bassin des Tuileries. La pyramide du Louvre et l'arc du Carrousel sont à leur place.
+- Les étoiles étaient carrées dans les vues zoomées.
+- Les étiquettes de lieux passaient devant l'appareil en vue du sol.
+
 ## v0.55.0 - 17 décembre 2026
 
 ### Nouvelles fonctionnalités

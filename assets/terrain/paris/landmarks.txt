@@ -43,6 +43,8 @@
 2.370639 48.851878 Opéra Bastille
 2.318183 48.861697 Assemblée nationale
 2.329444 48.867480 Place Vendôme
+2.322659 48.863766 Musée de l'Orangerie
+2.324077 48.865814 Jeu de Paume
 # Nord-est et sud-ouest de la carte, restés sans repère (OpenStreetMap).
 2.388400 48.894900 Parc de la Villette
 2.412300 48.898600 Pantin

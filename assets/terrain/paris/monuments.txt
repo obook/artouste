@@ -479,3 +479,17 @@
 # manque dans le LiDAR HD), passée en vert par bronze_vendome.py.
 2.329436 48.867470 31.18 176.4 0.9305 0.90 0 paris/vendome-ba.ac Place Vendôme
 2.329444 48.867480 sol -3.6 0.93 0.91 0 paris/colonne_vendome-ba.ac Colonne Vendôme
+# Place de la Concorde. Fichier découpé en quatre, ses pièces demandant des
+# échelles différentes. La dalle est retirée, elle masquerait la photo.
+#     decouper_ac.py Concorde-ba.ac r.ac concorde.ac -90 -50 -50 110 1.85
+#     decouper_ac.py Concorde-ba.ac r.ac concorde_facades.ac -180 45 -170 -140
+#     decouper_ac.py Concorde-ba.ac r.ac jeu_de_paume.ac 60 180 -115 -88
+#     decouper_ac.py Concorde-ba.ac r.ac orangerie.ac 60 180 140 170
+# Le tout passé par asseoir_ac.py. Poses relevées le 23/12/2026 : obélisque et
+# fontaines sur la photo (prise pendant les Jeux de 2024), le reste sur BD TOPO et
+# les hauteurs du LiDAR HD. Obélisque ramené à 33 m socle compris (à confirmer).
+# Façades : décor devant les immeubles BD TOPO, donc sans dégagement.
+2.321135 48.865477 31.37 25.6 1.049 0.668 0 paris/concorde-ba.ac Place de la Concorde
+2.322212 48.866984 30.51 25.9 0.995 0.89 0 paris/concorde_facades-ba.ac Hôtels de la Concorde
+2.324077 48.865814 34.20 26.3 0.754 0.71 12 paris/jeu_de_paume-ba.ac Jeu de Paume
+2.322659 48.863766 32.97 26.4 0.93 0.80 12 paris/orangerie-ba.ac Musée de l'Orangerie

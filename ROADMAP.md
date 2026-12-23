@@ -781,7 +781,8 @@ Trois points à contrôler sur chacun :
 - [x] Opéra Bastille -- avec son portique et la colonne de Juillet, posés à part
 - [x] Place Vendôme -- avec sa colonne. À revoir : l'arrière des immeubles, un
   simple mur ajouté derrière le décor d'origine
-- [ ] Place de la Concorde
+- [x] Place de la Concorde -- avec les façades nord, le Jeu de Paume et
+  l'Orangerie. La photo au sol montre les tribunes des Jeux de 2024
 
 À vérifier aussi, mais qui ne concerne pas un monument en particulier :
 
@@ -794,6 +795,8 @@ Trois points à contrôler sur chacun :
   23/12/2026, cause non cherchée.
 - [ ] Ponts déformés devant l'Assemblée nationale (pont de la Concorde) et devant
   la BNF. Vus en vol le 23/12/2026, cause non cherchée.
+- [ ] Bassin octogonal des Tuileries bombé, comme une butte verte. Vu le
+  23/12/2026, cause non cherchée.
 
 Écartés, avec la raison :
 

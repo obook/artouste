@@ -439,3 +439,18 @@
 # LiDAR HD : 1,20 en plan, compromis entre la salle (1,26) et les piliers (1,13),
 # et 1,22 en hauteur pour un toit à 32,7 m. Salle absente de BD TOPO.
 2.378556 48.838599 sol -129.4 1.20 1.22 90 paris/bercy-ba.ac Palais omnisports de Bercy
+# Opéra Bastille et colonne de Juillet, calés le 23/12/2026 sur le LiDAR HD. Le
+# fichier d'origine réunit l'opéra, la colonne, la dalle de la place et une
+# annexe. La dalle masquerait la photo et l'annexe est trois fois trop haute :
+#     decouper_ac.py bastille-ba.ac reste.ac opera.ac -30 91 -72 147.4
+#     decouper_ac.py bastille-ba.ac reste.ac colonne.ac -34 13 -171 -124
+# Opéra : relief du modèle superposé à celui du LiDAR, accord 0,82. Le cap -151
+# de la branche paris le mettait presque à l'envers.
+# Colonne : 0,70 en plan pour ramener son socle de 43 à 30 m, comme sur la photo.
+2.370639 48.851878 sol -19.4 0.895 0.744 70 paris/bastille-ba.ac Opéra Bastille
+2.369132 48.853168 sol -19.4 0.70 1.0 20 paris/colonne_juillet-ba.ac Colonne de Juillet
+# Portique et escalier de l'entrée, même pose que l'opéra. BD TOPO en fait un
+# immeuble plein de 20 m : le rayon de 10 m n'efface que celui-là. L'immeuble
+# triangulaire voisin est réel, il reste.
+#     decouper_ac.py bastille-ba.ac reste.ac portique.ac -5 36 -105 -71
+2.369976 48.852775 sol -19.4 0.895 0.744 10 paris/bastille_portique-ba.ac Portique de l'Opéra Bastille

@@ -776,7 +776,7 @@ Trois points à contrôler sur chacun :
 - [ ] Front de Seine -- EN COURS, voir le point 14
 - [x] Maison de la Radio
 - [ ] Quartier de la Défense
-- [ ] Opéra Bastille
+- [x] Opéra Bastille -- avec son portique et la colonne de Juillet, posés à part
 - [ ] Place Vendôme
 - [ ] Place de la Concorde
 

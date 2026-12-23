@@ -40,6 +40,7 @@
 2.337100 48.848500 Palais du Luxembourg
 2.305600 48.851600 École militaire
 2.378556 48.838599 Palais omnisports de Bercy
+2.370639 48.851878 Opéra Bastille
 # Nord-est et sud-ouest de la carte, restés sans repère (OpenStreetMap).
 2.388400 48.894900 Parc de la Villette
 2.412300 48.898600 Pantin

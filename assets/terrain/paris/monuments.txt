@@ -79,6 +79,22 @@
 # et l'Arc étaient trop bas d'autant. Troisième modèle, troisième échelle.
 2.343027 48.886751 sol 175.6 1.0 0.901 55 paris/Sacrecoeur-ba.ac Sacré-Coeur
 
+# Hôtel des Invalides.
+#
+# Modèle calé sur le LiDAR HD (accord 0,72), puis repris pièce par pièce avec
+# tools/monuments/invalides.py : hauteurs du corps et des ailes, place de
+# l'église et de la nef, pavillons d'angle ajoutés. Puis asseoir_ac.py.
+#
+# Les lignes "-" effacent chacune un immeuble BD TOPO, remplacé par le modèle.
+2.312282 48.855612 34.21 -85.8 1 1 0 paris/invalides-ba.ac Hôtel des Invalides
+2.312812 48.856646 0 0 1 1 1 - Dégagement Invalides
+2.313750 48.855414 0 0 1 1 1 - Dégagement Invalides
+2.311455 48.855521 0 0 1 1 1 - Dégagement Invalides
+2.312450 48.855921 0 0 1 1 1 - Dégagement Invalides
+2.312524 48.855028 0 0 1 1 1 - Dégagement Invalides
+2.312541 48.855060 0 0 1 1 1 - Dégagement Invalides
+2.312601 48.855520 0 0 1 1 1 - Dégagement Invalides
+
 # Panthéon.
 #
 # Le modèle d'origine fait 263 x 132 m : il embarque un pâté de maisons voisin,

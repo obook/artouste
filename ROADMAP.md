@@ -579,22 +579,13 @@ qui peuvent se mener séparément.
        Défense et l'héliport d'Issy-les-Moulineaux (LFPI) sont dans le cadre.
     8. Poids de l'archive. Environ 24,5 Mo de plus dans une release qui embarque
        déjà onze cartes.
-    9. Hôtel des Invalides posé mais IMPARFAIT, à reprendre. Le modèle place
-       mal ses éléments les uns par rapport aux autres : aucune pose ne satisfait
-       à la fois le corps du complexe et l'église du Dôme, décalés d'une
-       quinzaine de mètres l'un de l'autre dans le fichier. Il est donc posé au
-       COMPROMIS, chacun fautif de 7 m.
+    9. Hôtel des Invalides : RÉSOLU le 23/12/2026 par
+       `tools/monuments/invalides.py`. Le modèle était deux fois trop haut et
+       décalait l'église d'une quinzaine de mètres ; chaque pièce a désormais
+       ses cotes, relevées sur le LiDAR HD.
 
-       Une découpe en deux a été essayée puis ABANDONNÉE : la boîte de découpe
-       tranchait dans le bâti et laissait une façade décollée du côté du dôme.
-       Découper par une boîte ne marche que sur une pièce franchement détachée,
-       comme le Panthéon au milieu de ses immeubles voisins ; pas sur une pièce
-       soudée au reste. Si l'on veut vraiment séparer les deux ici, il faudra
-       passer par Blender et couper au bon endroit, pas par un rectangle.
-
-       Rien ne dit que les autres modèles soient exempts du même défaut de
-       placement interne : le vérifier avant de croire à un mauvais réglage de
-       pose.
+       Piège : deux murs voisins orientés à l'opposé annulent la normale de
+       leurs sommets communs, et le triangle s'affiche en noir.
 
     10. Panthéon : le portique avait été emporté par la découpe. RÉPARÉ le
         31/07/2026, et c'est la leçon la plus coûteuse de la série.
@@ -748,7 +739,7 @@ Trois points à contrôler sur chacun :
 - [x] Tour Eiffel
 - [x] Arc de Triomphe
 - [x] Sacré-Coeur
-- [ ] Hôtel des Invalides -- imparfait par construction, voir le point 9
+- [x] Hôtel des Invalides -- recalé pièce par pièce, voir le point 9
 - [x] Panthéon -- portique réparé le 31/07/2026, recentrage léger à faire, point 10
 - [x] Notre-Dame de Paris -- imparfait, voir le point 11
 - [x] Opéra Garnier

@@ -114,6 +114,10 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
         m_panel        = loadPart(planche, {"faces", "frein"});
         m_facesPlanche = loadPart(planche, {"caisse", "frein"});
         m_freinRotor   = loadPart(planche, {"caisse", "faces"});
+        /* Sièges, banquette et ceintures (tools/modele/sieges_se3130.py). */
+        const std::filesystem::path sieges = dir / "Interior/sieges-se3130.glb";
+        m_sieges  = loadPart(sieges, {"harnais"});
+        m_harnais = loadPart(sieges, {"sieges"});
     }
 
     /* Instruments animés du tableau de bord (chargés à part, voir

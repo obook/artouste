@@ -140,8 +140,17 @@ flatpak run org.blender.Blender -b --factory-startup \
     $PWD/assets/models/Alouette-II/Models/Interior/Panel/planche-se3130.glb
 ```
 
-Le dossier `assets/models/Alouette-II/` est ignoré par git : le .glb
-s'ajoute avec `git add -f`.
+`Interior/sieges-se3130.glb` porte les sièges, la banquette arrière et les
+ceintures, d'après des photos d'appareils réels. Un seul script le fabrique,
+texture comprise :
+
+```bash
+blender -b --factory-startup -P tools/modele/sieges_se3130.py -- \
+    assets/models/Alouette-II/Models/Interior/sieges-se3130.glb
+```
+
+Le dossier `assets/models/Alouette-II/` est ignoré par git : les .glb
+s'ajoutent avec `git add -f`.
 
 ## Cellule de rechange en glTF (modèle 3dexport, hors dépôt)
 

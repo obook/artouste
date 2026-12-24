@@ -190,6 +190,8 @@ private:
     Model              m_panel;         /* planche SE 3130 du modèle libre, sans les faces */
     Model              m_facesPlanche;  /* ses faces de cadrans, éclairées la nuit */
     Model              m_freinRotor;    /* sa poignée de frein rotor, mobile */
+    Model              m_sieges;        /* sièges, banquette et ceintures du modèle libre */
+    Model              m_harnais;       /* dossier et bretelles du pilote, cachés en vue cockpit */
 
     /* Altimètre animé : cadran statique + trois aiguilles (centaines, milliers et
        dizaines de milliers de pieds) qui tournent autour de X avec l'altitude. */

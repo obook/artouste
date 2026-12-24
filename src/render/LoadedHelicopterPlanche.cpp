@@ -125,6 +125,11 @@ const CadranDessine CARBURANT_SE3130{
     {-4.2455f, -0.5028f, -0.0780f}, NORMALE_COL_SE3130, 0.0280f, 0.0f, 0.0f};
 const CadranDessine SERVO_SE3130{
     {-4.2266f, -0.4908f, 0.1580f}, NORMALE_COL_SE3130, 0.0210f, 0.0f, 0.0f};
+/* Boîtier de complément, à droite du capot. */
+const CadranDessine VIRAGE_SE3130{
+    {-4.3181f, -0.2842f, -0.2380f}, NORMALE_CAPOT_SE3130, 0.0320f, 0.0f, 0.0f};
+const CadranDessine AIR_SE3130{
+    {-4.2897f, -0.3717f, -0.2380f}, NORMALE_CAPOT_SE3130, 0.0320f, 0.0f, 0.0f};
 
 /* Bille de l'indicateur de virage : elle roule dans un tube courbe, arc de
    rayon BILLE_ARC centré BILLE_CENTRE au-dessus du centre du cadran (en
@@ -270,8 +275,8 @@ struct Disposition {
     const CadranDessine* carburant;
     const CadranDessine* servo;
     const CadranDessine* montre;
-    const CadranDessine* virage     = nullptr;  /* absent du modèle libre */
-    const CadranDessine* air        = nullptr;  /* absent du modèle libre */
+    const CadranDessine* virage;
+    const CadranDessine* air;
     const CadranDessine* anemometre = nullptr;  /* nullptr : instrument FlightGear */
     std::array<Voyant, 5> voyants;
     const Voyant*         pressionCarburant = nullptr;  /* repère 9, modèle libre seulement */
@@ -313,7 +318,7 @@ const Disposition POSTE_3DEXPORT{
     .gradCarburant = lineaire(ECHELLE_CARBURANT)};
 
 /* Modèle libre : voyants sur le bandeau sous le col, huile de boîte en haut
-   du capot ; compas posé sur le capot, fenêtre face au pilote. */
+   du capot ; compas suspendu au montant de la verrière, penché vers le pilote. */
 const Disposition PLANCHE_SE3130{
     .tachymetre     = &TACHYMETRE_SE3130,
     .triple         = &TRIPLE_SE3130,
@@ -322,6 +327,8 @@ const Disposition PLANCHE_SE3130{
     .carburant      = &CARBURANT_SE3130,
     .servo          = &SERVO_SE3130,
     .montre         = &MONTRE_SE3130,
+    .virage         = &VIRAGE_SE3130,
+    .air            = &AIR_SE3130,
     .anemometre     = &ANEMOMETRE_SE3130,
     .voyants        = {{{{-4.2142f, -0.5829f, 0.0800f}, NORMALE_COL_SE3130},
                         {{-4.2142f, -0.5829f, 0.0500f}, NORMALE_COL_SE3130},
@@ -329,8 +336,8 @@ const Disposition PLANCHE_SE3130{
                         {{-4.2142f, -0.5829f, -0.0500f}, NORMALE_COL_SE3130},
                         {{-4.3587f, -0.1754f, 0.0600f}, NORMALE_CAPOT_SE3130}}},
     .pressionCarburant = &PRESSION_CARBURANT_SE3130,
-    .compasCentre   = {-4.3551f, -0.0900f, 0.0f},
-    .compasNormale  = {1.0f, 0.0f, 0.0f},
+    .compasCentre   = {-4.2811f, 0.0331f, 0.0f},
+    .compasNormale  = {0.9848f, -0.1736f, 0.0f},
     .gradTurbine    = GRAD_TURBINE_SE3130,
     .gradRotor      = GRAD_ROTOR_SE3130,
     .gradTuyere     = lineaire(ECHELLE_TUYERE),
@@ -418,16 +425,12 @@ void LoadedHelicopter::dessinerPlanche(Shader& shader, const mat4& root, float v
     if (d.anemometre != nullptr) {
         aiguille(*d.anemometre, 0.0f, 0.85f, 0.07f, angleSur(d.gradAnemometre, vitesseKt));
     }
-    /* Côté copilote : indicateur de virage (aiguille et bille) et
+    /* Boîtier latéral : indicateur de virage (aiguille et bille) et
        thermomètre extérieur. La bille se décale à droite quand elle est
        poussée à droite (droite du pilote vers -Z). */
-    if (d.virage != nullptr) {
-        aiguille(*d.virage, 0.0f, 0.80f, 0.09f, angleSur(ECHELLE_VIRAGE, e.virageDegS));
-    }
-    if (d.air != nullptr) {
-        aiguille(*d.air, 0.0f, 0.80f, 0.09f, angleSur(ECHELLE_AIR, e.airC));
-    }
-    if (d.virage != nullptr) {
+    aiguille(*d.virage, 0.0f, 0.80f, 0.09f, angleSur(ECHELLE_VIRAGE, e.virageDegS));
+    aiguille(*d.air, 0.0f, 0.80f, 0.09f, angleSur(ECHELLE_AIR, e.airC));
+    {
         const float t = glm::radians(
             glm::clamp(e.billeG * BILLE_DEG_PAR_G, -BILLE_BUTEE_DEG, BILLE_BUTEE_DEG));
         const float R = d.virage->rayon;

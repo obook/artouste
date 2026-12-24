@@ -231,20 +231,11 @@ def dessiner():
     texte(d, 0.0, 0.183, "INTERPHONE", 0.0040)
     for u, s, r, nom in D.BOUTONS:
         bouton(d, u, s, r, nom)
-    # Robinet de compensation latérale (64) : étoile à droite.
-    x, y = px(0.060, 0.158)
-    pts = []
-    for k in range(10):
-        r = mm(0.014 if k % 2 == 0 else 0.007)
-        a = k * np.pi / 5
-        pts.append((x + r * np.sin(a), y - r * np.cos(a)))
-    d.polygon(pts, fill=(15, 15, 15), outline=(90, 90, 90))
-    texte(d, 0.060, 0.137, "COMPENS.", 0.0028)
+    texte(d, D.ETOILE[0], 0.137, "COMPENS.", 0.0030)
 
     texte(d, 0.0, 0.118, "VHF", 0.0045)
-    for u0 in (-0.082, 0.010):
-        a, b = px(u0, 0.111), px(u0 + 0.072, 0.089)
-        d.rectangle([a, b], fill=(5, 5, 5), outline=(80, 80, 80), width=int(mm(0.001)))
+    for u0, u1, s0, s1 in D.AFFICHEURS:
+        d.rectangle([px(u0, s1), px(u1, s0)], fill=(5, 5, 5))
     texte(d, -0.046, 0.100, "118.50", 0.011, (255, 150, 40))
     texte(d, 0.046, 0.100, "122.80", 0.011, (255, 150, 40))
 

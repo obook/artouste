@@ -222,13 +222,15 @@ def commandes(p):
     """Interrupteurs, disjoncteurs, boutons et leviers du bandeau et du pupitre."""
     for u, s, _ in D.INTERRUPTEURS:
         n, _, es = axes(s)
-        pastille(p, u, s, 0.0045, 0.0025, "metal")
-        tige(p, D.point(u, s, 0.0020), n * 0.85 - es * 0.5, 0.013,
+        base = D.MODULE_RELIEF if s < D.MODULES[0][3] else 0.0
+        pastille(p, u, s, 0.0045, 0.0025, "metal", base=base)
+        tige(p, D.point(u, s, base + 0.0020), n * 0.85 - es * 0.5, 0.013,
              [(0.0, 0.0011), (0.75, 0.0017), (0.92, 0.0019), (1.0, 0.0012)], "metal", n_seg=12)
     for u, s, _ in D.DISJONCTEURS:
         pastille(p, u, s, 0.0042, 0.0050, "lunette")
     for u, s, r, _ in D.BOUTONS:
-        pastille(p, u, s, r, 0.0120, "noir", dessin=True)
+        pastille(p, u, s, 1.25 * r, 0.0030, "lunette", base=D.MODULE_RELIEF)
+        pastille(p, u, s, r, 0.0140, "noir", base=D.MODULE_RELIEF, dessin=True)
 
 
 def nez(y):
@@ -443,6 +445,7 @@ def construire():
     n, eu, es = axes(s)
     boite_arrondie(caisse, D.point(u, s), n, eu, es, 0.011, 0.020, 0.002, 0.0015, 0.006, 0.0,
                    teinte="lunette")
+    modules(caisse)
     commandes(caisse)
 
     # Boîtier du servo et poignée de frein rotor, en saillie sur le col.
@@ -464,19 +467,80 @@ def construire():
     for nom, u, s in D.VOYANTS:
         anneau(caisse, u, s, 0.0, D.VOYANT_RAYON, D.VOYANT_LUNETTE, 0.004, 32)
 
-    # Compas sur le capot : boîte, fenêtre noire et casquette.
-    b, f = D.COMPAS_BOITE, D.COMPAS_FENETRE
-    boite_arrondie(caisse, (b["x_avant"], (b["bas"] + b["haut"]) / 2, 0.0), V((1.0, 0.0, 0.0)),
-                   V((0.0, 0.0, -1.0)), V((0.0, 1.0, 0.0)), b["demi_largeur"],
-                   (b["haut"] - b["bas"]) / 2, 0.020, 0.006, 0.0, b["x_arriere"] - b["x_avant"])
-    x = b["x_avant"] + 0.0005
-    l, h = f["largeur"] * 0.5 + 0.003, f["hauteur"] * 0.5 + 0.003
-    noir = aplat("noir")
-    caisse.face([(x, f["y"] - h, l), (x, f["y"] - h, -l), (x, f["y"] + h, -l), (x, f["y"] + h, l)],
-                [noir] * 4, (1.0, 0.0, 0.0))
-    haut = f["y"] + h + 0.002
-    boite(caisse, b["x_avant"], b["x_avant"] + 0.025, haut, haut + 0.002, -l - 0.004, l + 0.004)
+    compas(caisse)
+    # Boîtier de complément, contre le flanc droit du capot.
+    u0, u1, s0, s1 = D.BOITIER_DROIT
+    uc, sc = (u0 + u1) / 2, (s0 + s1) / 2
+    n, eu, es = axes(sc)
+    boite_arrondie(caisse, D.point(uc, sc), n, eu, es, (u1 - u0) / 2, (s1 - s0) / 2, 0.006,
+                   0.0015, D.BOITIER_DROIT_AVANCE, D.BOITIER_DROIT_FOND,
+                   lambda x, y: D.uv(uc + x, sc + y))
     return caisse, faces, frein
+
+
+def compas(p):
+    """Compas suspendu au montant de la verrière : tambour, fenêtre, bride."""
+    (x, y), h, r = D.COMPAS_CENTRE, D.COMPAS_HAUTEUR, D.COMPAS_RAYON
+    centre = V((x, y, 0.0))
+    fenetre, n = (V(v) for v in D.compas())
+    eu = V((0.0, 0.0, -1.0))
+    haut = n.cross(eu).normalized()
+    if haut.y < 0.0:
+        haut = -haut
+    tige(p, centre - haut * h / 2, haut, h,
+         [(0.0, 0.70 * r), (0.10, 0.95 * r), (0.16, r), (0.80, r), (0.88, 0.9 * r), (1.0, 0.6 * r)],
+         "lunette", n_seg=32)
+    tige(p, centre - haut * h / 2, -haut, 0.001, [(0.0, 0.70 * r), (1.0, 0.70 * r)], "lunette", n_seg=32)
+    # Cadre de la fenêtre, à fleur de la rose posée par le moteur.
+    f = D.COMPAS_FENETRE
+    l, k = f["largeur"] / 2 + 0.003, f["hauteur"] / 2 + 0.003
+    noir = aplat("noir")
+    boite_arrondie(p, fenetre - n * 0.0005, n, eu, haut, l, k, 0.003, 0.001, 0.0, -0.020,
+                   teinte="noir")
+    for signe in (-1.0, 1.0):  # rebords au-dessus et au-dessous
+        boite_arrondie(p, fenetre + haut * signe * (k + 0.0015), n, eu, haut, l + 0.003, 0.0018,
+                       0.001, 0.0005, 0.005, -0.020, teinte="lunette")
+    # Tige et bride sur le montant.
+    pied = centre + haut * h * 0.45
+    y_montant, pente = D.COMPAS_MONTANT
+    le_long = V((math.cos(pente), math.sin(pente), 0.0))
+    travers = V((-math.sin(pente), math.cos(pente), 0.0))
+    dessous = V((x, y_montant, 0.0))
+    vers = dessous + travers * 0.004 - pied
+    tige(p, pied, vers, vers.length, [(0.0, 0.007), (1.0, 0.007)], "lunette", n_seg=16)
+    boite_arrondie(p, dessous, travers, eu, le_long, 0.018, 0.016, 0.005, 0.002, 0.037, -0.006,
+                   teinte="lunette")
+
+
+def modules(p):
+    """Interphone et radio en saillie, afficheurs encadrés, étoile du robinet."""
+    for u0, u1, s0, s1 in D.MODULES:
+        uc, sc = (u0 + u1) / 2, (s0 + s1) / 2
+        n, eu, es = axes(sc)
+        boite_arrondie(p, D.point(uc, sc), n, eu, es, (u1 - u0) / 2, (s1 - s0) / 2, 0.003, 0.0015,
+                       D.MODULE_RELIEF, -0.002, lambda x, y: D.uv(uc + x, sc + y), teinte="lunette")
+        for u in (u0 + 0.006, u1 - 0.006):
+            for s in (s0 + 0.006, s1 - 0.006):
+                pastille(p, u, s, 0.0025, 0.0015, "metal", base=D.MODULE_RELIEF)
+    e = 0.0025
+    for u0, u1, s0, s1 in D.AFFICHEURS:
+        for a0, a1, b0, b1 in ((u0 - e, u1 + e, s1, s1 + e), (u0 - e, u1 + e, s0 - e, s0),
+                               (u0 - e, u0, s0, s1), (u1, u1 + e, s0, s1)):
+            uc, sc = (a0 + a1) / 2, (b0 + b1) / 2
+            n, eu, es = axes(sc)
+            boite_arrondie(p, D.point(uc, sc), n, eu, es, (a1 - a0) / 2, (b1 - b0) / 2, 0.0008,
+                           0.0005, D.MODULE_RELIEF + 0.003, 0.0, teinte="lunette")
+    # Étoile à cinq branches.
+    u, s, r1, r2 = D.ETOILE
+    n, eu, es = axes(s)
+    c = V(D.point(u, s, D.MODULE_RELIEF))
+    bord = [(eu * math.sin(k * math.pi / 5) + es * math.cos(k * math.pi / 5)) * (r1 if k % 2 == 0 else r2)
+            for k in range(10)]
+    noir, h = aplat("noir"), 0.012
+    for k in range(10):
+        a, b = bord[k], bord[(k + 1) % 10]
+        p.face([c + a, c + b, c + b + n * h, c + a + n * h], [noir] * 4, a + b)
+        p.face([c + a + n * h, c + b + n * h, c + n * (h + 0.002)], [noir] * 3, n)
 
 
 def objet(nom, pieces, materiau):

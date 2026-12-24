@@ -113,6 +113,9 @@ RANG_DISJONCTEURS = 0.240
 # Boîtier du manomètre de servocommande (13), en saillie à gauche du col.
 BOITIER_SERVO = (-0.190, -0.126, S_COL + 0.020, S_COL + 0.120)
 BOITIER_SERVO_AVANCE = 0.022
+# Boîtier de complément à droite du capot : virage et bille, air extérieur.
+BOITIER_DROIT = (0.188, 0.288, S_CAPOT + 0.010, S_CAPOT + 0.200)
+BOITIER_DROIT_AVANCE, BOITIER_DROIT_FOND = 0.004, -0.110
 
 # Cadrans : nom, u, s, rayon de la lunette (bord extérieur), rayon de la face
 # (0 : instrument FlightGear posé là, sans face dessinée), avance de la
@@ -133,6 +136,8 @@ CADRANS = [
     ("montre", 0.000, _R3 + 0.004, 0.032, 0.0290, 0.0),
     ("carburant", 0.078, _R3, 0.031, 0.0280, 0.0),
     ("servo", -0.158, S_COL + 0.070, 0.025, 0.0210, BOITIER_SERVO_AVANCE),
+    ("virage", 0.238, S_CAPOT + 0.151, 0.036, 0.0320, BOITIER_DROIT_AVANCE),
+    ("air", 0.238, S_CAPOT + 0.059, 0.036, 0.0320, BOITIER_DROIT_AVANCE),
 ]
 
 # Centre de l'arc du sommet du capot, en s.
@@ -210,11 +215,29 @@ BOUTONS = [(-0.065, 0.157, 0.009, "VOL."), (-0.030, 0.157, 0.009, "SÉLECT."),
            (-0.020, 0.068, 0.007, None), (0.035, 0.068, 0.009, "kHz")]
 LEVIERS = [(-0.045, "rouge"), (0.0, "noir"), (0.045, "metal")]  # sur le pied : u, teinte
 
-# Compas magnétique (3) posé sur le capot, fenêtre face au pilote, et sa
-# casquette (2). Mêmes dimensions de fenêtre que le poste 3dexport.
-COMPAS_BOITE = dict(x_avant=_X3 + 0.020, x_arriere=_X3 - 0.055, bas=_Y3, haut=_Y3 + 0.068,
-                    demi_largeur=0.0375)
-COMPAS_FENETRE = dict(y=_Y3 + 0.035, largeur=0.030, hauteur=0.016)
+# Modules en saillie du pupitre (interphone, radio) : u, s, relief ; afficheurs
+# de la radio et étoile du robinet de compensation (64).
+MODULE_RELIEF = 0.008
+MODULES = [(-0.092, 0.092, 0.128, 0.190), (-0.092, 0.092, 0.047, 0.124)]
+AFFICHEURS = [(-0.082, -0.010, 0.089, 0.111), (0.010, 0.082, 0.089, 0.111)]
+ETOILE = (0.060, 0.158, 0.014, 0.007)  # u, s, rayon des pointes, des creux
+
+# Compas magnétique (3) suspendu au montant central de la verrière, dont le
+# dessous est à y = 0,120 pour ce x. Fenêtre penchée vers le pilote, mêmes
+# dimensions que sur le poste 3dexport.
+COMPAS_CENTRE = (-4.320, 0.040)
+COMPAS_PENTE = math.radians(10)
+COMPAS_RAYON, COMPAS_HAUTEUR = 0.034, 0.066
+COMPAS_FENETRE = dict(avance=0.0395, largeur=0.030, hauteur=0.016)
+COMPAS_MONTANT = (0.122, math.radians(36.4))  # y du dessous et pente du montant
+
+
+def compas():
+    """Centre de la fenêtre du compas et normale, dans le repère du modèle."""
+    n = (math.cos(COMPAS_PENTE), -math.sin(COMPAS_PENTE), 0.0)
+    a = COMPAS_FENETRE["avance"]
+    return (COMPAS_CENTRE[0] + a * n[0], COMPAS_CENTRE[1] + a * n[1], 0.0), n
+
 
 # Texture : la face dépliée, de U0 à U1 et de 0 à S1, en LARGEUR x HAUTEUR px.
 # Même échelle sur les deux axes, sinon les cadrans deviennent ovales.
@@ -240,13 +263,23 @@ FREIN_PLAQUE_DESSIN = (0.16, 0.867, 0.0544, 0.008)
 VITRE_DESSIN = (0.0, 0.865, 0.008)
 
 
+def _place(u, s):
+    """Le boîtier de droite déborde de la texture : il est dessiné plus bas,
+    dans la bande libre à droite de la colonne."""
+    u0, _, s0, s1 = BOITIER_DROIT
+    dedans = u > u0 - 0.004 and s0 - 0.004 < s < s1 + 0.004
+    return (u - 0.062, s - 0.350) if dedans else (u, s)
+
+
 def uv(u, s):
     """Coordonnées de texture du point (u, s) de la face (v vers le haut)."""
+    u, s = _place(u, s)
     return ((u - U0) / (U1 - U0), s / S1)
 
 
 def pixel(u, s):
     """Pixel (x, y) de la texture pour le point (u, s) (y vers le bas)."""
+    u, s = _place(u, s)
     return ((u - U0) / (U1 - U0) * LARGEUR, (1.0 - s / S1) * HAUTEUR)
 
 
@@ -271,7 +304,7 @@ def constantes_cpp():
     for nom, u, s in VOYANTS:
         print(nom, f3(point(u, s)), f3(normale(s)))
     print("--- compas : centre de la fenêtre ---")
-    print(f3((COMPAS_BOITE["x_avant"], COMPAS_FENETRE["y"], 0.0)))
+    print(*(f3(v) for v in compas()))
 
 
 def verifier():
@@ -281,9 +314,9 @@ def verifier():
         assert all(a[0] < b[0] for a, b in zip(table, table[1:])), nom
     for s in PLIS[1:-1]:
         assert math.dist(point(0.1, s - 1e-9), point(0.1, s)) < 1e-6, s
-    boitier = (*BOITIER_SERVO, 0.0)
     for nom, u, s, r, _, base in CADRANS + [(n, u, s, VOYANT_LUNETTE, 0, 0) for n, u, s in VOYANTS]:
-        u0, u1, s0, s1, _ = boitier if base > 0.0 else next(b for b in BLOCS if b[2] <= s < b[3])
+        boitier = BOITIER_DROIT if u > 0.0 else BOITIER_SERVO
+        u0, u1, s0, s1 = boitier if base > 0.0 else next(b for b in BLOCS if b[2] <= s < b[3])[:4]
         assert u0 <= u - r and u + r <= u1 and s0 <= s - r and s + r <= s1, nom
 
 

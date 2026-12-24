@@ -31,6 +31,7 @@ struct MonumentInstance {
     mat4                           transform{1.0f};
     std::string                    name;
     render::Monument::Nuit         nuit = render::Monument::Nuit::Eteint;
+    bool                           piece = false; /* morceau de relief, éclairé comme le terrain */
     float                          basY     = 0.0f; /* pied et hauteur, repère du modèle */
     float                          hauteurY = 1.0f;
     bool                           tourEiffel = false; /* éclairage doré et phare la nuit */

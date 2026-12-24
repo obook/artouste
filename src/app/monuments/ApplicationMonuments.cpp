@@ -137,6 +137,8 @@ void Application::loadMonuments() {
                          glm::translate(mat4(1.0f), -centre);
         inst.model = std::make_unique<render::Model>(std::move(model));
         inst.name  = mon.name;
+        /* Seules les pièces tirées du LiDAR sont en .glb, voir tools/lidar/gltf.py. */
+        inst.piece    = file.extension() == ".glb";
         inst.nuit     = mon.nuit;
         inst.basY     = mn.y;
         inst.hauteurY = std::max(mx.y - mn.y, 1.0f);
@@ -230,6 +232,7 @@ void Application::renderMonuments(const RenderContext& ctx) {
         const float dore = mon.tourEiffel ? nuitTourEiffel(ctx.lightDir) : 0.0f;
         m_monumentShader->setFloat("u_dore", dore);
         m_monumentShader->setFloat("u_treillis", mon.tourEiffel ? 1.0f : 0.0f);
+        m_monumentShader->setFloat("u_piece", mon.piece ? 1.0f : 0.0f);
         using Nuit       = render::Monument::Nuit;
         const float nuit = mon.tourEiffel ? 0.0f : nuitLampadaires(ctx.lightDir);
         m_monumentShader->setFloat("u_projecteurs", mon.nuit == Nuit::Dore ? nuit : 0.0f);

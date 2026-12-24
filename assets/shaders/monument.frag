@@ -44,6 +44,7 @@ uniform float u_alphaCutoff; /* en deçà, le pixel est jeté (ajour du treillis
 uniform float u_isDay;       /* 1 en plein jour, 0 soleil couché (ApplicationRender.cpp) */
 uniform float u_dore;        /* éclairage doré de la tour Eiffel : 0 éteint, 1 la nuit */
 uniform float u_treillis;    /* 1 pour la tour Eiffel, faite de panneaux plats ajourés */
+uniform float u_piece;       /* 1 pour une pièce de relief posée sur la carte (.glb) */
 uniform float u_projecteurs; /* façades de pierre éclairées d'en bas : 0 éteint, 1 la nuit */
 uniform float u_fenetres;    /* bâtiment moderne, fenêtres allumées : 0 éteint, 1 la nuit */
 uniform float u_partAllumees; /* part des fenêtres allumées, comme building.frag */
@@ -106,7 +107,13 @@ void main() {
         ambient = 0.725;
         diffuse = abs(dot(n, normalize(u_lightDir)));
     }
-    vec3  color   = albedo.rgb * (ambient + (1.0 - ambient) * diffuse) * mix(NUIT, 1.0, u_isDay)
+    float light = ambient + (1.0 - ambient) * diffuse;
+    /* Pièce découpée dans le relief : même éclairage que terrain.frag, sinon son sol
+       tranche sur celui de la carte. */
+    if (u_piece > 0.5) {
+        light = 0.55 + 0.55 * (dot(n, normalize(u_lightDir)) * 0.5 + 0.5);
+    }
+    vec3  color   = albedo.rgb * light * mix(NUIT, 1.0, u_isDay)
                   + albedo.rgb * vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, n);
     /* Projecteurs au sodium logés dans la structure : la clarté de la texture
        garde le dessin des poutrelles, la teinte vient de la lampe. */

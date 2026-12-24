@@ -118,13 +118,13 @@ const CadranDessine TRIPLE_SE3130{
 const CadranDessine PAS_SE3130{
     {-4.3012f, -0.3491f, -0.1130f}, NORMALE_CAPOT_SE3130, 0.0360f, 0.0f, 0.0f};
 const CadranDessine VOLTS_SE3130{
-    {-4.2561f, -0.5003f, 0.0780f}, NORMALE_COL_SE3130, 0.0280f, 0.0f, 0.0f};
+    {-4.2455f, -0.5028f, 0.0780f}, NORMALE_COL_SE3130, 0.0280f, 0.0f, 0.0f};
 const CadranDessine MONTRE_SE3130{
-    {-4.2572f, -0.4965f, 0.0f}, NORMALE_COL_SE3130, 0.0290f, 0.0f, 0.0f};
+    {-4.2470f, -0.4991f, 0.0f}, NORMALE_COL_SE3130, 0.0290f, 0.0f, 0.0f};
 const CadranDessine CARBURANT_SE3130{
-    {-4.2561f, -0.5003f, -0.0780f}, NORMALE_COL_SE3130, 0.0280f, 0.0f, 0.0f};
+    {-4.2455f, -0.5028f, -0.0780f}, NORMALE_COL_SE3130, 0.0280f, 0.0f, 0.0f};
 const CadranDessine SERVO_SE3130{
-    {-4.2359f, -0.4908f, 0.1580f}, NORMALE_COL_SE3130, 0.0210f, 0.0f, 0.0f};
+    {-4.2266f, -0.4908f, 0.1580f}, NORMALE_COL_SE3130, 0.0210f, 0.0f, 0.0f};
 
 /* Bille de l'indicateur de virage : elle roule dans un tube courbe, arc de
    rayon BILLE_ARC centré BILLE_CENTRE au-dessus du centre du cadran (en
@@ -323,10 +323,10 @@ const Disposition PLANCHE_SE3130{
     .servo          = &SERVO_SE3130,
     .montre         = &MONTRE_SE3130,
     .anemometre     = &ANEMOMETRE_SE3130,
-    .voyants        = {{{{-4.2400f, -0.5843f, 0.0800f}, {1.0f, 0.0f, 0.0f}},
-                        {{-4.2400f, -0.5843f, 0.0500f}, {1.0f, 0.0f, 0.0f}},
-                        {{-4.2400f, -0.5843f, 0.0200f}, {1.0f, 0.0f, 0.0f}},
-                        {{-4.2400f, -0.5843f, -0.0500f}, {1.0f, 0.0f, 0.0f}},
+    .voyants        = {{{{-4.2142f, -0.5829f, 0.0800f}, NORMALE_COL_SE3130},
+                        {{-4.2142f, -0.5829f, 0.0500f}, NORMALE_COL_SE3130},
+                        {{-4.2142f, -0.5829f, 0.0200f}, NORMALE_COL_SE3130},
+                        {{-4.2142f, -0.5829f, -0.0500f}, NORMALE_COL_SE3130},
                         {{-4.3587f, -0.1754f, 0.0600f}, NORMALE_CAPOT_SE3130}}},
     .pressionCarburant = &PRESSION_CARBURANT_SE3130,
     .compasCentre   = {-4.3551f, -0.0900f, 0.0f},

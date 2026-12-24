@@ -122,8 +122,10 @@ flancs, crasse en bas) : ses réglages sont des constantes en tête de fichier.
 ## Planche de bord du modèle libre (régénérer l'asset)
 
 `Interior/Panel/planche-se3130.glb` est la planche du modèle libre, d'après le
-manuel de vol (disposition de la figure 2-5a, graduations de la figure 1-1) et
-quelques cotes relevées sur le modèle 3dexport. Trois scripts la fabriquent :
+manuel de vol (disposition de la figure 2-5a, graduations de la figure 1-1),
+des photos d'appareils réels (casquette, colonne inclinée, caisson jusqu'au nez,
+couleurs) et quelques cotes relevées sur le modèle 3dexport. Trois scripts la
+fabriquent :
 `tools/modele/planche_se3130_donnees.py` (silhouette, cadrans, voyants,
 graduations ; lancé seul, il se vérifie et affiche les constantes à recopier
 dans `LoadedHelicopterPlanche.cpp`, `LoadedHelicopterDetail.hpp` et

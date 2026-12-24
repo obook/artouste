@@ -103,7 +103,7 @@ inline const CadranPoste CADRAN_MILIEU_DROITE{{-4.3789f, -0.2568f, -0.0871f}, 0.
    tools/modele/planche_se3130.py) : places des deux instruments FlightGear
    (vario, altimètre) sur le capot, incliné de 18 deg vers l'arrière. */
 inline const vec3        NORMALE_CAPOT_SE3130{0.9511f, 0.3090f, 0.0f};
-inline const vec3        NORMALE_COL_SE3130{0.9659f, 0.2588f, 0.0f};  /* col, 15 deg */
+inline const vec3        NORMALE_COL_SE3130{0.9272f, 0.3746f, 0.0f};  /* colonne, 22 deg */
 /* Poignée de frein rotor : tirée de cette course le long du col, frein serré
    (FREIN_ROTOR_COURSE dans planche_se3130_donnees.py). */
 inline constexpr float   FREIN_ROTOR_COURSE_SE3130 = 0.025f;

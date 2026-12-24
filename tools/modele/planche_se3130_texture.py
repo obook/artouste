@@ -2,7 +2,7 @@
 """
 planche_se3130_texture.py
 Dessine la texture de la planche SE 3130 du modèle libre : la face avant
-dépliée (voir planche_se3130_donnees.py), peinte en olive granité, avec ses
+dépliée (voir planche_se3130_donnees.py), peinte en noir satiné (les tôles autour sont olive), avec ses
 plaques vissées, les faces des cadrans sans aiguilles (même dessin que le
 poste 3dexport, interieur_4096.py), les disjoncteurs, interrupteurs, boutons,
 la radio et les étiquettes du pupitre. En haut, des aplats de couleur pour
@@ -21,6 +21,7 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import interieur_4096 as I  # noqa: E402
@@ -28,8 +29,10 @@ import planche_se3130_donnees as D  # noqa: E402
 
 SURECH = 2  # dessin à 2x puis réduit, pour des traits lisses
 POLICE = "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf"
-PEINTURE = (29, 30, 18)  # olive foncé relevé sur le modèle commercial
-JOINT = (54, 56, 40)
+PEINTURE = (27, 28, 29)  # façade noir satiné
+CAISSON = (66, 69, 52)   # tôles olive autour de la façade
+JOINT = (50, 51, 52)
+OMBRE_LARGEUR, OMBRE_FORCE = 0.090, 0.70  # sous la casquette : portée en m, part de lumière perdue
 BLANC = (225, 225, 218)
 GRIS = (120, 120, 118)
 
@@ -119,21 +122,16 @@ def plaque(d, u0, u1, s0, s1):
 
 
 def interrupteur(d, u, s, nom=None):
-    """Interrupteur à levier vu de face : écrou, levier baissé, étiquette."""
+    """Embase et étiquette d'un interrupteur ; l'écrou et le levier sont en relief."""
     disque(d, u, s, 0.0045, (85, 85, 88), (40, 40, 40), int(mm(0.0006)))
-    disque(d, u, s, 0.0025, (150, 150, 150))
-    x, y = px(u, s)
-    d.line([x, y, x, y + mm(0.007)], fill=(200, 200, 196), width=int(mm(0.0024)))
-    disque(d, u, s - 0.007, 0.0016, (225, 225, 220))
     if nom:
-        texte(d, u, s + 0.010, nom, 0.0032)
+        texte(d, u, s + 0.010, nom, 0.0036)
 
 
 def disjoncteur(d, u, s, nom=None):
-    disque(d, u, s, 0.0042, (15, 15, 15), (200, 200, 195), int(mm(0.0008)))
-    disque(d, u - 0.001, s + 0.001, 0.0012, (70, 70, 70))
+    disque(d, u, s, 0.0054, (200, 200, 195))
     if nom:
-        texte(d, u, s + 0.009, nom, 0.0028)
+        texte(d, u, s + 0.010, nom, 0.0034)
 
 
 def bouton(d, u, s, r, nom=None):
@@ -146,14 +144,35 @@ def bouton(d, u, s, r, nom=None):
         texte(d, u, s - r - 0.005, nom, 0.0030)
 
 
+def etiquette(d, u, s, t, hauteur=0.0040):
+    """Texte dans un cadre blanc, comme sur les appareils réels."""
+    x, y = px(u, s)
+    x0, y0, x1, y1 = d.textbbox((x, y), t, font=police(hauteur), anchor="mm")
+    m = mm(0.0014)
+    d.rectangle([x0 - m, y0 - m, x1 + m, y1 + m], outline=BLANC, width=int(mm(0.0006)))
+    texte(d, u, s, t, hauteur)
+
+
 def fond(img_l, img_h):
-    """Peinture olive granitée : grain fin et légères marbrures."""
+    """Peinture unie au grain fin, assombrie au bord du capot."""
     alea = np.random.default_rng(3130)
-    grain = alea.normal(0.0, 3.0, (img_h, img_l))
-    taches = alea.normal(0.0, 2.0, (img_h // 32, img_l // 32)).astype(np.float32)
-    marbre = np.asarray(Image.fromarray(taches, "F").resize((img_l, img_h), Image.BICUBIC))
+    grain = alea.normal(0.0, 2.0, (img_h, img_l))
     base = np.array(PEINTURE, np.float32)[None, None, :]
-    rgb = base + (grain + marbre)[..., None]
+    # Ombre de la casquette : distance au bord du capot, dessinée sur son masque.
+    masque = Image.new("L", (img_l, img_h), 0)
+    r, arc = D.CAPOT[4], D.ARC_CENTRE
+    contour = [(D.CAPOT[1], D.S_CAPOT)]
+    demi = np.arccos(D.CAPOT[1] / r)
+    contour += [(r * np.cos(a), arc + r * np.sin(a)) for a in np.linspace(demi, np.pi - demi, 60)]
+    contour.append((D.CAPOT[0], D.S_CAPOT))
+    # Prolongé vers le bas : ce bord-là n'a pas de casquette.
+    contour = [(u, s - 0.2 if s <= D.S_CAPOT else s) for u, s in contour]
+    ImageDraw.Draw(masque).polygon([px(u, s) for u, s in contour], fill=255)
+    bord = ndimage.distance_transform_edt(np.asarray(masque)) / mm(1.0)
+    y = np.arange(img_h)[:, None]
+    capot = (y < px(0, D.S_CAPOT)[1]) & (np.asarray(masque) > 0)
+    ombre = np.where(capot, OMBRE_FORCE * np.clip(1.0 - bord / OMBRE_LARGEUR, 0.0, 1.0) ** 1.5, 0.0)
+    rgb = (base + grain[..., None]) * (1.0 - ombre[..., None])
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB")
 
 
@@ -163,18 +182,19 @@ def dessiner():
     d = ImageDraw.Draw(img)
 
     # Aplats des pièces sans dessin.
-    couleurs = {"peinture": (34, 36, 23), "lunette": (40, 40, 42), "rouge": (165, 20, 20),
+    couleurs = {"peinture": CAISSON, "lunette": (16, 16, 17), "rouge": (165, 20, 20),
                 "noir": (6, 6, 6), "metal": (140, 140, 140)}
     for nom, (u, s) in D.APLATS.items():
         a = px(u - D.APLAT_DEMI, s + D.APLAT_DEMI)
         b = px(u + D.APLAT_DEMI, s - D.APLAT_DEMI)
         d.rectangle([a, b], fill=couleurs[nom])
+    u, s, c = D.VITRE_DESSIN
+    d.rectangle([px(u - c, s + c), px(u + c, s - c)], fill=(52, 12, 11))
     u, s, l, h = D.FREIN_PLAQUE_DESSIN
     d.rectangle([px(u - l / 2, s + h / 2), px(u + l / 2, s - h / 2)], fill=(190, 190, 182))
     texte(d, u, s, "FREIN ROTOR", 0.0056, (35, 35, 35))
 
-    # Plaques : capot, col, trois rangées du bandeau, trois du pupitre.
-    plaque(d, D.CAPOT[0], D.CAPOT[1], D.CAPOT[2], D.ARC_DEPART)
+    # Plaques : col, trois rangées du bandeau, trois du pupitre.
     plaque(d, *D.COL[:4])
     for s0, s1 in D.PLAQUES_BANDEAU:
         plaque(d, D.BANDEAU[0], D.BANDEAU[1], s0, s1)
@@ -185,7 +205,7 @@ def dessiner():
     # couvrirait celles du dessus).
     for nom, texte_voyant in (("huile_btp", "HUILE BTP"), ("pression_carburant", "PRESS. CARB.")):
         u, s = next((v[1], v[2]) for v in D.VOYANTS if v[0] == nom)
-        texte(d, u, s - 0.019, texte_voyant, 0.0034)
+        etiquette(d, u, s - 0.018, texte_voyant)
 
     # Col : étiquettes du frein rotor (12) et volet de contrôle puissance (49).
     u0, u1, s0, s1 = D.FREIN_ROTOR
@@ -201,27 +221,16 @@ def dessiner():
     for nom, texte_voyant in (("relais", "RELAIS"), ("demarreur", "DÉMAR."),
                               ("micropompe", "MICROP."), ("generatrice", "GÉNÉ.")):
         u = next(v[1] for v in D.VOYANTS if v[0] == nom)
-        texte(d, u, r - 0.016, texte_voyant, 0.0028)
-    interrupteur(d, 0.015, r - 0.002, "MOTEUR")
-    interrupteur(d, 0.090, r - 0.002, "GÉNÉ")
-    interrupteur(d, 0.120, r - 0.002, "BATT")
-
-    # Rangée médiane : disjoncteurs.
-    noms = ["DÉM.", "INSTR.", "RADIO", "PHARE", "FEUX", "CAB.", "UV", "SECOURS", "PRISE",
-            "JAUGE", "POMPE"]
-    for i, nom in enumerate(noms):
-        disjoncteur(d, -0.115 + i * 0.023, D.RANG_DISJONCTEURS, nom)
-
-    # Rangée basse : interrupteurs.
-    noms = ["POMPE", "FEUX POS.", "ANTICOLL.", "PHARE", "CABINE", "UV", "INTERPH."]
-    for i, nom in enumerate(noms):
-        interrupteur(d, -0.114 + i * 0.038, D.RANG_INTERRUPTEURS, nom)
+        texte(d, u, r - 0.016, texte_voyant, 0.0036)
+    for u, s, nom in D.INTERRUPTEURS:
+        interrupteur(d, u, s, nom)
+    for u, s, nom in D.DISJONCTEURS:
+        disjoncteur(d, u, s, nom)
 
     # Pupitre : boîte d'interphone, radio VHF, leviers de carburant.
     texte(d, 0.0, 0.183, "INTERPHONE", 0.0040)
-    bouton(d, -0.065, 0.157, 0.009, "VOL.")
-    bouton(d, -0.030, 0.157, 0.009, "SÉLECT.")
-    bouton(d, 0.005, 0.157, 0.009, "SQUELCH")
+    for u, s, r, nom in D.BOUTONS:
+        bouton(d, u, s, r, nom)
     # Robinet de compensation latérale (64) : étoile à droite.
     x, y = px(0.060, 0.158)
     pts = []
@@ -238,17 +247,6 @@ def dessiner():
         d.rectangle([a, b], fill=(5, 5, 5), outline=(80, 80, 80), width=int(mm(0.001)))
     texte(d, -0.046, 0.100, "118.50", 0.011, (255, 150, 40))
     texte(d, 0.046, 0.100, "122.80", 0.011, (255, 150, 40))
-    bouton(d, -0.060, 0.068, 0.009, "MHz")
-    bouton(d, -0.020, 0.068, 0.007)
-    bouton(d, 0.035, 0.068, 0.009, "kHz")
-    interrupteur(d, 0.075, 0.064, "MARCHE")
-
-    for u, nom, couleur in ((-0.050, "DÉBIT", (200, 30, 25)), (0.0, "RÉGUL.", (20, 20, 20)),
-                            (0.050, "COUPURE", (225, 180, 30))):
-        a, b = px(u - 0.004, 0.032), px(u + 0.004, 0.006)
-        d.rectangle([a, b], fill=(5, 5, 5))
-        disque(d, u, 0.027, 0.007, couleur, (60, 60, 60), int(mm(0.0008)))
-        texte(d, u, 0.039, nom, 0.0030)
 
     img = img.resize((D.LARGEUR, D.HAUTEUR), Image.LANCZOS).convert("RGBA")
 

@@ -29,20 +29,24 @@ Licence : GPL v2
 import math
 
 # Profil de la face avant, du plancher au haut du capot : (x, y) en m.
-# Pupitre et bandeau verticaux, col incliné de 15 deg, capot de 18 deg. Le
+# Pupitre, bandeau et col inclinés de 22 deg, capot de 18 deg. Le
 # haut du capot reste sous l'oeil du pilote (y = -0,091), à 0,75 m de lui.
 # Cotes relevées sur le modèle commercial (cotes seulement, aucune
 # géométrie reprise) : capot de 0,36 m de large et 0,32 m de haut le long de
 # sa pente, sommet en arc de 0,266 m de rayon, cadrans espacés de 113 mm et
 # rangées de 111 mm, casquette de 11 cm (8 ici, l'oeil du modèle libre est
-# plus bas), section basse de 0,21 m ; peinture olive foncé.
+# plus bas), section basse de 0,21 m.
 _Y3 = -0.125
 _Y2 = _Y3 - 0.32 * math.cos(math.radians(18))
 _Y1 = _Y2 - 0.135
-_X0, _Y0 = -4.240, -0.876
-_X2 = _X0 - (_Y2 - _Y1) * math.tan(math.radians(15))
+_Y0 = -0.876
+_X2 = -4.2762
+# Du capot au plancher, une seule pente (photos d'appareils réels).
+_PENTE_COLONNE = math.tan(math.radians(22))
+_X1 = _X2 + (_Y2 - _Y1) * _PENTE_COLONNE
+_X0 = _X2 + (_Y2 - _Y0) * _PENTE_COLONNE
 _X3 = _X2 - (_Y3 - _Y2) * math.tan(math.radians(18))
-PROFIL = [(_X0, _Y0), (_X0, _Y1), (_X2, _Y2), (_X3, _Y3)]
+PROFIL = [(_X0, _Y0), (_X1, _Y1), (_X2, _Y2), (_X3, _Y3)]
 
 
 def _longueurs():
@@ -81,8 +85,18 @@ def point(u, s, avance=0.0):
 
 
 # Blocs de la caisse : (u gauche, u droite, s bas, s haut, rayon des coins du
-# haut). Chacun tient sur un seul pli ; il s'enfonce dans le nez de PROFONDEUR.
-PROFONDEUR = 0.18
+# haut). Chacun tient sur un seul pli ; son dos est à CAPOT_FOND.
+# Dos vertical du capot et de la colonne. Le nez est à x = -4,60 en haut.
+CAPOT_FOND = -4.560
+# Caisson nervuré entre la colonne et la tôle du nez : demi-largeur, dessus,
+# rayon des arêtes, nervures. NEZ est la tôle relevée dans alouette.ac, (y, x).
+CAISSON = dict(demi=0.125, haut=-0.500, rayon=0.030, nervures=(-4.62, -4.69, -4.76))
+NERVURE = (0.012, 0.006)  # demi-largeur, relief
+NEZ = [(-0.876, -4.830), (-0.80, -4.822), (-0.70, -4.838), (-0.60, -4.841), (-0.50, -4.827)]
+# Pied devant la colonne, vers les sièges : demi-largeur, avancée, hauteur
+# contre la colonne et au bout. Il porte les trois leviers.
+PIED = dict(demi=0.085, avance=0.170, haut=0.060, bout=0.035)
+LEVIER_HAUTEUR = 0.085
 PUPITRE = (-0.100, 0.100, 0.0, 0.192, 0.0)
 BANDEAU = (-0.130, 0.130, 0.192, S_COL, 0.0)
 COL = (-0.120, 0.120, S_COL, S_CAPOT, 0.0)
@@ -121,16 +135,29 @@ CADRANS = [
     ("servo", -0.158, S_COL + 0.070, 0.025, 0.0210, BOITIER_SERVO_AVANCE),
 ]
 
-# Sommet du capot : les flancs droits s'arrêtent où l'arc les rejoint.
+# Centre de l'arc du sommet du capot, en s.
 ARC_CENTRE = _R1 - 0.141
-ARC_DEPART = ARC_CENTRE + math.sqrt(CAPOT[4] ** 2 - CAPOT[1] ** 2)
 
-# Casquette : avancée vers le pilote, épaisseur (m), et bas de la partie du
-# contour qu'elle suit (en s). Deux capuchons de lampe dessous.
-VISIERE_AVANCEE = 0.08
-VISIERE_EPAISSEUR = 0.003
-VISIERE_DEPUIS = _R1 - 0.04
-LAMPES = [(-0.090, _R1 + 0.094), (0.090, _R1 + 0.094)]
+# Coins arrondis entre les flancs et l'arc, arête adoucie des autres blocs.
+CAPOT_COIN = 0.022
+ARETE = 0.0015
+
+# Casquette, d'après les photos d'appareils réels : une seule tôle fine, du dos
+# du capot jusqu'au bord, coupée en biais sur les flancs et évasée vers le
+# pilote. Sans l'évasement, le flanc droit lui cacherait l'anémomètre.
+CASQUETTE_HAUT = 0.130
+CASQUETTE_BAS = 0.015
+CASQUETTE_DEHORS = 0.002   # débord hors du capot
+CASQUETTE_DEDANS = 0.001   # débord sur la planche
+CASQUETTE_EVASEMENT = (0.20, 0.06)  # sur les flancs, en haut (m par m d'avance)
+
+# Lampes sous la casquette et support vissé entre elles. Courtes et écartées :
+# plus près du centre, celle de droite cache un voyant au pilote.
+LAMPES = [(-0.101, _R1 + 0.066), (0.101, _R1 + 0.066)]
+SUPPORT = (0.0, _R1 + 0.080)
+
+# Vis d'un cadran : place en part du rayon de la lunette, rayon, hauteur.
+VIS_PART, VIS_RAYON, VIS_HAUTEUR = 0.90, 0.0032, 0.0022
 
 # Poignée de frein rotor (12), en haut du col : olive rouge et sa plaque, sur
 # une tige qui sort du col quand le moteur la tire. Mêmes cotes que sur la
@@ -170,6 +197,19 @@ VOYANTS = [
     ("pression_carburant", 0.060, _R1 + 0.072),  # 9, rouge, en haut du capot
 ]
 
+# Commandes en relief : (u, s, nom), et le rayon pour les boutons.
+INTERRUPTEURS = [(0.015, RANG_VOYANTS - 0.002, "MOTEUR"), (0.090, RANG_VOYANTS - 0.002, "GÉNÉ"),
+                 (0.120, RANG_VOYANTS - 0.002, "BATT"), (0.075, 0.064, "MARCHE")]
+INTERRUPTEURS += [(-0.114 + i * 0.038, RANG_INTERRUPTEURS, nom) for i, nom in enumerate(
+    ["POMPE", "FEUX POS.", "ANTICOLL.", "PHARE", "CABINE", "UV", "INTERPH."])]
+DISJONCTEURS = [(-0.115 + i * 0.023, RANG_DISJONCTEURS, nom) for i, nom in enumerate(
+    ["DÉM.", "INSTR.", "RADIO", "PHARE", "FEUX", "CAB.", "UV", "SECOURS", "PRISE", "JAUGE",
+     "POMPE"])]
+BOUTONS = [(-0.065, 0.157, 0.009, "VOL."), (-0.030, 0.157, 0.009, "SÉLECT."),
+           (0.005, 0.157, 0.009, "SQUELCH"), (-0.060, 0.068, 0.009, "MHz"),
+           (-0.020, 0.068, 0.007, None), (0.035, 0.068, 0.009, "kHz")]
+LEVIERS = [(-0.045, "rouge"), (0.0, "noir"), (0.045, "metal")]  # sur le pied : u, teinte
+
 # Compas magnétique (3) posé sur le capot, fenêtre face au pilote, et sa
 # casquette (2). Mêmes dimensions de fenêtre que le poste 3dexport.
 COMPAS_BOITE = dict(x_avant=_X3 + 0.020, x_arriere=_X3 - 0.055, bas=_Y3, haut=_Y3 + 0.068,
@@ -177,23 +217,27 @@ COMPAS_BOITE = dict(x_avant=_X3 + 0.020, x_arriere=_X3 - 0.055, bas=_Y3, haut=_Y
 COMPAS_FENETRE = dict(y=_Y3 + 0.035, largeur=0.030, hauteur=0.016)
 
 # Texture : la face dépliée, de U0 à U1 et de 0 à S1, en LARGEUR x HAUTEUR px.
-U0, U1, S1 = -0.23, 0.23, 0.84
+# Même échelle sur les deux axes, sinon les cadrans deviennent ovales.
+U0, U1, S1 = -0.23, 0.23, 0.92
 LARGEUR, HAUTEUR = 1024, 2048
 
 # Aplats de couleur, dans la bande libre au-dessus du capot : (u, s) du
 # centre. Les pièces sans dessin (flancs, visière, compas, lunettes) y
 # prennent leur couleur.
 APLATS = {
-    "peinture": (-0.16, 0.81),
-    "lunette": (-0.08, 0.81),
-    "rouge": (0.0, 0.81),
-    "noir": (0.08, 0.81),
-    "metal": (0.16, 0.81),
+    "peinture": (-0.16, 0.885),
+    "lunette": (-0.08, 0.885),
+    "rouge": (0.0, 0.885),
+    "noir": (0.08, 0.885),
+    "metal": (0.16, 0.885),
 }
 APLAT_DEMI = 0.03  # demi-côté d'un aplat, m
 # Dessin de la plaque du frein, agrandi, au bas de l'aplat "metal" : (u, s) du
 # centre, largeur, hauteur.
-FREIN_PLAQUE_DESSIN = (0.16, 0.792, 0.0544, 0.008)
+FREIN_PLAQUE_DESSIN = (0.16, 0.867, 0.0544, 0.008)
+# Vitre des lampes, au bas de l'aplat "rouge" : trop sombre pour passer pour
+# un voyant allumé. (u, s) du centre et demi-côté.
+VITRE_DESSIN = (0.0, 0.865, 0.008)
 
 
 def uv(u, s):

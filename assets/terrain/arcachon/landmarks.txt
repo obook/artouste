@@ -18,6 +18,7 @@
 -1.1465 44.7926 Lège-Cap-Ferret
 -1.0763 44.4837 Sanguinet
 -1.1453 44.4779 Lac de Cazaux
+-1.2563 44.5157 Wharf de La Salie
 # Est de la carte (forêt landaise), resté sans repère : bourgs OpenStreetMap
 # et lieux-dits IGN.
 -0.8827 44.4816 Lugos

@@ -64,6 +64,11 @@ COULEURS = {
     "vitre-ferret": (0.34, 0.05, 0.05),
     "porche": (0.44, 0.39, 0.35),
     "dome": (0.36, 0.27, 0.22),
+    "acier": (0.47, 0.65, 0.70),          # wharf de La Salie (wharf_salie.py)
+    "souille": (0.24, 0.21, 0.19),
+    "rejet": (0.76, 0.70, 0.52),
+    "tablier": (0.36, 0.35, 0.37),
+    "jaune": (0.90, 0.74, 0.08),
 }
 NOMS = list(COULEURS)
 SEGMENTS = 16

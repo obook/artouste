@@ -17,3 +17,8 @@ feu blanc 1.5,1.5,1.5,1.5,4.5,1.5 37.6 45-135 arcachon/phare-ferret.ac
 # Port d'Arcachon, feux scintillants, un éclat par seconde (OpenStreetMap).
 feu vert 0.3,0.7 2.9 tous arcachon/balise-verte.ac
 feu rouge 0.3,0.7 2.9 tous arcachon/balise-rouge.ac
+#
+# Wharf de La Salie (tools/monuments/wharf_salie.py). Ses piles descendent à -2 m.
+-1.256301 44.515706 -2.0 0 1 1 0 arcachon/wharf-salie.ac Wharf de La Salie
+# Balise cardinale ouest (NGA Pub. 113, feu 1576) : 9 éclats en 15 s, à 18 m.
+feu blanc 0.3,0.7,0.3,0.7,0.3,0.7,0.3,0.7,0.3,0.7,0.3,0.7,0.3,0.7,0.3,0.7,0.3,6.7 20 tous arcachon/wharf-salie.ac

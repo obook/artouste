@@ -34,6 +34,7 @@ ZONE = {
         ("Lège-Cap-Ferret", -1.1465, 44.7926),  # mairie (Lège-Bourg, siège de la commune)
         ("Sanguinet", -1.0763, 44.4837),  # mairie
         ("Lac de Cazaux", -1.1453, 44.4779),
+        ("Wharf de La Salie", -1.2563, 44.5157),
         # Est de la carte (forêt landaise), resté sans repère : bourgs relevés
         # sur OpenStreetMap, lieux-dits sur le géocodeur IGN.
         ("Lugos", -0.8827, 44.4816),

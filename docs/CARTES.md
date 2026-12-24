@@ -233,6 +233,16 @@ espagnole, hors couverture de la BD ORTHO : sur Ossau, 88 des 2209 tuiles n'ont
 pas été écrites pour cette raison (2121 sur disque), et le moteur y garde
 l'orthophoto d'ensemble.
 
+`tools/terrain/combler_frontiere.py` remplit ces zones avec la photo aérienne
+espagnole (PNOA), dans l'orthophoto livrée et dans les tuiles écrites. À relancer
+après chaque refabrication de l'une ou des autres. Les tuiles fabriquées par le
+jeu, elles, gardent le blanc à la frontière.
+
+```bash
+tools/.venv/bin/python tools/terrain/combler_frontiere.py ossau \
+        --tuiles /media/disque/tuiles/ossau --sauvegarde /media/disque/originales/ossau
+```
+
 Un jeu de tuiles n'est ni versionné ni publié : c'est de la donnée dérivée,
 régénérable, sans commune mesure avec le dépôt. **Aucune release ne porte de
 tuiles**, elles ne s'obtiennent que de l'IGN, par le gestionnaire de cartes du

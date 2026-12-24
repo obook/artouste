@@ -20,6 +20,11 @@ Ressources tierces utilisées dans Artouste, avec leur licence d'origine.
 
 <img src="docs/IGN_logo_2012.png" alt="IGN" width="64" />
 
+- **Orthophotos côté espagnol** (cartes d'Ossau et de Cauterets) : PNOA,
+  [Instituto Geográfico Nacional de España](https://www.ign.es/), sous
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Images recadrées,
+  teintes ajustées à la photo française (`tools/terrain/combler_frontiere.py`).
+
 ## Image de la lune
 
 - **Disque lunaire** : [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/), mosaïque

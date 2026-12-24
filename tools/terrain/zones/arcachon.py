@@ -30,7 +30,6 @@ ZONE = {
         # Lieux ajoutés (coordonnées IGN, île et lac recoupés OpenStreetMap).
         ("Île aux Oiseaux", -1.1780, 44.6985),
         ("Banc d'Arguin", -1.2430, 44.5855),
-        ("Phare du Cap Ferret", -1.2488, 44.6460),
         ("Le Teich", -1.0211, 44.6347),  # mairie
         ("Lège-Cap-Ferret", -1.1465, 44.7926),  # mairie (Lège-Bourg, siège de la commune)
         ("Sanguinet", -1.0763, 44.4837),  # mairie
@@ -81,6 +80,7 @@ ZONE = {
     # boisées. Rayon à ajuster visuellement.
     "exclusions": [
         ("Aérodrome de La Teste-de-Buch (LFCH)", -1.1117, 44.5942, 550),
+        ("Phare du Cap Ferret", -1.248818, 44.645967, 12),
     ],
     # Balise HAPI (indicateur de pente d'approche pour hélicoptère, voir
     # media/gt_installation_hapi.pdf) sur le pad de départ. Azimut = cap de

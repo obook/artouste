@@ -315,14 +315,14 @@ private:
     /* Monuments 3D de la carte (modèles ponctuels posés à une coordonnée), après
        les bâtiments extrudés. Ne dessine rien si la carte n'en déclare pas.
        Définie dans ApplicationMonuments.cpp. */
-    void renderMonuments(const RenderContext& ctx);
+    void renderMonuments(const RenderContext& ctx, float timeSeconds);
 
     /* Phare tournant de la tour Eiffel, la nuit. Ne dessine rien si la carte n'a
        pas la tour. Définie dans ApplicationPhare.cpp. */
     void drawPhare(const RenderContext& ctx, float timeSeconds);
-    /* Feux d'entrée de port, la nuit : monuments déclarés "nuit feu-vert" ou
-       "nuit feu-rouge". Définie dans ApplicationPhare.cpp. */
-    void drawFeuxDePort(const RenderContext& ctx, float timeSeconds);
+    /* Feux maritimes, la nuit : balises à éclats et phares tournants déclarés dans
+       monuments.txt (voir FeuMarin). Définie dans ApplicationPhare.cpp. */
+    void drawFeuxMarins(const RenderContext& ctx, float timeSeconds);
     /* Lampe, avec ou sans halo, en mélange additif déjà réglé par l'appelant. */
     void dessinerLampe(const RenderContext& ctx, const vec3& lampe, float rayon,
                        const vec3& couleur, float force, bool halo);

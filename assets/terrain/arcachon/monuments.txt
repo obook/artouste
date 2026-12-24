@@ -1,0 +1,19 @@
+# Monuments 3D posés sur la carte (un par ligne). Format complet et explications
+# dans assets/terrain/paris/monuments.txt.
+#
+# Format : lon lat altitude cap echelle_h echelle_v rayon_m fichier nom
+#
+# Modèles : tools/monuments/phare_ferret.py. Le rayon de 6 m efface la tour grise
+# que la BD TOPO extrudait au même endroit, sans toucher aux annexes.
+-1.248818 44.645974 8.4 0 1 1 6 arcachon/phare-ferret.ac Phare du Cap Ferret
+-1.152315 44.662860 sol 0 1 1 0 arcachon/balise-verte.ac Balise verte du port d'Arcachon
+-1.151226 44.662557 sol 0 1 1 0 arcachon/balise-rouge.ac Balise rouge du port d'Arcachon
+# Phare (NGA Pub. 113, feu 1560) : un éclat rouge toutes les 5 s. Sa lentille
+# tournante a 4 panneaux, donc un tour en 20 s.
+nuit blanc arcachon/phare-ferret.ac
+phare rouge 4 20 47.7 arcachon/phare-ferret.ac
+# Feu auxiliaire blanc, 3 occultations en 12 s, visible seulement du large.
+feu blanc 1.5,1.5,1.5,1.5,4.5,1.5 37.6 45-135 arcachon/phare-ferret.ac
+# Port d'Arcachon, feux scintillants, un éclat par seconde (OpenStreetMap).
+feu vert 0.3,0.7 2.9 tous arcachon/balise-verte.ac
+feu rouge 0.3,0.7 2.9 tous arcachon/balise-rouge.ac

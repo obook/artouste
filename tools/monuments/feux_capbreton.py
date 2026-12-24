@@ -22,8 +22,8 @@ Hauteurs mesurées au LiDAR HD, du pied au sommet : 10,4 m (tour verte), 9 m
 (pylône), 7,3 m (tour rouge). Les 8 m et 6 m des fiches partaient d'une dalle
 supposée à 3,4 m.
 
-L'axe du fût est à l'origine du modèle : le moteur y place la lampe
-(ApplicationMonuments.cpp).
+L'axe du fût est à l'origine du modèle : le moteur y place la lampe, à la hauteur
+donnée par la ligne "feu" de monuments.txt.
 
 Les couleurs passent par un ATLAS de teintes plates : monument.frag ne lit
 qu'une texture, ni la couleur de matériau AC3D ni celle des sommets. Chaque face
@@ -60,6 +60,10 @@ COULEURS = {
     "gaine": (0.63, 0.45, 0.29),        # le long du fût de la tour verte
     "optique": (0.62, 0.27, 0.22),      # tour rouge
     "coulure": (0.72, 0.58, 0.40),
+    "rouge-ferret": (0.80, 0.08, 0.09),   # phare du Cap Ferret (phare_ferret.py)
+    "vitre-ferret": (0.34, 0.05, 0.05),
+    "porche": (0.44, 0.39, 0.35),
+    "dome": (0.36, 0.27, 0.22),
 }
 NOMS = list(COULEURS)
 SEGMENTS = 16
@@ -115,18 +119,18 @@ def fut_de_pierre(sommets, faces, y1, r0, r1):
         faces[debut + i] = (faces[debut + i][0], [(u0, 0.0), (u0, 1.0), (u1, 1.0), (u1, 0.0)])
 
 
-def cylindre(sommets, faces, cx, cz, y0, y1, r0, r1, mat, ferme_haut=True):
+def cylindre(sommets, faces, cx, cz, y0, y1, r0, r1, mat, ferme_haut=True, segments=SEGMENTS):
     """Tronc de cône vertical, plus son disque supérieur."""
     base = len(sommets)
-    for i in range(SEGMENTS):
-        a = 2.0 * math.pi * i / SEGMENTS
+    for i in range(segments):
+        a = 2.0 * math.pi * i / segments
         sommets.append((cx + r0 * math.cos(a), y0, cz + r0 * math.sin(a)))
         sommets.append((cx + r1 * math.cos(a), y1, cz + r1 * math.sin(a)))
-    for i in range(SEGMENTS):
-        j = (i + 1) % SEGMENTS
+    for i in range(segments):
+        j = (i + 1) % segments
         faces.append(((base + 2 * i, base + 2 * i + 1, base + 2 * j + 1, base + 2 * j), mat))
     if ferme_haut:
-        faces.append((tuple(base + 2 * i + 1 for i in range(SEGMENTS)), mat))
+        faces.append((tuple(base + 2 * i + 1 for i in range(segments)), mat))
 
 
 def cone(sommets, faces, cx, cz, y0, y1, r, mat):

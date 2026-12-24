@@ -7,7 +7,8 @@
  * Le vrai phare compte quatre projecteurs qui se relaient par quarts de tour.
  * Vu de l'extérieur, il donne un double faisceau tournant, seul simulé ici.
  *
- * Aussi les feux d'entrée de port (Capbreton) : une lampe à éclats, sans faisceau.
+ * Aussi les feux maritimes des cartes de mer : balises à éclats (Capbreton, port
+ * d'Arcachon) et phare tournant (Cap Ferret).
  *
  * Auteur : O. Booklage
  * Date : décembre 2026
@@ -35,10 +36,12 @@ constexpr float PHARE_RAYON_M = 6.5f;
 constexpr float PHARE_INTENSITE = 3.0f;
 /* Xénon : blanc bleuté, relevé sur photo. */
 const vec3 PHARE_COULEUR{0.62f, 0.76f, 1.0f};
-/* Feux d'entrée de port. */
-const vec3      FEU_VERT{0.10f, 1.0f, 0.45f};
-const vec3      FEU_ROUGE{1.0f, 0.12f, 0.08f};
-constexpr float FEU_DECALAGE_S = 3.2f;
+/* Feux maritimes. */
+constexpr float FEU_DECALAGE_S   = 3.2f;
+/* Rayons du phare du Cap Ferret, seul de son espèce : hors du vitrage, puis du fût. */
+constexpr float LANTERNE_RAYON_M = 2.2f;
+constexpr float POINT_DISTANCE_M = 600.0f; /* le point y a la moitié de la largeur du vitrage */
+constexpr float SECTEUR_RAYON_M  = 3.3f;
 } /* namespace */
 
 void Application::drawPhare(const RenderContext& ctx, float timeSeconds) {
@@ -106,7 +109,7 @@ void Application::dessinerLampe(const RenderContext& ctx, const vec3& lampe, flo
     }
 }
 
-void Application::drawFeuxDePort(const RenderContext& ctx, float timeSeconds) {
+void Application::drawFeuxMarins(const RenderContext& ctx, float timeSeconds) {
     const float nuit = m_combat.active() ? 0.0f : nuitLampadaires(ctx.lightDir);
     if (nuit <= 0.0f || !m_flatShader || !m_glowSphere) {
         return;
@@ -114,19 +117,33 @@ void Application::drawFeuxDePort(const RenderContext& ctx, float timeSeconds) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE);
     glDepthMask(GL_FALSE);
+    float temps = timeSeconds;
     for (const MonumentInstance& mon : m_monuments) {
-        const bool rouge = mon.nuit == render::Monument::Nuit::FeuRouge;
-        if (!rouge && mon.nuit != render::Monument::Nuit::FeuVert) {
-            continue;
+        for (const render::FeuMarin& feu : mon.feux) {
+            vec3 axe = vec3(ctx.toRel * mon.transform * vec4{0.0f, mon.basY + feu.hauteurM, 0.0f, 1.0f});
+            if (feu.secteurFin - feu.secteurDeb < 360.0f) {
+                /* Un feu à secteur est accroché à la tour : sur l'axe, elle le cacherait. */
+                const float milieu = glm::radians(0.5f * (feu.secteurDeb + feu.secteurFin));
+                axe -= SECTEUR_RAYON_M * vec3{std::sin(milieu), 0.0f, -std::cos(milieu)};
+            }
+            const vec3  versCam = ctx.camPosRel - axe;
+            const float dist    = std::max(glm::length(versCam), 1.0f);
+            if (feu.panneaux > 0) {
+                /* De près, tout se joue dans le vitrage (monument.frag). De loin il ne
+                   fait que quelques pixels : l'éclat devient un point. */
+                const float eclat = feu.eclat(timeSeconds, versCam);
+                if (eclat > 0.0f && dist > POINT_DISTANCE_M) {
+                    dessinerLampe(ctx, axe + versCam / dist * LANTERNE_RAYON_M, 0.0018f * dist,
+                                  feu.couleur, nuit * eclat, false);
+                }
+                continue;
+            }
+            if (feu.allume(temps) && feu.visibleDepuis(-versCam)) {
+                dessinerLampe(ctx, axe, std::max(0.5f, 0.0015f * dist), feu.couleur, nuit, false);
+            }
+            /* Des feux voisins ne battent pas ensemble. */
+            temps += FEU_DECALAGE_S;
         }
-        /* Deux feux réels ne battent pas ensemble : le rouge est décalé. */
-        if (!render::feuDePortAllume(timeSeconds + (rouge ? FEU_DECALAGE_S : 0.0f))) {
-            continue;
-        }
-        const vec3  lampe = vec3(ctx.toRel * vec4{mon.phare, 1.0f});
-        const float dist  = glm::length(ctx.camPosRel - lampe);
-        dessinerLampe(ctx, lampe, std::max(0.5f, 0.0015f * dist),
-                      rouge ? FEU_ROUGE : FEU_VERT, nuit, false);
     }
     glDepthMask(GL_TRUE);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

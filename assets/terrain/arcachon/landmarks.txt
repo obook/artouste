@@ -14,7 +14,6 @@
 -1.2505 44.445 Biscarrosse-Plage
 -1.178 44.6985 Île aux Oiseaux
 -1.243 44.5855 Banc d'Arguin
--1.2488 44.646 Phare du Cap Ferret
 -1.0211 44.6347 Le Teich
 -1.1465 44.7926 Lège-Cap-Ferret
 -1.0763 44.4837 Sanguinet

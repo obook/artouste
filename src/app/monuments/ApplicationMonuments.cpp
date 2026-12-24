@@ -147,12 +147,7 @@ void Application::loadMonuments() {
            à 243,5 m dans le repère du modèle. */
         inst.tourEiffel = mon.file.find("TourEiffel") != std::string::npos;
         inst.phare      = vec3(inst.transform * vec4{centre.x, 243.5f, centre.z, 1.0f});
-        /* Feu de port : la lanterne est 0,9 m sous le sommet, sur l'axe du fût, qui
-           est à l'origine du modèle (tools/monuments/feux_capbreton.py). */
-        if (mon.nuit == render::Monument::Nuit::FeuVert ||
-            mon.nuit == render::Monument::Nuit::FeuRouge) {
-            inst.phare = vec3(inst.transform * vec4{0.0f, mx.y - 0.9f, 0.0f, 1.0f});
-        }
+        inst.feux       = mon.feux;
         if (inst.tourEiffel) {
             inst.ampoules = semerAmpoules(*inst.model);
         }
@@ -169,7 +164,7 @@ void Application::loadMonuments() {
     }
 }
 
-void Application::renderMonuments(const RenderContext& ctx) {
+void Application::renderMonuments(const RenderContext& ctx, float timeSeconds) {
     /*
      * Dessinés après les bâtiments extrudés, dont ils ont fait dégager l'emprise au
      * moment de bâtir le maillage. Test alpha et écriture de profondeur (voir
@@ -235,10 +230,27 @@ void Application::renderMonuments(const RenderContext& ctx) {
         m_monumentShader->setFloat("u_piece", mon.piece ? 1.0f : 0.0f);
         using Nuit       = render::Monument::Nuit;
         const float nuit = mon.tourEiffel ? 0.0f : nuitLampadaires(ctx.lightDir);
-        m_monumentShader->setFloat("u_projecteurs", mon.nuit == Nuit::Dore ? nuit : 0.0f);
+        const bool eclaire = mon.nuit == Nuit::Dore || mon.nuit == Nuit::Blanc;
+        m_monumentShader->setFloat("u_projecteurs", eclaire ? nuit : 0.0f);
+        m_monumentShader->setVec3("u_projecteursTeinte", mon.nuit == Nuit::Blanc
+                                                             ? vec3{0.56f, 0.46f, 0.33f} /* chaud et doux, à côté des rues au sodium */
+                                                             : vec3{1.0f, 0.70f, 0.34f});
         m_monumentShader->setFloat("u_fenetres", mon.nuit == Nuit::Fenetres ? nuit : 0.0f);
         m_monumentShader->setFloat("u_basY", mon.basY);
         m_monumentShader->setFloat("u_hauteurY", mon.hauteurY);
+        /* Optique tournante, dessinée dans le vitrage de la lanterne. */
+        const auto phare = std::find_if(mon.feux.begin(), mon.feux.end(),
+                                        [](const render::FeuMarin& f) { return f.panneaux > 0; });
+        m_monumentShader->setInt("u_optiquePanneaux", phare != mon.feux.end() && nuit > 0.0f ? phare->panneaux : 0);
+        if (phare != mon.feux.end()) {
+            const float y   = mon.basY + phare->hauteurM;
+            const vec3  axe = vec3(ctx.toRel * mon.transform * vec4{0.0f, y, 0.0f, 1.0f});
+            m_monumentShader->setVec3("u_optiqueAxe", axe);
+            m_monumentShader->setFloat("u_optiqueY", y);
+            m_monumentShader->setFloat("u_optiqueAngle", phare->angle(timeSeconds));
+            m_monumentShader->setVec3("u_optiqueCouleur", phare->couleur * nuit);
+            m_monumentShader->setFloat("u_optiqueEclat", phare->eclat(timeSeconds, ctx.camPosRel - axe));
+        }
         mon.model->draw(*m_monumentShader, render::Pass::All);
     }
     glPolygonOffset(0.0f, 0.0f);

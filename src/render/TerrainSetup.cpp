@@ -111,9 +111,14 @@ void Terrain::loadMonuments(const std::filesystem::path& path, std::vector<Monum
     }
     std::string              line;
     std::vector<std::string> nuits;  /* lignes "nuit", voir nuitDuMonument */
+    std::vector<std::string> feux;   /* lignes "feu" et "phare", voir FeuMarin */
     while (std::getline(file, line)) {
         if (line.rfind("nuit ", 0) == 0) {
             nuits.push_back(line);
+            continue;
+        }
+        if (line.rfind("feu ", 0) == 0 || line.rfind("phare ", 0) == 0) {
+            feux.push_back(line);
             continue;
         }
         std::istringstream iss(line);
@@ -162,6 +167,7 @@ void Terrain::loadMonuments(const std::filesystem::path& path, std::vector<Monum
     }
     for (Monument& mon : out) {
         mon.nuit = nuitDuMonument(nuits, mon.file);
+        mon.feux = feuxDuMonument(feux, mon.file);
     }
     std::printf("[Terrain] %zu monument(s) 3D déclaré(s).\n", out.size());
 }

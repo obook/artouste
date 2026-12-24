@@ -46,12 +46,18 @@ uniform float u_dore;        /* éclairage doré de la tour Eiffel : 0 éteint, 
 uniform float u_treillis;    /* 1 pour la tour Eiffel, faite de panneaux plats ajourés */
 uniform float u_piece;       /* 1 pour une pièce de relief posée sur la carte (.glb) */
 uniform float u_projecteurs; /* façades de pierre éclairées d'en bas : 0 éteint, 1 la nuit */
-uniform float u_fenetres;    /* bâtiment moderne, fenêtres allumées : 0 éteint, 1 la nuit */
+uniform int   u_optiquePanneaux; /* phare tournant : panneaux de la lentille, 0 sinon */
+uniform vec3  u_optiqueAxe;      /* centre de la lanterne, repère de rendu */
+uniform float u_optiqueY;        /* le même, en hauteur, repère du modèle */
+uniform float u_optiqueAngle;    /* direction du premier panneau */
+uniform vec3  u_optiqueCouleur;
+uniform float u_optiqueEclat;    /* 1 quand un panneau vise la caméra */
+uniform vec3  u_projecteursTeinte;
+uniform float u_fenetres;   /* bâtiment moderne, fenêtres allumées : 0 éteint, 1 la nuit */
 uniform float u_partAllumees; /* part des fenêtres allumées, comme building.frag */
 uniform float u_basY;        /* pied et hauteur du modèle, dans son repère */
 uniform float u_hauteurY;
 const float NUIT = 0.18;     /* part de l'éclairage qui reste la nuit, comme terrain.frag */
-const vec3  DORE = vec3(1.00, 0.70, 0.34); /* projecteurs des façades */
 
 /* Lueurs, même code que building.frag. */
 const vec3 LUEURS[3] = vec3[3](vec3(1.00, 0.82, 0.48), vec3(1.00, 0.92, 0.70),
@@ -79,6 +85,37 @@ float projecteur(vec3 p, vec3 n) {
     /* Épaule douce : le centre plafonne à la clarté du plein jour au lieu de
        cramer, et le lointain, peu éclairé, garde son rang. */
     return 1.0 - exp(-2.5 * e);
+}
+
+/* Lentille de Fresnel tournante, vue à travers le vitrage : un tambour de panneaux
+   à anneaux concentriques, sombre tant qu'aucun panneau ne vise l'oeil, puis
+   éblouissant. Rien ne sort de la lanterne : par temps clair un faisceau ne se voit
+   pas. p : point du vitrage. */
+vec3 optique(vec3 p) {
+    const float RAYON      = 1.0;   /* tambour, dans une lanterne de 1,9 m */
+    const float DEMI_HAUT  = 1.3;
+    vec3  o = p - u_optiqueAxe;
+    vec3  d = normalize(p - u_camPos);
+    float clarte = 0.16;                             /* lueur diffuse de la lanterne */
+    float a = max(dot(d.xz, d.xz), 1e-5);
+    float b = dot(o.xz, d.xz);
+    float delta = b * b - a * (dot(o.xz, o.xz) - RAYON * RAYON);
+    if (delta > 0.0) {
+        vec3  h     = o + d * ((-b - sqrt(delta)) / a);
+        float pas   = 6.2831853 / float(u_optiquePanneaux);
+        float ecart = mod(atan(h.z, h.x) - u_optiqueAngle + 0.5 * pas, pas) - 0.5 * pas;
+        vec2  q     = vec2(ecart * RAYON, h.y);       /* depuis le centre du panneau */
+        float r     = length(q);
+        float cadre = smoothstep(0.42, 0.47, abs(ecart) / pas) + smoothstep(DEMI_HAUT - 0.1, DEMI_HAUT, abs(h.y));
+        float grain = 0.75 + 0.25 * cos(r * 38.0) * (1.0 - smoothstep(0.05, 0.12, fwidth(r)));
+        clarte = mix((0.16 + 0.55 * exp(-6.0 * r * r)) * grain, 0.05, clamp(cadre, 0.0, 1.0));
+    }
+    /* L'éclat part du panneau qui vise l'oeil, donc de l'axe, et baigne le reste du
+       vitrage. Seul son coeur sature vers le blanc. */
+    float flanc = abs(o.x * d.z - o.z * d.x) / sqrt(a);
+    float coeur = exp(-1.6 * (flanc * flanc + 0.6 * o.y * o.y)) * u_optiqueEclat;
+    return u_optiqueCouleur * (clarte + 0.45 * u_optiqueEclat + 0.8 * coeur)
+         + vec3(0.30, 0.22, 0.16) * coeur * coeur;
 }
 
 /* Étages de la tour : les projecteurs éclairent la charpente depuis l'intérieur,
@@ -135,7 +172,7 @@ void main() {
         float haut   = clamp((v_localPos.y - u_basY) / u_hauteurY, 0.0, 1.0);
         float clarte = dot(albedo.rgb, vec3(0.30, 0.59, 0.11));
         vec3  pierre = mix(vec3(clarte), albedo.rgb, 0.5);
-        color += DORE * pierre * mix(0.78, 0.42, sqrt(haut)) * mix(0.10, 1.0, mur) * u_projecteurs;
+        color += u_projecteursTeinte * pierre * mix(0.78, 0.42, sqrt(haut)) * mix(0.10, 1.0, mur) * u_projecteurs;
     }
 
     /* Fenêtres : une grille de carreaux posée sur le mur, tirés au sort. */
@@ -153,6 +190,13 @@ void main() {
         float blanc   = smoothstep(0.62, 0.74, dot(albedo.rgb, vec3(0.30, 0.59, 0.11)));
         float allumee = dedans.x * dedans.y * step(alea(cle, 0u), u_partAllumees) * (1.0 - blanc);
         color = mix(color, lueur, allumee * u_fenetres);
+    }
+
+    if (u_optiquePanneaux > 0) {
+        /* Vitrage de phare : sa teinte sombre le distingue des montants, plus clairs. */
+        float vitre = (1.0 - step(1.68, abs(v_localPos.y - u_optiqueY)))
+                    * (1.0 - smoothstep(0.42, 0.55, albedo.r));
+        color = mix(color, optique(v_worldPos), vitre);
     }
 
     /* Brume : proportion croissante de couleur d'horizon avec la distance,

@@ -12,6 +12,7 @@
 
 #include "util/Math.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <sstream>
 #include <string>
@@ -65,6 +66,110 @@ inline constexpr float PAD_HAUTEUR_MARGE_M = 2.0f;
    WGS84, lu de monuments.txt dans le dossier du terrain. Les bâtiments extrudés
    de la BD TOPO décrivent déjà l'emprise de ces édifices ; clearRadiusM dit
    quel rayon leur laisser libre pour ne pas empiler deux géométries. */
+/* Feu de signalisation maritime porté par un monument. Une ligne par feu :
+
+     feu   <couleur> <rythme> <hauteur_m> <secteur> <fichier>
+     phare <couleur> <panneaux> <tour_s> <hauteur_m> <fichier>
+
+   couleur : vert, rouge ou blanc. rythme : durées en secondes, allumé puis éteint
+   en alternance (1,1,1,3). hauteur : au-dessus du pied du modèle, sur son axe
+   d'origine. secteur : "tous", ou deux relèvements du feu vu du large (45-135),
+   comme dans les livres de feux. */
+struct FeuMarin {
+    vec3               couleur{1.0f};
+    std::vector<float> rythme;           /* feu fixe à éclats */
+    int                panneaux = 0;    /* phare tournant si non nul */
+    float              tourS     = 0.0f;
+    float              hauteurM  = 0.0f;
+    float              secteurDeb = 0.0f;
+    float              secteurFin = 360.0f;
+
+    [[nodiscard]] bool allume(float secondes) const {
+        float cycle = 0.0f;
+        for (const float duree : rythme) {
+            cycle += duree;
+        }
+        if (cycle <= 0.0f) {
+            return false;
+        }
+        float t = std::fmod(secondes, cycle);
+        for (std::size_t i = 0; i < rythme.size(); ++i) {
+            if (t < rythme[i]) {
+                return i % 2 == 0;
+            }
+            t -= rythme[i];
+        }
+        return false;
+    }
+
+    /* Phare : direction du premier panneau de la lentille, en radians depuis l'est,
+       dans le sens horaire vu de dessus. */
+    [[nodiscard]] float angle(float secondes) const {
+        return TWO_PI * std::fmod(secondes, tourS) / tourS;
+    }
+
+    /* Phare : force de l'éclat reçu par un observateur, versOeil allant du feu à lui.
+       Plein pendant 0,1 s (NGA Pub. 113, Cap Ferret), 0,3 s avec la montée et la
+       descente. La lentille ne concentre qu'à l'horizontale : rien vu de haut. */
+    [[nodiscard]] float eclat(float secondes, const vec3& versOeil) const {
+        const float pas     = TWO_PI / static_cast<float>(panneaux);
+        const float ecart   = std::remainder(std::atan2(versOeil.z, versOeil.x) - angle(secondes), pas);
+        const float attente = std::fabs(ecart) * tourS / TWO_PI; /* en secondes */
+        const float hausse  = std::atan2(std::fabs(versOeil.y), std::hypot(versOeil.x, versOeil.z));
+        return (1.0f - glm::smoothstep(0.05f, 0.15f, attente)) *
+               (1.0f - glm::smoothstep(glm::radians(10.0f), glm::radians(25.0f), hausse));
+    }
+
+    /* versFeu : de l'observateur vers le feu, X est et Z sud. */
+    [[nodiscard]] bool visibleDepuis(const vec3& versFeu) const {
+        if (secteurFin - secteurDeb >= 360.0f) {
+            return true;
+        }
+        const float relevement = std::fmod(glm::degrees(std::atan2(versFeu.x, -versFeu.z)) + 360.0f, 360.0f);
+        return secteurDeb <= secteurFin ? relevement >= secteurDeb && relevement <= secteurFin
+                                        : relevement >= secteurDeb || relevement <= secteurFin;
+    }
+};
+
+/* Feux déclarés pour un modèle. Une ligne mal formée est ignorée. */
+[[nodiscard]] inline std::vector<FeuMarin> feuxDuMonument(const std::vector<std::string>& lignes,
+                                                          const std::string&              fichier) {
+    std::vector<FeuMarin> feux;
+    for (const std::string& ligne : lignes) {
+        std::istringstream iss(ligne);
+        std::string        sorte, couleur, rythme, secteur, cible;
+        FeuMarin           feu;
+        iss >> sorte >> couleur;
+        if (sorte == "phare") {
+            iss >> feu.panneaux >> feu.tourS >> feu.hauteurM >> cible;
+        } else {
+            iss >> rythme >> feu.hauteurM >> secteur >> cible;
+            std::istringstream durees(rythme);
+            for (float d = 0.0f; durees >> d; durees.ignore(1, ',')) {
+                feu.rythme.push_back(std::max(d, 0.0f));
+            }
+            if (secteur != "tous") {
+                std::istringstream bornes(secteur);
+                bornes >> feu.secteurDeb;
+                bornes.ignore(1, '-');
+                bornes >> feu.secteurFin;
+                if (!bornes) {
+                    continue;
+                }
+            }
+        }
+        if (!iss || cible != fichier ||
+            (sorte == "phare" ? feu.panneaux < 1 || feu.tourS <= 0.0f : feu.rythme.empty())) {
+            continue;
+        }
+        feu.couleur = couleur == "vert"    ? vec3{0.10f, 1.0f, 0.45f}
+                      : couleur == "rouge" ? vec3{1.0f, 0.12f, 0.08f}
+                                           : vec3{1.0f, 0.95f, 0.82f};
+        feux.push_back(std::move(feu));
+    }
+    return feux;
+}
+
 struct Monument {
     /* Chemin du modèle SOUS assets/models/monuments/, rangé par jeu d'origine
        (paris/TourEiffel-ba.ac). Toujours relatif et sans remontée : voir le
@@ -90,12 +195,13 @@ struct Monument {
     float scaleV = 1.0f;
     float clearRadiusM = 0.0f;
     /* Éclairage de nuit, lu des lignes "nuit" du fichier. */
-    enum class Nuit { Eteint, Dore, Fenetres, FeuVert, FeuRouge };
+    enum class Nuit { Eteint, Dore, Blanc, Fenetres };
     Nuit nuit = Nuit::Eteint;
+    std::vector<FeuMarin> feux; /* lues des lignes "feu" et "phare" */
 };
 
 /* Éclairage d'un modèle d'après les lignes "nuit <mode> <fichier...>" d'une carte,
-   mode valant dore, fenetres, feu-vert ou feu-rouge. "*" vaut pour tous ; la dernière ligne l'emporte. */
+   mode valant dore, blanc ou fenetres. "*" vaut pour tous ; la dernière ligne l'emporte. */
 [[nodiscard]] inline Monument::Nuit nuitDuMonument(const std::vector<std::string>& lignes,
                                                    const std::string&              fichier) {
     Monument::Nuit nuit = Monument::Nuit::Eteint;
@@ -103,11 +209,10 @@ struct Monument {
         std::istringstream iss(ligne);
         std::string        mot, mode;
         iss >> mot >> mode;
-        const Monument::Nuit lue = mode == "dore"        ? Monument::Nuit::Dore
-                                   : mode == "fenetres"  ? Monument::Nuit::Fenetres
-                                   : mode == "feu-vert"  ? Monument::Nuit::FeuVert
-                                   : mode == "feu-rouge" ? Monument::Nuit::FeuRouge
-                                                         : Monument::Nuit::Eteint;
+        const Monument::Nuit lue = mode == "dore"       ? Monument::Nuit::Dore
+                                   : mode == "blanc"    ? Monument::Nuit::Blanc
+                                   : mode == "fenetres" ? Monument::Nuit::Fenetres
+                                                        : Monument::Nuit::Eteint;
         while (iss >> mot) {
             if (mot == "*" || mot == fichier) {
                 nuit = lue;
@@ -115,14 +220,6 @@ struct Monument {
         }
     }
     return nuit;
-}
-
-/* Rythme des feux d'entrée de port, Fl(2) 6 s : éclat 1 s, noir 1 s, éclat 1 s,
-   noir 3 s (NGA Pub. 113, feux 1584 et 1588, Capbreton).
-   Limite : un seul rythme pour tous les feux de port. */
-[[nodiscard]] inline bool feuDePortAllume(float secondes) {
-    const float t = std::fmod(secondes, 6.0f);
-    return t < 1.0f || (t >= 2.0f && t < 3.0f);
 }
 
 } /* namespace artouste::render */

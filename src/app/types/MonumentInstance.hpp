@@ -19,6 +19,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace artouste::render {
 class Model;
@@ -35,7 +36,8 @@ struct MonumentInstance {
     float                          basY     = 0.0f; /* pied et hauteur, repère du modèle */
     float                          hauteurY = 1.0f;
     bool                           tourEiffel = false; /* éclairage doré et phare la nuit */
-    vec3                           phare{0.0f};        /* axe du phare ou lampe du feu de port, en monde absolu */
+    vec3                           phare{0.0f};        /* axe du phare, en monde absolu */
+    std::vector<render::FeuMarin>  feux;               /* feux maritimes, sur l'axe du modèle */
     std::unique_ptr<render::Mesh>  ampoules;           /* éclats de la tour Eiffel, sinon nul */
 };
 

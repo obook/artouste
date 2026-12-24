@@ -1,3 +1,4 @@
 # Zones d'exclusion de végétation - bassin d'Arcachon (Cap Ferret, Biscarrosse, Marcheprime) (un cercle par ligne : lon lat rayon_m)
 # Aucun arbre n'est planté dans ces cercles (aérodromes, etc.).
 -1.1117 44.5942 550   # Aérodrome de La Teste-de-Buch (LFCH)
+-1.248818 44.645967 12   # Phare du Cap Ferret

@@ -474,11 +474,8 @@ d'après les fiches ARLHS FRA-808 et FRA-809 et les hauteurs du LiDAR : la tour 
 pierre de 1948 (10,4 m) et le pylône blanc du feu avant (9 m), 35 m plus à
 l'ouest, sur la jetée sud ; la tour béton de 1975 (7,3 m) sur la jetée nord.
 
-La nuit, `nuit feu-vert <fichier>` et `nuit feu-rouge <fichier>` dans
-`monuments.txt` allument un feu de port : 2 éclats toutes les 6 s (1 s allumé, 1 s
-éteint, 1 s allumé, 3 s éteint, d'après la NGA Pub. 113). La lampe est
-0,9 m sous le sommet, à l'origine du modèle en plan. La tour verte reste éteinte,
-le feu actif est sur le pylône.
+Les deux feux donnent 2 éclats toutes les 6 s (NGA Pub. 113). La tour verte reste
+éteinte, le feu actif est sur le pylône.
 
 Ce que ces modèles ne portent pas : l'inscription "CAPBRETON" en lettres rouges
 sur la face ouest de la tour rouge.
@@ -495,6 +492,27 @@ Deux pièges de placement, rencontrés sur ce monument :
   que l'auteur avait en tête. Reporter les lignes affichées par les scripts ;
 - le tronçon "Sentier" de la BD TOPO suit le tablier de bois, pas l'axe de la
   jetée. La tête d'enrochement continue 40 m au large, sans tablier.
+
+## Feux maritimes
+
+Une ligne par feu dans `monuments.txt`, à côté du monument qui le porte :
+
+```
+feu <couleur> <rythme> <hauteur_m> <secteur> <fichier>
+phare <couleur> <panneaux> <tour_s> <hauteur_m> <fichier>
+```
+
+- couleur : `vert`, `rouge` ou `blanc` ;
+- rythme : durées en secondes, allumé puis éteint, par exemple `1,1,1,3` ;
+- hauteur : au-dessus du pied du modèle, sur l'axe passant par son origine ;
+- secteur : `tous`, ou deux relèvements du feu vu du large, comme `45-135`.
+
+`tools/monuments/phare_ferret.py` fabrique le phare du Cap Ferret (51,5 m au LiDAR)
+et les deux balises du port d'Arcachon. Le phare donne un éclat rouge toutes les
+5 s : sa lentille de Fresnel a 4 panneaux et fait un tour en 20 s. Elle est
+dessinée dans le vitrage (`monument.frag`), qui flambe quand un panneau vise la
+caméra. Au-delà de 600 m, l'éclat est un point. Aucun faisceau : il ne se voit pas
+par temps clair. Le sens de rotation et la forme des balises sont supposés.
 
 ## Ouvrages d'art (bridges.bin)
 

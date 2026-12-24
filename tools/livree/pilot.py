@@ -18,7 +18,7 @@ from PIL import Image
 
 # Rectangles de l'atlas (x0:x1, y0:y1, origine en haut à gauche) occupés par la
 # chemise (combinaison) et le casque, mesurés sur general_pilot.png.
-SHIRT_RECT = (200, 352, 283, 512)
+SHIRT_RECT = (139, 352, 286, 486)
 HELMET_RECT = (400, 512, 0, 175)
 
 

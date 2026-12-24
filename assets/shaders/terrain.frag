@@ -54,6 +54,7 @@ uniform float     u_time;       /* secondes écoulées : le clapot de l'eau dér
 uniform float     u_isDay;      /* 1 en plein jour, 0 soleil couché (ApplicationRender.cpp) */
 const float       NUIT = 0.18;  /* part de l'éclairage qui reste la nuit (lune) */
 uniform sampler2D u_eau;        /* masque d'eau de la carte (eau.png), unité 8 */
+uniform float     u_merMasque;  /* 1 si la carte a la mer et son masque : les fleuves des autres gardent leur couleur */
 uniform float     u_eauActif;   /* 1 si la carte a son masque, 0 sinon, -1 sur un tablier (pas de reflet) */
 uniform sampler2D u_lampes;     /* halo des lampadaires au sol (lampadaires.png), unité 9 */
 uniform float     u_lampesNuit;  /* 0 le jour ou sans masque, 1 la nuit tombée */
@@ -110,7 +111,18 @@ float poserTuiles(sampler2D tuiles, sampler2D masque, vec2 monde, vec2 dmx, vec2
     vec2  dx   = dmx / tailleM;
     vec2  dy   = dmy / tailleM;
     float part = textureGrad(masque, uv, dx, dy).r * (1.0 - smoothstep(plein, fondu, dist));
-    couleur    = mix(couleur, textureGrad(tuiles, uv, dx, dy).rgb, part);
+    vec3  tuile = textureGrad(tuiles, uv, dx, dy).rgb;
+    /* Au large, la photo IGN s'arrête et la tuile est blanche au-delà. On garde le
+       socle quand il montre de l'eau : lui a été nettoyé. L'écume y est déjà. Le
+       blanc se juge sur une moyenne de 12 m : au pixel, la limite gardait un filet
+       clair, ou bien il fallait un seuil si bas que les bateaux disparaissaient.
+       4 est le dernier niveau de réduction de la fenêtre (NIVEAUX_FENETRE). */
+    vec3  autour = textureLod(tuiles, uv, 4.0).rgb;
+    float blanc  = smoothstep(0.30, 0.50, min(autour.r, min(autour.g, autour.b)));
+    float mer   = (1.0 - smoothstep(0.22, 0.40, couleur.r))
+                * smoothstep(0.0, 0.03, couleur.b - couleur.r); /* mer d'Arcachon : 0,035 */
+    part     *= 1.0 - blanc * mer;
+    couleur    = mix(couleur, tuile, part);
     return part;
 }
 
@@ -513,7 +525,14 @@ void main() {
     float lowAlt  = 1.0 - smoothstep(0.0, 3.0, v_worldPos.y);   /* 1 près du niveau 0 */
     float redLow  = 1.0 - smoothstep(0.22, 0.40, ortho.r);      /* 1 si rouge faible */
     float blueDom = smoothstep(0.04, 0.12, ortho.b - ortho.r);  /* 1 si bleu domine (eau, pas une ombre) */
-    float sea     = lowAlt * redLow * blueDom;                  /* eau = bas ET couleur d'eau */
+    /* Le masque est resserré sur son bord (10 m/px, flouté par les mipmaps au
+       loin), pour ne pas déborder sur la berge. */
+    float masque  = smoothstep(0.5, 0.8, texture(u_eau, v_uv).r);
+    /* Sur une carte de bord de mer, il supplée au bleu : la mer d'Arcachon est grise
+       sur la photo. Altitude plus large, le relief y garde des vagues de 2 m. */
+    float merMasque = u_merMasque * step(0.0, u_eauActif) * masque
+                    * (1.0 - smoothstep(3.0, 6.0, v_worldPos.y));
+    float sea     = redLow * max(lowAlt * blueDom, merMasque);  /* eau = bas ET couleur d'eau */
     vec3  seaLit   = u_seaColor * (min(light, 1.3)
                    + vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, vec3(0.0, 1.0, 0.0)));
     color          = mix(color, seaLit, sea);
@@ -523,9 +542,6 @@ void main() {
        photo, sol plat et sans condition d'altitude. La couleur unie de la mer,
        elle, reste réservée au niveau 0. */
     float plat = smoothstep(0.96, 0.995, n.y);
-    /* Le masque est resserré sur son bord (10 m/px, flouté par les mipmaps au
-       loin), pour que le reflet ne déborde pas sur la berge. */
-    float masque = smoothstep(0.5, 0.8, texture(u_eau, v_uv).r);
     float eau  = max(sea, mix(redLow * blueDom * plat, masque, u_eauActif)) * step(0.0, u_eauActif);
     /* Clapot en coordonnées monde absolues (v_worldPos est recalé sur la
        caméra à chaque image : les vagues suivraient l'appareil). */

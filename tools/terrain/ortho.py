@@ -138,6 +138,10 @@ def _fetch_image(width, height):
     return canvas
 
 
+# Largeur recolorée autour du blanc "sans donnée", en pixels de l'ortho.
+NODATA_FRANGE_PX = 16
+
+
 def flatten_sea(img):
     """Aplanit la mer à une couleur unie, en préservant l'écume blanche et la
        plage (non bleutées) pour garder un trait de côte net. La mer de la BD
@@ -159,6 +163,9 @@ def flatten_sea(img):
         border.discard(0)
         if border:
             nodata = np.isin(labels, list(border))
+            # La compression JPEG laisse une frange claire le long de la limite,
+            # visible ensuite comme un trait blanc à l'horizon.
+            nodata = ndimage.binary_dilation(nodata, iterations=NODATA_FRANGE_PX)
     water = (b > r + 2) & (b > g - 4) & (arr.max(axis=2) < 155)  # eau bleutée, pas l'écume
     sea = nodata | water
 

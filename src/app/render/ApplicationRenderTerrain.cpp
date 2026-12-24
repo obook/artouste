@@ -113,6 +113,7 @@ void Application::renderTerrainAndBuildings(const RenderContext& ctx) {
         }
         m_terrainShader->setInt("u_eau", 8);
         m_terrainShader->setFloat("u_eauActif", m_terrainEau ? 1.0f : 0.0f);
+        m_terrainShader->setFloat("u_merMasque", m_terrainEau && m_terrain->drawsSea() ? 1.0f : 0.0f);
         if (m_terrainEau) {
             m_terrainEau->bind(8);
         }

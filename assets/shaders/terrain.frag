@@ -122,6 +122,19 @@ float poserTuiles(sampler2D tuiles, sampler2D masque, vec2 monde, vec2 dmx, vec2
     float mer   = (1.0 - smoothstep(0.22, 0.40, couleur.r))
                 * smoothstep(0.0, 0.03, couleur.b - couleur.r); /* mer d'Arcachon : 0,035 */
     part     *= 1.0 - blanc * mer;
+    /* Au-delà de la frontière espagnole, même blanc sur une tuile à cheval. Rien ne
+       distingue ici le socle, d'où un seuil de blanc pur, que la neige n'atteint
+       guère. On sonde à 18 m autour pour couvrir aussi le liseré de la limite. */
+    if (min(autour.r, min(autour.g, autour.b)) > 0.25) {
+        vec2  pas = 24.0 / vec2(textureSize(tuiles, 0));
+        float pur = min(autour.r, min(autour.g, autour.b));
+        for (int i = 0; i < 4; ++i) {
+            vec2 cote = vec2((i & 1) == 0 ? -1.0 : 1.0, i < 2 ? -1.0 : 1.0);
+            vec3 v    = textureLod(tuiles, uv + cote * pas, 4.0).rgb;
+            pur       = max(pur, min(v.r, min(v.g, v.b)));
+        }
+        part *= 1.0 - smoothstep(0.93, 0.98, pur);
+    }
     couleur    = mix(couleur, tuile, part);
     return part;
 }

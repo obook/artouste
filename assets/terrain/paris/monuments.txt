@@ -35,7 +35,8 @@
 #
 # Éclairage de nuit : "nuit <mode> <fichier...>", "*" pour tous, la dernière ligne
 # l'emporte. dore : façades éclairées d'en bas. fenetres : une partie des fenêtres
-# allumées. La tour Eiffel garde le sien.
+# allumées. feu-vert, feu-rouge : feu d'entrée de port, à éclats (Capbreton). La
+# tour Eiffel garde le sien.
 nuit dore *
 nuit fenetres paris/Beaubourg-ba.ac paris/Radio-ba.ac paris/front_de_seine-ba.ac paris/dalle_seine-ba.ac
 nuit fenetres paris/Montparnasse-ba.ac paris/lafayette-ba.ac paris/BNF-ba.ac paris/bercy-ba.ac paris/bastille-ba.ac

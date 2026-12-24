@@ -320,6 +320,12 @@ private:
     /* Phare tournant de la tour Eiffel, la nuit. Ne dessine rien si la carte n'a
        pas la tour. Définie dans ApplicationPhare.cpp. */
     void drawPhare(const RenderContext& ctx, float timeSeconds);
+    /* Feux d'entrée de port, la nuit : monuments déclarés "nuit feu-vert" ou
+       "nuit feu-rouge". Définie dans ApplicationPhare.cpp. */
+    void drawFeuxDePort(const RenderContext& ctx, float timeSeconds);
+    /* Lampe, avec ou sans halo, en mélange additif déjà réglé par l'appelant. */
+    void dessinerLampe(const RenderContext& ctx, const vec3& lampe, float rayon,
+                       const vec3& couleur, float force, bool halo);
 
     /* Scintillement de la tour Eiffel : semis des ampoules au chargement, heure
        des éclats et dessin. Définis dans ApplicationAmpoules.cpp. */

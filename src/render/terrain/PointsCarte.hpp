@@ -12,6 +12,7 @@
 
 #include "util/Math.hpp"
 
+#include <cmath>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -89,12 +90,12 @@ struct Monument {
     float scaleV = 1.0f;
     float clearRadiusM = 0.0f;
     /* Éclairage de nuit, lu des lignes "nuit" du fichier. */
-    enum class Nuit { Eteint, Dore, Fenetres };
+    enum class Nuit { Eteint, Dore, Fenetres, FeuVert, FeuRouge };
     Nuit nuit = Nuit::Eteint;
 };
 
 /* Éclairage d'un modèle d'après les lignes "nuit <mode> <fichier...>" d'une carte,
-   mode valant dore ou fenetres. "*" vaut pour tous ; la dernière ligne l'emporte. */
+   mode valant dore, fenetres, feu-vert ou feu-rouge. "*" vaut pour tous ; la dernière ligne l'emporte. */
 [[nodiscard]] inline Monument::Nuit nuitDuMonument(const std::vector<std::string>& lignes,
                                                    const std::string&              fichier) {
     Monument::Nuit nuit = Monument::Nuit::Eteint;
@@ -102,9 +103,11 @@ struct Monument {
         std::istringstream iss(ligne);
         std::string        mot, mode;
         iss >> mot >> mode;
-        const Monument::Nuit lue = mode == "dore"       ? Monument::Nuit::Dore
-                                   : mode == "fenetres" ? Monument::Nuit::Fenetres
-                                                        : Monument::Nuit::Eteint;
+        const Monument::Nuit lue = mode == "dore"        ? Monument::Nuit::Dore
+                                   : mode == "fenetres"  ? Monument::Nuit::Fenetres
+                                   : mode == "feu-vert"  ? Monument::Nuit::FeuVert
+                                   : mode == "feu-rouge" ? Monument::Nuit::FeuRouge
+                                                         : Monument::Nuit::Eteint;
         while (iss >> mot) {
             if (mot == "*" || mot == fichier) {
                 nuit = lue;
@@ -112,6 +115,14 @@ struct Monument {
         }
     }
     return nuit;
+}
+
+/* Rythme des feux d'entrée de port, Fl(2) 6 s : éclat 1 s, noir 1 s, éclat 1 s,
+   noir 3 s (NGA Pub. 113, feux 1584 et 1588, Capbreton).
+   Limite : un seul rythme pour tous les feux de port. */
+[[nodiscard]] inline bool feuDePortAllume(float secondes) {
+    const float t = std::fmod(secondes, 6.0f);
+    return t < 1.0f || (t >= 2.0f && t < 3.0f);
 }
 
 } /* namespace artouste::render */

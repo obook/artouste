@@ -145,6 +145,12 @@ void Application::loadMonuments() {
            à 243,5 m dans le repère du modèle. */
         inst.tourEiffel = mon.file.find("TourEiffel") != std::string::npos;
         inst.phare      = vec3(inst.transform * vec4{centre.x, 243.5f, centre.z, 1.0f});
+        /* Feu de port : la lanterne est 0,9 m sous le sommet, sur l'axe du fût, qui
+           est à l'origine du modèle (tools/monuments/feux_capbreton.py). */
+        if (mon.nuit == render::Monument::Nuit::FeuVert ||
+            mon.nuit == render::Monument::Nuit::FeuRouge) {
+            inst.phare = vec3(inst.transform * vec4{0.0f, mx.y - 0.9f, 0.0f, 1.0f});
+        }
         if (inst.tourEiffel) {
             inst.ampoules = semerAmpoules(*inst.model);
         }

@@ -160,6 +160,7 @@ void Application::renderScene(const mat4& base,
     drawScorchMarks(view, proj); /* traces d'impact des roquettes (mode zombie) */
     drawAmpoules(ctx, timeSeconds);
     drawPhare(ctx, timeSeconds); /* avant l'appareil : la verrière se mélange par-dessus */
+    drawFeuxDePort(ctx, timeSeconds);
 
     if (m_loadedHeli) {
         m_loadedHeli->setEtatPlanche(etatPlanche(base, turbineFraction, rotorFraction, timeSeconds));

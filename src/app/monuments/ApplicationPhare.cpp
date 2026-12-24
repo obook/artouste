@@ -7,6 +7,8 @@
  * Le vrai phare compte quatre projecteurs qui se relaient par quarts de tour.
  * Vu de l'extérieur, il donne un double faisceau tournant, seul simulé ici.
  *
+ * Aussi les feux d'entrée de port (Capbreton) : une lampe à éclats, sans faisceau.
+ *
  * Auteur : O. Booklage
  * Date : décembre 2026
  * Licence : GPL v2
@@ -33,6 +35,10 @@ constexpr float PHARE_RAYON_M = 6.5f;
 constexpr float PHARE_INTENSITE = 3.0f;
 /* Xénon : blanc bleuté, relevé sur photo. */
 const vec3 PHARE_COULEUR{0.62f, 0.76f, 1.0f};
+/* Feux d'entrée de port. */
+const vec3      FEU_VERT{0.10f, 1.0f, 0.45f};
+const vec3      FEU_ROUGE{1.0f, 0.12f, 0.08f};
+constexpr float FEU_DECALAGE_S = 3.2f;
 } /* namespace */
 
 void Application::drawPhare(const RenderContext& ctx, float timeSeconds) {
@@ -76,17 +82,52 @@ void Application::drawPhare(const RenderContext& ctx, float timeSeconds) {
         const float face    = std::max(glm::dot(dir, versCam / dist), 0.0f);
         const float rayon   = std::max(0.8f, 0.0012f * dist) * (1.0f + 3.0f * std::pow(face, 200.0f));
 
-        m_flatShader->use();
-        m_flatShader->setMat4("u_view", ctx.view);
-        m_flatShader->setMat4("u_proj", ctx.proj);
-        for (const vec2& couche : {vec2{1.0f, 0.9f}, vec2{2.0f, 0.25f}, vec2{3.5f, 0.10f}}) {
-            m_flatShader->setMat4("u_model", glm::translate(mat4(1.0f), lampe) *
-                                                 glm::scale(mat4(1.0f), vec3{rayon * couche.x}));
-            m_flatShader->setVec4("u_color", vec4{PHARE_COULEUR, couche.y * nuit});
-            m_glowSphere->draw();
-        }
+        dessinerLampe(ctx, lampe, rayon, PHARE_COULEUR, nuit, true);
     }
 
+    glDepthMask(GL_TRUE);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_BLEND);
+}
+
+void Application::dessinerLampe(const RenderContext& ctx, const vec3& lampe, float rayon,
+                                const vec3& couleur, float force, bool halo) {
+    m_flatShader->use();
+    m_flatShader->setMat4("u_view", ctx.view);
+    m_flatShader->setMat4("u_proj", ctx.proj);
+    for (const vec2& couche : {vec2{1.0f, 0.9f}, vec2{2.0f, 0.25f}, vec2{3.5f, 0.10f}}) {
+        m_flatShader->setMat4("u_model", glm::translate(mat4(1.0f), lampe) *
+                                             glm::scale(mat4(1.0f), vec3{rayon * couche.x}));
+        m_flatShader->setVec4("u_color", vec4{couleur, couche.y * force});
+        m_glowSphere->draw();
+        if (!halo) {
+            return; /* la première couche est la lampe elle-même */
+        }
+    }
+}
+
+void Application::drawFeuxDePort(const RenderContext& ctx, float timeSeconds) {
+    const float nuit = m_combat.active() ? 0.0f : nuitLampadaires(ctx.lightDir);
+    if (nuit <= 0.0f || !m_flatShader || !m_glowSphere) {
+        return;
+    }
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    glDepthMask(GL_FALSE);
+    for (const MonumentInstance& mon : m_monuments) {
+        const bool rouge = mon.nuit == render::Monument::Nuit::FeuRouge;
+        if (!rouge && mon.nuit != render::Monument::Nuit::FeuVert) {
+            continue;
+        }
+        /* Deux feux réels ne battent pas ensemble : le rouge est décalé. */
+        if (!render::feuDePortAllume(timeSeconds + (rouge ? FEU_DECALAGE_S : 0.0f))) {
+            continue;
+        }
+        const vec3  lampe = vec3(ctx.toRel * vec4{mon.phare, 1.0f});
+        const float dist  = glm::length(ctx.camPosRel - lampe);
+        dessinerLampe(ctx, lampe, std::max(0.5f, 0.0015f * dist),
+                      rouge ? FEU_ROUGE : FEU_VERT, nuit, false);
+    }
     glDepthMask(GL_TRUE);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDisable(GL_BLEND);

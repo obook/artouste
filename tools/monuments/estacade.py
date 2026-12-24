@@ -30,6 +30,7 @@ from PIL import Image, ImageDraw
 
 RACINE = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(RACINE / "tools"))
+from lidar.carte import sol_de_la_carte
 from lidar.gltf import ecrire_glb
 from lidar.maillage import normales_lissees
 from lidar.services import (COUCHE_MNS, COUCHE_MNT, ORTHO_M_PAR_PX, telecharger_ortho,
@@ -74,7 +75,9 @@ EMPRISE_SUD = [
 ]
 EMPRISE_NORD = [
     (-112.5, -37.0), (-108.0, -36.0), (-96.0, -39.0), (-84.0, -40.7), (-72.0, -41.2),
-    (-60.0, -41.0), (-48.0, -39.5), (-38.0, -37.2), (-32.3, -35.7), (-31.5, -43.2),
+    (-60.0, -41.0), (-48.0, -39.5), (-38.0, -37.2), (-32.3, -35.7),
+    # Pied de la jetée : le sable de la carte y est 2 m trop bas.
+    (-14.0, -32.0), (0.0, -29.0), (16.0, -23.8), (22.0, -22.0), (16.0, -45.0), (-10.0, -52.0),
     (-36.0, -47.0), (-48.0, -53.0), (-58.0, -58.0), (-68.0, -62.0), (-80.0, -64.0),
     (-91.0, -61.0), (-104.0, -57.0), (-115.0, -52.0), (-119.0, -46.0), (-117.0, -40.0),
 ]
@@ -92,8 +95,12 @@ BLOCS_NORD = [
     (-112.4, -40.9), (-110.0, -41.3), (-100.7, -43.8), (-88.7, -45.7), (-78.7, -46.7),
     (-69.3, -46.8), (-61.3, -46.2), (-51.3, -44.9), (-38.7, -42.7), (-32.3, -42.7),
 ]
+# Suite du mur vers le port, au ras du sable, relevée sur la BD ORTHO.
+RIVE_NORD = [(-32.3, -35.7), (-14.0, -32.0), (0.0, -29.0), (16.0, -23.8), (46.0, -14.9)]
+FONDU_M = 4.0            # largeur du raccord entre le LiDAR et le sol de la carte
+FONDU_PLAGE_M = 25.0     # au pied de la jetée nord, où le sable a 2 m à rattraper
 DALLE_NORD_M = 3.6
-FINESSE_NORD = 4         # agrandissement de la photo, pour un grain de béton net
+FINESSE_NORD = 2       # agrandissement de la photo, pour un grain de béton net
 QUAI_HAUT_M = 3.8        # dessus de la poutre
 QUAI_POUTRE_M = 1.3
 QUAI_PERIODE_M = 14.4    # longueur de mur couverte par une largeur de texture
@@ -193,14 +200,50 @@ def dalle_nord(uv_photo, v0):
     return np.array(p), np.array(n), np.array(t)
 
 
-def affiner(photo, facteur):
-    """Agrandit la photo et lui ajoute un grain : à 0,2 m par pixel, le béton vu de
-       près n'est qu'un flou."""
+def mur_de_rive(hauteur_en, v0):
+    """Suite du mur après la jetée : palplanches et couronnement de béton, dont le
+       dessus suit le sable. hauteur_en : relief de la pièce en un point."""
+    axe = np.array(RIVE_NORD)
+    cumul = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(axe, axis=0).T))])
+    d = np.arange(0.0, cumul[-1], 1.0)
+    xs, zs = np.interp(d, cumul, axe[:, 0]), np.interp(d, cumul, axe[:, 1])
+    hauts = np.array([max(hauteur_en(px, pz - r) for r in (0.5, 1.0, 1.5, 2.0))
+                      for px, pz in zip(xs, zs)]) + 0.08
+    # Maximum glissant puis moyenne : lisse, et jamais sous le sable.
+    hauts = np.max([np.pad(hauts, 2, mode="edge")[k:k + len(d)] for k in range(5)], axis=0)
+    hauts = np.convolve(np.pad(hauts, 2, mode="edge"), np.ones(5) / 5, mode="valid")
+    v_haut = v0 + (1.0 - v0) * (QUAI_POUTRE_M / (QUAI_HAUT_M - JUPE_M) + 0.04)
+    v_fin = 1.0 - (1.0 - v0) * (CRENEAU_PX + 3) / QUAI_PX
+    gris = v_du_gris(v0)
+    p, n, t = [], [], []
+    for k in range(len(d) - 1):
+        a, b = k, k + 1
+        u_a, u_b = d[a] / QUAI_PERIODE_M, d[b] / QUAI_PERIODE_M
+        face = [((xs[i], y, zs[i] + 0.1), (u, v)) for i, u, y, v in (
+            (a, u_a, hauts[a], v_haut), (b, u_b, hauts[b], v_haut),
+            (a, u_a, JUPE_M, v_fin), (b, u_b, JUPE_M, v_fin))]
+        dessus = [((xs[i], hauts[i], zs[i] + dz), (0.5, gris)) for i, dz in (
+            (a, -1.9), (b, -1.9), (a, 0.1), (b, 0.1))]
+        for coins, normale in ((face, (0.0, 0.0, 1.0)), (dessus, (0.0, 1.0, 0.0))):
+            for c in (0, 2, 1, 1, 2, 3):
+                p.append(coins[c][0])
+                n.append(normale)
+                t.append(coins[c][1])
+    return np.array(p), np.array(n), np.array(t)
+
+
+def affiner(photo, facteur, x0, z0):
+    """Agrandit la photo et donne un grain à la promenade : à 0,2 m par pixel, le
+       béton vu de près n'est qu'un flou."""
     grande = photo.resize((photo.width * facteur, photo.height * facteur), Image.LANCZOS)
     pixels = np.array(grande).astype(float)
     hasard = np.random.default_rng(1975)
     fin = hasard.normal(0.0, 7.0, pixels.shape[:2])
-    pixels += fin[:, :, None]
+    echelle = facteur / ORTHO_M_PAR_PX
+    dalle = Image.new("L", grande.size)
+    ImageDraw.Draw(dalle).polygon([((px - x0) * echelle, (pz - z0) * echelle)
+                                   for px, pz in BLOCS_NORD + QUAI_NORD[:1:-1]], fill=1)
+    pixels += (fin * np.array(dalle))[:, :, None]
     return Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8))
 
 
@@ -261,11 +304,12 @@ def mur_de_quai(ligne, v0):
 def fabriquer(nom, titre, emprise, plafond_tours, tablier=False, quai=None):
     """plafond_tours : hauteur de la dalle au pied des tours.
        quai : tracé d'un mur vertical, sinon None."""
-    # Une maille de marge, pour que la jupe tienne dans la grille.
-    x0 = math.floor(min(p[0] for p in emprise)) - 1.0
-    z0 = math.floor(min(p[1] for p in emprise)) - 1.0
-    nx = int((math.ceil(max(p[0] for p in emprise)) + 1.0 - x0) / PAS) + 1
-    nz = int((math.ceil(max(p[1] for p in emprise)) + 1.0 - z0) / PAS) + 1
+    # Une maille de marge après le fondu, pour que la jupe tienne dans la grille.
+    marge = (FONDU_PLAGE_M if quai else FONDU_M) + 1.0
+    x0 = math.floor(min(p[0] for p in emprise)) - marge
+    z0 = math.floor(min(p[1] for p in emprise)) - marge
+    nx = int((math.ceil(max(p[0] for p in emprise)) + marge - x0) / PAS) + 1
+    nz = int((math.ceil(max(p[1] for p in emprise)) + marge - z0) / PAS) + 1
     x1, z1 = x0 + (nx - 1) * PAS, z0 + (nz - 1) * PAS
 
     def bbox(marge):
@@ -278,7 +322,23 @@ def fabriquer(nom, titre, emprise, plafond_tours, tablier=False, quai=None):
     mnt = telecharger_relief(COUCHE_MNT, bbox(0.5 * PAS), nx, nz)
     x, z = np.meshgrid(x0 + np.arange(nx) * PAS, z0 + np.arange(nz) * PAS)
 
-    hauteurs = mns.copy()
+    # Médiane 3 x 3 : le MNS porte des pointes isolées entre les blocs.
+    bords = np.pad(mns, 1, mode="edge")
+    hauteurs = np.median([bords[dj:dj + nz, di:di + nx] for dj in range(3) for di in range(3)],
+                         axis=0)
+
+    contour = Image.new("L", (nx, nz))
+    ImageDraw.Draw(contour).polygon([((px - x0) / PAS, (pz - z0) / PAS) for px, pz in emprise],
+                                    fill=1)
+    ecart = np.where(np.array(contour, dtype=bool), 0.0,
+                     distance(x, z, emprise + emprise[:1]))
+    # Pas de raccord en pente là où l'ouvrage tombe à pic.
+    if quai:
+        rive = np.array(quai[2:] + RIVE_NORD[1:])
+        a_pic = z > np.interp(x, rive[:, 0], rive[:, 1])
+    else:
+        a_pic = (x > QUAI_X - 8.0) & (z > 60.0)
+
     if tablier:
         # MNT aussi sur le quai, dont les kiosques sont dans le MNS.
         sol_nu = (distance(x, z, AXE_TABLIER) < DEMI_TABLIER_M + 1.0) | (x > QUAI_X)
@@ -289,20 +349,49 @@ def fabriquer(nom, titre, emprise, plafond_tours, tablier=False, quai=None):
     if quai:
         # La dalle et la poutre ont leur géométrie : le relief passe dessous.
         eau, blocs = np.array(quai[2:]), np.array(BLOCS_NORD)
-        sous_dalle = ((z < np.interp(x, eau[:, 0], eau[:, 1]) + 2.0)
+        bout = eau[-1, 0]
+        sous_dalle = ((z < np.interp(x, eau[:, 0], eau[:, 1]) + 2.0) & (x < bout)
                       & (z > np.interp(x, blocs[:, 0], blocs[:, 1]) - 0.8))
         hauteurs[sous_dalle] = np.minimum(hauteurs[sous_dalle], DALLE_NORD_M - 0.3)
+        # Le sable monte jusqu'au bout de la dalle, en pente de 6 %.
+        plage = x >= bout - 1.5
+        sable = plage | (ecart > 0.0)
+        hauteurs[sable] = mnt[sable]
+        pente = DALLE_NORD_M - 0.05 - 0.06 * distance(x, z, [tuple(blocs[-1]), tuple(eau[-1])])
+        # Plus raide vers le nord, où elle ferait une marche le long des blocs.
+        pente -= 0.3 * np.maximum(blocs[-1, 1] - z, 0.0)
+        hauteurs[plage] = np.maximum(hauteurs[plage], pente[plage])
 
-    # Les mailles dont le centre tombe dans l'emprise sont gardées ; leurs noeuds
-    # partagés avec l'extérieur plongent et ferment le bord.
-    masque = Image.new("L", (nx - 1, nz - 1))
-    ImageDraw.Draw(masque).polygon([((px - x0) / PAS - 0.5, (pz - z0) / PAS - 0.5)
-                                    for px, pz in emprise], fill=1)
-    garde = np.array(masque, dtype=bool)
+    # Autour de l'emprise, le relief rejoint le sol de la carte et passe dessous.
+    # Un bord coupé net étirait la photo sur une falaise.
+    sol = sol_de_la_carte("cote-landes", *lon_lat(x, z))
+    dedans = ecart <= 0.0
+    # Dans l'emprise, la pièce reste au-dessus de la carte, sinon elle s'y noie par plaques.
+    hauteurs[dedans] = np.maximum(hauteurs, sol + 0.12)[dedans]
+    fondu = np.full(x.shape, FONDU_M)
+    if quai:
+        fondu = np.interp(x, [-50.0, -25.0], [FONDU_M, FONDU_PLAGE_M])
+    poids = np.clip(1.0 - ecart / fondu, 0.0, 1.0)
+    poids = poids * poids * (3.0 - 2.0 * poids)
+    hauteurs = poids * hauteurs + (1.0 - poids) * (sol - 0.6)
+
+    # Une maille est gardée si elle est dans l'ouvrage ou son raccord, et si elle
+    # ou une voisine dépasse du sol de la carte.
+    retenu = np.where(a_pic, ecart <= 0.0, ecart < fondu)
+    visible = np.pad(hauteurs > sol - 0.15, 2)
+    proche = np.any([visible[dj:dj + nz, di:di + nx] for dj in range(5) for di in range(5)], axis=0)
+    garde = np.ones((nz - 1, nx - 1), dtype=bool)
+    for bloc in (retenu, proche):
+        garde &= bloc[:-1, :-1] & bloc[1:, :-1] & bloc[:-1, 1:] & bloc[1:, 1:]
+    # Un bord qui dépasse du sol plonge pour se fermer, sauf derrière les murs de la
+    # jetée nord. Un bord déjà enterré reste tel quel : vertical, il ressortait en
+    # traits à travers le sable, le moteur avançant les faces raides.
     voisins = np.pad(garde, 1).astype(int)
     compte = voisins[:-1, :-1] + voisins[1:, :-1] + voisins[:-1, 1:] + voisins[1:, 1:]
     normales = normales_lissees(hauteurs, PAS)
-    hauteurs[(compte > 0) & (compte < 4)] = JUPE_M
+    relief = hauteurs.copy()
+    if not quai:
+        hauteurs[(compte > 0) & (compte < 4) & (hauteurs > sol - 0.15)] = JUPE_M
 
     j, i = np.nonzero(garde)
     a, b, c, d = j * nx + i, j * nx + i + 1, (j + 1) * nx + i, (j + 1) * nx + i + 1
@@ -320,7 +409,7 @@ def fabriquer(nom, titre, emprise, plafond_tours, tablier=False, quai=None):
         # La bande du quai est collée sous la photo : un modèle, une texture.
         bande = texture_quai(photo.width)
         bande = bande.resize((bande.width * FINESSE_NORD, bande.height * FINESSE_NORD), Image.NEAREST)
-        photo = affiner(photo, FINESSE_NORD)
+        photo = affiner(photo, FINESSE_NORD, x0, z0)
         totale = photo.height + bande.height
         agrandie = Image.new("RGB", (photo.width, totale))
         agrandie.paste(photo, (0, 0))
@@ -331,7 +420,11 @@ def fabriquer(nom, titre, emprise, plafond_tours, tablier=False, quai=None):
         def uv_photo(px, pz):
             return (px - x0) / (x1 - x0), v0 * (pz - z0) / (z1 - z0)
 
-        for p, n, t in (mur_de_quai(quai, v0), dalle_nord(uv_photo, v0)):
+        def hauteur_en(px, pz):
+            return relief[int(round((pz - z0) / PAS)), int(round((px - x0) / PAS))]
+
+        for p, n, t in (mur_de_quai(quai, v0), dalle_nord(uv_photo, v0),
+                        mur_de_rive(hauteur_en, v0)):
             indices = np.concatenate([indices, len(positions) + np.arange(len(p))])
             positions = np.concatenate([positions, p])
             normales = np.concatenate([normales, n])

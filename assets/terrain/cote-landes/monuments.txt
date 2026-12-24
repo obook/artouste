@@ -6,8 +6,8 @@
 # Jetées : tools/monuments/estacade.py. Tablier de bois : passerelle.py. Feux :
 # feux_capbreton.py. La maille de la carte fait 25 x 38 m ici : elle aplatit les
 # jetées à 0,2 m. Le bord des jetées plonge à -1,5 m, d'où leur altitude.
--1.446261 43.655108 -1.5 0 1 1 0 capbreton/estacade.glb Estacade de Capbreton
--1.447937 43.656048 -1.5 0 1 1 0 capbreton/jetee-nord.glb Jetée nord de Capbreton
+-1.446267 43.655119 -1.5 0 1 1 0 capbreton/estacade.glb Estacade de Capbreton
+-1.447460 43.655965 -1.5 0 1 1 0 capbreton/jetee-nord.glb Jetée nord de Capbreton
 -1.446313 43.655213 0.0 0 1 1 0 capbreton/passerelle.ac Passerelle de l'estacade
 # Feux d'entrée du port, positions relevées sur la BD ORTHO et le LiDAR HD.
 # L'altitude est celle de la dalle à leur pied.

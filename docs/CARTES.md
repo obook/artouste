@@ -456,7 +456,11 @@ plateau sur la mer. Les jetées de Capbreton ont donc leur propre script.
 
 `tools/monuments/estacade.py` fabrique les deux jetées. La hauteur vient du LiDAR
 HD au pas de 0,5 m, la BD ORTHO est plaquée dessus et l'emprise est détourée à la
-main sur la photo. Le bord plonge à -1,5 m, sous l'eau et sous le sable.
+main sur la photo. Autour, le relief rejoint le sol de la carte en pente : le sable
+de la carte est 2 m trop bas au pied de la jetée nord.
+
+Un monument en `.glb` est une pièce de relief : le moteur l'éclaire comme le
+terrain, pour que son sol ne tranche pas sur celui de la carte.
 
 Le mur de la jetée nord, poutre claire sur palplanches, est modélisé à part
 d'après photo : un placage vertical strierait la photo aérienne.

@@ -13,8 +13,10 @@ Usage :
     combler_frontiere.py <carte> [--tuiles DOSSIER --sauvegarde DOSSIER]
                          [--sans-ortho]
 
---tuiles traite le jeu de détail de la carte, ses sous-niveaux compris. Les
-tuiles d'origine sont d'abord copiées dans le dossier de sauvegarde.
+--tuiles traite le jeu de détail de la carte, ses sous-niveaux compris, et crée
+les tuiles que la fabrication a sautées parce qu'elles étaient blanches. Les
+tuiles d'origine sont copiées dans le dossier de sauvegarde, puis relues de là :
+prendre un dossier neuf après une refabrication.
 
 Auteur : O. Booklage
 Date : décembre 2026
@@ -213,13 +215,16 @@ def lire_index(dossier):
     return {c[0]: float(c[1]) for c in champs if len(c) == 2 and c[0] != "#"}
 
 
-def traiter_suite(suite, dossier, carte, calage, trous, teintes, tuile_m, px, outil):
+def traiter_suite(suite, dossier, sauvegarde, carte, calage, trous, teintes, tuile_m, px, outil):
     """Refait des tuiles voisines d'une même rangée, en une requête."""
     rangee, col0, nombre = suite
     bbox = bbox_bloc(calage, tuile_m, col0, rangee, nombre, 1)
     distance = trous.distances(bbox, nombre * px, px)
-    francaise = np.hstack([lire_tuile(dossier / str(rangee) / f"{c}.dds")
-                           for c in range(col0, col0 + nombre)])
+    # Une tuile absente est tout entière dans un trou : son fond ne sert pas.
+    # On lit la copie d'origine : repartir d'une tuile déjà mélangée durcirait le fondu.
+    chemins = [sauvegarde / str(rangee) / f"{c}.dds" for c in range(col0, col0 + nombre)]
+    francaise = np.hstack([lire_tuile(f) if f.exists() else np.zeros((px, px, 3), np.float32)
+                           for f in chemins])
     bande = composer(francaise, pnoa(bbox, nombre * px, px), distance, teintes)
     with tempfile.TemporaryDirectory() as tmp:
         source = Path(tmp) / "bande.png"
@@ -229,19 +234,28 @@ def traiter_suite(suite, dossier, carte, calage, trous, teintes, tuile_m, px, ou
                        stdout=subprocess.DEVNULL)
 
 
-def traiter_tuiles(dossier, sauvegarde, carte, calage, trous, teintes, outil):
+def traiter_tuiles(dossier, sauvegarde, carte, calage, trous, teintes, outil, creer):
+    """creer : écrire aussi les tuiles absentes, que l'outil saute quand elles
+       sont blanches. À éviter sur un sous-niveau, lacunaire par construction."""
     index = lire_index(dossier)
     px = int(index["tuile_px"])
     tuile_m = px * index["m_par_pixel"]
     suites = []
+    nouvelles = 0
     for rangee in range(int(index["rangees"])):
         for col in range(int(index["colonnes"])):
-            if not (dossier / str(rangee) / f"{col}.dds").exists():
+            existe = (dossier / str(rangee) / f"{col}.dds").exists()
+            if not existe and not creer:
                 continue
             # Échantillonnage grossier : le fondu est bien plus large que 1/16 de tuile.
             distance = trous.distances(bbox_bloc(calage, tuile_m, col, rangee, 1, 1), 16, 16)
-            if part_espagnole(distance).max() == 0:
+            part = part_espagnole(distance)
+            if part.max() == 0:
                 continue
+            if not existe and part.min() < 1:
+                print(f"[frontière] tuile {rangee}/{col} absente mais en partie française, laissée")
+                continue
+            nouvelles += not existe
             derniere = suites[-1] if suites else None
             if (derniere and derniere[0] == rangee and derniere[1] + derniere[2] == col
                     and (derniere[2] + 1) * px <= PNOA_MAX_PX):
@@ -249,18 +263,20 @@ def traiter_tuiles(dossier, sauvegarde, carte, calage, trous, teintes, outil):
             else:
                 suites.append([rangee, col, 1])
     total = sum(s[2] for s in suites)
-    print(f"[frontière] {dossier} : {total} tuiles à refaire, {len(suites)} requêtes", flush=True)
+    print(f"[frontière] {dossier} : {total} tuiles dont {nouvelles} nouvelles, "
+          f"{len(suites)} requêtes", flush=True)
 
     for rangee, col0, nombre in suites:
         for col in range(col0, col0 + nombre):
+            origine = dossier / str(rangee) / f"{col}.dds"
             copie = sauvegarde / str(rangee) / f"{col}.dds"
             # Une copie déjà présente est l'originale : ne jamais la remplacer.
-            if not copie.exists():
+            if origine.exists() and not copie.exists():
                 copie.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(dossier / str(rangee) / f"{col}.dds", copie)
+                shutil.copy2(origine, copie)
 
     with ThreadPoolExecutor(3) as pool:
-        taches = [pool.submit(traiter_suite, s, dossier, carte, calage, trous, teintes,
+        taches = [pool.submit(traiter_suite, s, dossier, sauvegarde, carte, calage, trous, teintes,
                               tuile_m, px, outil) for s in suites]
         for i, tache in enumerate(taches, 1):
             tache.result()
@@ -291,7 +307,7 @@ def main():
         for index in sorted(args.tuiles.rglob("index.txt")):
             dossier = index.parent
             traiter_tuiles(dossier, args.sauvegarde / dossier.relative_to(args.tuiles),
-                           carte, calage, trous, teintes, outil)
+                           carte, calage, trous, teintes, outil, creer=dossier == args.tuiles)
 
 
 if __name__ == "__main__":

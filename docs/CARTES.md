@@ -234,9 +234,10 @@ pas été écrites pour cette raison (2121 sur disque), et le moteur y garde
 l'orthophoto d'ensemble.
 
 `tools/terrain/combler_frontiere.py` remplit ces zones avec la photo aérienne
-espagnole (PNOA), dans l'orthophoto livrée et dans les tuiles écrites. À relancer
-après chaque refabrication de l'une ou des autres. Les tuiles fabriquées par le
-jeu, elles, gardent le blanc à la frontière.
+espagnole (PNOA), dans l'orthophoto livrée et dans les tuiles. Il crée aussi les
+tuiles manquantes. À relancer après chaque refabrication de l'une ou des autres,
+avec un dossier de sauvegarde neuf. Les tuiles fabriquées par le jeu gardent du
+blanc à la frontière ; `terrain.frag` y affiche l'orthophoto livrée.
 
 ```bash
 tools/.venv/bin/python tools/terrain/combler_frontiere.py ossau \

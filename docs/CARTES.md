@@ -449,33 +449,35 @@ voit. Serrer l'emprise sur le sujet.
 Pièce en place : l'observatoire du Pic du Midi (`bigorre`, voir
 `tools/observatoire.py`).
 
-Le procédé ne vaut que sur un sujet à terre. Essayé sur l'estacade de Capbreton,
-il a rendu un monticule : le laser aéroporté ne résout pas les blocs
-d'enrochement, il les moyenne, et l'emprise rectangulaire posée sur la mer y
-ajoutait un plateau. L'estacade est donc un modèle balayé, voir ci-dessous.
+L'outil ne vaut que sur un sujet à terre : son emprise rectangulaire ajoute un
+plateau sur la mer. Les jetées de Capbreton ont donc leur propre script.
 
 ## Estacade de Capbreton
 
-`tools/monuments/estacade.py` balaie une section de môle le long de l'axe relevé
-par la BD TOPO. La section reprend celle du môle générique de FlightGear
-(`Models/Maritime/Misc/pier_200m.ac`, GPL v2) aux cotes de Capbreton : crête à
-2,7 m, enrochement de 24 m de large, promenade et muret pare-lame. La texture
-est un carré de 24 m d'enrochement prélevé dans la BD ORTHO, replié en miroir
-pour se raccorder.
+`tools/monuments/estacade.py` fabrique les deux jetées. La hauteur vient du LiDAR
+HD au pas de 0,5 m, la BD ORTHO est plaquée dessus et l'emprise est détourée à la
+main sur la photo. Le bord plonge à -1,5 m, sous l'eau et sous le sable.
 
-40 sommets, 29 faces, 4 ko. La pierre de FlightGear a été essayée d'abord :
-c'est un grès beige, qui rendait le môle plus sableux que la photo.
+Le mur de la jetée nord, poutre claire sur palplanches, est modélisé à part
+d'après photo : un placage vertical strierait la photo aérienne.
+
+`tools/monuments/passerelle.py` fabrique le tablier de bois et sa charpente, du
+quai (4,8 m) à la tour verte (4,2 m). La dalle dessous est entre 0,6 et 1,6 m.
+La charpente suit une photo de profil : jambes inclinées et écharpes croisées.
 
 `tools/monuments/feux_capbreton.py` fabrique les trois feux d'entrée du port,
-d'après les fiches ARLHS FRA-808 et FRA-809 : la tour en pierre de 1948 (8 m,
-lanterne verte, galerie blanche) et le pylône blanc du feu avant, 40 m plus à
-l'ouest, tous deux sur la jetée sud ; la tour béton de 1975 sur la jetée nord
-(6 m, fût blanc, bande rouge, lanterne rouge, contrefort triangulaire côté
-terre). Les tours sont basses : leur portée vient de la hauteur des jetées.
+d'après les fiches ARLHS FRA-808 et FRA-809 et les hauteurs du LiDAR : la tour en
+pierre de 1948 (10,4 m) et le pylône blanc du feu avant (9 m), 35 m plus à
+l'ouest, sur la jetée sud ; la tour béton de 1975 (7,3 m) sur la jetée nord.
+
+La nuit, `nuit feu-vert <fichier>` et `nuit feu-rouge <fichier>` dans
+`monuments.txt` allument un feu de port : 2 éclats toutes les 6 s (1 s allumé, 1 s
+éteint, 1 s allumé, 3 s éteint, d'après la NGA Pub. 113). La lampe est
+0,9 m sous le sommet, à l'origine du modèle en plan. La tour verte reste éteinte,
+le feu actif est sur le pylône.
 
 Ce que ces modèles ne portent pas : l'inscription "CAPBRETON" en lettres rouges
-sur la face ouest de la tour rouge, et le platelage de bois de l'estacade, une
-passerelle sur pilotis qui court le long de la jetée sud.
+sur la face ouest de la tour rouge.
 
 **Piège de couleur** : `monument.frag` ne lit qu'une texture, jamais la couleur
 de matériau AC3D ni celle des sommets. Un modèle peint sort entièrement gris.
@@ -486,10 +488,9 @@ Deux pièges de placement, rencontrés sur ce monument :
 
 - le moteur recentre le modèle sur sa **boîte englobante en plan** avant de le
   poser. La coordonnée de `monuments.txt` désigne donc ce centre-là, pas celui
-  que l'auteur avait en tête. Ici les deux différaient de 9,8 m, la section
-  étant plus large côté océan ;
-- la BD TOPO arrête son tracé où finit le cheminement, pas où finit l'ouvrage.
-  La tête d'enrochement continue 40 m au large, mesurés sur la BD ORTHO.
+  que l'auteur avait en tête. Reporter les lignes affichées par les scripts ;
+- le tronçon "Sentier" de la BD TOPO suit le tablier de bois, pas l'axe de la
+  jetée. La tête d'enrochement continue 40 m au large, sans tablier.
 
 ## Ouvrages d'art (bridges.bin)
 

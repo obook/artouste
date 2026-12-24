@@ -3,17 +3,20 @@
 #
 # Format : lon lat altitude cap echelle_h echelle_v rayon_m fichier nom
 #
-# Les deux môles sont fabriqués par tools/monuments/estacade.py, les trois feux
-# par tools/monuments/feux_capbreton.py. La maille de la carte fait 25 x 38 m
-# ici : elle aplatit les jetées à 0,2 m.
--1.446578 43.655227 0.0 0 1 1 136 capbreton/estacade.ac Estacade de Capbreton
--1.447858 43.655964 0.0 0 1 1 71 capbreton/jetee-nord.ac Jetée nord de Capbreton
--1.446562 43.655322 0.0 0 1 1 0 capbreton/passerelle.ac Passerelle de l'estacade
-# Feux d'entrée du port, positions relevées sur photo. L'altitude est celle du
-# BAS du modèle : 3,4 m, hauteur de la promenade des môles.
--1.447468 43.655403 3.4 0 1 1 0 capbreton/feu-vert-tour.ac Feu vert arrière
--1.447776 43.655458 3.4 0 1 1 0 capbreton/feu-vert-pylone.ac Feu vert avant
-# La latitude est décalée de 0,85 m au sud : le contrefort déporte le centre de
-# la boîte englobante, sur laquelle le moteur recentre le modèle. Le fût tombe
-# ainsi sur 43.655947.
--1.448380 43.655939 3.4 90 1 1 0 capbreton/feu-rouge-tour.ac Feu rouge de Capbreton
+# Jetées : tools/monuments/estacade.py. Tablier de bois : passerelle.py. Feux :
+# feux_capbreton.py. La maille de la carte fait 25 x 38 m ici : elle aplatit les
+# jetées à 0,2 m. Le bord des jetées plonge à -1,5 m, d'où leur altitude.
+-1.446261 43.655108 -1.5 0 1 1 0 capbreton/estacade.glb Estacade de Capbreton
+-1.447937 43.656048 -1.5 0 1 1 0 capbreton/jetee-nord.glb Jetée nord de Capbreton
+-1.446313 43.655213 0.0 0 1 1 0 capbreton/passerelle.ac Passerelle de l'estacade
+# Feux d'entrée du port, positions relevées sur la BD ORTHO et le LiDAR HD.
+# L'altitude est celle de la dalle à leur pied.
+-1.447468 43.655403 0.7 0 1 1 0 capbreton/feu-vert-tour.ac Feu vert arrière
+-1.447896 43.655475 0.7 0 1 1 0 capbreton/feu-vert-pylone.ac Feu vert avant
+# Point décalé de 1,15 m vers la terre : le contrefort déporte le centre de la
+# boîte englobante, sur laquelle le moteur recentre le modèle.
+-1.448357 43.655954 3.6 340 1 1 0 capbreton/feu-rouge-tour.ac Feu rouge de Capbreton
+# Feux allumés la nuit, 2 éclats toutes les 6 s. La tour verte est éteinte : le
+# feu actif est sur le pylône.
+nuit feu-vert capbreton/feu-vert-pylone.ac
+nuit feu-rouge capbreton/feu-rouge-tour.ac

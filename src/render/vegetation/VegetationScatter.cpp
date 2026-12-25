@@ -159,6 +159,10 @@ std::vector<float> Vegetation::scatterTrees(
             float cr = 0.0f, cg = 0.0f, cb = 0.0f;
             couleurDuSol(ox, oy, cr, cg, cb);
             if (classeForet == ForestHorsFrance) {
+                /* Carte côtière : hors de France, c'est la mer, verte par endroits. */
+                if (!forest.empty() && terrain.drawsSea()) {
+                    continue;
+                }
                 /* Couleur du sol : on ne plante que sur du vert de forêt. */
                 if (!looksLikeForest(cr, cg, cb)) {
                     continue;

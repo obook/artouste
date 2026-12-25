@@ -19,8 +19,11 @@ Auteur : O. Booklage
 Licence : GPL v2
 """
 
+import os
 import sys
 
+from marquages import (COCARDES_ARRIERE, COCARDES_PORTE, DROITE, SOMBRE, SOUS_PORTE, coller,
+                       ecrire, effacer_cocardes, noircir)
 from retint import retint
 
 SRC_DEFAUT = "assets/models/Alouette-II/Models/texture-fond.png"
@@ -28,10 +31,33 @@ DST_DEFAUT = "assets/models/Alouette-II/Models/texture-blanche.png"
 CIBLE = (0xf0, 0xf0, 0xec)
 
 
+# Décor facultatif des flancs du réservoir, hors dépôt : coin dans l'atlas, axe entre les flancs.
+PANNEAU = "assets/models/Alouette-II/Models/cuisson/panneau-chat.png"
+PANNEAU_COIN = (1530, 1250)
+PANNEAU_AXE = 1760.5
+# Dessus et dessous du réservoir, puis longerons des patins sans leurs jambes.
+RESERVOIR_NOIR = [
+    [(1598, 1270), (1923, 1270), (1923, 1278), (1598, 1278)],
+    [(1558, 1470), (1963, 1470), (1963, 1490), (1558, 1490)],
+]
+PATIN = [(36, 1958), (80, 1971), (120, 1986), (164, 1994), (976, 1994),
+         (976, 2017), (164, 2017), (120, 2009), (80, 1994), (36, 1981)]
+PATINS = [PATIN, [(x, 3849 - y) for x, y in PATIN]]
+
+
+def marquer(dst):
+    effacer_cocardes(dst, COCARDES_PORTE + COCARDES_ARRIERE)
+    ecrire(dst, "F-BRHP", SOUS_PORTE, 0.085, DROITE, SOMBRE)
+    if os.path.exists(PANNEAU):
+        coller(dst, PANNEAU, PANNEAU_COIN, PANNEAU_AXE)
+    noircir(dst, RESERVOIR_NOIR + PATINS)
+
+
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else SRC_DEFAUT
     dst = sys.argv[2] if len(sys.argv) > 2 else DST_DEFAUT
     retint(src, dst, CIBLE)
+    marquer(dst)
 
 
 if __name__ == "__main__":

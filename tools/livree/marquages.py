@@ -1,6 +1,6 @@
 """
 marquages.py
-Peint les inscriptions blanches d'une livrée dans l'atlas du fuselage et efface
+Peint les inscriptions d'une livrée dans l'atlas du fuselage et efface
 les cocardes d'origine. Emplacements relevés sur la livrée Gendarmerie
 d'Emmanuel Baranger, en fraction de l'atlas : un centre par flanc.
 
@@ -15,6 +15,8 @@ POLICES = "/usr/share/fonts/truetype/dejavu/"
 DROITE = POLICES + "DejaVuSansCondensed-Bold.ttf"
 PENCHEE = POLICES + "DejaVuSansCondensed-BoldOblique.ttf"
 BLANC = (235, 235, 230)
+SOMBRE = (28, 32, 44)  # sur la livrée blanche
+NOIR = (26, 26, 28)
 
 SOUS_PORTE = ((0.256, 0.3845), (0.767, 0.3845))
 RESERVOIR = ((0.810, 0.652), (0.909, 0.652))  # milieu de la face plate
@@ -26,7 +28,7 @@ LISERE = 0.88  # bord extérieur du liseré jaune, en fraction du rayon ci-dessu
 ECLAT = 1.2    # le blanc d'origine est à 195, celui des textes à 235
 
 
-def ecrire(chemin, texte, centres, largeur, police):
+def ecrire(chemin, texte, centres, largeur, police, couleur=BLANC):
     """Écrit le texte sur chaque flanc ; largeur en fraction de l'atlas."""
     img = Image.open(chemin).convert("RGB")
     cote = img.width
@@ -36,7 +38,33 @@ def ecrire(chemin, texte, centres, largeur, police):
     fonte = ImageFont.truetype(police, taille)
     dessin = ImageDraw.Draw(img)
     for x, y in centres:
-        dessin.text((x * cote, y * cote), texte, font=fonte, fill=BLANC, anchor="mm")
+        dessin.text((x * cote, y * cote), texte, font=fonte, fill=couleur, anchor="mm")
+    img.save(chemin)
+
+
+def noircir(chemin, polygones):
+    """Peint des zones en noir (points en pixels d'un atlas de 2048), ombrage gardé."""
+    img = Image.open(chemin).convert("RGB")
+    masque = Image.new("L", img.size, 0)
+    dessin = ImageDraw.Draw(masque)
+    for points in polygones:
+        points = [(x * img.width / 2048, y * img.width / 2048) for x, y in points]
+        dessin.polygon(points, fill=255)
+        # Débord de 3 px, pour les mipmaps.
+        dessin.line(points + points[:1], fill=255, width=6)
+    a = np.asarray(img).astype(np.float32)
+    ombre = np.clip(a.mean(-1, keepdims=True) / 200.0, 0.5, 1.2)
+    a = np.where(np.asarray(masque)[..., None] > 0, np.array(NOIR) * ombre, a)
+    Image.fromarray(a.astype(np.uint8)).save(chemin)
+
+
+def coller(chemin, panneau, coin, axe):
+    """Colle une image (atlas de 2048) à son coin et son miroir autour de x = axe."""
+    img = Image.open(chemin).convert("RGB")
+    p = Image.open(panneau).convert("RGBA")
+    img.paste(p, coin, p)
+    p = p.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    img.paste(p, (round(2 * axe) - coin[0] - p.width, coin[1]), p)
     img.save(chemin)
 
 

@@ -2,24 +2,30 @@
 
 ### Nouvelles fonctionnalités
 
-- **Vagues.** La mer a de la houle, du relief et de l'écume. Les ports et le bassin d'Arcachon restent calmes.
-- **Hélico blanc F-BRHP.** Un chat aux magnolias sur le réservoir et des pilotes en uniforme blanc. Sur le modèle des archives, cette livrée remplace "POLICE".
+- **Arbres.** Ils ont leur vraie hauteur, mesurée par l'IGN, et ne poussent plus sur les routes.
+- **Pins des Landes.** Long tronc nu et couronne ronde.
+- **Neige.** Un vol sur deux à Ossau, Cauterets et Bigorre.
+- **Observatoire du Pic du Midi.** Refait en entier, avec ses coupoles et sa grande antenne.
+- **Voie lactée.** Elle se voit la nuit, loin des grandes villes.
+- **Vagues.** La mer a de la houle et de l'écume. Les ports et le bassin d'Arcachon restent calmes.
+- **Hélico blanc F-BRHP.** Avec un chat aux magnolias et des pilotes en blanc. Sur le modèle des archives, il remplace "POLICE".
 - **Arcachon.** Le phare du Cap Ferret, le wharf de La Salie et les balises du port.
-- **Feux de port.** Les balises de Capbreton et d'Arcachon clignotent la nuit, chacune à son rythme.
-- **Cabine du modèle libre.** Planche de bord refaite d'après des photos, avec l'indicateur de virage et le thermomètre. Les sièges, la banquette et les ceintures sont là.
+- **Feux de port.** Les balises de Capbreton et d'Arcachon clignotent la nuit.
+- **Cabine du modèle libre.** Planche de bord refaite d'après des photos, sièges et ceintures.
 
 ### Changements
 
-- Le modèle libre a les bonnes proportions : patins et cabine moins larges. On voit aussi les pièces autour du moteur.
-- Les feux rouges du toit et de la poutre sont refaits d'après des photos.
+- La nuit dure autant que le jour. Pour la raccourcir : `lune_vitesse 2` dans `config.txt`.
+- Le modèle libre a les bonnes proportions et ses pièces autour du moteur.
+- Les feux rouges de l'appareil sont refaits d'après des photos.
 - Sur le modèle des archives, la tenue des pilotes change avec la livrée.
 
 ### Corrections
 
+- Arcachon : le sud de la carte n'avait pas d'arbres.
 - Capbreton : les jetées, la passerelle et les balises sont à leur place.
 - Ossau et Cauterets : plus de zones blanches côté espagnol.
 - Plus de rectangles blancs au large.
-- Le sol des jetées de Capbreton et de l'observatoire du Pic du Midi était trop sombre.
 
 ## v0.56.0 - 24 décembre 2026
 

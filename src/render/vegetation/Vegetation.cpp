@@ -120,13 +120,16 @@ Vegetation::Vegetation(const std::filesystem::path& terrainDir, const Terrain& t
         buildBuildingMask(terrainDir, terrain, orthoW, orthoH, halfW, halfH);
     int                              forestW = 0, forestH = 0;
     const std::vector<unsigned char> forest = buildForestMask(terrainDir, forestW, forestH);
+    int                              heightsW = 0, heightsH = 0;
+    const std::vector<unsigned char> heights = loadTreeHeights(terrainDir, heightsW, heightsH);
     const std::vector<Exclusion> exclusions = loadExclusions(terrainDir, terrain);
 
     /* Placement sur la grille de semis et éclaircissement au budget. Voir
        VegetationScatter.cpp. */
     const std::vector<float> instances =
         scatterTrees(terrain, ortho, orthoW, orthoH, halfW, halfH, spacing, clear, sx, sz,
-                     water, building, forest, forestW, forestH, exclusions, fallbackLakes);
+                     water, building, forest, forestW, forestH, heights, heightsW, heightsH,
+                     exclusions, fallbackLakes);
 
     stbi_image_free(ortho);
 

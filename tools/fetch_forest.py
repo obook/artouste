@@ -35,14 +35,17 @@ Format de forest.png : image en niveaux de gris, un pixel tous les PX_M mètres.
 Ces niveaux sont espacés pour rester lisibles à l'oeil dans une visionneuse : le
 masque se contrôle en l'ouvrant, superposé mentalement à ortho.jpg.
 
-Données : IGN Géoplateforme (ADMIN EXPRESS, BD TOPO, BD Forêt V2), Licence
-Ouverte Etalab 2.0.
-Dépendances : Python 3 + Pillow + NumPy (déjà requis par le téléchargeur de
-terrain).
+Avec --fin, le masque passe à 4 m par pixel et l'outil écrit aussi la hauteur des
+arbres dans forest_hauteur.png (voir foret/affinage.py).
 
-Usage : python3 tools/fetch_forest.py [carte]   (carte par défaut : ossau)
+Données : IGN Géoplateforme (ADMIN EXPRESS, BD TOPO, BD Forêt V2, CoSIA, LiDAR HD),
+Licence Ouverte Etalab 2.0.
+Dépendances : Python 3 + Pillow + NumPy (déjà requis par le téléchargeur de
+terrain), et SciPy pour --fin et --test.
+
+Usage : python3 tools/fetch_forest.py [carte] [--fin]   (carte par défaut : ossau)
         python3 tools/fetch_forest.py --test    (contrôle de bon sens)
-Sortie : assets/terrain/<carte>/forest.png
+Sortie : assets/terrain/<carte>/forest.png, et forest_hauteur.png avec --fin
 
 Auteur : O. Booklage
 Licence : GPL v2
@@ -113,11 +116,16 @@ def autotest():
     assert coins[0] == (0.0, 0.0), coins            # nord-ouest = coin haut gauche
     assert coins[1] == (100.0, 50.0), coins         # sud-est = coin bas droite
     assert abs(surface([(0, 0), (10, 0), (10, 4), (0, 4)]) - 40.0) < 1e-9
+
+    from foret import affinage
+    affinage.autotest()
     print("[forêt] autotest : ok")
 
 
 def main():
-    carte = sys.argv[1] if len(sys.argv) > 1 else "ossau"
+    fin = "--fin" in sys.argv
+    args = [a for a in sys.argv[1:] if a != "--fin"]
+    carte = args[0] if args else "ossau"
     if carte == "--test":
         autotest()
         return
@@ -166,10 +174,23 @@ def main():
           f"{n_surfaces} terrains de sport et pistes")
     masque = np.where((gomme > 0) & (masque > 0), NON_BOISE, masque)
 
+    chemin_hauteur = out_dir / "forest_hauteur.png"
+    if fin:
+        # Importé ici car seule cette option a besoin de SciPy.
+        from foret.affinage import affiner
+        masque, hauteur = affiner(masque, (lon_min, lon_max, lat_min, lat_max),
+                                  width_m, height_m)
+        Image.fromarray(hauteur).save(chemin_hauteur, optimize=True)
+        print(f"[forêt] {chemin_hauteur} écrit : "
+              f"{os.path.getsize(chemin_hauteur) / 1024.0:.0f} ko")
+    else:
+        # Les anciennes hauteurs ne correspondent plus au nouveau masque.
+        chemin_hauteur.unlink(missing_ok=True)
+
     Image.fromarray(masque.astype(np.uint8)).save(out_dir / "forest.png", optimize=True)
 
     path = out_dir / "forest.png"
-    total = float(cols * rows)
+    total = float(masque.size)
     boise = (masque > NON_BOISE).sum() / total
     en_france = (masque > 0).sum() / total
     taille_ko = os.path.getsize(path) / 1024.0

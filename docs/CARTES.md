@@ -704,6 +704,21 @@ Il est lu à sa propre résolution et couvre la même emprise que l'orthophoto ;
 vaut donc aussi pour une carte recadrée, à condition de le regénérer pour elle
 (l'emprise vient de son `terrain.txt`).
 
+### Masque fin et hauteur des arbres (option --fin)
+
+```bash
+tools/.venv/bin/python tools/fetch_forest.py cote-landes --fin
+```
+
+Cette option trace les forêts à 4 m par pixel au lieu de 10, d'après la carte des sols
+CoSIA et les hauteurs du LiDAR HD. Les routes, les parkings et les coupes rases
+restent sans arbres.
+
+Elle écrit aussi `forest_hauteur.png`, la hauteur des arbres en mètres. Sans ce
+fichier, le jeu tire leur taille au hasard entre 8 et 14 m.
+
+Pour revenir au masque ordinaire, relancer l'outil sans `--fin`.
+
 ## Mode zombie
 
 Deux fichiers optionnels par carte activent le mode zombie (combat contre une

@@ -118,6 +118,10 @@ private:
     std::vector<unsigned char> buildForestMask(const std::filesystem::path& terrainDir,
                                                int& forestW,
                                                int& forestH) const;
+    /* Hauteur des arbres en mètres, 0 si inconnue. Vide sans forest_hauteur.png. */
+    std::vector<unsigned char> loadTreeHeights(const std::filesystem::path& terrainDir,
+                                               int& heightsW,
+                                               int& heightsH) const;
     /* Zones d'exclusion (exclusions.txt, facultatif). Voir VegetationMasks.cpp. */
     std::vector<Exclusion> loadExclusions(const std::filesystem::path& terrainDir,
                                           const Terrain& terrain) const;
@@ -142,6 +146,9 @@ private:
                  const std::vector<unsigned char>& forest,
                  int forestW,
                  int forestH,
+                 const std::vector<unsigned char>& heights,
+                 int heightsW,
+                 int heightsH,
                  const std::vector<Exclusion>& exclusions,
                  const std::vector<std::pair<float, float>>& fallbackLakes) const;
 

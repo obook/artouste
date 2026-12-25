@@ -32,6 +32,7 @@ std::vector<float> Vegetation::scatterTrees(
     float halfH, float spacing, bool clear, float sx, float sz,
     const std::vector<unsigned char>& water, const std::vector<unsigned char>& building,
     const std::vector<unsigned char>& forest, int forestW, int forestH,
+    const std::vector<unsigned char>& heights, int heightsW, int heightsH,
     const std::vector<Exclusion>& exclusions,
     const std::vector<std::pair<float, float>>& fallbackLakes) const {
     /* Un arbre = centre (x, y, z) + largeur + espèce + azimut, empaqueté en six
@@ -176,8 +177,19 @@ std::vector<float> Vegetation::scatterTrees(
                 continue;
             }
 
-            const float width = TREE_WIDTH_MIN
-                              + unitOf(seed ^ 0x2545f491u) * (TREE_WIDTH_MAX - TREE_WIDTH_MIN);
+            const float tirage = unitOf(seed ^ 0x2545f491u);
+            float       width  = TREE_WIDTH_MIN + tirage * (TREE_WIDTH_MAX - TREE_WIDTH_MIN);
+            if (!heights.empty()) {
+                int hx = 0, hy = 0;
+                toPixel(x, z, halfW, halfH, heightsW, heightsH, hx, hy);
+                const unsigned char h = heights[static_cast<std::size_t>(hy)
+                                                    * static_cast<std::size_t>(heightsW)
+                                                + static_cast<std::size_t>(hx)];
+                if (h > 0) {
+                    /* Le shader dessine l'arbre deux fois plus haut que large. */
+                    width = 0.5f * (static_cast<float>(h) + tirage - 0.5f);
+                }
+            }
 
             /* Espèce : l'essence dominante de la BD Forêt quand on l'a, sinon
                l'altitude comme avant (résineux de plus en plus fréquent en

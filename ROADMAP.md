@@ -859,19 +859,23 @@ Trois points à contrôler sur chacun :
 
     Pistes pour consolider : normal map (feuillage ombré PBR) et gestion des saisons
   (les atlas FlightGear ont 4 saisons) ; plus de variétés par espèce (FlightGear en a
-  8/4) ; pipeline hors-ligne `tools/fetch_vegetation.py` (positions précalculées ->
-  `vegetation.bin`, sur le modèle de `fetch_buildings.py`) au lieu du semis au
-  chargement ; niveaux de détail et culling autour de l'appareil ; clé de densité par
+  8/4) ; niveaux de détail et culling autour de l'appareil ; clé de densité par
   carte dans `terrain.txt` / `zones.py` (la pignada des Landes demande un espacement
   plus serré que la montagne : 6 m au lieu de 8, soit ~5,9 M d'arbres sur cote-landes,
   à arbitrer avec le budget).
 
     Détection des arbres : nettement meilleure depuis le masque de forêt (les pelouses
   sombres, les estives et les ombres de versant ne sont plus plantées, les stades et les
-  couloirs routiers non plus). Défaut résiduel accepté en l'état : quelques arbres
-  subsistent par endroits sur l'A63, là où une haie de bord de route déborde d'un pixel
-  sur la chaussée. Descendre le masque sous 10 m/px règlerait le cas, au prix d'un
-  fichier quatre fois plus gros par carte.
+  couloirs routiers non plus). À 10 m/px, une haie de bord de route déborde encore d'un
+  pixel sur la chaussée.
+
+    L'option `--fin` corrige ce défaut (voir docs/CARTES.md). Seule cote-landes l'utilise.
+  Validé en vol. Reste à mesurer la fluidité avant de faire les autres cartes.
+
+    Pour plus tard : placer chaque arbre à sa vraie position, avec un fichier
+  `vegetation.bin` par carte. Essai du 25/12/2026 au péage de l'A63 : on cherche les cimes
+  dans les hauteurs du LiDAR HD et on garde celles que CoSIA classe en arbres. Pour
+  cote-landes, compter environ 10 Mo de fichier et 7 Go à télécharger (estimation).
 
 ### Ciel et nuages
 

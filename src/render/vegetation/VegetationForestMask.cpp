@@ -8,7 +8,7 @@
  * VegetationWaterMask.cpp, celui des bâtiments dans VegetationBuildingMask.cpp.
  *
  * Le fichier couvre exactement la même emprise que l'orthophoto, mais à sa
- * propre résolution (10 m/px suffisent : la BD Forêt ne descend pas sous 0,5 ha).
+ * propre résolution (10 m/px, ou 4 m/px s'il est fabriqué avec --fin).
  * On le garde donc tel quel, sans rééchantillonnage : le semis l'interroge avec
  * toPixel() en lui passant les dimensions du masque.
  *
@@ -67,6 +67,24 @@ std::vector<unsigned char> Vegetation::buildForestMask(const std::filesystem::pa
 
     std::printf("[Vegetation] masque BD Forêt %dx%d chargé.\n", forestW, forestH);
     return forest;
+}
+
+std::vector<unsigned char> Vegetation::loadTreeHeights(const std::filesystem::path& terrainDir,
+                                                       int& heightsW,
+                                                       int& heightsH) const {
+    int            channels = 0;
+    unsigned char* png = stbi_load((terrainDir / "forest_hauteur.png").string().c_str(), &heightsW,
+                                   &heightsH, &channels, 1);
+    if (png == nullptr) {
+        heightsW = 0;
+        heightsH = 0;
+        return {};
+    }
+    std::vector<unsigned char> heights(
+        png, png + static_cast<std::size_t>(heightsW) * static_cast<std::size_t>(heightsH));
+    stbi_image_free(png);
+    std::printf("[Vegetation] hauteurs d'arbres %dx%d chargées.\n", heightsW, heightsH);
+    return heights;
 }
 
 } /* namespace artouste::render */

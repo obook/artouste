@@ -123,6 +123,29 @@ arrière. Les dessins d'origine sont les `.svg` du même dossier.
 tire la salissure en mètres (suie derrière l'échappement, coulures sur les
 flancs, crasse en bas) : ses réglages sont des constantes en tête de fichier.
 
+## Proportions du modèle libre (recaler la cellule)
+
+Le modèle FlightGear était trop large. `tools/modele/recaler_cellule.py` ramène
+les patins à 2,08 m (fiche EASA R.124) et la cabine de 1,78 à 1,46 m, comme sur
+le modèle 3dexport. Il remonte aussi le toit, la turbine et la poutre. Il part
+des fichiers d'origine (commit f984cd8) :
+
+```bash
+M=assets/models/Alouette-II/Models
+mkdir -p ~/.cache/cc/orig
+for f in alouette.ac tailguard.ac Interior/interior.ac; do
+    git show f984cd8:$M/$f > ~/.cache/cc/orig/$(basename $f)
+done
+python3 tools/modele/recaler_cellule.py ~/.cache/cc/orig $M
+```
+
+Si les cotes changent, mettre à jour :
+
+- les feux dans `ApplicationRenderEffects.cpp` ;
+- le montant du compas dans `planche_se3130_donnees.py` ;
+- les pilotes dans `LoadedHelicopterDetail.hpp` et les sièges dans `sieges_se3130.py` ;
+- les appuis au sol dans `physics/constants.hpp`.
+
 ## Planche de bord du modèle libre (régénérer l'asset)
 
 `Interior/Panel/planche-se3130.glb` est la planche du modèle libre, d'après le

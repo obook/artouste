@@ -38,7 +38,7 @@ inline const vec3      MAIN_HUB{-2.142f, 0.177f, 0.000f};
 inline constexpr float MAIN_BLADE_RISE = 0.826f;
 inline constexpr int   MAIN_BLADES     = 3;
 
-inline const vec3      TAIL_HUB{3.963f, 0.174f, 0.226f};
+inline const vec3      TAIL_HUB{3.963f, 0.330f, 0.226f};
 inline constexpr float TAIL_BLADE_RISE = 0.031f;
 inline constexpr int   TAIL_BLADES     = 2;
 
@@ -115,32 +115,34 @@ inline const CadranPoste CADRAN_ALTIMETRE_SE3130{{-4.3021f, -0.3494f, 0.0f}, 0.0
    "copilote" de FlightGear). Le pilote est purement décoratif : ses animations
    FlightGear (tête, bras, jambes suivant les commandes) sont ignorées, comme les
    aiguilles figées des cadrans. */
-inline const vec3 PILOT_OFFSET = fgToAssimp(vec3{-3.97159f, -0.40060f, -0.54200f});
+/* Pilotes et commandes rapprochés de l'axe de 5 cm : la cabine est plus étroite
+   que celle de FlightGear. */
+inline const vec3 PILOT_OFFSET = fgToAssimp(vec3{-3.97159f, -0.35000f, -0.54200f});
 
 /* Copilote sur le siège gauche : même position que le pilote mais côté latéral
    opposé (c'est le placement d'origine du pilote chez FlightGear). */
-inline const vec3 COPILOT_OFFSET = fgToAssimp(vec3{-3.97159f, 0.40060f, -0.54200f});
+inline const vec3 COPILOT_OFFSET = fgToAssimp(vec3{-3.97159f, 0.35000f, -0.54200f});
 
 /* Palonniers (rudder) au sol, en avant des sièges (issus de all-pedals.xml). Une
    paire par siège ; leurs animations FlightGear (bascule au palonnier) sont
    ignorées, comme tout le reste, on les laisse fixes. */
-inline const vec3 PEDALS_PILOT_OFFSET   = fgToAssimp(vec3{-4.46341f, -0.38800f, -0.83315f});
-inline const vec3 PEDALS_COPILOT_OFFSET = fgToAssimp(vec3{-4.46341f, 0.38800f, -0.83315f});
+inline const vec3 PEDALS_PILOT_OFFSET   = fgToAssimp(vec3{-4.46341f, -0.33800f, -0.83315f});
+inline const vec3 PEDALS_COPILOT_OFFSET = fgToAssimp(vec3{-4.46341f, 0.33800f, -0.83315f});
 
 /* Manche cyclique complet (modèle yokes/yoke.ac, colonne depuis le plancher) : une
    colonne par siège, devant le pilote (issus de all-yokes.xml). La poignée incluse
    dans le modèle pilote n'en est qu'un bout ; c'est ce yoke qui fait la vraie tige.
    Ses animations FlightGear sont ignorées, on le laisse fixe. */
-inline const vec3 CYCLIC_PILOT_OFFSET   = fgToAssimp(vec3{-4.18685f, -0.38800f, -0.80400f});
-inline const vec3 CYCLIC_COPILOT_OFFSET = fgToAssimp(vec3{-4.18685f, 0.38800f, -0.80400f});
+inline const vec3 CYCLIC_PILOT_OFFSET   = fgToAssimp(vec3{-4.18685f, -0.33800f, -0.80400f});
+inline const vec3 CYCLIC_COPILOT_OFFSET = fgToAssimp(vec3{-4.18685f, 0.33800f, -0.80400f});
 
 /* Levier de collectif, un par siège, à gauche de chaque pilote. Le modèle FlightGear
    le pose presque à plat au plancher, où il est masqué ; on le replace bien en vue,
    redressé (le vrai collectif monte en biais), et on l'anime avec la commande.
    Coordonnées dans le repère du modèle (avant correction) : x avant/arrière (négatif
    vers l'avant), y vertical, z latéral (négatif = côté droit, place du pilote). */
-inline const vec3      COLLECTIVE_PILOT_OFFSET   = vec3{-3.74f, -0.70f, -0.24f};  /* à gauche du pilote (siège droit) */
-inline const vec3      COLLECTIVE_COPILOT_OFFSET = vec3{-3.74f, -0.70f, 0.24f};   /* à gauche du copilote (siège gauche) */
+inline const vec3      COLLECTIVE_PILOT_OFFSET   = vec3{-3.74f, -0.70f, -0.19f}; /* à gauche du pilote (siège droit) */
+inline const vec3      COLLECTIVE_COPILOT_OFFSET = vec3{-3.74f, -0.70f, 0.19f};  /* à gauche du copilote (siège gauche) */
 inline constexpr float COLLECTIVE_STAND_DEG = 30.0f;  /* redressement de base du levier (au repos) */
 inline constexpr float COLLECTIVE_RAISE_DEG = 16.0f;  /* levée supplémentaire à plein collectif */
 inline constexpr float COLLECTIVE_SCALE     = 1.3f;   /* léger grossissement pour la lisibilité */

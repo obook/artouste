@@ -51,20 +51,20 @@ P.aplat = aplat  # les pièces reprises de la planche prennent leurs teintes ici
 PLANCHER = -0.875
 # Sièges avant : milieu (z), demi-largeur, dessus de l'assise (avant, arrière)
 # et devant du dossier (bas, haut), en (x, y). Le bord intérieur laisse passer
-# le levier de pas collectif, à z = 0,24.
-SIEGE_Z, SIEGE_DEMI = 0.415, 0.185
+# le levier de pas collectif, à z = 0,19.
+SIEGE_Z, SIEGE_DEMI = 0.365, 0.160
 ASSISE = ((-4.110, -0.612), (-3.600, -0.690))
 DOSSIER = ((-3.580, -0.670), (-3.455, -0.095))
 EPAISSEUR = 0.070
 # Banquette : trois places, même principe.
-BANC_Z, BANC_DEMI = (-0.475, 0.0, 0.475), 0.232
+BANC_Z, BANC_DEMI = (-0.390, 0.0, 0.390), 0.190
 BANC_ASSISE = ((-3.290, -0.540), (-2.900, -0.565))
 BANC_DOSSIER = ((-2.945, -0.560), (-2.800, -0.050))
 
 # Passage de la sangle ventrale, relevé sur general_pilot.ac : z, puis avance
 # des deux bords depuis HANCHE. Repère du pilote, posé à PILOTE.
 PILOTE = (-3.97159, -0.54200)
-PILOTE_Z = 0.4006
+PILOTE_Z = 0.3500
 HANCHE = (0.33, -0.10)
 VERS_AVANT = V((-0.64, 0.77, 0.0)).normalized()
 VERS_HAUT = V((0.77, 0.64, 0.0)).normalized()

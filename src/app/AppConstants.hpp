@@ -25,7 +25,7 @@ namespace artouste::app {
  * LoadedHelicopter). Posée sur le siège droit, un peu recentrée, et avancée pour
  * rapprocher la planche de bord.
  */
-inline const vec3 COCKPIT_EYE{3.55f, 1.296f, 0.46f};
+inline const vec3 COCKPIT_EYE{3.55f, 1.296f, 0.41f};
 
 /* Oeil du pilote avec le poste de la cellule 3dexport : à la place des yeux
    de son pilote (tête mesurée sur le modèle), plus haut et plus en avant que

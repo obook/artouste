@@ -223,13 +223,13 @@ AFFICHEURS = [(-0.082, -0.010, 0.089, 0.111), (0.010, 0.082, 0.089, 0.111)]
 ETOILE = (0.060, 0.158, 0.014, 0.007)  # u, s, rayon des pointes, des creux
 
 # Compas magnétique (3) suspendu au montant central de la verrière, dont le
-# dessous est à y = 0,120 pour ce x. Fenêtre penchée vers le pilote, mêmes
+# dessous est à y = 0,202 pour ce x. Fenêtre penchée vers le pilote, mêmes
 # dimensions que sur le poste 3dexport.
 COMPAS_CENTRE = (-4.320, 0.040)
 COMPAS_PENTE = math.radians(10)
 COMPAS_RAYON, COMPAS_HAUTEUR = 0.034, 0.066
 COMPAS_FENETRE = dict(avance=0.0395, largeur=0.030, hauteur=0.016)
-COMPAS_MONTANT = (0.122, math.radians(36.4))  # y du dessous et pente du montant
+COMPAS_MONTANT = (0.202, math.radians(36.4))  # y du dessous et pente du montant
 
 
 def compas():

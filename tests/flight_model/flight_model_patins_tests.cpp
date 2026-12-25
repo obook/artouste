@@ -314,8 +314,9 @@ TEST_CASE("En mode assisté, l'appui reste vertical : ni tonneau ni glisse en pe
     }
     REQUIRE(roulisMax < 40.0f);
 
-    /* Posé moteur coupé dans cette pente, il ne glisse pas. */
-    advance(m, Controls{}, 3.0f);
+    /* Posé moteur coupé dans cette pente, il ne glisse pas. On
+       attend 6 s, car il se balance en se posant. */
+    advance(m, Controls{}, 6.0f);
     const vec3 avant = m.body().position;
     advance(m, Controls{}, 5.0f);
     const vec3 d = m.body().position - avant;

@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""
+recaler_cellule.py
+Corrige les proportions du modèle libre, trop large et trop bas : patins de
+2,08 m (fiche EASA R.124), cabine, turbine, poutre et stabilisateur.
+Seuls les sommets bougent, les livrées restent valables.
+
+Repère du .ac : x vers la queue, y vers le haut, z latéral.
+
+Usage, sur les fichiers d'origine (voir docs/ASSETS.md) :
+    python3 tools/modele/recaler_cellule.py orig assets/models/Alouette-II/Models
+
+Auteur : O. Booklage
+Date : décembre 2026
+Licence : GPL v2
+"""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+
+FICHIERS = {"alouette.ac": "alouette.ac", "tailguard.ac": "tailguard.ac",
+            "interior.ac": "Interior/interior.ac"}
+
+# Échelle en largeur selon x, corrigée selon la hauteur dans la cabine.
+ECHELLE_X = ([-4.87, -4.6, -4.4, -4.2, -4.0, -3.6, -3.0, -2.7, -2.5, -1.5, -0.53, 0.8, 4.0],
+             [0.90, 0.93, 0.875, 0.855, 0.85, 0.825, 0.81, 0.84, 0.86, 0.86, 0.79, 0.77, 0.78])
+ECHELLE_Y = ([-1.05, -0.9, -0.75, -0.3, -0.15, 0.0, 0.15, 0.3],
+             [0.88, 0.97, 1.0, 1.0, 1.03, 1.06, 1.075, 1.10])
+# De combien montent le haut et le bas de la cellule, selon x (m).
+MONTEE_HAUT = ([-4.9, -3.3, -2.6, -1.5, -0.53, 3.9], [0.08, 0.08, 0.08, 0.07, 0.09, 0.14])
+MONTEE_BAS = ([-2.9, -2.5, -1.5, -0.53, 3.9], [0.0, 0.03, 0.04, 0.10, 0.14])
+# Le plancher de la cabine ne monte pas : hauteur où la montée commence.
+SEUIL = ([-2.9, -2.5], [-0.85, -1.10])
+# Décalage en longueur du nez et de la poutre (m).
+GLISSEMENT = ([-4.87, -4.2, -0.53, 0.8, 2.8, 3.9], [-0.04, 0.0, 0.0, -0.04, -0.04, 0.0])
+
+PATIN_VOIE = 0.992          # axe d'un patin, pour 2,08 m hors tout
+TURBINE_MONTEE = 0.20
+FINESSE_ARBRE = 0.45        # arbre de queue, trop gros dans l'original
+FINESSE_TUBES = 0.65        # treillis
+
+
+def montee(x, y):
+    bas, seuil = np.interp(x, *MONTEE_BAS), np.interp(x, *SEUIL)
+    t = np.clip((y - seuil) / -seuil, 0.0, 1.0)
+    return bas + t * (np.interp(x, *MONTEE_HAUT) - bas)
+
+
+def deformer(p, lateral=True):
+    x, y, z = p.T
+    cabine = np.clip((-2.7 - x) / 0.3, 0.0, 1.0)
+    echelle = np.interp(x, *ECHELLE_X) * (1.0 + cabine * (np.interp(y, *ECHELLE_Y) - 1.0))
+    # Le menton garde sa place : seul le haut du nez avance.
+    glisse = np.interp(x, *GLISSEMENT) * np.where(x < -4.0, np.clip((y + 0.85) / 0.35, 0, 1), 1)
+    return np.stack([x + glisse, y + montee(x, y), z * echelle if lateral else z], 1)
+
+
+def groupes(n, aretes):
+    """Donne le même numéro aux sommets reliés entre eux."""
+    lab = np.arange(n)
+    while len(aretes):
+        m = np.minimum(lab[aretes[:, 0]], lab[aretes[:, 1]])
+        avant = lab.copy()
+        np.minimum.at(lab, aretes[:, 0], m)
+        np.minimum.at(lab, aretes[:, 1], m)
+        if (lab == avant).all():
+            break
+    return lab
+
+
+def affiner_tubes(p, facteur):
+    """Resserre chaque anneau de tube autour de son centre."""
+    ecart = np.linalg.norm(p[:, None] - p[None], axis=2)
+    lab = groupes(len(p), np.argwhere(ecart < 0.02))
+    q = p.copy()
+    for l in np.unique(lab):
+        a = lab == l
+        if a.sum() > 5 and np.ptp(p[a], 0).max() < 0.09:
+            c = p[a].mean(0)
+            q[a] = c + facteur * (p[a] - c)
+    return q
+
+
+def patins(p):
+    q = p.copy()
+    x, z = p[:, 0], np.abs(p[:, 2])
+    # Les tubes gardent leur diamètre, seules les traverses raccourcissent.
+    q[:, 2] = np.sign(p[:, 2]) * np.where(z > 1.15, z - 1.217 + PATIN_VOIE,
+                                          np.interp(z, [0.0, 0.55, 1.15], [0.0, 0.55, 0.925]))
+    # Pointe avant ramenée de 4,71 à 4,43 m.
+    q[:, 0] = np.where(x < -3.4, -3.4 + (x + 3.4) * (1.03 / 1.31), x)
+    return q
+
+
+def moteur(p, faces):
+    aretes = np.concatenate([np.stack([f, np.roll(f, 1)], 1) for f in faces])
+    # Certains sommets sont en double : on les regroupe par position.
+    _, inv = np.unique(p.round(4), axis=0, return_inverse=True)
+    lab = groupes(inv.max() + 1, inv.reshape(-1)[aretes])[inv.reshape(-1)]
+    q = p.copy()
+    for l in np.unique(lab):
+        a = lab == l
+        v = p[a]
+        if np.ptp(v[:, 0]) > 3.0:                      # arbre du rotor de queue
+            q[a] = deformer(affiner_tubes(v, FINESSE_ARBRE), lateral=False)
+        elif v[:, 0].max() < -1.46:                    # boîte sous le mât
+            q[a] = deformer(v, lateral=False)
+        else:                                          # turbine et ses appuis
+            pied = 0.07
+            t = np.clip((v[:, 1] - 0.04) / 0.2, 0.0, 1.0) if v[:, 1].min() < 0.07 else 1.0
+            q[a, 1] = v[:, 1] + pied + t * (TURBINE_MONTEE - pied)
+            # Tuyère raccourcie de 8 cm.
+            q[a, 0] = -1.445 + (v[:, 0] + 1.445) * (1.48 / 1.56)
+    return q
+
+
+def arceau(p):
+    q = p.copy()
+    q[:, 0] = np.interp(p[:, 0], [2.779, 4.875], [2.779, 4.767])
+    q[:, 1] = np.interp(p[:, 1], [-0.939, 0.099], [-0.801, 0.220])
+    return q
+
+
+def stabilisateur(p):
+    z = np.abs(p[:, 2])
+    return np.stack([p[:, 0] - 0.18, p[:, 1] + 0.20,
+                     np.sign(p[:, 2]) * np.interp(z, [0.0, 0.17, 0.86], [0.0, 0.13, 0.86])], 1)
+
+
+def recaler(nom, p, faces):
+    nom = nom.lower()
+    if nom.startswith(("flotteurs", "roue", "barres")):  # jamais dessinés
+        return p
+    if nom == "patins":
+        return patins(p)
+    if nom == "moteur":
+        return moteur(p, faces)
+    if nom == "structure.070":
+        return arceau(p)
+    if nom in ("ailerons", "structure"):
+        return stabilisateur(p)
+    if nom in ("reservoir", "structure.006"):          # déjà à la bonne largeur
+        return deformer(p, lateral=False)
+    if nom.startswith("structure"):
+        p = affiner_tubes(p, FINESSE_TUBES)
+    return deformer(p)
+
+
+def traiter(source, cible):
+    lignes = source.read_text().split("\n")
+    nom, loc, debut, n, faces = "", np.zeros(3), 0, 0, []
+    extremes = {}
+    i = 0
+    while i < len(lignes):
+        t = lignes[i].split()
+        cle = t[0] if t else ""
+        if cle == "OBJECT":
+            nom, loc, n, faces = "", np.zeros(3), 0, []
+        elif cle == "name":
+            nom = t[1].strip('"')
+        elif cle == "loc":
+            loc = np.array([float(v) for v in t[1:4]])
+        elif cle == "rot":
+            sys.exit(f"{source} : rotation d'objet non prévue ({nom})")
+        elif cle == "numvert":
+            n, debut = int(t[1]), i + 1
+            i += n
+        elif cle == "refs":
+            m = int(t[1])
+            faces.append(np.array([int(l.split()[0]) for l in lignes[i + 1:i + 1 + m]]))
+            i += m
+        elif cle == "kids" and n:
+            p = np.array([[float(v) for v in l.split()[:3]] for l in lignes[debut:debut + n]]) + loc
+            if nom == "patins" and np.abs(p[:, 2]).max() < 1.1:
+                sys.exit(f"{source} : cellule déjà recalée, partir de l'original")
+            q = recaler(nom, p, faces)
+            assert np.isfinite(q).all() and q.shape == p.shape
+            extremes[nom] = (q.min(0), q.max(0))
+            for k, v in enumerate(q - loc):
+                lignes[debut + k] = f"{v[0]:.6f} {v[1]:.6f} {v[2]:.6f}"
+        i += 1
+    cible.write_text("\n".join(lignes))
+    return extremes
+
+
+def main():
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    source, cible = Path(sys.argv[1]), Path(sys.argv[2])
+    for nom, chemin in FICHIERS.items():
+        ext = traiter(source / nom, cible / chemin)
+        if "patins" in ext:
+            largeur = ext["patins"][1][2] - ext["patins"][0][2]
+            assert abs(largeur - 2.08) < 0.01, largeur
+            print(f"patins : {largeur:.2f} m hors tout")
+        print(chemin, "recalé")
+    # Positions à recopier dans le moteur.
+    for quoi, p in (("feu de navigation", (-4.24, -1.031, 0.77)), ("feu anticollision", (-3.11, 0.459, 0)),
+                    ("feu de poutre", (0.10, -0.727, 0)), ("montant du compas", (-4.32, 0.122, 0))):
+        print(f"{quoi} :", deformer(np.array([p], float))[0].round(3))
+
+
+if __name__ == "__main__":
+    main()

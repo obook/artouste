@@ -37,22 +37,19 @@ namespace {
  * Strombo (feu anti-collision) : petite sphère rouge posée au-dessus de la cabine,
  * qui clignote (allumée une brève fraction de la période) tant que la turbine tourne.
  */
-const vec3      BEACON_POS{3.11f, 1.846f, 0.0f};  /* position du beacon du modèle (all-lights.xml), sur le toit */
-/* Même feu sur la cellule 3dexport (glTF) : son toit, mesuré à 1,911 m au droit
-   du feu, est plus haut ; à 1,846 m la sphère clignotait sous la verrière. */
+const vec3      BEACON_POS{3.11f, 1.926f, 0.0f};  /* sur le toit */
+/* Même feu sur la cellule 3dexport (glTF), dont le toit est à 1,911 m. */
 const vec3      BEACON_POS_GLTF{3.11f, 1.99f, 0.0f};
 constexpr float BEACON_RADIUS = 0.07f;           /* rayon de la sphère (m) */
 constexpr float BEACON_PERIOD = 1.2f;            /* période du clignotement (s) */
 constexpr float BEACON_ON     = 0.18f;           /* fraction de la période où le feu est allumé */
 
 /*
- * Feux de position, aux positions du modèle (all-lights.xml d'Émmanuel),
- * exprimées ici en repère corps. Allumés la nuit (voir renderScene). On respecte la
- * convention aéronautique : rouge à bâbord (gauche), vert à tribord (droite), blanc
- * en bout de poutre de queue.
+ * Feux de position, placés sur les lampes du modèle, en repère corps. Allumés la
+ * nuit (voir renderScene). Rouge à bâbord (gauche), vert à tribord (droite).
  */
-const vec3      NAV_LEFT_POS{4.24f, 0.356f, -0.77f};   /* feu de navigation bâbord (rouge) */
-const vec3      NAV_RIGHT_POS{4.24f, 0.356f, 0.77f};   /* feu de navigation tribord (vert) */
+const vec3      NAV_LEFT_POS{4.24f, 0.356f, -0.59f};   /* feu de navigation bâbord (rouge) */
+const vec3      NAV_RIGHT_POS{4.24f, 0.356f, 0.59f};   /* feu de navigation tribord (vert) */
 /* Mêmes feux sur la cellule 3dexport (glTF) : sur ses carters de feu, en bas
    des flancs avant ; aux positions FlightGear ils flottaient sous la cabine. */
 const vec3      NAV_LEFT_POS_GLTF{4.27f, 0.52f, -0.69f};
@@ -63,9 +60,7 @@ const vec3      NAV_TAIL_POS{-3.96f, 1.566f, 0.20f};
 */
 /* Feu rouge sous la racine de la poutre, au noeud bas du treillis juste
    derrière la cloison arrière (plan trois vues de l'Alouette II). */
-const vec3      NAV_BOOM_POS{-0.10f, 0.66f, 0.0f};
-/* Même feu sur la cellule 3dexport (glTF) : sa corde basse passe 12 cm plus haut. */
-const vec3      NAV_BOOM_POS_GLTF{-0.10f, 0.75f, 0.0f};
+const vec3      NAV_BOOM_POS{-0.10f, 0.75f, 0.0f};
 constexpr float NAV_RADIUS = 0.05f;                   /* rayon du coeur d'un feu (m) */
 
 /*
@@ -76,9 +71,7 @@ constexpr float NAV_RADIUS = 0.05f;                   /* rayon du coeur d'un feu
  * qui se traduit par une distorsion thermique localisée (léger halo bleuté qui ondule)
  * et un petit coeur tiède sur le métal de la tuyère.
  */
-const vec3      NOZZLE_BODY_POS{-0.30f, 1.716f, 0.0f};
-/* Tuyère de la cellule 3dexport (glTF) : bord de sortie du tube, mesuré sur le FBX. */
-const vec3      NOZZLE_BODY_POS_GLTF{-0.03f, 1.92f, 0.0f};
+const vec3      NOZZLE_BODY_POS{-0.03f, 1.92f, 0.0f};  /* bout du tube */
 constexpr float NOZZLE_RADIUS = 0.24f;
 
 }  /* namespace */
@@ -115,8 +108,8 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
         return vec3(base * vec4(bodyPos, 1.0f));
     };
     const bool  gltf      = m_loadedHeli != nullptr && m_loadedHeli->gltf();
-    const vec3& boomPos   = gltf ? NAV_BOOM_POS_GLTF : NAV_BOOM_POS;
-    const vec3& nozzlePos = gltf ? NOZZLE_BODY_POS_GLTF : NOZZLE_BODY_POS;
+    const vec3& boomPos   = NAV_BOOM_POS;
+    const vec3& nozzlePos = NOZZLE_BODY_POS;
     const vec3& beaconPos = gltf ? BEACON_POS_GLTF : BEACON_POS;
     const vec3& navLeft   = gltf ? NAV_LEFT_POS_GLTF : NAV_LEFT_POS;
     const vec3& navRight  = gltf ? NAV_RIGHT_POS_GLTF : NAV_RIGHT_POS;

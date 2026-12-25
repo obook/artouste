@@ -49,7 +49,7 @@ constexpr std::array<vec3, FlightModel::NB_POINTS_CONTACT> POINTS_CONTACT{{
     {CELLULE_CABINE_X, 1.2f, -CELLULE_FLANC_Z},
     {CELLULE_CABINE_X, 1.8f, 0.0f},
     {PIVOT_AVANT, CELLULE_MOYEU_Y, 0.0f},
-    {CELLULE_QUEUE_X, 1.56f, 0.0f},
+    {CELLULE_QUEUE_X, 1.72f, 0.0f},
 }};
 
 } /* namespace */

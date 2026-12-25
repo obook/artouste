@@ -45,8 +45,8 @@ inline constexpr float PIVOT_HAUTEUR = 1.5f;   /* m au-dessus des patins */
  * frottement accroché au sol. Raideur : 4 Hz de pompage pour la masse entière,
  * soit 1,6 cm d'écrasement posé. */
 inline constexpr float PATIN_ARRIERE_X   = 1.34f;     /* m devant l'origine */
-inline constexpr float PATIN_AVANT_X     = 4.40f;
-inline constexpr float PATIN_DEMI_VOIE   = 1.22f;     /* m de l'axe à chaque patin */
+inline constexpr float PATIN_AVANT_X     = 4.19f;
+inline constexpr float PATIN_DEMI_VOIE   = 0.99f;     /* m de l'axe à chaque patin (2,08 m hors tout, EASA R.124) */
 inline constexpr float PATIN_RAIDEUR     = 170000.0f; /* N/m par bout */
 inline constexpr float PATIN_AMORTI      = 9600.0f;   /* N.s/m par bout */
 inline constexpr float PATIN_RAIDEUR_SOL = 100000.0f; /* N/m, accroche horizontale */
@@ -57,9 +57,9 @@ inline constexpr float PATIN_FROTTEMENT  = 0.5f;      /* tient posé jusqu'à 26
 inline constexpr float PATIN_APPUI_MAX   = 2.0f * MASS * G;
 inline constexpr float PATIN_ENFONCEMENT_MAX = 0.3f;  /* m, au-delà on remonte l'appareil */
 /* Points durs de la cellule (même ressort), mesurés sur alouette.ac. */
-inline constexpr float CELLULE_NEZ_X      = 4.87f;  /* bout de la verrière */
+inline constexpr float CELLULE_NEZ_X      = 4.90f;  /* bout de la verrière */
 inline constexpr float CELLULE_CABINE_X   = 3.7f;
-inline constexpr float CELLULE_FLANC_Z    = 0.85f;
+inline constexpr float CELLULE_FLANC_Z    = 0.71f;
 inline constexpr float CELLULE_MOYEU_Y    = 2.4f;   /* tête du rotor principal */
 inline constexpr float CELLULE_QUEUE_X    = -3.96f; /* moyeu du rotor de queue */
 

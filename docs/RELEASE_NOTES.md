@@ -1,3 +1,26 @@
+## v0.57.0 - 25 décembre 2026
+
+### Nouvelles fonctionnalités
+
+- **Vagues.** La mer a de la houle, du relief et de l'écume. Les ports et le bassin d'Arcachon restent calmes.
+- **Hélico blanc F-BRHP.** Un chat aux magnolias sur le réservoir et des pilotes en uniforme blanc. Sur le modèle des archives, cette livrée remplace "POLICE".
+- **Arcachon.** Le phare du Cap Ferret, le wharf de La Salie et les balises du port.
+- **Feux de port.** Les balises de Capbreton et d'Arcachon clignotent la nuit, chacune à son rythme.
+- **Cabine du modèle libre.** Planche de bord refaite d'après des photos, avec l'indicateur de virage et le thermomètre. Les sièges, la banquette et les ceintures sont là.
+
+### Changements
+
+- Le modèle libre a les bonnes proportions : patins et cabine moins larges. On voit aussi les pièces autour du moteur.
+- Les feux rouges du toit et de la poutre sont refaits d'après des photos.
+- Sur le modèle des archives, la tenue des pilotes change avec la livrée.
+
+### Corrections
+
+- Capbreton : les jetées, la passerelle et les balises sont à leur place.
+- Ossau et Cauterets : plus de zones blanches côté espagnol.
+- Plus de rectangles blancs au large.
+- Le sol des jetées de Capbreton et de l'observatoire du Pic du Midi était trop sombre.
+
 ## v0.56.0 - 24 décembre 2026
 
 ### Nouvelles fonctionnalités

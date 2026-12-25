@@ -12,7 +12,7 @@ cartes : aucun nuage de points, aucun outil tiers.
   maillage  champ de hauteurs vers maillage texturé
   gltf      écriture du modèle au format que le moteur sait lire
 
-Entrées : tools/observatoire.py (monument du Pic du Midi).
+Entrée : tools/piece_surface.py.
 
 Auteur : O. Booklage
 Licence : GPL v2

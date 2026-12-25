@@ -51,7 +51,7 @@ Conséquences chiffrées :
 
 | Piste | Résolution | Couverture | Licence | vs nous |
 |-------|-----------|-----------|---------|---------|
-| LiDAR HD, MNT et MNS (actuel) | 1 m réels | France | gratuit Etalab | relevé laser aéroporté : c'est la source du relief 3D ; le MNS porte en plus les bâtiments (voir `tools/observatoire.py`) |
+| LiDAR HD, MNT et MNS (actuel) | 1 m réels | France | gratuit Etalab | relevé laser aéroporté : c'est la source du relief 3D ; le MNS porte en plus les bâtiments (voir `tools/monuments/pic_du_midi.py`) |
 | RGE ALTI | 1 m / 5 m natif | France | gratuit Etalab | rééchantillonné, plus lisse ; sert de secours là où le LiDAR ne couvre pas |
 | Copernicus DEM GLO-30 | 30 m | Monde | gratuit | mondial, mais 3x plus grossier que RGE ALTI en France |
 | SRTM | 30 m (~90 m hors USA) | quasi-monde | gratuit | vieux, trous en montagne |

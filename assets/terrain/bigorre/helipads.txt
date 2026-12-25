@@ -2,6 +2,6 @@
 # Positions approximatives, à affiner sur place.
 0.1783 42.9094 La Mongie
 0.144748 42.908493 Col du Tourmalet
-0.1411 42.9369 Observatoire du Pic du Midi
+0.142202 42.936409 113 @2855.6 Observatoire du Pic du Midi
 0.0614 42.9594 Barrage du Herraou
 0.1315 42.9053 Super Barèges

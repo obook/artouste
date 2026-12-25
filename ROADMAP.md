@@ -887,7 +887,9 @@ Trois points à contrôler sur chacun :
 
 ### Observatoire du Pic du Midi
 
-- [ ] À refaire : le modèle actuel, tiré du LiDAR et de la photo aérienne, est trop laid.
+- [x] Refait volume par volume (`tools/monuments/pic_du_midi.py`). L'hélisurface, perchée
+  en pleine pente, est maintenant sur la grande terrasse.
+- [ ] Éclairer les fenêtres la nuit.
 
 ### Ciel et nuages
 

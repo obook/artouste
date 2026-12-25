@@ -4,7 +4,7 @@ piece_surface.py
 Fabrique une PIÈCE DE SURFACE : un morceau de terrain réel, relevé au laser,
 posé sur une carte du simulateur comme un monument.
 
-C'est l'outil général derrière tools/observatoire.py, pour tout autre sujet :
+Outil général, pour tout sujet :
 un aérodrome et ses hangars, un village, une station, une zone de poser. Partout
 où l'on descend assez bas pour que la maille de la carte (14 à 18 m) et ses
 bâtiments extrudés à toit plat ne suffisent plus.

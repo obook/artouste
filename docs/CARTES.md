@@ -457,8 +457,9 @@ est opaque jusqu'au bord : sur une carte à `recolor_sea`, où le moteur remplac
 la photo par une couleur de mer unie, la portion d'eau que couvre la pièce se
 voit. Serrer l'emprise sur le sujet.
 
-Pièce en place : l'observatoire du Pic du Midi (`bigorre`, voir
-`tools/observatoire.py`).
+Aucune carte n'en porte aujourd'hui. L'observatoire du Pic du Midi en était une, mais
+ses murs en escalier étaient laids. `tools/monuments/pic_du_midi.py` le construit
+maintenant volume par volume, sur le rocher du LiDAR.
 
 L'outil ne vaut que sur un sujet à terre : son emprise rectangulaire ajoute un
 plateau sur la mer. Les jetées de Capbreton ont donc leur propre script.

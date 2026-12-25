@@ -32,7 +32,7 @@ def ecrire_glb(chemin, positions, normales, uvs, indices, image, nom):
         decalage = len(binaire)
 
     scene = {
-        "asset": {"version": "2.0", "generator": "artouste tools/observatoire.py"},
+        "asset": {"version": "2.0", "generator": "artouste"},
         "scene": 0,
         "scenes": [{"nodes": [0]}],
         "nodes": [{"mesh": 0, "name": nom}],

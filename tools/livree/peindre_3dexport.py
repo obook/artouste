@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 peindre_3dexport.py
-Peint une livrée (Gendarmerie, armée de terre, Protection civile) dans l'atlas
+Peint une livrée (Gendarmerie, armée de terre, Protection civile, blanche) dans l'atlas
 extérieur du modèle commercial 3dexport (sa_313b.jpg, 4096, hors dépôt).
 
 La peinture se fait "en mètres" : la carte de position cuite par
@@ -30,6 +30,7 @@ Date : décembre 2026
 Licence : GPL v2
 """
 
+import subprocess
 import sys
 
 import cv2
@@ -62,10 +63,43 @@ APERCU = {"patins": (40, 40, 40), "roues": (255, 0, 0), "train": (230, 230, 230)
 BLEU = (38, 52, 92)
 KAKI = (78, 82, 52)
 ROUGE = (170, 26, 24)
+BLANC = (226, 226, 222)
+NOIR = (26, 26, 28)
+GRIS = (149, 158, 159)
 LIVREES = {
     "gendarmerie": {"corps": BLEU, "poutre": BLEU, "train": BLEU, "toit": BLEU},
     "armeedeterre": {"corps": KAKI, "poutre": KAKI, "train": KAKI, "toit": KAKI},
     "protectioncivile": {"corps": ROUGE, "poutre": ROUGE, "train": ROUGE, "toit": ROUGE},
+    "blanche": {"corps": BLANC, "poutre": BLANC, "train": BLANC, "toit": BLANC},
+}
+# Part de la crasse d'origine gardée : entière, elle donne au blanc un air de plâtre.
+CRASSE_GARDEE = {"blanche": 0.35}
+# Pièces peintes à part : contour convexe de profil (y, z), limites en x (les tubes
+# du châssis passent juste devant), teinte des flancs, du dessus et du dessous.
+PIECES = {
+    "blanche": [
+        # Réservoir.
+        ([(-2.435, 0.10), (-1.615, 0.10), (-1.615, -1.03), (-2.535, -1.03)], (-0.465, 0.425),
+         (58, 77, 107), NOIR, NOIR),
+        # Carter arrière.
+        ([(-1.515, 0.10), (-0.57, -0.05), (-0.54, -0.63), (-0.61, -0.77), (-1.29, -1.04), (-1.515, -1.04)],
+         (-0.50, 0.50), (34, 52, 76), (34, 52, 76), GRIS),
+    ],
+}
+# Décors : dessin SVG, hauteur du rendu en pixels, quatre points du dessin (dans
+# son viewBox) et leur place (y, z) sur l'appareil, limites en x de la tôle.
+CUISSON = "assets/models/Alouette-II/Models/cuisson/"
+DECORS = {
+    "blanche": [
+        dict(svg=CUISSON + "panneau-chat.svg", hauteur=1048,
+             dessin=[(236, 48), (856, 48), (860, 972), (84, 972)],
+             place=[(-2.425, 0.025), (-1.632, 0.025), (-1.632, -0.932), (-2.517, -0.932)],
+             limites=(-0.465, 0.425), plancher=0.33),
+        dict(svg=CUISSON + "panneau-arriere.svg", hauteur=1300,
+             dessin=[(125, 90), (795, 215), (786, 872), (281, 1180)],
+             place=[(-1.500, 0.088), (-0.583, -0.062), (-0.618, -0.750), (-1.292, -1.018)],
+             limites=(-0.50, 0.50), plancher=0.05),
+    ],
 }
 
 POLICES = "/usr/share/fonts/truetype/dejavu/"
@@ -104,6 +138,9 @@ MARQUAGES = {
         dict(SOUS_PORTE, texte="PROTECTION CIVILE", hauteur=0.08, police=PENCHEE),
         dict(ARRIERE, texte="F-AYEM", hauteur=0.11, police=DROITE),
         dict(BAS_CARENAGE, texte="SE 313 B\nN°1635", hauteur=0.06, police=PETITE),
+    ],
+    "blanche": [
+        dict(SOUS_PORTE, texte="F-BRHP", hauteur=0.11, police=DROITE, couleur=(28, 32, 44)),
     ],
 }
 COCARDE = [(1.0, (206, 36, 46)), (0.66, (240, 240, 236)), (0.33, (20, 45, 140))]
@@ -150,7 +187,7 @@ def crasse(atlas, mediane_px=MEDIANE_PX):
 def fond(atlas, noms, livree, mediane_px=MEDIANE_PX):
     """Atlas repeint : teinte de zone x crasse, origine dans les autres zones."""
     sortie = atlas.astype(np.float64)
-    g = crasse(atlas, mediane_px)[..., None]
+    g = 1.0 + (crasse(atlas, mediane_px)[..., None] - 1.0) * CRASSE_GARDEE.get(livree, 1.0)
     for zone, teinte in LIVREES[livree].items():
         ici = noms == zone
         sortie[ici] = (np.array(teinte, dtype=np.float64) * g[ici])
@@ -176,7 +213,8 @@ def image_marquage(m):
     marge = 10
     im = Image.new("RGBA", (boite[2] - boite[0] + 2 * marge, boite[3] - boite[1] + 2 * marge))
     ImageDraw.Draw(im).multiline_text((marge - boite[0], marge - boite[1]), m["texte"],
-                                      font=police, fill=(240, 240, 236, 255), align="center")
+                                      font=police, fill=m.get("couleur", (240, 240, 236)) + (255,),
+                                      align="center")
     rgba = np.asarray(im) / 255.0
     # La hauteur demandée est celle d'une ligne de texte, marges en plus.
     lignes = m["texte"].count("\n") + 1
@@ -202,8 +240,50 @@ def poser(image, g, pos, nor, cuit, m):
     return np.clip(sortie, 0, 255).astype(np.uint8)
 
 
+def peindre_piece(image, g, pos, nor, cuit, piece):
+    """Repeint une pièce : flancs, dessus et dessous, d'après la normale."""
+    contour, (x0, x1), flancs, dessus, dessous = piece
+    ici = cuit & (pos[..., 0] >= x0) & (pos[..., 0] <= x1)
+    for (ya, za), (yb, zb) in zip(contour, contour[1:] + contour[:1]):
+        ici &= (yb - ya) * (pos[..., 2] - za) - (zb - za) * (pos[..., 1] - ya) <= 0
+    sortie = image.astype(np.float64)
+    for teinte, face in ((flancs, np.abs(nor[..., 2]) <= 0.6), (dessus, nor[..., 2] > 0.6),
+                         (dessous, nor[..., 2] < -0.6)):
+        sortie[ici & face] = np.array(teinte, dtype=np.float64) * g[ici & face][:, None]
+    return np.clip(sortie, 0, 255).astype(np.uint8)
+
+
+def poser_decor(image, g, pos, nor, cuit, d):
+    """Pose un dessin sur les deux flancs, en miroir : son avant reste vers le nez."""
+    png = subprocess.run(["rsvg-convert", "-h", str(d["hauteur"]), d["svg"]],
+                         check=True, capture_output=True).stdout
+    dessin = cv2.cvtColor(cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
+    # Les points du dessin sont en unités du viewBox, égales aux pixels à cette hauteur.
+    h = cv2.getPerspectiveTransform(np.float32(d["place"]), np.float32(d["dessin"]))
+    sortie = image.copy()
+    for cote in (1.0, -1.0):
+        x = pos[..., 0]
+        ici = cuit & (nor[..., 0] * cote > 0.3) & (x * cote > d["plancher"]) \
+            & (x > d["limites"][0]) & (x < d["limites"][1])
+        uv = cv2.perspectiveTransform(pos[ici][:, 1:3].astype(np.float32)[None], h)[0]
+        # Petit débord hors des quatre points, pour couvrir la tôle jusqu'au bord.
+        contour = np.float32(d["dessin"])
+        dedans = (uv >= contour.min(0) - 15).all(1) & (uv <= contour.max(0) + 15).all(1)
+        ys, xs = np.nonzero(ici)
+        ys, xs = ys[dedans], xs[dedans]
+        carte = np.zeros(cuit.shape + (2,), np.float32)
+        carte[ys, xs] = uv[dedans]
+        px = cv2.remap(dessin, carte, None, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)[ys, xs]
+        sortie[ys, xs] = np.clip(px * g[ys, xs][:, None], 0, 255).astype(np.uint8)
+    return sortie
+
+
 def peindre(atlas, pos, nor, cuit, livree):
     image, g = fond(atlas, zones(pos, cuit), livree)
+    for piece in PIECES.get(livree, ()):
+        image = peindre_piece(image, g, pos, nor, cuit, piece)
+    for d in DECORS.get(livree, ()):
+        image = poser_decor(image, g, pos, nor, cuit, d)
     for m in MARQUAGES[livree]:
         image = poser(image, g, pos, nor, cuit, m)
     return image

@@ -194,10 +194,10 @@ U entre les sièges et un berceau devant le copilote, absents de l'appareil
 réel, ne sont jamais repris ; le compas magnétique, au-dessus du capot, reste.
 
 Livrées de la cellule glTF : la touche `L` (bouton `A`) fait défiler les
-mêmes quatre livrées que sur le modèle libre. Blanche garde la peinture
-d'origine du modèle ; Gendarmerie, armée de terre et Protection civile sont
-trois atlas 4096 peints "en mètres" à côté du FBX (dérivés du modèle : jamais
-dans ce dépôt). La conversion les accroche à de petits noeuds `livree-*`
+mêmes quatre livrées que sur le modèle libre. Blanche (F-BRHP) est peinte à la
+place de la peinture d'origine du modèle ; Gendarmerie, armée de terre et
+Protection civile sont trois atlas 4096 à côté du FBX. Tous sont peints "en
+mètres" et dérivés du modèle : jamais dans ce dépôt. La conversion les accroche à de petits noeuds `livree-*`
 cachés dans le mât, plus `livree-origine` qui porte l'atlas d'origine : le
 moteur ne remplace que celui-là, l'intérieur garde sa texture.
 
@@ -222,6 +222,16 @@ Puis reconvertir (normal et `--poste`) : les `sa_313b_<livrée>.jpg` présents
 tête de `peindre_3dexport.py` ; `--zones` peint chaque zone d'une couleur
 franche pour régler les boîtes, `--test` vérifie qu'un texte ne sort jamais
 en miroir.
+
+Une conversion remet la peinture d'origine à la place de la blanche. La
+repeindre ensuite dans le .glb, sans Blender (`rsvg-convert` et OpenCV requis) :
+
+```bash
+python3 tools/modele/atlas_glb.py extraire cellule.glb origine.jpg
+python3 tools/modele/atlas_glb.py positions cellule.glb geo
+python3 tools/livree/peindre_3dexport.py blanche geo origine.jpg blanche.jpg
+python3 tools/modele/atlas_glb.py remplacer cellule.glb blanche.jpg sortie.glb
+```
 
 La planche suit le manuel de vol (figure 2-5a). Les cadrans absents de
 FlightGear sont peints sans aiguilles dans l'atlas intérieur, agrandi en 4096

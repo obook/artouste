@@ -91,6 +91,8 @@ TEST_CASE("ZombieHorde : marche vers le joueur et jets de pneus toxiques",
         lent.spawn(vec3{100.0f, 0.0f, 0.0f});
         ZombieHorde rapide;
         rapide.spawn(vec3{100.0f, 0.0f, 0.0f});
+        /* Même démarche : elle est tirée au hasard et change la vitesse. */
+        rapide.zombies()[0].clipSpeedMs = lent.zombies()[0].clipSpeedMs;
 
         lent.update(1.0f, player, 100.0f, 1.0f, flatGround);
         rapide.update(1.0f, player, 100.0f, 2.0f, flatGround);

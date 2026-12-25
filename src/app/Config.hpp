@@ -99,7 +99,7 @@ struct Config {
        plus vite que le jour, pour ne pas rester à voler dans le noir la moitié du
        cycle ; 1 rétablit une nuit de même durée que le jour, 4 l'expédie. Sans
        effet quand le temps est figé (sunTimeScale nul). */
-    float nightSpeedFactor = 2.0f;
+    float nightSpeedFactor = 1.0f;
 
     /* Budget de végétation : nombre maximum d'arbres soumis au GPU. Au-delà, le
        semis est éclairci uniformément. C'est le poste de rendu le plus coûteux sur

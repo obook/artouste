@@ -117,13 +117,9 @@ Les clés disponibles :
   d'ouvrir sur une belle lumière. L'heure courante s'affiche dans le HUD, sur la ligne `HRE`
   du panneau supérieur droit.
 * `lune_vitesse` : **multiplicateur de la vitesse du temps pendant la nuit**, du
-  coucher (18 h) au lever (6 h). `2` (défaut) fait passer la nuit deux fois plus vite
-  que le jour : voler une demi-journée dans le noir n'apporte pas grand-chose, alors
-  qu'un ciel qui bascule du crépuscule à l'aube pendant qu'on rentre, si. `1` rétablit
-  une nuit aussi longue que le jour, `4` l'expédie. Avec les valeurs par défaut
-  (`soleil_vitesse 72`, `lune_vitesse 2`), un cycle complet dure un quart d'heure :
-  dix minutes de jour et cinq de nuit. Sans effet quand le temps est figé
-  (`soleil_vitesse 0`).
+  coucher (18 h) au lever (6 h). `1` (défaut) donne une nuit aussi longue que le jour,
+  soit dix minutes chacun avec `soleil_vitesse 72`. `2` la fait passer deux fois plus
+  vite. Sans effet quand le temps est figé (`soleil_vitesse 0`).
 * `arbres_max` : **budget de végétation**, soit le nombre maximum d'arbres soumis à la
   carte graphique. Au-delà, le semis est éclairci uniformément. C'est le poste de
   rendu le plus lourd quand les arbres sont actifs (clé `arbres` ; `arbres 0` les

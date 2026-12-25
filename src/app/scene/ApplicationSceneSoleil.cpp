@@ -29,10 +29,8 @@ void Application::applySunSchedule() {
        m_soleil.origine). Chaque carte lancée dans la session commence donc à son
        heure de départ, et pas au milieu de la nuit. */
     m_soleil.origine = m_animTime;
-    /* Nuit accélérée (clé `lune_vitesse`) : la course du soleil garde la vitesse
-       ci-dessus le jour et la multiplie par ce facteur entre le coucher et le
-       lever, de sorte qu'une nuit dure deux fois moins longtemps qu'un jour avec
-       la valeur par défaut (voir timeOfDaySeconds, ApplicationSun.cpp). */
+    /* Clé `lune_vitesse` : la vitesse ci-dessus est multipliée par ce facteur entre
+       le coucher et le lever. À 1, la nuit dure autant que le jour. */
     m_soleil.vitesseNuit = m_config.nightSpeedFactor;
     if (m_options.aHeure) {
         /* --heure : l'heure demandée, quelle que soit la vitesse du temps. */

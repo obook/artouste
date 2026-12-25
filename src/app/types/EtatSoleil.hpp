@@ -16,8 +16,8 @@ struct EtatSoleil {
     float vitesse = 1.0f;
 
     /* Multiplicateur appliqué entre le coucher et le lever (clé lune_vitesse) :
-       la nuit passe deux fois plus vite que le jour par défaut. */
-    float vitesseNuit = 2.0f;
+       à 1, la nuit dure autant que le jour. */
+    float vitesseNuit = 1.0f;
 
     /* Heure de départ, en secondes depuis minuit. */
     float heureDepart = 0.0f;

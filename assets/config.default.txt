@@ -86,14 +86,14 @@ radio_url https://ais-sa5.cdnstream1.com/b68000_128mp3
 #   1    temps réel, à partir de l'heure du PC
 #   72   une journée en 20 minutes, à partir de 8 h
 #   144  une journée en 10 minutes, à partir de 8 h
-# La nuit passe plus vite, voir lune_vitesse.
+# La nuit peut passer plus vite, voir lune_vitesse.
 # Défaut : 72.
 #soleil_vitesse 1
 
 # Accélération de la nuit, de 18 h à 6 h. À 1, elle dure autant que le jour. À 2,
 # elle passe deux fois plus vite.
-# Défaut : 2.
-#lune_vitesse 4
+# Défaut : 1.
+#lune_vitesse 2
 
 # Distance où la brume commence, en mètres.
 # Trop bas, une petite carte devient blanche vue d'en haut.

@@ -1216,10 +1216,10 @@ Trois points à contrôler sur chacun :
   (option inconnue, valeur manquante, `--lon` sans `--lat`) et la normalisation
   des noms, ligature `oe` comprise.
 
-- [x] Nuit deux fois plus rapide que le jour (clé `lune_vitesse` de `config.txt`,
-  défaut 2) : la vitesse du temps de `soleil_vitesse` est multipliée par ce facteur
+- [x] Vitesse de la nuit réglable (clé `lune_vitesse` de `config.txt`, défaut 1 : la
+  lune et les étoiles tournaient trop vite à 2) : la vitesse du temps de `soleil_vitesse` est multipliée par ce facteur
   entre le coucher (18 h) et le lever (6 h). Avec les valeurs par défaut, un cycle
-  complet dure un quart d'heure, dix minutes de jour et cinq de nuit. Le calcul est
+  complet dure vingt minutes, dix de jour et dix de nuit. Le calcul est
   sorti de l'Application (`src/app/CycleJourNuit.cpp`) : fonction pure, sans fenêtre
   ni contexte graphique, donc vérifiable -- huit cas couvrent la durée du cycle, la
   continuité au coucher et au lever, le départ de nuit, le temps figé, la marche

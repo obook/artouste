@@ -58,6 +58,7 @@ void Application::applyMenuSession() {
             loadTerrain(m_menu.terrain);  /* remet lui-même le drapeau à faux */
         }
     }
+    tirerNeige();
     resetToStart();
 
     /* Assistance éteinte à chaque départ en vol. resetToStart ne peut pas s'en

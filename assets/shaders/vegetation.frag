@@ -37,6 +37,7 @@ uniform float     u_lampesNuit;
 uniform vec2      u_lampesCoin;
 uniform vec2      u_lampesTailleM;
 const vec3        SODIUM = vec3(0.98, 0.63, 0.27);
+uniform float     u_neige;      /* altitude de la limite de la neige (m), négative : aucune */
 
 /* Éclairement du projecteur d'appareil en un point : cône net au centre, doux
    sur le bord (demi-angles 8 et 18 degrés), en 1/d2 comme un vrai projecteur (type Nightsun : étroit, très puissant). Même
@@ -59,6 +60,14 @@ void main() {
     vec4 texel = texture(u_texture, v_uv);
     if (texel.a < 0.1) {
         discard;  /* pixel quasi transparent du sprite : pas de feuillage ici */
+    }
+
+    /* La neige se pose sur les parties claires du feuillage, surtout vers la cime. */
+    if (u_neige >= 0.0) {
+        float clair = smoothstep(0.08, 0.40, dot(texel.rgb, vec3(0.30, 0.59, 0.11)));
+        float part  = smoothstep(-120.0, 120.0, v_worldPos.y - u_neige)
+                    * (0.25 + 0.65 * clair) * mix(0.4, 1.0, v_vfrac);
+        texel.rgb   = mix(texel.rgb, vec3(0.80, 0.84, 0.90), part);
     }
 
     /* Luminosité selon la hauteur du soleil (plein jour clair, nuit sombre). */

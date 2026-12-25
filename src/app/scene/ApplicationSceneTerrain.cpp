@@ -24,10 +24,30 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <random>
 #include <string>
 #include <utility>
 
 namespace artouste::app {
+
+void Application::tirerNeige() {
+    constexpr float LIMITE_M = 1300.0f;
+    m_neige = -1.0f;
+    if (const char* e = std::getenv("ARTOUSTE_NEIGE")) {
+        m_neige = std::strtof(e, nullptr);
+        return;
+    }
+    /* Une capture doit toujours donner la même image. */
+    if (std::getenv("ARTOUSTE_SCREENSHOT") != nullptr || m_terrain->maxElevation() < LIMITE_M) {
+        return;
+    }
+    static bool enneige = (std::random_device{}() & 1u) != 0u; /* premier vol au hasard */
+    enneige = !enneige;
+    if (enneige) {
+        m_neige = LIMITE_M;
+    }
+    std::printf("[scène] neige : %s\n", enneige ? "oui" : "non");
+}
 
 void Application::loadTerrain(const std::string& name) {
     m_terrainName = name;

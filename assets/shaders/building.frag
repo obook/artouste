@@ -54,6 +54,7 @@ uniform float u_fogStart;   /* distance où la brume commence (m) */
 uniform float u_fogEnd;     /* distance où tout est noyé dans la brume (m) */
 uniform float u_isDay;      /* 1 en plein jour, 0 soleil couché (ApplicationRender.cpp) */
 const float NUIT = 0.18;    /* part de l'éclairage qui reste la nuit (lune) */
+uniform float u_neige;      /* altitude de la limite de la neige (m), négative : aucune */
 uniform float u_partAllumees; /* part des fenêtres allumées à cette heure de la nuit */
 uniform sampler2D u_lampes;     /* halo des lampadaires (lampadaires.png), comme terrain.frag */
 uniform float     u_lampesNuit; /* 0 le jour ou sans masque, 1 la nuit tombée */
@@ -139,6 +140,10 @@ void main() {
     float plat     = step(0.99, n.y);
     vec3  relief   = lireCase(u_couverture, v_uv, vec2(1.0, 2.0), vec2(0.0, plat > 0.5 ? 0.0 : 1.0));
     vec3  albedo   = mix(v_color * relief * 2.0, tuile * v_color, wallMask);
+    /* Neige sur les toits. */
+    float neige    = step(0.0, u_neige) * (1.0 - wallMask)
+                   * smoothstep(-120.0, 120.0, v_worldPos.y - u_neige);
+    albedo         = mix(albedo, vec3(0.86, 0.88, 0.90), 0.92 * neige);
 
     float diffuse = max(dot(n, normalize(u_lightDir)), 0.0);
     /* De jour, même part d'ombre que monument.frag. */

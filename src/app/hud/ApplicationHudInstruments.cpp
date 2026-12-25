@@ -41,6 +41,7 @@ void Application::fillHud(ui::HudData& hud,
                           float rotorFraction,
                           float t,
                           float frameDt) {
+    hud.neige = m_neige >= 0.0f;
     hud.altitudeM = body.position.y;
     hud.airspeedKmh = airspeed * 3.6f; /* m/s -> km/h (unité d'époque de l'Alouette II FR) */
     /* Cap boussole pour le HUD (ruban de cap, texte HDG, flèche de la minimap) :

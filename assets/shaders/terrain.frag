@@ -393,6 +393,45 @@ float projecteur(vec3 p, vec3 n) {
     return 1.0 - exp(-2.5 * e);
 }
 
+/* Neige : blanche partout au-dessus de u_neige, sauf dans les fortes pentes où
+   la photo du rocher reste visible. */
+uniform float u_neige;   /* altitude de la limite (m), négative : pas de neige */
+
+float partNeige(vec3 n, vec2 monde) {
+    if (u_neige < 0.0 || v_worldPos.y < u_neige - 330.0) {
+        return 0.0;
+    }
+    /* Bruit à trois échelles, autour de zéro : il casse les limites. */
+    float bruit = texture(u_detail, monde / 700.0).r + texture(u_detail, monde / 170.0).r
+                + 0.6 * texture(u_detail, monde / 40.0).r - 1.3;
+    float haut  = smoothstep(-120.0, 120.0, v_worldPos.y - u_neige + 160.0 * bruit);
+    /* La neige tient mieux en altitude et sur les faces nord (-Z). Le rocher sort
+       vers 40 à 50 degrés en bas, 50 à 60 sur les sommets. */
+    float tenue = 0.15 * smoothstep(1700.0, 2700.0, v_worldPos.y) - 0.08 * n.z;
+    float raide = smoothstep(0.23, 0.36, 1.0 - n.y + 0.12 * bruit - tenue);
+    return haut * (1.0 - raide);
+}
+
+/* Eau des lacs, que la neige ne couvre pas. Le masque est à 10 m par pixel : son
+   bord est affiné avec la photo, où l'eau est sombre. */
+float partLac(vec3 ortho) {
+    float autour = textureLod(u_eau, v_uv, 3.0).r;
+    float sombre = 1.0 - smoothstep(0.20, 0.32, dot(ortho, vec3(0.30, 0.59, 0.11)));
+    return step(0.0, u_eauActif) * smoothstep(0.02, 0.25, autour)
+         * max(sombre, smoothstep(0.6, 0.95, autour));
+}
+
+/* Couleur éclairée de la neige : bleue à l'ombre, blanc chaud au soleil. */
+vec3 couleurNeige(vec3 n, vec3 ortho, float ombre) {
+    float soleil = pow(max(dot(n, normalize(u_lightDir)), 0.0), 0.8);
+    /* Le plein soleil reste sous 0,9 : plus haut, les pentes claires se confondent. */
+    vec3  jour   = mix(vec3(0.40, 0.47, 0.56), vec3(0.88, 0.87, 0.83), soleil);
+    /* Un peu du clair-obscur de la photo, pour les détails que le relief n'a pas. */
+    float photo  = clamp(dot(ortho, vec3(0.30, 0.59, 0.11)) / 0.42, 0.55, 1.15);
+    jour        *= mix(1.0, photo, 0.30);
+    return jour * (1.0 - 0.5 * ombre) * mix(NUIT, 1.0, u_isDay);
+}
+
 void main() {
     /* La grille de la fenêtre de relief est un carré centré sur l'appareil :
        près d'un bord de carte, elle DÉBORDE de l'emprise. Les textures de la
@@ -510,7 +549,8 @@ void main() {
        l'ombre dans le noir total. */
     float diffuse = dot(n, normalize(u_lightDir)) * 0.5 + 0.5;
     /* Dans l'ombre de l'appareil, le sol perd la part directe du soleil. */
-    float light   = (0.55 + 0.55 * diffuse * (1.0 - ombreHelico(v_worldPos)))
+    float ombre   = ombreHelico(v_worldPos);
+    float light   = (0.55 + 0.55 * diffuse * (1.0 - ombre))
                   * mix(NUIT, 1.0, u_isDay);
     /* La nuit, les lampadaires éclairent la chaussée sous eux : halo orangé
        lu dans le masque de la carte, qui s'allume avec les points. Le sodium
@@ -522,6 +562,13 @@ void main() {
     float clarte  = mix(dot(albedo, vec3(0.30, 0.59, 0.11)), 0.36, 0.45);
     vec3  color   = albedo * min(light, 1.3) + SODIUM * clarte * rue
                   + albedo * vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, n);
+
+    float neige = partNeige(n, monde) * (1.0 - partLac(ortho));
+    if (neige > 0.0) {
+        vec3 blanc = couleurNeige(n, ortho, ombre) + SODIUM * 0.8 * rue
+                   + vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, n);
+        color = mix(color, blanc, neige);
+    }
 
     /* La mer du terrain est rendue dans la couleur unie du plan de mer (même
        éclairage), partout où l'altitude est ~ 0. Cela donne une surface d'eau

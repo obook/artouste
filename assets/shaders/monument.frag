@@ -42,7 +42,8 @@ uniform float u_fogStart;    /* distance où la brume commence (m) */
 uniform float u_fogEnd;      /* distance où tout est noyé dans la brume (m) */
 uniform float u_alphaCutoff; /* en deçà, le pixel est jeté (ajour du treillis) */
 uniform float u_isDay;       /* 1 en plein jour, 0 soleil couché (ApplicationRender.cpp) */
-uniform float u_dore;        /* éclairage doré de la tour Eiffel : 0 éteint, 1 la nuit */
+uniform float u_neige;       /* altitude de la limite de la neige (m), négative : aucune */
+uniform float u_dore;       /* éclairage doré de la tour Eiffel : 0 éteint, 1 la nuit */
 uniform float u_treillis;    /* 1 pour la tour Eiffel, faite de panneaux plats ajourés */
 uniform float u_piece;       /* 1 pour une pièce de relief posée sur la carte (.glb) */
 uniform float u_projecteurs; /* façades de pierre éclairées d'en bas : 0 éteint, 1 la nuit */
@@ -152,6 +153,14 @@ void main() {
     }
     vec3  color   = albedo.rgb * light * mix(NUIT, 1.0, u_isDay)
                   + albedo.rgb * vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, n);
+    /* Neige sur les toits et le rocher peu pentu, mêmes teintes que terrain.frag. */
+    if (u_neige >= 0.0) {
+        float part = smoothstep(-120.0, 120.0, v_worldPos.y - u_neige) * smoothstep(0.55, 0.72, n.y);
+        vec3  jour = mix(vec3(0.40, 0.47, 0.56), vec3(0.88, 0.87, 0.83), pow(diffuse, 0.8));
+        color = mix(color, jour * mix(NUIT, 1.0, u_isDay)
+                           + vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, n), part);
+    }
+
     /* Projecteurs au sodium logés dans la structure : la clarté de la texture
        garde le dessin des poutrelles, la teinte vient de la lampe. */
     float etages = max(max(bande(v_localPos.y, 48.5, 61.5), bande(v_localPos.y, 103.0, 108.0)),

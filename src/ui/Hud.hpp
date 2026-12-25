@@ -52,6 +52,7 @@ enum class HudMode {
 
 /* Valeurs à afficher, déjà converties dans les unités du HUD. */
 struct HudData {
+    bool  neige = false; /* carte enneigée : fonds plus sombres, pour rester lisible */
     float altitudeM = 0.0f;
     float airspeedKmh = 0.0f; /* vitesse air en km/h (unité d'époque, Alouette II FR) */
     float headingDeg = 0.0f;

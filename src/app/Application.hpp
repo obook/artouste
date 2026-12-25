@@ -223,6 +223,11 @@ private:
        la démo est lancée alors qu'une autre carte est affichée. */
     void loadTerrain(const std::string& name);
 
+    /* En montagne, enneige un vol sur deux. ARTOUSTE_NEIGE force l'altitude de la
+       limite, ou l'absence de neige si elle est négative. */
+    void tirerNeige();
+    float m_neige = -1.0f; /* altitude de la limite de la neige (m), négative : aucune */
+
     /* (Re)règle l'heure/vitesse du soleil (m_soleil.vitesse/m_soleil.heureDepart) : la
        clé soleil_vitesse de la config par défaut, sauf sur une arène dédiée au
        mode zombie (zombie_only.txt du terrain courant, ex. Happy DeathHour) où la

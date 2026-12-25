@@ -878,6 +878,17 @@ Trois points à contrôler sur chacun :
   dans les hauteurs du LiDAR HD et on garde celles que CoSIA classe en arbres. Pour
   cote-landes, compter environ 10 Mo de fichier et 7 Go à télécharger (estimation).
 
+### Neige en montagne
+
+- [~] Un vol sur deux est enneigé au-dessus de 1300 m, sur Ossau, Cauterets et Bigorre.
+  Le premier vol après le lancement est tiré au hasard. `ARTOUSTE_NEIGE` force l'altitude
+  (`-1` pour ne pas en avoir).
+  Reste à ajouter les ombres des montagnes sur les versants voisins.
+
+### Observatoire du Pic du Midi
+
+- [ ] À refaire : le modèle actuel, tiré du LiDAR et de la photo aérienne, est trop laid.
+
 ### Ciel et nuages
 
 - [~] Prototype de nuages en billboards (`render::Clouds`), sur le modèle de la

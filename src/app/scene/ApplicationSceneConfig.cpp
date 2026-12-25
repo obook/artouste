@@ -127,6 +127,7 @@ void Application::initSceneConfig() {
     }
     renderLoadingScreen("Chargement du terrain...");
     loadTerrain(terrainName);
+    tirerNeige();
 
     /* Démarrage immédiat (gain de temps en test) : turbine et rotor d'emblée au
        régime, au lieu de la séquence de démarrage (~1 min). Activé par la clé

@@ -75,6 +75,7 @@ void Application::renderTerrainAndBuildings(const RenderContext& ctx) {
         m_terrainShader->setFloat("u_isDay", ctx.isDay);
         m_terrainShader->setVec3("u_seaColor", SEA_COLOR);
         m_terrainShader->setVec3("u_camPos", ctx.camPosRel);
+        m_terrainShader->setFloat("u_neige", m_neige);
         m_terrainShader->setInt("u_sonde", sonde);
         m_terrainShader->setVec3("u_fogColor", ctx.fogColor);
         m_terrainShader->setFloat("u_fogStart", m_fogStart);
@@ -303,6 +304,7 @@ void Application::renderTerrainAndBuildings(const RenderContext& ctx) {
         /* Nuit : allume une partie des fenêtres, d'autant moins qu'il est tard
            (voir building.frag et CycleJourNuit.hpp). */
         m_buildingShader->setFloat("u_isDay", ctx.isDay);
+        m_buildingShader->setFloat("u_neige", m_neige);
         m_buildingShader->setFloat("u_partAllumees", ctx.partFenetresAllumees);
         m_buildingShader->setInt("u_facade", 0);
         m_buildingShader->setInt("u_couverture", 1);
@@ -369,6 +371,7 @@ void Application::renderVegetationAndClouds(const RenderContext& ctx) {
         m_vegetationShader->setVec3("u_spotDir", m_projecteurDir);
         m_vegetationShader->setFloat("u_spotOn", m_projecteurOn);
         m_vegetationShader->setFloat("u_isDay", ctx.isDay);
+        m_vegetationShader->setFloat("u_neige", m_neige);
         m_vegetationShader->setVec3("u_camPos", ctx.camPosRel);
         m_vegetationShader->setVec3("u_fogColor", ctx.fogColor);
         m_vegetationShader->setFloat("u_fogStart", m_fogStart);

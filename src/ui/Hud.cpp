@@ -38,6 +38,7 @@ void Hud::render(const HudData& data,
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
+    g_fond = data.neige ? FOND_NEIGE : FOND_NORMAL;
 
     const ImVec2 display = ImGui::GetIO().DisplaySize;
     const float w = display.x;

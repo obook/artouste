@@ -30,7 +30,10 @@ inline float sc(float px) noexcept { return px * g_scale; }
  * lisible sur fond clair (ciel) comme sombre, sans masquer la vue. */
 inline const ImU32 HUD_GREEN  = IM_COL32(64, 255, 112, 255);   /* vert instrument, net */
 inline const ImU32 HUD_BRIGHT = IM_COL32(150, 255, 175, 255);  /* bande nominale, plus vif */
-inline const ImU32 HUD_PANEL  = IM_COL32(15, 15, 15, 95);      /* fond translucide, comme les panneaux des coins */
+/* Opacité des fonds, réglée à chaque image par Hud::render. */
+inline constexpr float FOND_NORMAL = 95.0f / 255.0f;
+inline constexpr float FOND_NEIGE  = 0.62f;
+inline float           g_fond      = FOND_NORMAL;
 inline const ImU32 HUD_AMBER  = IM_COL32(255, 170, 40, 255);   /* jaune-orangé : surveiller */
 inline const ImU32 HUD_RED    = IM_COL32(255, 70, 70, 255);    /* rouge : limite franchie */
 inline const ImU32 HUD_CYAN   = IM_COL32(80, 220, 255, 255);   /* cyan : point d'hélipad, distinct des lieux */
@@ -55,7 +58,7 @@ inline constexpr ImGuiWindowFlags HUD_FLAGS =
 inline void corner(const char* id, const ImVec2& pos, const ImVec2& pivot) {
     constexpr ImGuiWindowFlags flags = HUD_FLAGS | ImGuiWindowFlags_NoFocusOnAppearing;
     ImGui::SetNextWindowPos(pos, ImGuiCond_Always, pivot);
-    ImGui::SetNextWindowBgAlpha(0.30f);
+    ImGui::SetNextWindowBgAlpha(g_fond - 0.07f);
     ImGui::Begin(id, nullptr, flags);
 }
 
@@ -66,7 +69,7 @@ inline float clamp01(float v) {
 /* Fond sombre translucide derrière un élément, façon panneau des quatre coins.
  * C'est lui qui assure le contraste : le vert est donc dessiné net, sans contour. */
 inline void panelRect(ImDrawList* dl, const ImVec2& a, const ImVec2& b, float rounding) {
-    dl->AddRectFilled(a, b, HUD_PANEL, rounding);
+    dl->AddRectFilled(a, b, IM_COL32(15, 15, 15, static_cast<int>(g_fond * 255.0f + 0.5f)), rounding);
 }
 
 inline void hudLine(ImDrawList* dl, const ImVec2& a, const ImVec2& b, ImU32 col, float th) {

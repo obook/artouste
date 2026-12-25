@@ -141,6 +141,12 @@ done
 python3 tools/modele/recaler_cellule.py ~/.cache/cc/orig $M
 ```
 
+Le feu anticollision du toit est une pièce à part, posée sur les deux modèles :
+
+```bash
+python3 tools/modele/feu_toit.py $M
+```
+
 Si les cotes changent, mettre à jour :
 
 - les feux dans `ApplicationRenderEffects.cpp` ;

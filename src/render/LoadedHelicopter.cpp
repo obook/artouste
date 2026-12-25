@@ -26,6 +26,7 @@ using namespace heli_detail;
 
 LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
     const std::filesystem::path dir = modelFile.parent_path();
+    m_dossier = dir;
     /* Listes de nœuds à écarter au chargement :
        - skipBody : plans flous des rotors (blur/disc), doublons HDR des vitrages,
          version flotteurs du train (on garde les patins, par défaut chez FlightGear),
@@ -150,6 +151,9 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
     m_tailGuard        = loadPart(dir / "tailguard.ac", {});
     m_tailGuardLivery  = m_tailGuard.acquireTexture(dir / "tailguard-gendarmerie.png");
     m_tailGuardOrigine = m_tailGuard.acquireTexture(dir / "tailguard-origine.png");
+
+    /* Feu anticollision du toit (tools/modele/feu_toit.py), sur les deux cellules. */
+    m_feuToit = loadPart(dir / "feu-toit.ac", {});
 }
 
 void LoadedHelicopter::loadPilotSkin(const std::filesystem::path& pilotDir, Model& model) {
@@ -165,12 +169,26 @@ void LoadedHelicopter::loadPilotSkin(const std::filesystem::path& pilotDir, Mode
 void LoadedHelicopter::setLivery(Livery livery) {
     /* Fuselage : texture de rechange selon la livrée (nullptr = texture d'origine). */
     const Texture* fuselageTex = nullptr;
+    const char*    feuToit     = nullptr;
     switch (livery) {
-        case Livery::Gendarmerie:      fuselageTex = m_liveryGendarmerie;      break;
-        case Livery::ArmeeDeTerre:     fuselageTex = m_liveryArmeeDeTerre;     break;
-        case Livery::ProtectionCivile: fuselageTex = m_liveryProtectionCivile; break;
-        case Livery::Blanche:          fuselageTex = m_liveryBlanche;          break;
+        case Livery::Gendarmerie:
+            fuselageTex = m_liveryGendarmerie;
+            feuToit     = m_gltf ? "feu-toit-gendarmerie-3dexport.png" : "feu-toit-gendarmerie.png";
+            break;
+        case Livery::ArmeeDeTerre:
+            fuselageTex = m_liveryArmeeDeTerre;
+            feuToit     = "feu-toit-armeedeterre.png";
+            break;
+        case Livery::ProtectionCivile:
+            fuselageTex = m_liveryProtectionCivile;
+            feuToit     = "feu-toit-protectioncivile.png";
+            break;
+        case Livery::Blanche:
+            fuselageTex = m_liveryBlanche;
+            feuToit     = "feu-toit-blanche.png";
+            break;
     }
+    m_feuToit.setLivery(m_feuToit.acquireTexture(m_dossier / feuToit));
     if (m_gltf) {
         /* Cellule glTF : ses livrées sont des atlas portés par de petits nœuds
            livree-* du .glb (tools/modele/convertir_3dexport.py), cachés dans le

@@ -175,6 +175,9 @@ def recaler(nom, p, faces):
         return deformer(p, lateral=False)
     if nom == "reservoir":
         return reservoir(p)
+    if nom in ("supports", "lamper"):
+        # Ancien feu du toit, trop petit : caché dans le cône de feu_toit.py.
+        p = np.where(((p[:, 0] > -3.5) & (p[:, 1] > 0.4))[:, None], p + (-0.54, 0.02, 0.0), p)
     if nom.startswith("structure"):
         p = affiner_tubes(p, FINESSE_TUBES)
     return deformer(p)
@@ -243,7 +246,7 @@ def main():
             print(f"patins : {largeur:.2f} m hors tout")
         print(chemin, "recalé")
     # Positions à recopier dans le moteur.
-    for quoi, p in (("feu de navigation", (-4.24, -1.031, 0.77)), ("feu anticollision", (-3.11, 0.459, 0)),
+    for quoi, p in (("feu de navigation", (-4.24, -1.031, 0.77)),
                     ("feu de poutre", (0.10, -0.727, 0)), ("montant du compas", (-4.32, 0.122, 0))):
         print(f"{quoi} :", deformer(np.array([p], float))[0].round(3))
 

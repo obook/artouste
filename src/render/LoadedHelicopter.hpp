@@ -232,6 +232,8 @@ private:
     Model              m_tailBlur;
     Model              m_tailDisc;
     Model              m_tailGuard;          /* arceau de protection du rotor de queue */
+    Model              m_feuToit;            /* cône et dôme du feu anticollision */
+    std::filesystem::path m_dossier;         /* dossier du modèle, pour les textures du feu */
 };
 
 }  /* namespace artouste::render */

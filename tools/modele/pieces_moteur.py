@@ -131,7 +131,7 @@ def caisson():
     return p, faces
 
 
-def objet(nom, morceaux, uv):
+def objet(nom, morceaux, uv, image="texture.png"):
     """Texte d'un objet AC3D."""
     points, surfaces, base = [], [], 0
     for p, faces in morceaux:
@@ -141,7 +141,7 @@ def objet(nom, morceaux, uv):
             surfaces += [f"{base + k} {uv[min(i, 3)][0]} {uv[min(i, 3)][1]}" for i, k in enumerate(f)]
         base += len(p)
     n = sum(len(f) for _, f in morceaux)
-    return ["OBJECT poly", f'name "{nom}"', "crease 40.0", 'texture "texture.png"',
+    return ["OBJECT poly", f'name "{nom}"', "crease 40.0", f'texture "{image}"',
             f"numvert {len(points)}", *points, f"numsurf {n}", *surfaces, "kids 0"]
 
 

@@ -34,15 +34,13 @@ namespace {
  * Y haut, Z droite, origine au centre de l'appareil). Réglés à l'oeil via le mode
  * capture (ARTOUSTE_SHOT_*).
  *
- * Strombo (feu anti-collision) : petite sphère rouge posée au-dessus de la cabine,
- * qui clignote (allumée une brève fraction de la période) tant que la turbine tourne.
+ * Strombo (feu anti-collision) : le dôme rouge du toit s'allume une brève fraction
+ * de la période tant que la turbine tourne.
  */
-const vec3      BEACON_POS{3.11f, 1.926f, 0.0f};  /* sur le toit */
-/* Même feu sur la cellule 3dexport (glTF), dont le toit est à 1,911 m. */
-const vec3      BEACON_POS_GLTF{3.11f, 1.99f, 0.0f};
-constexpr float BEACON_RADIUS = 0.07f;           /* rayon de la sphère (m) */
+const vec3      BEACON_POS{3.65f, 2.095f, 0.0f};  /* dôme de tools/modele/feu_toit.py */
+constexpr float BEACON_RADIUS = 0.055f;          /* rayon de la sphère (m) */
 constexpr float BEACON_PERIOD = 1.2f;            /* période du clignotement (s) */
-constexpr float BEACON_ON     = 0.18f;           /* fraction de la période où le feu est allumé */
+constexpr float BEACON_ON     = 0.18f;         /* fraction de la période où le feu est allumé */
 
 /*
  * Feux de position, placés sur les lampes du modèle, en repère corps. Allumés la
@@ -110,7 +108,6 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
     const bool  gltf      = m_loadedHeli != nullptr && m_loadedHeli->gltf();
     const vec3& boomPos   = NAV_BOOM_POS;
     const vec3& nozzlePos = NOZZLE_BODY_POS;
-    const vec3& beaconPos = gltf ? BEACON_POS_GLTF : BEACON_POS;
     const vec3& navLeft   = gltf ? NAV_LEFT_POS_GLTF : NAV_LEFT_POS;
     const vec3& navRight  = gltf ? NAV_RIGHT_POS_GLTF : NAV_RIGHT_POS;
 
@@ -187,11 +184,12 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
 
     if (engineGlows) {
         /* --- Strombo ----------------------------------------------------------- */
-        /* Petite sphère rouge au-dessus de la cabine, qui clignote : allumée
-           seulement au début de chaque période, éteinte le reste du temps. */
+        /* Allumé au début de chaque période, avec un halo la nuit. */
         const float beaconPhase = std::fmod(timeSeconds, BEACON_PERIOD) / BEACON_PERIOD;
         if (beaconPhase < BEACON_ON) {
-            drawGlow(bodyToWorld(beaconPos), BEACON_RADIUS, vec4{1.0f, 0.08f, 0.08f, 0.95f});
+            const vec3 feu = bodyToWorld(BEACON_POS);
+            drawGlow(feu, BEACON_RADIUS, vec4{1.0f, 0.08f, 0.08f, 0.95f});
+            drawGlow(feu, BEACON_RADIUS * 2.2f, vec4{1.0f, 0.08f, 0.08f, 0.22f * nuit});
         }
 
         /* --- Tuyère -------------------------------------------------------------- */

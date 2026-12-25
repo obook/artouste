@@ -16,6 +16,8 @@
 
 using artouste::ui::HudData;
 using artouste::ui::hud_widgets::alarmeCarb;
+using artouste::ui::hud_widgets::alarmeFps;
+using artouste::ui::hud_widgets::alarmeGpu;
 using artouste::ui::hud_widgets::GaugeLed;
 
 namespace {
@@ -133,4 +135,21 @@ TEST_CASE("Voyant turbine : le creux de droop alerte au lieu d'éteindre",
         d.turbineSpoolingUp = false;
         CHECK(alarmeTurbine(d) == GaugeLed::Off);
     }
+}
+
+TEST_CASE("Fluidité et carte graphique passent au jaune puis au rouge", "[hud]") {
+    HudData d;
+    d.fps = 60.0f;
+    CHECK(alarmeFps(d) == GaugeLed::Green);
+    d.fps = 25.0f;
+    CHECK(alarmeFps(d) == GaugeLed::Yellow);
+    d.fps = 12.0f;
+    CHECK(alarmeFps(d) == GaugeLed::Red);
+
+    d.gpuNom = "NVIDIA";
+    CHECK(alarmeGpu(d) == GaugeLed::Green);
+    d.gpuIntegre = true;
+    CHECK(alarmeGpu(d) == GaugeLed::Yellow);
+    d.gpuNom = "LOGICIEL";
+    CHECK(alarmeGpu(d) == GaugeLed::Red);
 }

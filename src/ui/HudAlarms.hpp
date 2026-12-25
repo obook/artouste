@@ -16,6 +16,8 @@
 #include "ui/Hud.hpp"
 #include "ui/HudWidgets.hpp"
 
+#include <cstring>
+
 namespace artouste::ui::hud_widgets {
 
 /* Régime rotor : autour de la bande nominale 340-380 tr/min du cadran. Alarme
@@ -147,6 +149,20 @@ inline GaugeLed alarmeCarb(const HudData& d) noexcept {
         return GaugeLed::Yellow;
     }
     return GaugeLed::Green;
+}
+
+/* Fluidité : jaune sous 30 images par seconde, rouge sous 20. */
+inline GaugeLed alarmeFps(const HudData& d) noexcept {
+    return d.fps < 20.0f ? GaugeLed::Red : (d.fps < 30.0f ? GaugeLed::Yellow : GaugeLed::Green);
+}
+
+/* Carte graphique : rouge si le processeur fait tout le rendu, jaune si une carte
+   dédiée est là mais inutilisée. */
+inline GaugeLed alarmeGpu(const HudData& d) noexcept {
+    if (d.gpuNom != nullptr && std::strcmp(d.gpuNom, "LOGICIEL") == 0) {
+        return GaugeLed::Red;
+    }
+    return d.gpuIntegre ? GaugeLed::Yellow : GaugeLed::Green;
 }
 
 }  /* namespace artouste::ui::hud_widgets */

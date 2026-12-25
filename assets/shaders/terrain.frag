@@ -349,31 +349,31 @@ float ombreHelico(vec3 p) {
     return max(1.0 - clair / 16.0, min(voile, 1.0)) * u_ombreForce;
 }
 
-const vec3 COULEUR_SOLEIL = vec3(1.0, 0.95, 0.85);
+#include "eau.glsl"
 
-/* Reflet du soleil sur l'eau, à la FlightGear : des vaguelettes procédurales
-   (trois ondes qui dérivent avec le temps) inclinent la normale, et le soleil
-   s'y renvoie en une traînée qui scintille. Le clapot s'efface avec la distance,
-   sinon ses ondes d'un mètre crépitent de moiré au loin : il ne reste alors que
-   la traînée lisse. Un peu de ciel se reflète aussi en incidence rasante
-   (Fresnel), ce qui éclaircit l'eau vue de loin. Renvoie l'intensité du reflet
-   et la part de ciel à mélanger. */
-vec2 refletEau(vec2 q, vec3 versCam, vec3 versSoleil, float dist, float t) {
-    float clapot = 0.10 * (1.0 - smoothstep(500.0, 4000.0, dist));
-    /* Trois ondes par axe, désaxées et de périodes sans rapport simple, sinon
-       le clapot se lit comme un quadrillage. */
-    float ax = sin(q.x * 0.9 + t * 1.3) + 0.7 * sin(dot(q, vec2(0.53, 0.71)) * 2.1 - t * 1.1)
-             + 0.5 * sin(dot(q, vec2(-0.61, 0.37)) * 3.7 + t * 2.0);
-    float az = sin(q.y * 1.1 - t * 1.0) + 0.7 * sin(dot(q, vec2(0.82, -0.44)) * 1.7 + t * 1.6)
-             + 0.5 * sin(dot(q, vec2(0.29, 0.93)) * 4.1 - t * 1.4);
-    vec3  n     = normalize(vec3(ax * clapot, 1.0, az * clapot));
-    vec3  h     = normalize(versCam + versSoleil);
-    float lobe  = mix(24.0, 90.0, 1.0 - smoothstep(500.0, 4000.0, dist));
-    float spec  = pow(max(dot(n, h), 0.0), lobe);
-    float fresnel = pow(1.0 - max(dot(n, versCam), 0.0), 4.0);
-    /* Pas de reflet d'un soleil sous l'horizon. */
-    float jour  = smoothstep(0.0, 0.15, versSoleil.y);
-    return vec2(spec * jour * (0.7 + 1.0 * fresnel), 0.35 * fresnel);
+/* Part d'eau de la carte autour d'un point, moyennée sur 2^niveau texels du
+   masque. Bornée à la carte : la texture se répète et ramènerait l'autre bord. */
+float partEau(vec2 uv, float niveau) {
+    vec2 marge = 0.5 * exp2(niveau) / vec2(textureSize(u_eau, 0));
+    return textureLod(u_eau, clamp(uv, marge, 1.0 - marge), niveau).r;
+}
+
+/* Distances vers l'ouest (m) où l'on cherche une terre. Serrées au début : une
+   bande de 300 m suffit à abriter un port. */
+const float AMONT_M[7] = float[](150.0, 350.0, 650.0, 1100.0, 1900.0, 3200.0, 5500.0);
+
+/* 1 si la houle, qui vient de l'ouest, arrive jusqu'ici, 0 derrière une terre
+   (bassin d'Arcachon) ou dans un chenal étroit (port de Capbreton). */
+float exposition(vec2 uv) {
+    float libre = 1.0;
+    for (int i = 0; i < 7 && libre > 0.4; ++i) {
+        vec2 amont = uv - vec2(AMONT_M[i] / u_carteTailleM.x, 0.0);
+        if (amont.x < 0.0) {
+            break;
+        }
+        libre = min(libre, partEau(amont, 4.0));
+    }
+    return smoothstep(0.4, 0.9, libre);
 }
 
 /* Éclairement du projecteur d'appareil en un point : cône net au centre, doux
@@ -550,17 +550,31 @@ void main() {
                    + vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, vec3(0.0, 1.0, 0.0)));
     color          = mix(color, seaLit, sea);
 
-    /* Reflet du soleil (voir refletEau) sur l'eau du masque de la carte (BD
+    /* Vagues et reflets (voir eau.glsl) sur l'eau du masque de la carte (BD
        TOPO, lacs et rivières compris), ou à défaut sur la couleur d'eau de la
        photo, sol plat et sans condition d'altitude. La couleur unie de la mer,
        elle, reste réservée au niveau 0. */
     float plat = smoothstep(0.96, 0.995, n.y);
     float eau  = max(sea, mix(redLow * blueDom * plat, masque, u_eauActif)) * step(0.0, u_eauActif);
-    /* Clapot en coordonnées monde absolues (v_worldPos est recalé sur la
-       caméra à chaque image : les vagues suivraient l'appareil). */
-    vec2  reflet = refletEau(monde, normalize(u_camPos - v_worldPos),
-                             normalize(u_lightDir), dist, u_time);
-    color = mix(color, mix(color, u_fogColor, reflet.y) + COULEUR_SOLEIL * reflet.x, eau);
+    if (eau > 0.0) {
+        /* La houle ne va qu'à la mer : lacs et rivières gardent leur clapot. */
+        float houle  = 0.0;
+        float rivage = 0.0;
+        float mer    = max(sea, merMasque);
+        if (mer > 0.0 && u_merMasque > 0.0) {
+            houle  = mer * exposition(v_uv);
+            rivage = 1.0 - smoothstep(0.60, 0.98, partEau(v_uv, 4.0));
+        }
+        /* Vagues en coordonnées monde absolues (v_worldPos est recalé sur la
+           caméra à chaque image : elles suivraient l'appareil). */
+        Eau  e     = surfaceEau(monde, dmx, dmy, normalize(u_camPos - v_worldPos),
+                                normalize(u_lightDir), dist, u_time, houle, rivage);
+        /* L'écume blanche de la photo ne prend pas l'ombre des vagues. */
+        vec3 onde  = mix(color * mix(1.0, e.ton, redLow), u_fogColor, e.ciel) + COULEUR_SOLEIL * e.soleil;
+        vec3 ecume = COULEUR_ECUME * (min(light, 1.3)
+                   + vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, vec3(0.0, 1.0, 0.0)));
+        color = mix(color, mix(onde, ecume, e.ecume), eau);
+    }
 
     /* Brume : proportion croissante de couleur d'horizon avec la distance (dist
        déjà calculé en tête de main() pour le fondu du grain rocheux). */

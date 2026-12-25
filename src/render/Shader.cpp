@@ -28,9 +28,21 @@ std::string read_file(const std::filesystem::path& path) {
     if (!stream) {
         throw std::runtime_error("shader introuvable : " + path.string());
     }
-    std::stringstream buffer;
-    buffer << stream.rdbuf();
-    return buffer.str();
+    /* GLSL n'a pas d'include : une ligne #include "x.glsl" est remplacée par le
+       fichier, cherché à côté de celui qui l'appelle. */
+    const std::string marque = "#include \"";
+    std::string       source;
+    std::string       ligne;
+    while (std::getline(stream, ligne)) {
+        if (ligne.starts_with(marque)) {
+            const std::string nom =
+                ligne.substr(marque.size(), ligne.find('"', marque.size()) - marque.size());
+            source += read_file(path.parent_path() / nom);
+        } else {
+            source += ligne + '\n';
+        }
+    }
+    return source;
 }
 
 unsigned int compile(unsigned int type, const std::string& source,

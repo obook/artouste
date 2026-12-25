@@ -108,7 +108,7 @@ void main()
 	   donnait un carré net dès que la caméra zoomait). La densité tient compte de la
 	   déformation de la projection. Visibles la nuit et au-dessus de l'horizon, en
 	   fondu, comme la lune. */
-	/* Le champ tourne avec la Voie lactée, autour du pôle céleste. */
+	/* Le champ tourne très lentement avec la Voie lactée, autour du pôle céleste. */
 	vec3 astre = mat3(u_celeste) * dir;
 	vec3 ad = abs(astre);
 	vec2 uv;

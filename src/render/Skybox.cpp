@@ -22,11 +22,16 @@ namespace artouste::render {
 namespace {
 
 /* Passage du repère monde (X est, Y haut, Z sud) aux coordonnées équatoriales, pour
-   un soir de la mi-août à 43 degrés nord. L'heure se lit sur la course du soleil. */
+   un soir de la mi-août à 43 degrés nord. L'heure se lit sur la course du soleil. Le
+   ciel tourne dix fois moins vite qu'elle : une nuit de jeu dure dix minutes, et les
+   étoiles défileraient sous les yeux du pilote. */
 mat4 versEquatorial(const vec3& sunDir) {
     constexpr float LATITUDE       = 0.7505f; /* 43 degrés */
-    constexpr float SIDERAL_MINUIT = 5.655f;  /* 21 h 36 au méridien, à minuit solaire */
-    const float heure = std::atan2(sunDir.y, sunDir.x) + 0.5f * PI + SIDERAL_MINUIT;
+    constexpr float SIDERAL_MINUIT = 5.262f;  /* 20 h 06 au méridien : le ciel de 22 h 30 */
+    constexpr float RALENTI        = 0.1f;
+    /* Écart à minuit, entre -12 h et +12 h : le raccord tombe à midi, en plein jour. */
+    const float depuisMinuit = std::remainder(std::atan2(sunDir.y, sunDir.x) + 0.5f * PI, TWO_PI);
+    const float heure        = SIDERAL_MINUIT + RALENTI * depuisMinuit;
     const vec3  sud(0.0f, std::cos(LATITUDE), std::sin(LATITUDE)); /* équateur au méridien */
     const vec3  est(1.0f, 0.0f, 0.0f);
     const vec3  pole(0.0f, std::sin(LATITUDE), -std::cos(LATITUDE));

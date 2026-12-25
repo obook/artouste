@@ -238,7 +238,7 @@ bool Application::initGL() {
     std::printf("Renderer: %s\n", glGetString(GL_RENDERER));
 
     const char* renderer = reinterpret_cast<const char*>(glGetString(GL_RENDERER));
-    m_gpuNom     = nomCourtGpu(renderer);
+    m_gpuNom     = nomCourtGpu(renderer, reinterpret_cast<const char*>(glGetString(GL_VENDOR)));
     m_gpuIntegre = renduSurCarteIntegree(renderer);
     if (m_gpuIntegre) {
         std::printf("          une carte dédiée est présente mais inutilisée ;"

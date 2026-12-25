@@ -194,11 +194,12 @@ void afficherCartesGraphiques() {
 
 #endif
 
-const char* nomCourtGpu(const char* renderer) {
+const char* nomCourtGpu(const char* renderer, const char* vendeur) {
     if (renderer == nullptr) {
         return "?";
     }
-    const std::string nom = renderer;
+    /* Une Quadro s'annonce "Quadro P2000", sans la marque : le vendeur la donne. */
+    const std::string nom = std::string(renderer) + " " + (vendeur != nullptr ? vendeur : "");
     /* nouveau et NVK sont les pilotes libres des cartes NVIDIA : même matériel,
        donc même nom affiché. */
     if (nom.find("NVIDIA") != std::string::npos || nom.find("nouveau") != std::string::npos

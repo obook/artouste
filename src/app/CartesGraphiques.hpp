@@ -22,11 +22,11 @@ l'énumération n'y est pas disponible.
 void afficherCartesGraphiques();
 
 /*
-Nom court du vendeur de la carte qui fait le rendu, tiré de la chaîne renvoyée
-par glGetString(GL_RENDERER) : "NVIDIA", "INTEL", "AMD", "LOGICIEL" pour un
+Nom court du vendeur de la carte qui fait le rendu, tiré des chaînes GL_RENDERER et
+GL_VENDOR de glGetString : "NVIDIA", "INTEL", "AMD", "LOGICIEL" pour un
 rendu purement processeur. Destiné à l'affichage compact du HUD.
 */
-const char* nomCourtGpu(const char* renderer);
+const char* nomCourtGpu(const char* renderer, const char* vendeur);
 
 /*
 Vrai si le rendu se fait sur la puce intégrée alors qu'une carte dédiée est

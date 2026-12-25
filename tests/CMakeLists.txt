@@ -55,6 +55,8 @@ add_executable(artouste_tests
     camera_cut_tests.cpp
     charge_rotor_tests.cpp
     demo_decollage_tests.cpp
+    nom_gpu_tests.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/CartesGraphiques.cpp
     ${CMAKE_SOURCE_DIR}/src/app/Config.cpp
     ${CMAKE_SOURCE_DIR}/src/app/config/ConfigCles.cpp
     ${CMAKE_SOURCE_DIR}/src/app/config/ConfigCompletion.cpp

@@ -5,7 +5,7 @@
 - **Arbres.** Ils ont leur vraie hauteur, mesurée par l'IGN, et ne poussent plus sur les routes.
 - **Pins des Landes.** Long tronc nu et couronne ronde.
 - **Neige.** Un vol sur deux à Ossau, Cauterets et Bigorre.
-- **Observatoire du Pic du Midi.** Refait en entier, avec ses coupoles et sa grande antenne.
+- **Observatoire du Pic du Midi.** Refait en entier. On peut se poser sur la terrasse.
 - **Voie lactée.** Elle se voit la nuit, loin des grandes villes.
 - **Vagues.** La mer a de la houle et de l'écume. Les ports et le bassin d'Arcachon restent calmes.
 - **Hélico blanc F-BRHP.** Avec un chat aux magnolias et des pilotes en blanc. Sur le modèle des archives, il remplace "POLICE".

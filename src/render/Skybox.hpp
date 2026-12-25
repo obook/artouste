@@ -41,7 +41,7 @@ public:
        la brume du lointain, que l'horizon rejoint de jour. 'timeSeconds'
        (horloge d'animation, comme ailleurs dans le rendu) fait scintiller les étoiles.
        'noirceur' va de 1 loin des villes à 0 en pleine ville, où l'éclairage noie la
-       Voie lactée. */
+       Voie lactée et la plupart des étoiles. */
     void draw(Shader& shader, const mat4& invRotProj, const vec3& sunDir, const vec3& moonDir,
               const vec3& fogColor, float timeSeconds, float noirceur) const;
 

@@ -72,6 +72,7 @@ void Skybox::draw(Shader& shader, const mat4& invRotProj, const vec3& sunDir, co
     m_lune.bind(0);
     shader.setMat4("u_celeste", versEquatorial(sunDir));
     shader.setFloat("u_voieForce", m_aVoieLactee ? noirceur : 0.0f);
+    shader.setFloat("u_noirceur", noirceur);
     shader.setInt("u_voieLactee", 1);
     if (m_aVoieLactee) {
         m_voieLactee.bind(1);

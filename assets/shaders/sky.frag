@@ -24,6 +24,7 @@ uniform sampler2D u_lune; /* pleine lune, nord en haut, disque tangent aux bords
 uniform sampler2D u_voieLactee; /* carte du ciel, racine carrée de la lumière */
 uniform mat4 u_celeste;         /* du repère monde aux coordonnées équatoriales */
 uniform float u_voieForce;      /* 1 loin des villes, 0 sans carte ou en pleine ville */
+uniform float u_noirceur;       /* 1 loin des villes, 0 en pleine ville */
 
 /* Rayon apparent de la lune : 1,1 degré, quatre fois le vrai. À sa taille réelle,
    le disque ferait une dizaine de pixels et l'image ne se verrait pas. */
@@ -127,7 +128,9 @@ void main()
 	vec3 starCell = vec3(floor(starGrid), face * 131.0);
 	vec3 hp = fract(starCell * 0.3183099 + vec3(0.10, 0.20, 0.30)) * 17.0;
 	float starHash = fract(hp.x * hp.y * hp.z * (hp.x + hp.y + hp.z));
-	float starSeuil = 1.0 - 0.004 * pow(1.0 + dot(uv, uv), -1.5);
+	/* Environ 2 500 étoiles en montagne. En pleine ville, il ne reste que les 200 plus
+	   brillantes. */
+	float starSeuil = 1.0 - mix(0.0002, 0.0025, u_noirceur) * pow(1.0 + dot(uv, uv), -1.5);
 	float starPresence = smoothstep(starSeuil, starSeuil + 0.4 * (1.0 - starSeuil), starHash);
 	vec3 bp = fract((starCell + 7.0) * 0.3183099 + vec3(0.10, 0.20, 0.30)) * 17.0;
 	float starBright = fract(bp.x * bp.y * bp.z * (bp.x + bp.y + bp.z));
@@ -144,7 +147,7 @@ void main()
 	float twinklePhase = starBright * 6.28318;
 	float twinkleSpeed = mix(0.6, 2.2, fract(starHash * 13.0));
 	float twinkle = mix(0.55, 1.0, 0.5 + 0.5 * sin(u_time * twinkleSpeed + twinklePhase));
-	float stars = starPresence * starShape * mix(0.4, 1.0, starBright) * twinkle * starMask * night
+	float stars = starPresence * starShape * mix(mix(0.6, 0.18, u_noirceur), 1.3, pow(starBright, 4.0)) * twinkle * starMask * night
 	              * (1.0 - moonDisc); /* pas d'étoile devant la lune */
 	color += vec3(stars);
 

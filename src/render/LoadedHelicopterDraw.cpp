@@ -70,7 +70,7 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
     if (!m_gltf) {
         drawModel(shader, m_tailGuard, root, Pass::Opaque);
     }
-    drawModel(shader, m_feuToit, root, Pass::Opaque);
+    drawModel(shader, m_feux, root, Pass::Opaque);
     /* Poste du FBX : commandes mobiles, pilotes figés à part. En vue cockpit,
        la caméra est dans la tête du pilote : on la retire, on voit son corps,
        ses bras et ses mains. */

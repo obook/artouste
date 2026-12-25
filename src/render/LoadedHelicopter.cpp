@@ -152,8 +152,8 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
     m_tailGuardLivery  = m_tailGuard.acquireTexture(dir / "tailguard-gendarmerie.png");
     m_tailGuardOrigine = m_tailGuard.acquireTexture(dir / "tailguard-origine.png");
 
-    /* Feu anticollision du toit (tools/modele/feu_toit.py), sur les deux cellules. */
-    m_feuToit = loadPart(dir / "feu-toit.ac", {});
+    /* Feux rouges du toit et de la poutre (tools/modele/feux.py), sur les deux cellules. */
+    m_feux = loadPart(dir / "feux.ac", {});
 }
 
 void LoadedHelicopter::loadPilotSkin(const std::filesystem::path& pilotDir, Model& model) {
@@ -169,26 +169,26 @@ void LoadedHelicopter::loadPilotSkin(const std::filesystem::path& pilotDir, Mode
 void LoadedHelicopter::setLivery(Livery livery) {
     /* Fuselage : texture de rechange selon la livrée (nullptr = texture d'origine). */
     const Texture* fuselageTex = nullptr;
-    const char*    feuToit     = nullptr;
+    const char*    feux        = nullptr;
     switch (livery) {
         case Livery::Gendarmerie:
             fuselageTex = m_liveryGendarmerie;
-            feuToit     = m_gltf ? "feu-toit-gendarmerie-3dexport.png" : "feu-toit-gendarmerie.png";
+            feux        = m_gltf ? "feux-gendarmerie-3dexport.png" : "feux-gendarmerie.png";
             break;
         case Livery::ArmeeDeTerre:
             fuselageTex = m_liveryArmeeDeTerre;
-            feuToit     = "feu-toit-armeedeterre.png";
+            feux        = "feux-armeedeterre.png";
             break;
         case Livery::ProtectionCivile:
             fuselageTex = m_liveryProtectionCivile;
-            feuToit     = "feu-toit-protectioncivile.png";
+            feux        = "feux-protectioncivile.png";
             break;
         case Livery::Blanche:
             fuselageTex = m_liveryBlanche;
-            feuToit     = "feu-toit-blanche.png";
+            feux        = "feux-blanche.png";
             break;
     }
-    m_feuToit.setLivery(m_feuToit.acquireTexture(m_dossier / feuToit));
+    m_feux.setLivery(m_feux.acquireTexture(m_dossier / feux));
     if (m_gltf) {
         /* Cellule glTF : ses livrées sont des atlas portés par de petits nœuds
            livree-* du .glb (tools/modele/convertir_3dexport.py), cachés dans le

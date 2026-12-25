@@ -37,7 +37,7 @@ namespace {
  * Strombo (feu anti-collision) : le dôme rouge du toit s'allume une brève fraction
  * de la période tant que la turbine tourne.
  */
-const vec3      BEACON_POS{3.65f, 2.095f, 0.0f};  /* dôme de tools/modele/feu_toit.py */
+const vec3      BEACON_POS{3.65f, 2.095f, 0.0f};  /* dôme de tools/modele/feux.py */
 constexpr float BEACON_RADIUS = 0.055f;          /* rayon de la sphère (m) */
 constexpr float BEACON_PERIOD = 1.2f;            /* période du clignotement (s) */
 constexpr float BEACON_ON     = 0.18f;         /* fraction de la période où le feu est allumé */
@@ -56,9 +56,8 @@ const vec3      NAV_RIGHT_POS_GLTF{4.27f, 0.52f, 0.705f};
    cet endroit ; le feu rouge de poutre (NAV_BOOM_POS) le remplace.
 const vec3      NAV_TAIL_POS{-3.96f, 1.566f, 0.20f};
 */
-/* Feu rouge sous la racine de la poutre, au noeud bas du treillis juste
-   derrière la cloison arrière (plan trois vues de l'Alouette II). */
-const vec3      NAV_BOOM_POS{-0.10f, 0.75f, 0.0f};
+/* Feu rouge suspendu sous la poutre, dôme de tools/modele/feux.py. */
+const vec3      NAV_BOOM_POS{-0.09f, 0.613f, 0.0f};
 constexpr float NAV_RADIUS = 0.05f;                   /* rayon du coeur d'un feu (m) */
 
 /*
@@ -106,7 +105,6 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
         return vec3(base * vec4(bodyPos, 1.0f));
     };
     const bool  gltf      = m_loadedHeli != nullptr && m_loadedHeli->gltf();
-    const vec3& boomPos   = NAV_BOOM_POS;
     const vec3& nozzlePos = NOZZLE_BODY_POS;
     const vec3& navLeft   = gltf ? NAV_LEFT_POS_GLTF : NAV_LEFT_POS;
     const vec3& navRight  = gltf ? NAV_RIGHT_POS_GLTF : NAV_RIGHT_POS;
@@ -166,10 +164,6 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
     /* Rouge bâbord, vert tribord, blanc en queue : allumés au crépuscule,
        comme l'éclairage public (nuit = nuitLampadaires), éteints le jour.
        Sur batterie : allumés même turbine coupée. */
-    /* Le feu de poutre a un corps de lampe rouge, visible le jour aussi (photo
-       du musée) ; les autres feux n'ont que leur lueur de nuit. */
-    drawGlow(bodyToWorld(boomPos), NAV_RADIUS * 0.8f, vec4{0.75f, 0.03f, 0.03f, 1.0f});
-
     if (nuit > 0.0f) {
         const auto drawLight = [&](const vec3& bodyPos, const vec3& rgb) {
             const vec3 w = bodyToWorld(bodyPos);
@@ -179,7 +173,7 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
         drawLight(navLeft, vec3{1.0f, 0.05f, 0.05f});   /* bâbord : rouge */
         drawLight(navRight, vec3{0.05f, 1.0f, 0.10f});  /* tribord : vert */
         /* drawLight(NAV_TAIL_POS, vec3{1.0f, 1.0f, 0.95f});  queue : blanc, voir NAV_TAIL_POS */
-        drawLight(boomPos, vec3{1.0f, 0.05f, 0.05f});   /* poutre : rouge */
+        drawLight(NAV_BOOM_POS,vec3{1.0f, 0.05f, 0.05f});   /* poutre : rouge */
     }
 
     if (engineGlows) {

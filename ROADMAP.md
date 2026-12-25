@@ -873,6 +873,10 @@ Trois points à contrôler sur chacun :
   sans perte de fluidité mesurée sur cote-landes. Arcachon est trop grande pour le budget :
   le jeu n'y garde qu'un arbre sur sept, la forêt y paraît clairsemée.
 
+    À corriger : les feuillus paraissent trop petits. Leur dessin ne remplit que 56 % de sa
+  case dans `trees_atlas.png`, un chêne de 20 m en fait 11 à l'écran. Les agrandir
+  coûtera un peu de fluidité.
+
     Pour plus tard : placer chaque arbre à sa vraie position, avec un fichier
   `vegetation.bin` par carte. Essai du 25/12/2026 au péage de l'A63 : on cherche les cimes
   dans les hauteurs du LiDAR HD et on garde celles que CoSIA classe en arbres. Pour

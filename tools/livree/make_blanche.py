@@ -19,7 +19,6 @@ Auteur : O. Booklage
 Licence : GPL v2
 """
 
-import os
 import sys
 
 from marquages import (COCARDES_ARRIERE, COCARDES_PORTE, DROITE, SOMBRE, SOUS_PORTE, coller,
@@ -31,10 +30,12 @@ DST_DEFAUT = "assets/models/Alouette-II/Models/texture-blanche.png"
 CIBLE = (0xf0, 0xf0, 0xec)
 
 
-# Décor facultatif des flancs du réservoir, hors dépôt : coin dans l'atlas, axe entre les flancs.
-PANNEAU = "assets/models/Alouette-II/Models/cuisson/panneau-chat.png"
-PANNEAU_COIN = (1530, 1250)
-PANNEAU_AXE = 1760.5
+# Décors des flancs : image, coin dans l'atlas, axe entre les deux flancs.
+CUISSON = "assets/models/Alouette-II/Models/cuisson/"
+DECORS = [
+    (CUISSON + "panneau-chat.png", (1530, 1250), 1760.5),    # réservoir
+    (CUISSON + "panneau-arriere.png", (1495, 915), 1769.0),  # carter arrière
+]
 # Dessus et dessous du réservoir, puis longerons des patins sans leurs jambes.
 RESERVOIR_NOIR = [
     [(1598, 1270), (1923, 1270), (1923, 1278), (1598, 1278)],
@@ -48,8 +49,8 @@ PATINS = [PATIN, [(x, 3849 - y) for x, y in PATIN]]
 def marquer(dst):
     effacer_cocardes(dst, COCARDES_PORTE + COCARDES_ARRIERE)
     ecrire(dst, "F-BRHP", SOUS_PORTE, 0.085, DROITE, SOMBRE)
-    if os.path.exists(PANNEAU):
-        coller(dst, PANNEAU, PANNEAU_COIN, PANNEAU_AXE)
+    for image, coin, axe in DECORS:
+        coller(dst, image, coin, axe)
     noircir(dst, RESERVOIR_NOIR + PATINS)
 
 

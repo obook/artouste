@@ -112,8 +112,9 @@ done
 `marquages.py` peint les textes dans l'atlas ("armée de TERRE", BBN,
 "PROTECTION CIVILE", F-AYEM, F-BRHP) et efface les cocardes de la Protection
 civile et de la blanche. La blanche a le dessus et le dessous du réservoir en noir,
-comme les patins. Si `cuisson/panneau-chat.png` existe (image hors dépôt), le
-script la colle sur les flancs du réservoir.
+comme les patins. Ses décors, `cuisson/panneau-chat.png` et
+`cuisson/panneau-arriere.png`, vont sur les flancs du réservoir et du carter
+arrière. Les dessins d'origine sont les `.svg` du même dossier.
 
 `cuisson/texture-turbine.obj` est la zone UV de la turbine (faces du maillage
 "moteur" assombries à 0,10 de luminance) : il est versionné de force, `*.obj`

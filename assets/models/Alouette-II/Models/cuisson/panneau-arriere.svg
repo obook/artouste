@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1300" width="1800" height="2600">
+  <!-- Décor du carter arrière, repère : photo 2 agrandie 14 fois. -->
+  <defs>
+    <linearGradient id="anneau" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c3c9d6"/><stop offset=".6" stop-color="#f6f8f6"/>
+    </linearGradient>
+    <linearGradient id="tige" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b4b5bb"/><stop offset="1" stop-color="#9c9ea4"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="1300" fill="#22344c"/>
+  <!-- Feuille du haut -->
+  <path d="M280 228 C342 200 384 156 420 60 L720 60 L800 228 C710 268 610 322 492 334 C404 326 336 298 280 284 Z"
+        fill="#74806f" stroke="#c2ccc4" stroke-width="9" stroke-linejoin="round"/>
+  <!-- Lame sombre et tige -->
+  <path d="M296 306 C400 338 490 420 570 530 L476 556 C430 460 370 380 296 306 Z" fill="#56655e" stroke="#b3beb6" stroke-width="8"/>
+  <path d="M268 304 C302 420 304 540 280 660 L400 680 L490 540 C430 450 370 370 306 306 Z" fill="url(#tige)"/>
+  <!-- Grande flamme claire -->
+  <path d="M372 652 C420 560 520 514 610 517 C722 526 790 604 812 690 L812 900 L770 890 C700 800 640 700 540 610 Z" fill="#b9c4c5"/>
+  <!-- Bande grise, puis crêtes blanches -->
+  <path d="M362 680 C420 590 550 570 634 694 C700 776 744 846 776 892 L604 1010 C600 860 520 720 362 740 Z" fill="#8e959a"/>
+  <path d="M364 662 C404 590 458 556 510 552 C534 576 556 600 574 628 C500 604 424 624 364 690 Z" fill="#eef2f0"/>
+  <path d="M664 790 C684 850 722 886 782 890 L694 950 C698 896 690 842 664 790 Z" fill="#eef2f0"/>
+  <path d="M506 552 C600 650 700 780 790 896" fill="none" stroke="#5f6871" stroke-width="8"/>
+  <path d="M362 742 C376 690 440 684 502 730 C592 798 616 890 612 1004 L542 1050 C556 910 516 776 362 742 Z" fill="#eef2f0"/>
+  <!-- Dôme gris et barre avant -->
+  <path d="M100 780 L364 740 C480 752 562 872 544 1046 L300 1200 L100 1300 Z" fill="#959e9f"/>
+  <path d="M100 650 L376 650 C362 684 358 716 366 748 L100 784 Z" fill="#a7a8af"/>
+  <!-- Anneau -->
+  <ellipse cx="212" cy="266" rx="64" ry="108" fill="url(#anneau)"/>
+  <ellipse cx="192" cy="268" rx="24" ry="72" fill="#141b28"/>
+</svg>

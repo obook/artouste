@@ -45,10 +45,9 @@ constexpr float LAKE_FALLBACK_R2 = 120.0f * 120.0f;
 constexpr int NUM_SPECIES = 4;
 static_assert(NUM_SPECIES == 4, "trees_atlas.png et ATLAS_COUNT (vegetation.vert) : 4 espèces");
 
-/* Garde-fou : plafond du nombre d'arbres, pour éviter une explosion mémoire si
-   la grille est réglée très fine (6 M x 20 octets ~ 120 Mo de tampon d'instances).
-   Le balayage étant nord -> sud, atteindre ce plafond tronquerait le semis au sud :
-   on avertit alors et on invite à agrandir l'espacement. */
+/* Plafond du nombre d'arbres pendant le semis, pour limiter la mémoire
+   (6 M x 24 octets, soit 144 Mo). Quand il est atteint, scatterTrees retire un arbre
+   sur deux et continue. */
 constexpr std::size_t MAX_TREES = 6'000'000;
 
 /* Budget d'arbres : au-delà, on éclaircit uniformément le semis (chaque arbre gardé

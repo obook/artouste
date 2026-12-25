@@ -63,8 +63,9 @@ std::vector<float> Vegetation::scatterTrees(
     };
 
     std::size_t count = 0;
-    for (int r = 0; r < rows && count < MAX_TREES; ++r) {
-        for (int c = 0; c < cols && count < MAX_TREES; ++c) {
+    float       garde = 1.0f;  /* part des arbres gardés, divisée par deux à chaque plafond */
+    for (int r = 0; r < rows; ++r) {
+        for (int c = 0; c < cols; ++c) {
             /* Graine stable propre à la maille : perturbation de position et
                largeur reproductibles. */
             const std::uint32_t seed = hashU32(static_cast<std::uint32_t>(r) * 73856093u
@@ -104,10 +105,21 @@ std::vector<float> Vegetation::scatterTrees(
             int ox = 0, oy = 0;
             toPixel(x, z, halfW, halfH, orthoW, orthoH, ox, oy);
 
+            /* Hauteur mesurée en mètres, 0 si inconnue. Quand elle existe, on se passe
+               des tests de couleur : une forêt sombre y est prise pour de l'eau. */
+            unsigned char hauteur = 0;
+            if (!heights.empty()) {
+                int hx = 0, hy = 0;
+                toPixel(x, z, halfW, halfH, heightsW, heightsH, hx, hy);
+                hauteur = heights[static_cast<std::size_t>(hy)
+                                      * static_cast<std::size_t>(heightsW)
+                                  + static_cast<std::size_t>(hx)];
+            }
+
             /* Eau (masque du plan d'eau) ou bâtiment (emprise) : aucun arbre dessus. */
             const std::size_t maskIdx = static_cast<std::size_t>(oy) * static_cast<std::size_t>(orthoW)
                                         + static_cast<std::size_t>(ox);
-            if (water[maskIdx] != 0 || building[maskIdx] != 0) {
+            if ((water[maskIdx] != 0 && hauteur == 0) || building[maskIdx] != 0) {
                 continue;
             }
 
@@ -151,7 +163,7 @@ std::vector<float> Vegetation::scatterTrees(
                 if (!looksLikeForest(cr, cg, cb)) {
                     continue;
                 }
-            } else if (looksMineral(cr, cg, cb)) {
+            } else if (hauteur == 0 && looksMineral(cr, cg, cb)) {
                 continue;  /* forêt cartographiée, mais sol nu ici : coupe rase,
                               pare-feu, piste forestière, toiture sous couvert */
             }
@@ -179,16 +191,9 @@ std::vector<float> Vegetation::scatterTrees(
 
             const float tirage = unitOf(seed ^ 0x2545f491u);
             float       width  = TREE_WIDTH_MIN + tirage * (TREE_WIDTH_MAX - TREE_WIDTH_MIN);
-            if (!heights.empty()) {
-                int hx = 0, hy = 0;
-                toPixel(x, z, halfW, halfH, heightsW, heightsH, hx, hy);
-                const unsigned char h = heights[static_cast<std::size_t>(hy)
-                                                    * static_cast<std::size_t>(heightsW)
-                                                + static_cast<std::size_t>(hx)];
-                if (h > 0) {
-                    /* Le shader dessine l'arbre deux fois plus haut que large. */
-                    width = 0.5f * (static_cast<float>(h) + tirage - 0.5f);
-                }
+            if (hauteur > 0) {
+                /* Le shader dessine l'arbre deux fois plus haut que large. */
+                width = 0.5f * (static_cast<float>(hauteur) + tirage - 0.5f);
             }
 
             /* Espèce : l'essence dominante de la BD Forêt quand on l'a, sinon
@@ -217,6 +222,20 @@ std::vector<float> Vegetation::scatterTrees(
                d'un arbre à l'autre pour éviter des rangées alignées. */
             const float azimuth = unitOf(seed ^ 0x68bc21ebu) * 6.2831853f;
 
+            if (unitOf(seed ^ 0x1b873593u) >= garde) {
+                continue;
+            }
+            if (count >= MAX_TREES) {
+                /* Plafond atteint : un arbre sur deux est retiré et le semis continue.
+                   S'arrêter ici laisserait le sud de la carte sans arbres. */
+                count /= 2;
+                for (std::size_t i = 0; i < count; ++i) {
+                    std::copy_n(instances.data() + i * 12, 6, instances.data() + i * 6);
+                }
+                instances.resize(count * 6);
+                garde *= 0.5f;
+            }
+
             /* Position finale envoyée au GPU (a_center du shader) : x,z sont ici en
                coordonnées LOCALES (centrées sur 0, pour le calcul ci-dessus), mais le
                shader attend du monde, comme le terrain et les bâtiments (u_model est
@@ -231,13 +250,6 @@ std::vector<float> Vegetation::scatterTrees(
             instances.push_back(azimuth);
             ++count;
         }
-    }
-
-    if (count >= MAX_TREES) {
-        std::fprintf(stderr,
-                     "[Vegetation] plafond de %zu arbres atteint : semis tronqué au sud. "
-                     "Agrandissez ARTOUSTE_TREE_SPACING.\n",
-                     MAX_TREES);
     }
 
     if (count == 0) {

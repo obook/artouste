@@ -1,15 +1,16 @@
 Observatoire du Pic du Midi de Bigorre
 ======================================
 
-observatoire.glb et observatoire.jpg sont fabriqués par
-tools/monuments/pic_du_midi.py. Ne pas les retoucher à la main.
+Les fichiers de ce dossier sont fabriqués par tools/monuments/pic_du_midi.py. Ne pas
+les retoucher à la main.
 
   rocher     : sol nu du LiDAR HD, avec la photo BD ORTHO
   bâtiments  : volumes simples, placés et mesurés sur le LiDAR HD et la BD TOPO
   façades    : peintes par le script, d'après des photos
+  matériaux  : pierre et béton de Poly Haven (CC0), dans tools/monuments/materiaux/
 
-Supposé : la forme des fenêtres, l'orientation des trappes des coupoles et le
-détail de l'antenne.
+Supposé : la place exacte des fenêtres, celles qui s'allument la nuit, les feux
+rouges de l'antenne et l'orientation des trappes des coupoles.
 
 Données IGN Géoplateforme, Licence Ouverte Etalab 2.0 :
 https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
@@ -18,4 +19,4 @@ Pour refabriquer le modèle :
 
   tools/.venv/bin/python tools/monuments/pic_du_midi.py
 
-Le script affiche la ligne à reporter dans assets/terrain/bigorre/monuments.txt.
+Le script affiche les lignes à reporter dans assets/terrain/bigorre/monuments.txt.

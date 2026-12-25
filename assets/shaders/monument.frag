@@ -201,6 +201,13 @@ void main() {
         color = mix(color, lueur, allumee * u_fenetres);
     }
 
+    /* Pièce .glb : les vitres peintes en bleu franc s'allument la nuit. */
+    if (u_piece > 0.5 && u_isDay < 1.0) {
+        float clair = max(albedo.r, albedo.g);
+        float vitre = smoothstep(0.11, 0.15, albedo.b - clair) * (1.0 - smoothstep(0.20, 0.25, clair));
+        color = mix(color, vec3(1.00, 0.90, 0.70), vitre * (1.0 - u_isDay));
+    }
+
     if (u_optiquePanneaux > 0) {
         /* Vitrage de phare : sa teinte sombre le distingue des montants, plus clairs. */
         float vitre = (1.0 - step(1.68, abs(v_localPos.y - u_optiqueY)))

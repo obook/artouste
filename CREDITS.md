@@ -78,6 +78,9 @@ Ressources tierces utilisées dans Artouste, avec leur licence d'origine.
   X-Plane dont les modèles sont tirés ; Emmanuel Baranger a confirmé la licence
   par courriel le 28 juillet 2026.
 
+- **Observatoire du Pic du Midi** : textures "Castle Wall Slates" et "Concrete Floor 02"
+  de Rob Tuytel, [Poly Haven](https://polyhaven.com/), CC0.
+
 ## Sons
 
 - **Départ de roquette (mode zombie)** : "Shotgun Fire"

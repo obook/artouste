@@ -6,4 +6,10 @@
 # L'observatoire est fabriqué par tools/monuments/pic_du_midi.py, déjà à sa place :
 # cap 0 et échelles 1. L'altitude est celle du point le plus bas du modèle, que le
 # script affiche. Le rayon écarte les bâtiments extrudés du sommet.
-0.14184 42.93667 2685.0 0 1 1 200 pic-du-midi/observatoire.glb Observatoire du Pic du Midi
+0.141840 42.936670 2685.0 0 1 1 200 pic-du-midi/observatoire.glb Observatoire du Pic du Midi
+# Feux d'obstacle de l'antenne : supposés, un mât de cette hauteur en porte d'habitude.
+0.141094 42.937287 2962.7 0 1 1 0 pic-du-midi/feu-sommet.glb Feu de l'antenne
+0.141094 42.937266 2907.7 0 1 1 0 pic-du-midi/feu-balcon.glb Feu du balcon de l'antenne
+0.141094 42.937308 2907.7 0 1 1 0 pic-du-midi/feu-balcon.glb Feu du balcon de l'antenne
+feu rouge 1,0 0.8 tous pic-du-midi/feu-sommet.glb
+feu rouge 1,0 1.6 tous pic-du-midi/feu-balcon.glb

@@ -889,7 +889,9 @@ Trois points à contrôler sur chacun :
 
 - [x] Refait volume par volume (`tools/monuments/pic_du_midi.py`). L'hélisurface, perchée
   en pleine pente, est maintenant sur la grande terrasse.
-- [ ] Éclairer les fenêtres la nuit.
+- [x] Matériaux réels, garde-corps, ombres au pied des murs et quelques fenêtres allumées
+  la nuit.
+- [ ] Tables de la terrasse et câbles du téléphérique.
 
 ### Ciel et nuages
 

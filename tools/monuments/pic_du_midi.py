@@ -13,7 +13,7 @@ mesurées sur le LiDAR et la BD TOPO, les façades sont peintes d'après des pho
 Données : IGN Géoplateforme (LiDAR HD, BD ORTHO, BD TOPO), Licence Ouverte Etalab 2.0.
 
 Usage : tools/.venv/bin/python tools/monuments/pic_du_midi.py
-Sortie : assets/models/monuments/pic-du-midi/observatoire.{glb,jpg}
+Sortie : assets/models/monuments/pic-du-midi/
 """
 
 import math
@@ -36,104 +36,129 @@ PAS = 2                          # maille du rocher (m)
 MARGE = 20.0                     # raccord au relief de la carte (m)
 DECALAGE = -0.5                  # carte moins LiDAR, médiane sous les bâtiments (m)
 SORTIE = RACINE / "assets" / "models" / "monuments" / "pic-du-midi"
+MATERIAUX = Path(__file__).resolve().parent / "materiaux"
 
 # --- Texture : la photo du rocher en haut, puis une bande par matière ----------
 LARGEUR = 2048
 H_PHOTO = LARGEUR * DEMI_Y // DEMI_X
-PX_M = 32                        # pixels par mètre le long d'un mur
+PX_M = 64                        # pixels par mètre le long d'un mur
 PERIODE = LARGEUR / PX_M         # longueur de mur couverte par une bande (m)
 ETAGE = 3.0
-H_BANDE = 96                     # un étage
-MATIERES = ["pierre", "pierre_nue", "blanc", "blanc_nu", "beton", "bardage",
-            "coupole", "inox", "dalle", "zinc", "vitre", "sombre", "verriere"]
+H_BANDE = 192                    # un étage
+MATIERES = ["pierre", "pierre_nue", "blanc", "blanc_nu", "beton", "bardage", "coupole",
+            "inox", "dalle", "ombre", "toit", "zinc", "vitre", "sombre", "mat"]
 H_IMAGE = H_PHOTO + H_BANDE * len(MATIERES)
 
-BLANC, PIERRE, BETON = (226, 227, 224), (138, 134, 127), (164, 161, 154)
-FENETRE = (52, 62, 74)
+BLANC = (226, 227, 224)
+# Vitre allumée la nuit : monument.frag la reconnaît à ce bleu franc.
+ALLUMEE = (26, 36, 78)
 
 
-def grain(rng, base, force, taille=1):
+def grain(rng, base, force, taille=4):
     """Bande unie avec un grain, raccordée à elle-même en largeur."""
     g = rng.normal(0, force, (H_BANDE // taille + 1, LARGEUR // taille))
     g = g.repeat(taille, 0).repeat(taille, 1)[:H_BANDE]
     return Image.fromarray(np.clip(np.array(base) + g[..., None], 0, 255).astype(np.uint8))
 
 
-def moellons(rng):
-    """Mur de pierre : rangs irréguliers, joints clairs."""
-    im = Image.new("RGB", (LARGEUR, H_BANDE), (160, 153, 142))
+def materiau(rng, nom, cote, teinte, saturation, contraste):
+    """Bande carrelée avec une photo de matériau, ramenée à la teinte voulue. Un voile
+       clair et sombre, plus large que le carreau, casse la répétition."""
+    carreau = Image.open(MATERIAUX / f"{nom}.jpg").resize((cote, cote), Image.LANCZOS)
+    a = np.asarray(carreau).astype(np.float32)
+    gris = a.mean(axis=2, keepdims=True)
+    a = gris + (a - gris) * saturation
+    a = (a - a.mean(axis=(0, 1))) * contraste + np.array(teinte)
+    a = np.tile(a, (H_BANDE // cote + 1, LARGEUR // cote, 1))[:H_BANDE]
+    voile = ndimage.gaussian_filter(rng.normal(0, 1, (H_BANDE, LARGEUR)), (30, 60),
+                                    mode=("nearest", "wrap"))
+    a *= 1 + 0.07 * voile[..., None] / voile.std()
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+def fenetre(d, rng, x, haut, l, h, cadre, allumees):
+    """Une fenêtre à deux vantaux, avec l'ombre du linteau et un appui clair."""
+    a, b, bas = x - l // 2, x + l // 2, haut + h
+    tirage = rng.random()
+    verre = (46, 56, 68)
+    if tirage < allumees:
+        verre = ALLUMEE
+    elif tirage > 0.88:
+        verre = (150, 156, 160)      # rideau tiré
+    d.rectangle((a - 5, haut - 5, b + 5, bas + 5), fill=cadre)
+    d.rectangle((a, haut, b, bas), fill=verre)
+    d.rectangle((a, haut, b, haut + 6), fill=tuple(c * 6 // 10 for c in verre))
+    d.line((x, haut, x, bas), fill=cadre, width=5)
+    d.rectangle((a - 8, bas + 5, b + 8, bas + 9), fill=(196, 194, 188))
+
+
+def percer(im, rng, pas, l, h, cadre, absentes=0.0, allumees=0.0):
+    """Une fenêtre tous les pas mètres environ, de l x h mètres."""
     d = ImageDraw.Draw(im)
-    y = 0
-    while y < H_BANDE:
-        h = int(rng.integers(6, 11))
-        x = 0
-        while x < LARGEUR:
-            w = int(rng.integers(9, 24))
-            t = rng.normal(0, 9)
-            d.rectangle((x, y, x + w - 2, y + h - 2),
-                        fill=tuple(int(c + t) for c in PIERRE))
-            x += w
-        y += h
+    for k in range(int(PERIODE / pas)):
+        if rng.random() >= absentes:
+            x = (k + 0.5) * pas + rng.uniform(-0.25, 0.25)
+            fenetre(d, rng, int(x * PX_M), int(0.6 * PX_M), int(l * PX_M), int(h * PX_M), cadre,
+                    allumees)
     return im
 
 
-def percer(im, pas, l, h, cadre):
-    """Une fenêtre tous les pas mètres, de l x h mètres, à deux vantaux."""
+def lignes(im, pas, couleur, epaisseur, bas=False):
+    """Joints verticaux tous les pas mètres, et un joint horizontal en bas d'étage."""
     d = ImageDraw.Draw(im)
     for k in range(int(PERIODE / pas)):
-        x = int((k + 0.5) * pas * PX_M)
-        a, b = x - int(l * PX_M / 2), x + int(l * PX_M / 2)
-        haut = int(0.55 * PX_M)
-        bas = haut + int(h * PX_M)
-        d.rectangle((a - 3, haut - 3, b + 3, bas + 3), fill=cadre)
-        d.rectangle((a, haut, b, bas), fill=FENETRE)
-        d.line((x, haut, x, bas), fill=cadre, width=2)
+        d.line((k * pas * PX_M, 0, k * pas * PX_M, H_BANDE), fill=couleur, width=epaisseur)
+    if bas:
+        d.rectangle((0, H_BANDE - 10, LARGEUR, H_BANDE), fill=couleur)
     return im
 
 
 def bande(nom, rng):
     """Peint une matière sur un étage de haut."""
-    if nom == "pierre":
-        return percer(moellons(rng), 4.0, 1.5, 1.3, BLANC)
-    if nom == "pierre_nue":
-        return moellons(rng)
-    if nom == "blanc":
-        return percer(grain(rng, BLANC, 3, 4), 4.0, 1.4, 1.1, (190, 194, 198))
+    if nom in ("pierre", "pierre_nue"):
+        im = materiau(rng, "schiste", 128, (126, 122, 114), 0.45, 0.85)
+        if nom == "pierre":
+            # Le nez de dalle en béton, visible à chaque étage.
+            ImageDraw.Draw(im).rectangle((0, H_BANDE - 14, LARGEUR, H_BANDE), fill=(158, 154, 146))
+            percer(im, rng, 3.2, 1.35, 1.25, (222, 223, 220), 0.12, 0.04)
+        return im
+    if nom in ("blanc", "blanc_nu"):
+        im = lignes(grain(rng, BLANC, 2), 1, (212, 214, 213), 2)
+        return percer(im, rng, 3.2, 1.3, 1.1, (184, 189, 193), 0.1, 0.1) if nom == "blanc" else im
     if nom == "beton":
-        im = grain(rng, BETON, 5, 6)
-        ImageDraw.Draw(im).line((0, H_BANDE - 2, LARGEUR, H_BANDE - 2), fill=(134, 130, 122), width=2)
+        # Béton brut : taches et coulures, joint de coffrage à chaque étage.
+        a = np.asarray(materiau(rng, "sol", 256, (158, 154, 146), 0.25, 0.4)).astype(np.float32)
+        coulures = ndimage.gaussian_filter1d(rng.normal(0, 1, LARGEUR), 5, mode="wrap")
+        a *= 1 + 0.05 * (coulures / coulures.std())[None, :, None]
+        im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+        ImageDraw.Draw(im).line((0, H_BANDE - 3, LARGEUR, H_BANDE - 3), fill=(134, 130, 122), width=3)
         return im
     if nom == "bardage":
-        # Bâtiment de 1962 : panneaux gris-bleu clair et fenêtres groupées.
-        im = percer(grain(rng, (188, 199, 210), 3, 4), 4.0, 2.4, 0.9, (232, 234, 236))
-        d = ImageDraw.Draw(im)
-        for x in range(0, LARGEUR, 2 * PX_M):
-            d.line((x, 0, x, H_BANDE), fill=(166, 177, 190), width=2)
-        return im
+        # Bâtiment de 1962 : panneaux gris-bleu et fenêtres groupées.
+        im = lignes(grain(rng, (164, 175, 188), 3), 2, (140, 151, 165), 4)
+        return percer(im, rng, 4, 2.5, 0.95, (214, 218, 221), 0.0, 0.4)
     if nom == "coupole":
         # Les fuseaux de tôle : 16 joints par tour, la bande faisant un tour.
-        im = grain(rng, (236, 237, 236), 2, 4)
-        d = ImageDraw.Draw(im)
-        for x in range(0, LARGEUR, LARGEUR // 16):
-            d.line((x, 0, x, H_BANDE), fill=(206, 209, 211), width=5)
-        return im
+        return lignes(grain(rng, (232, 233, 232), 2), 2, (200, 203, 206), 5)
     if nom == "vitre":
-        im = Image.new("RGB", (LARGEUR, H_BANDE), (226, 227, 224))
+        im = Image.new("RGB", (LARGEUR, H_BANDE), (222, 224, 224))
         d = ImageDraw.Draw(im)
-        for x in range(0, LARGEUR, 2 * PX_M):
-            d.rectangle((x + 4, 22, x + 2 * PX_M - 4, 66), fill=(58, 76, 96))
+        for x in range(0, LARGEUR, PX_M):
+            d.rectangle((x + 4, 22, x + PX_M - 4, 150), fill=(62, 84, 108))
+            d.rectangle((x + 4, 22, x + PX_M - 4, 40), fill=(38, 52, 68))
         return im
-    if nom == "dalle":
-        im = grain(rng, (178, 175, 168), 4, 4)
-        d = ImageDraw.Draw(im)
-        for x in range(0, LARGEUR, 2 * PX_M):
-            d.line((x, 0, x, H_BANDE), fill=(160, 157, 150), width=2)
-        d.line((0, 0, LARGEUR, 0), fill=(160, 157, 150), width=2)
+    if nom in ("dalle", "ombre"):
+        im = lignes(materiau(rng, "sol", 256, (164, 160, 151), 0.35, 0.35), 4, (142, 139, 131), 3)
+        if nom == "ombre":
+            # Pénombre au pied d'un mur : sombre en haut de la bande, dalle claire en bas.
+            f = 0.52 + 0.48 * np.linspace(0, 1, H_BANDE)[:, None, None] ** 0.6
+            im = Image.fromarray((np.asarray(im) * f).astype(np.uint8))
         return im
-    unies = {"blanc_nu": (BLANC, 3), "inox": ((168, 172, 176), 6), "zinc": ((128, 144, 158), 5),
-             "sombre": ((72, 72, 74), 4), "verriere": ((74, 96, 122), 5)}
-    base, force = unies[nom]
-    return grain(rng, base, force, 4)
+    if nom == "toit":
+        return lignes(grain(rng, (218, 219, 216), 3), 2, (198, 200, 198), 3)
+    base, force = {"inox": ((168, 172, 176), 5), "zinc": ((142, 156, 168), 4),
+                   "sombre": ((66, 67, 70), 4), "mat": ((168, 170, 170), 5)}[nom]
+    return grain(rng, base, force)
 
 
 def v_bande(nom, t):
@@ -188,8 +213,65 @@ class Modele:
                               [(x / PERIODE, v_bande(matiere, (y1 - y) / ETAGE)) for x, y in bout],
                               [j for q in range(1, len(bout) - 1) for j in (0, q, q + 1)])
 
-    def bloc(self, contour, haut, murs, toit="blanc_nu", bas=None, garde=0.0):
-        """Volume droit. garde : hauteur du parapet au-dessus du toit."""
+    def barre(self, p, q, epaisseur, matiere="sombre"):
+        """Barre fine : deux faces croisées, visibles sous tous les angles."""
+        p, q = np.array(p, float), np.array(q, float)
+        d = (q - p) / np.linalg.norm(q - p)
+        u = np.cross(d, (0, 0, 1) if abs(d[2]) < 0.9 else (1, 0, 0))
+        u /= np.linalg.norm(u)
+        v = v_bande(matiere, 0.5)
+        for w in (u, np.cross(d, u)):
+            e = w * epaisseur / 2
+            n = tuple(np.cross(d, w) + (0, 0, 0.3))
+            self.face([tuple(p - e), tuple(q - e), tuple(q + e), tuple(p + e)], [n] * 4,
+                      [(0, v), (0.1, v), (0.1, v), (0, v)], [0, 1, 2, 0, 2, 3])
+
+    def garde_corps(self, points, z, matiere="inox", ferme=True):
+        """Deux lisses et un poteau tous les 2 m environ."""
+        for a, b in zip(points, points[1:] + points[:1] if ferme else points[1:]):
+            for h in (0.55, 1.05):
+                self.barre((*a, z + h), (*b, z + h), 0.07, matiere)
+            n = max(1, round(math.dist(a, b) / 2))
+            for k in range(n):
+                x, y = (a[i] + (b[i] - a[i]) * k / n for i in (0, 1))
+                self.barre((x, y, z), (x, y, z + 1.05), 0.07, matiere)
+
+    def treillis(self, x, y, cote, bas, haut, pas=2.0):
+        """Échelle en treillis : quatre montants, traverses et diagonales."""
+        c = cote / 2
+        coins = [(x - c, y - c), (x + c, y - c), (x + c, y + c), (x - c, y + c)]
+        for k in coins:
+            self.barre((*k, bas), (*k, haut), 0.16)
+        for j in range(int((haut - bas) / pas)):
+            z = bas + j * pas
+            for a, b in zip(coins, coins[1:] + coins[:1]):
+                a, b = (a, b) if j % 2 else (b, a)
+                self.barre((*a, z), (*b, z + pas), 0.10)
+                self.barre((*a, z + pas), (*b, z + pas), 0.10)
+
+    def ombre(self, contour, z, support, largeur=1.6):
+        """Pénombre au sol autour d'un volume, là où son support continue."""
+        if aire(contour) < 0:
+            contour = contour[::-1]
+        n = len(contour)
+        ext = []
+        for k in range(n):
+            a, b, c = contour[k - 1], contour[k], contour[(k + 1) % n]
+            n1, n2 = ((q[1] - p[1], p[0] - q[0]) for p, q in ((a, b), (b, c)))
+            n1, n2 = (np.array(v) / math.hypot(*v) for v in (n1, n2))
+            m = n1 + n2
+            ext.append(tuple(np.array(b) + m * largeur / max(0.4, float(m @ n1))))
+        for k in range(n):
+            a, b, c, d = contour[k], contour[(k + 1) % n], ext[(k + 1) % n], ext[k]
+            if not all(dedans(q, support) for q in (c, d, ((c[0] + d[0]) / 2, (c[1] + d[1]) / 2))):
+                continue
+            u, v0, v1 = math.dist(a, b) / PERIODE, v_bande("ombre", 0), v_bande("ombre", 1)
+            self.face([(*q, z + 0.04) for q in (a, b, c, d)], [(0, 0, 1)] * 4,
+                      [(0, v0), (u, v0), (u, v1), (0, v1)], [0, 1, 2, 0, 2, 3])
+
+    def bloc(self, contour, haut, murs, toit="toit", bas=None, garde=0.0, support=None):
+        """Volume droit. garde : parapet au-dessus du toit, complété d'un garde-corps
+           à partir de 0,3 m. support : la terrasse qui reçoit son ombre."""
         bas = self.pied(contour) if bas is None else bas
         if aire(contour) < 0:
             contour = contour[::-1]
@@ -200,6 +282,10 @@ class Modele:
                 self.mur(a, b, haut, haut + garde, ["blanc_nu"], u)
             u += math.dist(a, b)
         self.dalle(contour, haut, toit)
+        if garde >= 0.3:
+            self.garde_corps(contour, haut + garde - 0.35)
+        if support:
+            self.ombre(contour, support[1], support[0])
 
     def tour(self, x, y, bas, haut, r, matieres, r_haut=None, cotes=32, tours=None):
         """Cylindre ou tronc de cône. tours : la bande fait ce nombre de tours."""
@@ -222,8 +308,7 @@ class Modele:
             z, etage = z2, etage + 1
 
     def disque(self, x, y, z, r, matiere, cotes=32):
-        self.dalle([(x + r * math.cos(2 * math.pi * k / cotes),
-                     y + r * math.sin(2 * math.pi * k / cotes)) for k in range(cotes)], z, matiere)
+        self.dalle(cercle(x, y, r, cotes), z, matiere)
 
     def coupole(self, x, y, naissance, sommet, r, cotes=32, rangs=8):
         """Calotte de rayon r à la naissance, de la hauteur mesurée."""
@@ -257,6 +342,20 @@ class Modele:
             u = v_bande("inox", 0.5)
             self.face([q[0], q[1], q[3], q[2]], [n] * 4, [(0, u), (0.05, u), (0.05, u), (0, u)],
                       [0, 1, 2, 0, 2, 3])
+
+
+def cercle(x, y, r, cotes=32):
+    return [(x + r * math.cos(2 * math.pi * k / cotes), y + r * math.sin(2 * math.pi * k / cotes))
+            for k in range(cotes)]
+
+
+def dedans(p, c):
+    """Vrai si le point est dans le contour."""
+    oui = False
+    for a, b in zip(c, c[1:] + c[:1]):
+        if (a[1] > p[1]) != (b[1] > p[1]):
+            oui ^= p[0] < a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
+    return oui
 
 
 def aire(c):
@@ -296,130 +395,196 @@ def triangles(contour):
     return sortie + [pts]
 
 
+# Terrasses : contour et altitude du sol.
+GRANDE = ([(0.0, 9.5), (-3.2, -2.5), (-8.0, -14.0), (-4.2, -22.1), (12.5, -27.0), (20.0, -35.0),
+           (40.0, -43.2), (59.0, -50.0), (62.0, -36.0), (73.7, -34.0), (73.7, -18.6),
+           (59.5, -13.9), (46.1, -9.6), (25.0, -0.2)], 2856.1)
+OUEST = ([(-34.1, 9.8), (-33.3, -3.5), (-28.6, -17.1), (-10.0, -19.8), (-7.6, -11.0),
+          (-3.2, -2.5), (-1.5, 1.7), (-23.8, 10.4), (-28.7, 12.2)], 2862.2)
+POINTE = ([(71.4, -35.0), (71.4, -21.0), (74.8, -20.5), (82.9, -25.0), (88.2, -23.4),
+           (91.8, -27.9), (92.1, -36.0)], 2856.0)
+AILE = ([(60.0, -38.0), (60.0, -47.2), (63.4, -51.2), (69.9, -49.0), (84.0, -49.4),
+         (86.6, -36.0), (71.0, -36.0)], 2853.4)
+SOCLE = ([(-38.7, 67.2), (-34.0, 67.2), (-33.6, 60.3), (-35.0, 56.0), (-33.5, 51.6),
+          (-32.4, 46.3), (-33.5, 41.7), (-36.1, 38.5), (-41.6, 30.5), (-47.2, 32.0),
+          (-59.2, 34.0), (-59.7, 39.3), (-56.5, 66.9)], 2865.2)
+TOUR_TV = ([(-56.1, 39.5), (-38.3, 39.5), (-38.5, 67.2), (-56.1, 66.7)], 2876.5)
+
+
 def batir(m):
     """Les volumes du site, du nord-ouest au sud-est."""
     # Télescope Bernard Lyot : tour ronde, balcon et grande coupole.
-    m.tour(-97.4, 73.0, m.pied([(-104, 73), (-91, 73), (-97, 66), (-97, 80)]), 2876.5, 7.2,
-           ["beton"])
-    m.tour(-97.4, 73.0, 2876.0, 2877.6, 8.5, ["blanc_nu"])
-    m.disque(-97.4, 73.0, 2877.6, 8.5, "blanc_nu")
-    m.coupole(-97.4, 73.0, 2877.6, 2886.0, 8.0)
-    m.cimier(-97.4, 73.0, 2877.6, 2886.0, 8.0, 140)
+    x, y = -97.4, 73.0
+    m.tour(x, y, m.pied([(-104, 73), (-91, 73), (-97, 66), (-97, 80)]), 2875.8, 7.2, ["beton"])
+    m.tour(x, y, 2875.6, 2876.2, 8.7, ["beton"])
+    m.disque(x, y, 2876.2, 8.7, "dalle")
+    m.garde_corps(cercle(x, y, 8.6, 24), 2876.2)
+    m.tour(x, y, 2876.2, 2878.0, 7.8, ["blanc_nu"])
+    m.coupole(x, y, 2878.0, 2886.0, 8.0)
+    m.cimier(x, y, 2878.0, 2886.0, 8.0, 140)
     m.bloc([(-90.5, 71.8), (-75.8, 64.7), (-74.3, 67.2), (-89.2, 74.3)], 2864.8, ["blanc_nu"],
            bas=2861.8)
 
     # Cabanes et abris autour de l'antenne.
     for contour, haut, toit in (
-            ([(-55.3, 87.7), (-60.9, 87.7), (-60.8, 81.6), (-55.4, 81.7)], 2865.6, "blanc_nu"),
+            ([(-55.3, 87.7), (-60.9, 87.7), (-60.8, 81.6), (-55.4, 81.7)], 2865.6, "toit"),
             ([(-72.0, 81.6), (-76.9, 78.4), (-74.5, 74.9), (-69.5, 78.0)], 2865.4, "dalle"),
             ([(-68.9, 74.4), (-74.0, 70.1), (-69.4, 65.9), (-64.9, 70.5)], 2868.6, "sombre"),
-            ([(-63.6, 85.3), (-69.8, 83.2), (-68.2, 78.7), (-62.0, 80.9)], 2866.4, "blanc_nu"),
-            ([(-35.5, 79.3), (-40.2, 75.6), (-34.5, 68.1), (-29.4, 71.6)], 2865.6, "blanc_nu")):
+            ([(-63.6, 85.3), (-69.8, 83.2), (-68.2, 78.7), (-62.0, 80.9)], 2866.4, "toit"),
+            ([(-35.5, 79.3), (-40.2, 75.6), (-34.5, 68.1), (-29.4, 71.6)], 2865.6, "toit")):
         m.bloc(contour, haut, ["blanc_nu", "beton"], toit)
 
-    # Antenne de télévision : trois tronçons, deux ressauts et une échelle.
+    # Antenne de télévision : trois tronçons, deux ressauts et l'échelle en treillis.
     x, y = -60.8, 68.7
     m.tour(x, y, 2862.0, 2867.0, 3.2, ["beton"], cotes=8)
     m.disque(x, y, 2867.0, 3.2, "dalle", 8)
-    m.tour(x, y, 2866.0, 2908.0, 1.75, ["blanc_nu"], r_haut=1.6, cotes=8)
-    m.tour(x, y, 2907.0, 2908.6, 2.3, ["sombre"], cotes=8)
-    m.disque(x, y, 2908.6, 2.3, "sombre", 8)
-    m.tour(x, y, 2908.0, 2945.0, 1.15, ["blanc_nu"], r_haut=1.0, cotes=12)
+    m.tour(x, y, 2866.0, 2908.0, 1.75, ["mat"], r_haut=1.6, cotes=8)
+    m.tour(x, y, 2907.6, 2908.2, 2.5, ["sombre"], cotes=8)
+    m.disque(x, y, 2908.2, 2.5, "sombre", 8)
+    m.garde_corps(cercle(x, y, 2.4, 8), 2908.2, "sombre")
+    m.tour(x, y, 2908.0, 2945.0, 1.15, ["mat"], r_haut=1.0, cotes=12)
     m.tour(x, y, 2944.0, 2945.6, 1.0, ["inox"], r_haut=1.7, cotes=12)
     m.disque(x, y, 2945.6, 1.7, "inox", 12)
     m.tour(x, y, 2945.0, 2963.2, 0.6, ["blanc_nu"], r_haut=0.45, cotes=8)
     m.disque(x, y, 2963.2, 0.45, "blanc_nu", 8)
-    m.bloc([(x - 2.7, y - 0.5), (x - 1.6, y - 0.5), (x - 1.6, y + 0.5), (x - 2.7, y + 0.5)],
-           2909.5, ["sombre"], "sombre", bas=2866.0)
+    m.treillis(x - 2.5, y, 1.3, 2866.0, 2911.0, 2.25)
+    m.treillis(x - 1.45, y, 0.5, 2911.0, 2944.0, 1.5)
 
     # Bâtiment interministériel : socle, étages en bardage, cône et tourelle vitrée.
-    m.bloc([(-38.7, 67.2), (-34.0, 67.2), (-33.6, 60.3), (-35.0, 56.0), (-33.5, 51.6),
-            (-32.4, 46.3), (-33.5, 41.7), (-36.1, 38.5), (-41.6, 30.5), (-47.2, 32.0),
-            (-59.2, 34.0), (-59.7, 39.3), (-56.5, 66.9)], 2865.2, ["beton"], "dalle", garde=0.9)
-    m.bloc([(-55.0, 40.4), (-39.4, 40.4), (-39.4, 66.2), (-55.0, 66.2)], 2868.0, ["beton"],
-           bas=2862.0)
-    m.bloc([(-56.1, 39.5), (-38.3, 39.5), (-38.5, 67.2), (-56.1, 66.7)], 2876.5,
-           ["bardage", "bardage", "beton"], "dalle", bas=2867.6, garde=0.5)
-    m.tour(-47.0, 48.6, 2876.0, 2878.6, 5.6, ["bardage"])
-    m.tour(-47.0, 48.6, 2878.6, 2884.4, 5.9, ["zinc"], r_haut=0.1, tours=1)
+    m.bloc(*SOCLE, ["beton"], "dalle", garde=0.4)
+    m.bloc([(-55.0, 40.4), (-39.4, 40.4), (-39.4, 66.2), (-55.0, 66.2)], 2867.8, ["sombre"],
+           bas=2862.0, support=SOCLE)
+    m.bloc(*TOUR_TV, ["bardage", "bardage", "beton"], "dalle", bas=2867.6, garde=0.35)
+    m.tour(-47.0, 48.6, 2876.0, 2878.6, 5.6, ["blanc_nu"])
+    m.ombre(cercle(-47.0, 48.6, 5.6), TOUR_TV[1], TOUR_TV[0])
+    m.tour(-47.0, 48.6, 2878.6, 2884.4, 6.0, ["zinc"], r_haut=0.1, tours=1)
     m.bloc([(-51.0, 57.0), (-43.0, 57.0), (-41.4, 58.4), (-41.4, 61.0), (-43.0, 62.4),
             (-43.0, 65.0), (-51.0, 65.0), (-51.0, 62.4), (-52.6, 61.0), (-52.6, 58.4)],
-           2882.8, ["vitre", "blanc"], "dalle", bas=2876.0, garde=0.5)
+           2882.8, ["vitre", "blanc_nu"], "dalle", bas=2876.0, garde=0.35, support=TOUR_TV)
+    m.treillis(-47.0, 60.0, 1.0, 2882.8, 2888.8, 1.5)
 
     # Aile ouest : terrasse des coupoles et galerie nord.
-    m.bloc([(-34.1, 9.8), (-33.3, -3.5), (-28.6, -17.1), (-10.0, -19.8), (-7.6, -11.0),
-            (-3.2, -2.5), (-1.5, 1.7), (-23.8, 10.4), (-28.7, 12.2)], 2862.2,
-           ["blanc", "pierre", "pierre", "pierre_nue"], "dalle", garde=0.9)
+    m.bloc(*OUEST, ["blanc", "beton", "beton"], "dalle", garde=0.4)
     m.bloc([(-31.0, 15.0), (-28.7, 12.2), (-23.8, 10.4), (-1.5, 1.7), (0.0, 9.5), (-30.0, 20.0)],
            2859.8, ["blanc", "pierre", "pierre_nue"])
     m.tour(-20.0, -1.0, 2861.5, 2865.2, 5.6, ["blanc_nu"])
+    m.ombre(cercle(-20.0, -1.0, 5.6), OUEST[1], OUEST[0])
     m.disque(-20.0, -1.0, 2865.2, 5.6, "dalle")
+    m.garde_corps(cercle(-20.0, -1.0, 5.5, 20), 2865.2)
     m.coupole(-20.0, -1.0, 2865.2, 2870.5, 5.0)
     m.cimier(-20.0, -1.0, 2865.2, 2870.5, 5.0, 190)
     for x, y, r, naissance, sommet in ((-7.6, 1.0, 2.8, 2866.2, 2869.0),
                                        (-13.0, -11.8, 2.9, 2865.3, 2868.2),
                                        (-26.6, 13.4, 3.0, 2861.8, 2864.7)):
         m.tour(x, y, 2859.0, naissance, r, ["blanc_nu"])
+        m.ombre(cercle(x, y, r), OUEST[1], OUEST[0])
         m.coupole(x, y, naissance, sommet, r)
 
-    # Gare du téléphérique, ouverte au sud-ouest.
-    gare = [(-33.3, -3.5), (-36.1, -1.2), (-43.0, -7.1), (-44.4, -12.8), (-34.3, -22.5),
-            (-28.6, -17.1)]
-    m.bloc(gare, 2865.4, ["blanc", "blanc_nu", "beton"])
-    a, b = (-43.6, -13.9), (-37.4, -19.9)
-    m.mur((a[0] - 0.3, a[1] - 0.3), (b[0] - 0.3, b[1] - 0.3), 2856.0, 2862.6, ["sombre"])
+    # Gare du téléphérique : une grande baie ouverte au sud, où entrent les cabines.
+    m.bloc([(-33.3, -3.5), (-36.1, -1.2), (-43.0, -7.1), (-44.4, -12.8), (-34.3, -22.5),
+            (-28.6, -17.1)], 2865.4, ["blanc_nu", "blanc_nu", "beton"])
+    a, b = np.array((-43.4, -14.3)), np.array((-35.4, -22.0))
+    m.mur(tuple(a), tuple(b), 2851.5, 2863.9, ["sombre"])
+    dehors = np.array((-0.69, -0.72)) * 0.5
+    for k in (0.0, 0.5, 1.0):
+        p = a + (b - a) * k + dehors
+        m.barre((*p, 2851.5), (*p, 2863.9), 0.5, "beton")
+    for z in (2853.5, 2857.5):
+        m.barre((*(a + dehors), z), (*(b + dehors), z), 0.35, "beton")
 
-    # Grande terrasse et sa façade sud, trois étages de pierre sous un bandeau blanc.
-    m.bloc([(0.0, 9.5), (-3.2, -2.5), (-8.0, -14.0), (-4.2, -22.1), (12.5, -27.0),
-            (20.0, -35.0), (40.0, -43.2), (59.0, -50.0), (62.0, -36.0), (73.7, -34.0),
-            (73.7, -18.6), (59.5, -13.9), (46.1, -9.6), (25.0, -0.2)], 2856.1,
-           ["blanc", "pierre", "pierre", "pierre", "pierre_nue"], "dalle", garde=0.9)
+    # Grande terrasse : façade sud en pierre sous un bandeau blanc.
+    m.bloc(*GRANDE, ["blanc", "pierre", "pierre", "pierre_nue"], "dalle", garde=0.4)
     m.bloc([(-4.2, -22.1), (6.0, -32.7), (11.5, -27.8), (13.4, -24.9), (-2.5, -18.1)], 2859.0,
-           ["blanc", "pierre", "beton"])
+           ["blanc", "beton"], support=GRANDE)
     m.bloc([(-4.6, -23.0), (-3.6, -31.0), (7.5, -38.0), (14.0, -30.5), (12.0, -26.0)], 2853.7,
-           ["verriere", "beton"], "dalle", garde=0.9)
+           ["beton"], "dalle", garde=0.4)
+    # Verrière en saillie, au premier tiers de la façade.
+    d, n = np.array((0.925, -0.379)), np.array((-0.379, -0.925))
+    p = np.array((25.0, -37.05))
+    m.bloc([tuple(p), tuple(p + 1.3 * n), tuple(p + 6 * d + 1.3 * n), tuple(p + 6 * d)],
+           2856.3, ["vitre"], "vitre", bas=2853.0)
     m.tour(19.4, -32.0, 2855.0, 2856.9, 1.9, ["inox"])
+    m.ombre(cercle(19.4, -32.0, 1.9), GRANDE[1], GRANDE[0], 1.0)
     m.coupole(19.4, -32.0, 2856.9, 2858.5, 1.9, cotes=20, rangs=5)
     voute(m)
 
-    # Bâtiments de l'est : musée, tour et coupole de l'angle.
+    # Bâtiments de l'est : musée, volume blanc et coupole de l'angle.
     m.bloc([(27.0, -17.3), (40.3, -22.7), (46.1, -13.6), (30.8, -7.7)], 2861.7,
-           ["pierre", "pierre"], "sombre", bas=2855.0)
+           ["pierre", "pierre"], "sombre", bas=2855.0, support=GRANDE)
     m.bloc([(40.3, -22.7), (39.5, -28.3), (45.3, -32.7), (67.1, -33.1), (71.7, -32.1),
             (73.0, -19.0), (59.5, -14.4), (46.1, -13.6)], 2860.8, ["blanc", "pierre"],
-           bas=2853.0, garde=0.5)
-    m.bloc([(46.5, -32.5), (58.5, -32.8), (58.5, -25.5), (46.5, -25.2)], 2862.0, ["blanc"],
+           bas=2853.0, garde=0.35, support=GRANDE)
+    m.bloc([(46.5, -32.5), (58.5, -32.8), (58.5, -25.5), (46.5, -25.2)], 2862.0, ["blanc_nu"],
            bas=2860.0)
-    m.bloc([(58.5, -33.0), (62.0, -33.0), (62.0, -27.0), (58.5, -27.0)], 2863.6, ["pierre"],
-           bas=2855.0, garde=0.4)
-    m.tour(41.5, -30.8, 2853.0, 2863.6, 3.4, ["blanc_nu", "pierre_nue"])
-    m.disque(41.5, -30.8, 2863.6, 3.9, "blanc_nu")
-    m.coupole(41.5, -30.8, 2863.6, 2867.4, 3.2)
-    m.cimier(41.5, -30.8, 2863.6, 2867.4, 3.2, 200)
+    m.bloc([(58.5, -33.0), (62.0, -33.0), (62.0, -27.0), (58.5, -27.0)], 2863.6, ["blanc"],
+           bas=2855.0, garde=0.35)
+    m.tour(41.5, -30.8, 2853.0, 2863.4, 3.4, ["blanc_nu", "pierre_nue"])
+    m.ombre(cercle(41.5, -30.8, 3.4), GRANDE[1], GRANDE[0])
+    m.tour(41.5, -30.8, 2862.2, 2862.6, 4.6, ["beton"])
+    m.disque(41.5, -30.8, 2862.6, 4.6, "dalle")
+    m.garde_corps(cercle(41.5, -30.8, 4.5, 16), 2862.6)
+    m.coupole(41.5, -30.8, 2863.4, 2867.4, 3.3)
+    m.cimier(41.5, -30.8, 2863.4, 2867.4, 3.3, 200)
     m.coupole(64.0, -30.2, 2860.8, 2862.2, 1.4, cotes=16, rangs=5)
 
-    # Pointe est : terrasse basse, télescope d'un mètre et rotonde.
-    m.bloc([(71.4, -35.0), (71.4, -21.0), (74.8, -20.5), (82.9, -25.0), (88.2, -23.4),
-            (91.8, -27.9), (92.1, -36.0)], 2856.0, ["blanc", "pierre", "pierre", "pierre_nue"],
-           "dalle", garde=0.9)
+    # Pointe est : terrasse basse et petite coupole.
+    m.bloc(*POINTE, ["blanc_nu", "beton", "pierre", "pierre_nue"], "dalle", garde=0.4)
     m.tour(79.6, -31.8, 2855.0, 2858.6, 2.5, ["blanc_nu"])
+    m.ombre(cercle(79.6, -31.8, 2.5), POINTE[1], POINTE[0])
     m.coupole(79.6, -31.8, 2858.6, 2861.0, 2.4, cotes=24)
-    m.bloc([(60.0, -38.0), (60.0, -47.2), (63.4, -51.2), (69.9, -49.0), (84.0, -49.4),
-            (86.6, -36.0), (71.0, -36.0)], 2853.4,
-           ["blanc", "pierre", "pierre", "pierre", "pierre_nue"], "dalle", garde=0.9)
+    m.bloc(*AILE, ["pierre", "pierre", "pierre", "pierre_nue"], "dalle", garde=0.4)
     m.bloc([(76.5, -42.0), (78.5, -38.4), (86.6, -38.0), (86.6, -41.2), (82.5, -46.0)], 2856.7,
-           ["blanc", "pierre"], bas=2850.0)
-    m.tour(64.4, -46.4, m.pied([(64, -51), (60, -47), (68, -51)]), 2860.6, 4.3,
-           ["beton", "beton", "pierre"])
-    m.tour(64.4, -46.4, 2859.8, 2860.6, 5.1, ["inox"])
-    m.disque(64.4, -46.4, 2860.6, 5.1, "inox")
-    m.coupole(64.4, -46.4, 2860.6, 2865.1, 4.3)
-    m.cimier(64.4, -46.4, 2860.6, 2865.1, 4.3, 120)
-    m.tour(86.3, -46.8, m.pied([(86, -52), (91, -50), (92, -45), (81, -50)]), 2849.6, 5.4,
+           ["blanc"], bas=2850.0, support=AILE)
+
+    # Télescope d'un mètre : tour de béton sur un corps de pierre, loggia vitrée dessous.
+    m.bloc([(60.4, -43.0), (60.4, -52.2), (69.0, -52.2), (69.0, -43.0)], 2853.9,
+           ["pierre", "pierre", "pierre", "pierre_nue"], "dalle", garde=0.4)
+    m.bloc([(60.8, -52.0), (60.8, -54.6), (68.6, -54.6), (68.6, -52.0)], 2847.6, ["vitre", "beton"],
+           bas=2844.2)
+    for x in (61.4, 68.0):
+        m.barre((x, -54.2, 2836.0), (x, -54.2, 2844.3), 0.8, "beton")
+    x, y = 64.4, -46.4
+    m.tour(x, y, 2853.0, 2859.9, 4.1, ["beton"])
+    m.tour(x, y, 2859.7, 2860.2, 5.2, ["beton"])
+    m.disque(x, y, 2860.2, 5.2, "dalle")
+    m.garde_corps(cercle(x, y, 5.1, 20), 2860.2)
+    m.coupole(x, y, 2860.2, 2865.1, 4.4)
+    m.cimier(x, y, 2860.2, 2865.1, 4.4, 60)
+
+    # Rotonde de la pointe : base de pierre, tambour blanc et balcon.
+    x, y = 86.3, -46.8
+    m.tour(x, y, m.pied([(86, -52), (91, -50), (92, -45), (81, -50)]), 2849.4, 5.4,
            ["pierre", "pierre_nue"])
-    m.tour(86.3, -46.8, 2849.2, 2852.6, 5.7, ["blanc_nu"])
-    m.disque(86.3, -46.8, 2852.6, 5.7, "blanc_nu")
+    m.tour(x, y, 2849.2, 2849.6, 6.0, ["blanc_nu"])
+    m.disque(x, y, 2849.6, 6.0, "dalle")
+    m.garde_corps(cercle(x, y, 5.9, 20), 2849.6)
+    m.tour(x, y, 2849.4, 2852.6, 5.2, ["blanc_nu"])
+    m.disque(x, y, 2852.6, 5.2, "toit")
+    m.garde_corps(cercle(x, y, 5.1, 20), 2852.6)
     m.coupole(85.3, -47.6, 2852.6, 2857.0, 3.2, cotes=8, rangs=3)
+
+
+def baie(m, p, d, n, bas, demi, haut):
+    """Baie cintrée du pignon : vitrage sombre, encadrement et croisillons clairs."""
+    def pose(points, matiere, ecart):
+        normale = tuple(n) + (0.0,)
+        v = v_bande(matiere, 0.5)
+        pts = [(*(p + d * a + n * ecart), bas + h) for a, h in points]
+        m.face(pts, [normale] * len(pts), [(0, v)] * len(pts),
+               [j for q in range(1, len(pts) - 1) for j in (0, q, q + 1)])
+
+    def arc(r):
+        return [(-r, 0.0), (r, 0.0)] + [(r * math.cos(t), haut + r * math.sin(t))
+                                        for t in np.linspace(0, math.pi, 13)]
+
+    pose(arc(demi + 0.25), "beton", 0.04)
+    pose(arc(demi), "sombre", 0.08)
+    for a in (-demi / 2, 0.0, demi / 2):
+        q = p + d * a + n * 0.12
+        m.barre((*q, bas), (*q, bas + haut + math.sqrt(demi ** 2 - a ** 2)), 0.09, "blanc_nu")
+    for h in (0.9, haut):
+        m.barre((*(p - d * demi + n * 0.12), bas + h), (*(p + d * demi + n * 0.12), bas + h),
+                0.09, "blanc_nu")
 
 
 def voute(m):
@@ -451,6 +616,12 @@ def voute(m):
                         (u0, v_bande("pierre_nue", min(1, (haut - c0) / 4)))], [0, 1, 2, 0, 2, 3])
     m.mur(tuple(a), tuple(b), bas, naissance, ["blanc"])
     m.mur(tuple(b + t), tuple(a + t), bas, naissance, ["blanc"])
+    m.ombre([tuple(a), tuple(b), tuple(b + t), tuple(a + t)], GRANDE[1], GRANDE[0])
+    # Les deux baies cintrées et la porte du pignon est.
+    n = (b - a) / long
+    for w in (0.27, 0.73):
+        baie(m, b + t * w, nt, n, GRANDE[1], 1.35, 1.7)
+    baie(m, b + t * 0.5, nt, n, GRANDE[1], 0.5, 1.7)
 
 
 def effacer_bati(photo, hauteur):
@@ -468,7 +639,11 @@ def effacer_bati(photo, hauteur):
     roche = np.concatenate([roche, roche[:, ::-1]], axis=1)
     fond = np.tile(roche, (photo.height // roche.shape[0] + 1, photo.width // roche.shape[1] + 1, 1))
     fond = fond[:photo.height, :photo.width]
-    return Image.fromarray((part * fond + (1 - part) * image).astype(np.uint8))
+    sol = part * fond + (1 - part) * image
+    # Pénombre au pied des murs.
+    bati = np.asarray(Image.fromarray(((hauteur > 1.5) * 255).astype(np.uint8)).resize(photo.size))
+    pied = ndimage.gaussian_filter((bati > 0).astype(np.float32), 1.6 * px)[..., None]
+    return Image.fromarray((sol * (1 - 0.55 * pied)).astype(np.uint8))
 
 
 def rocher():
@@ -489,6 +664,26 @@ def rocher():
     photo = telecharger_ortho((LAT - DEMI_Y * dlat, LON - DEMI_X * dlon,
                                LAT + DEMI_Y * dlat, LON + DEMI_X * dlon), LARGEUR, H_PHOTO)
     return x, y, z, effacer_bati(photo, mnh)
+
+
+def lampe(fichier, haut):
+    """Support d'un feu d'obstacle de l'antenne. Le moteur allume la lampe sur son axe,
+       d'où un petit modèle à part."""
+    m = Modele(None)
+    m.tour(0, 0, 0.0, haut, 0.12, ["sombre"], cotes=6)
+    m.tour(0, 0, haut, haut + 0.35, 0.22, ["blanc_nu"], cotes=8)
+    m.disque(0, 0, haut + 0.35, 0.22, "sombre", 8)
+    n = np.array(m.n, np.float64)
+    ecrire_glb(SORTIE / fichier, np.array(m.p, np.float64),
+               n / np.linalg.norm(n, axis=1, keepdims=True), np.array(m.t), np.array(m.i),
+               "observatoire.jpg", fichier[:-4])
+
+
+def ligne(dx, dy, altitude, rayon, fichier, nom):
+    """Ligne de monuments.txt pour un modèle placé à dx, dy mètres du centre."""
+    dlat = 1.0 / M_PAR_DEG_LAT
+    lon = LON + dx * dlat / math.cos(math.radians(LAT))
+    print(f"{lon:.6f} {LAT + dy * dlat:.6f} {altitude:.1f} 0 1 1 {rayon} pic-du-midi/{fichier} {nom}")
 
 
 def main():
@@ -535,9 +730,13 @@ def main():
     print(f"rocher {len(quads) // 3} triangles, bâtiments {len(i) // 3}, "
           f"image {LARGEUR}x{H_IMAGE}")
     print(f"altitudes {positions[:, 1].min():.1f} à {positions[:, 1].max():.1f} m")
-    print("ligne de assets/terrain/bigorre/monuments.txt :")
-    print(f"{LON} {LAT} {positions[:, 1].min():.1f} 0 1 1 200 "
-          "pic-du-midi/observatoire.glb Observatoire du Pic du Midi")
+    lampe("feu-sommet.glb", 0.3)
+    lampe("feu-balcon.glb", 1.2)
+    print("lignes de assets/terrain/bigorre/monuments.txt :")
+    ligne(0, 0, positions[:, 1].min(), 200, "observatoire.glb", "Observatoire du Pic du Midi")
+    ligne(-60.8, 68.7, 2963.2 + DECALAGE, 0, "feu-sommet.glb", "Feu de l'antenne")
+    for cote in (-2.3, 2.3):
+        ligne(-60.8, 68.7 + cote, 2908.2 + DECALAGE, 0, "feu-balcon.glb", "Feu du balcon de l'antenne")
 
 
 if __name__ == "__main__":

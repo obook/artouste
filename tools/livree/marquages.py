@@ -20,6 +20,7 @@ NOIR = (26, 26, 28)
 
 SOUS_PORTE = ((0.256, 0.3845), (0.767, 0.3845))
 RESERVOIR = ((0.810, 0.652), (0.909, 0.652))  # milieu de la face plate
+SERRAGE_RESERVOIR = 0.82  # le réservoir étire la texture en largeur
 ARRIERE = ((0.802, 0.519), (0.921, 0.519))
 # Cocardes : centre et rayon, une par flanc.
 COCARDES_PORTE = ((0.3815, 0.3590, 0.0185), (0.6435, 0.3590, 0.0185))
@@ -28,17 +29,20 @@ LISERE = 0.88  # bord extérieur du liseré jaune, en fraction du rayon ci-dessu
 ECLAT = 1.2    # le blanc d'origine est à 195, celui des textes à 235
 
 
-def ecrire(chemin, texte, centres, largeur, police, couleur=BLANC):
-    """Écrit le texte sur chaque flanc ; largeur en fraction de l'atlas."""
+def ecrire(chemin, texte, centres, largeur, police, couleur=BLANC, serrage=1.0):
+    """Écrit le texte sur chaque flanc ; largeur en fraction de l'atlas, avant serrage."""
     img = Image.open(chemin).convert("RGB")
     cote = img.width
     # Taille de police déduite de la largeur voulue.
     essai = ImageFont.truetype(police, 100)
     taille = round(100 * largeur * cote / essai.getlength(texte))
     fonte = ImageFont.truetype(police, taille)
-    dessin = ImageDraw.Draw(img)
+    w, h = round(largeur * cote) + 8, 2 * taille
+    calque = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(calque).text((w / 2, h / 2), texte, font=fonte, fill=255, anchor="mm")
+    calque = calque.resize((round(w * serrage), h), Image.LANCZOS)
     for x, y in centres:
-        dessin.text((x * cote, y * cote), texte, font=fonte, fill=couleur, anchor="mm")
+        img.paste(couleur, (round(x * cote - calque.width / 2), round(y * cote - h / 2)), calque)
     img.save(chemin)
 
 

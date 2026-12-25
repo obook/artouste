@@ -19,8 +19,8 @@ Licence : GPL v2
 
 import sys
 
-from marquages import (COCARDES_ARRIERE, COCARDES_PORTE, DROITE, RESERVOIR, SOUS_PORTE,
-                       ecrire, effacer_cocardes, reprendre_cocardes)
+from marquages import (COCARDES_ARRIERE, COCARDES_PORTE, DROITE, RESERVOIR,
+                       SERRAGE_RESERVOIR, SOUS_PORTE, ecrire, effacer_cocardes, reprendre_cocardes)
 from retint import retint
 
 SRC_DEFAUT = "assets/models/Alouette-II/Models/texture-fond.png"
@@ -36,7 +36,7 @@ def main():
     reprendre_cocardes(dst, src, COCARDES_ARRIERE)
     # Marquages d'après une photo de l'Alouette II codée BBN.
     ecrire(dst, "armée de TERRE", SOUS_PORTE, 0.160, DROITE)
-    ecrire(dst, "BBN", RESERVOIR, 0.052, DROITE)
+    ecrire(dst, "BBN", RESERVOIR, 0.052, DROITE, serrage=SERRAGE_RESERVOIR)
 
 
 if __name__ == "__main__":

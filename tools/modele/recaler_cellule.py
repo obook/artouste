@@ -20,6 +20,8 @@ from pathlib import Path
 
 import numpy as np
 
+import pieces_moteur
+
 FICHIERS = {"alouette.ac": "alouette.ac", "tailguard.ac": "tailguard.ac",
             "interior.ac": "Interior/interior.ac"}
 
@@ -40,6 +42,10 @@ PATIN_VOIE = 0.992          # axe d'un patin, pour 2,08 m hors tout
 TURBINE_MONTEE = 0.20
 FINESSE_ARBRE = 0.45        # arbre de queue, trop gros dans l'original
 FINESSE_TUBES = 0.65        # treillis
+
+# Carter arrière : part coupée à l'avant (12 cm), sommets avant et leur suivant.
+CARTER_COUPE = 0.126
+CARTER_BORDS = {3: 7, 4: 0, 11: 15, 12: 8, 1: 2, 6: 5, 9: 10, 14: 13, 16: 19, 18: 17}
 
 
 def montee(x, y):
@@ -123,6 +129,30 @@ def arceau(p):
     return q
 
 
+def reservoir(p):
+    """Allongé jusqu'au carter arrière, comme sur les photos."""
+    q = deformer(p, lateral=False)
+    q[:, 0] = np.interp(p[:, 0], [-2.53, -1.686], [-2.55, -1.52])
+    q[:, 2] = p[:, 2] * (0.42 / 0.392)
+    return q
+
+
+def reculer_carter(p):
+    """Coupe l'avant du carter arrière : il commence derrière le cadre."""
+    q = p.copy()
+    for avant, arriere in CARTER_BORDS.items():
+        q[avant] += CARTER_COUPE * (p[arriere] - p[avant])
+    return q
+
+
+def replacer_uv(avant, apres, uv):
+    """UV de sommets déplacés dans le plan de leur face : le décor ne bouge pas."""
+    a, b, c = avant[:3]
+    base = np.stack([b - a, c - a], 1)
+    st = np.linalg.lstsq(base, (apres - a).T, rcond=None)[0].T
+    return uv[0] + st @ np.stack([uv[1] - uv[0], uv[2] - uv[0]])
+
+
 def stabilisateur(p):
     z = np.abs(p[:, 2])
     return np.stack([p[:, 0] - 0.18, p[:, 1] + 0.20,
@@ -141,8 +171,10 @@ def recaler(nom, p, faces):
         return arceau(p)
     if nom in ("ailerons", "structure"):
         return stabilisateur(p)
-    if nom in ("reservoir", "structure.006"):          # déjà à la bonne largeur
+    if nom == "structure.006":                         # déjà à la bonne largeur
         return deformer(p, lateral=False)
+    if nom == "reservoir":
+        return reservoir(p)
     if nom.startswith("structure"):
         p = affiner_tubes(p, FINESSE_TUBES)
     return deformer(p)
@@ -150,14 +182,14 @@ def recaler(nom, p, faces):
 
 def traiter(source, cible):
     lignes = source.read_text().split("\n")
-    nom, loc, debut, n, faces = "", np.zeros(3), 0, 0, []
+    nom, loc, debut, n, faces, refs = "", np.zeros(3), 0, 0, [], []
     extremes = {}
     i = 0
     while i < len(lignes):
         t = lignes[i].split()
         cle = t[0] if t else ""
         if cle == "OBJECT":
-            nom, loc, n, faces = "", np.zeros(3), 0, []
+            nom, loc, n, faces, refs = "", np.zeros(3), 0, [], []
         elif cle == "name":
             nom = t[1].strip('"')
         elif cle == "loc":
@@ -170,17 +202,31 @@ def traiter(source, cible):
         elif cle == "refs":
             m = int(t[1])
             faces.append(np.array([int(l.split()[0]) for l in lignes[i + 1:i + 1 + m]]))
+            refs.append(i + 1)
             i += m
         elif cle == "kids" and n:
             p = np.array([[float(v) for v in l.split()[:3]] for l in lignes[debut:debut + n]]) + loc
             if nom == "patins" and np.abs(p[:, 2]).max() < 1.1:
                 sys.exit(f"{source} : cellule déjà recalée, partir de l'original")
             q = recaler(nom, p, faces)
+            if nom == "cache":
+                entier, q = q, reculer_carter(q)
+                for f, k in zip(faces, refs):
+                    uv = np.array([[float(v) for v in l.split()[1:]] for l in lignes[k:k + len(f)]])
+                    for s, (u, v) in enumerate(replacer_uv(entier[f], q[f], uv)):
+                        lignes[k + s] = f"{f[s]} {u:.6f} {v:.6f}"
             assert np.isfinite(q).all() and q.shape == p.shape
             extremes[nom] = (q.min(0), q.max(0))
             for k, v in enumerate(q - loc):
                 lignes[debut + k] = f"{v[0]:.6f} {v[1]:.6f} {v[2]:.6f}"
         i += 1
+    if "moteur" in extremes:
+        pieces = pieces_moteur.objets()
+        racine = next(k for k, l in enumerate(lignes) if l.startswith("kids"))
+        lignes[racine] = f"kids {int(lignes[racine].split()[1]) + len(pieces)}"
+        while not lignes[-1]:
+            lignes.pop()
+        lignes += [l for piece in pieces for l in piece] + [""]
     cible.write_text("\n".join(lignes))
     return extremes
 

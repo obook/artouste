@@ -127,8 +127,10 @@ flancs, crasse en bas) : ses réglages sont des constantes en tête de fichier.
 
 Le modèle FlightGear était trop large. `tools/modele/recaler_cellule.py` ramène
 les patins à 2,08 m (fiche EASA R.124) et la cabine de 1,78 à 1,46 m, comme sur
-le modèle 3dexport. Il remonte aussi le toit, la turbine et la poutre. Il part
-des fichiers d'origine (commit f984cd8) :
+le modèle 3dexport. Il remonte aussi le toit, la turbine et la poutre. Il allonge
+le réservoir, recule l'avant du carter arrière et ajoute des pièces autour du
+moteur (`pieces_moteur.py`) : berceau, conduit vers le toit, tuyaux. Il part des
+fichiers d'origine (commit f984cd8) :
 
 ```bash
 M=assets/models/Alouette-II/Models

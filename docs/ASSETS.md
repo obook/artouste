@@ -233,6 +233,16 @@ python3 tools/livree/peindre_3dexport.py blanche geo origine.jpg blanche.jpg
 python3 tools/modele/atlas_glb.py remplacer cellule.glb blanche.jpg sortie.glb
 ```
 
+Les tenues des deux pilotes suivent la livrée. Elles se perdent aussi à la
+conversion ; pour les remettre dans le .glb :
+
+```bash
+python3 tools/modele/atlas_glb.py extraire cellule.glb pilote.png "Map #7-Map #7"
+python3 tools/modele/atlas_glb.py extraire cellule.glb copilote.png "Map #6-Map #6"
+python3 tools/livree/tenues_3dexport.py pilote.png copilote.png tenues
+python3 tools/modele/atlas_glb.py tenues cellule.glb tenues sortie.glb
+```
+
 La planche suit le manuel de vol (figure 2-5a). Les cadrans absents de
 FlightGear sont peints sans aiguilles dans l'atlas intérieur, agrandi en 4096
 et vieilli par `tools/modele/interieur_4096.py` : le résultat, dérivé du

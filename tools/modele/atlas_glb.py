@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """
 atlas_glb.py
-Travaille sur l'atlas extérieur (image sa_313b) de la cellule 3dexport, dans
-le .glb déjà converti, sans le FBX ni Blender.
+Travaille sur les images de la cellule 3dexport, dans le .glb déjà converti,
+sans le FBX ni Blender. Sans autre précision, l'image est l'atlas extérieur
+(sa_313b).
 
-    atlas_glb.py extraire  cellule.glb atlas.jpg
+    atlas_glb.py extraire  cellule.glb sortie.jpg [nom de l'image]
     atlas_glb.py positions cellule.glb prefixe [taille]
     atlas_glb.py remplacer cellule.glb atlas.jpg sortie.glb
+    atlas_glb.py tenues    cellule.glb dossier sortie.glb
+
+tenues ajoute les images de tenues_3dexport.py, sur des noeuds livree-*-pilote
+et livree-*-copilote que le moteur lit au changement de livrée.
 
 positions écrit <prefixe>-position.npy et <prefixe>-normale.npy, comme
 cuire_geometrie.py --npy : x latéral, y vers la queue, z haut, en mètres.
@@ -16,7 +21,9 @@ Date : décembre 2026
 Licence : GPL v2
 """
 
+import copy
 import json
+import os
 import struct
 import sys
 
@@ -38,27 +45,60 @@ def lire_glb(chemin):
         return gltf, f.read(n)
 
 
-def numero_image(gltf):
-    return next(i for i, im in enumerate(gltf["images"]) if im.get("name") == IMAGE)
+def numero_image(gltf, nom=IMAGE):
+    return next(i for i, im in enumerate(gltf["images"]) if im.get("name") == nom)
 
 
-def extraire(chemin, sortie):
+def vues(gltf, binaire):
+    return [binaire[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]] for v in gltf["bufferViews"]]
+
+
+def extraire(chemin, sortie, nom=IMAGE):
     gltf, binaire = lire_glb(chemin)
-    v = gltf["bufferViews"][gltf["images"][numero_image(gltf)]["bufferView"]]
-    o = v.get("byteOffset", 0)
     with open(sortie, "wb") as f:
-        f.write(binaire[o:o + v["byteLength"]])
+        f.write(vues(gltf, binaire)[gltf["images"][numero_image(gltf, nom)]["bufferView"]])
 
 
 def remplacer(chemin, image, sortie):
     gltf, binaire = lire_glb(chemin)
+    donnees = vues(gltf, binaire)
     with open(image, "rb") as f:
-        neuve = f.read()
-    cible = gltf["images"][numero_image(gltf)]["bufferView"]
+        donnees[gltf["images"][numero_image(gltf)]["bufferView"]] = f.read()
+    ecrire_glb(gltf, donnees, sortie)
+
+
+def tenues(chemin, dossier, sortie):
+    """Ajoute un noeud livree-<nom> par image du dossier, copie d'un noeud de livrée."""
+    gltf, binaire = lire_glb(chemin)
+    donnees = vues(gltf, binaire)
+    modele = next(n for n in gltf["nodes"] if n.get("name") == "livree-gendarmerie")
+    for fichier in sorted(os.listdir(dossier)):
+        nom = "livree-" + os.path.splitext(fichier)[0]
+        with open(os.path.join(dossier, fichier), "rb") as f:
+            image = f.read()
+        existante = [im for im in gltf["images"] if im.get("name") == nom]
+        if existante:
+            donnees[existante[0]["bufferView"]] = image
+            continue
+        gltf["bufferViews"].append({"buffer": 0})
+        donnees.append(image)
+        gltf["images"].append({"name": nom, "mimeType": "image/jpeg", "bufferView": len(donnees) - 1})
+        gltf["textures"].append({"source": len(gltf["images"]) - 1})
+        maille = copy.deepcopy(gltf["meshes"][modele["mesh"]])
+        maille["name"] = nom
+        matiere = {"name": nom, "pbrMetallicRoughness":
+                   {"baseColorTexture": {"index": len(gltf["textures"]) - 1}, "metallicFactor": 0}}
+        gltf["materials"].append(matiere)
+        maille["primitives"][0]["material"] = len(gltf["materials"]) - 1
+        gltf["meshes"].append(maille)
+        gltf["nodes"].append(dict(modele, name=nom, mesh=len(gltf["meshes"]) - 1))
+        gltf["scenes"][gltf.get("scene", 0)]["nodes"].append(len(gltf["nodes"]) - 1)
+    ecrire_glb(gltf, donnees, sortie)
+
+
+def ecrire_glb(gltf, donnees, sortie):
     morceaux, place = [], 0
-    for i, v in enumerate(gltf["bufferViews"]):
-        o = v.get("byteOffset", 0)
-        d = neuve if i == cible else binaire[o:o + v["byteLength"]]
+    for v, d in zip(gltf["bufferViews"], donnees):
         v["byteOffset"], v["byteLength"] = place, len(d)
         d += b"\0" * (-len(d) % 4)
         morceaux.append(d)
@@ -120,8 +160,10 @@ def positions(chemin, prefixe, taille=4096):
 
 def main():
     commande, args = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
-    if commande == "extraire" and len(args) == 2:
+    if commande == "extraire" and len(args) in (2, 3):
         extraire(*args)
+    elif commande == "tenues" and len(args) == 3:
+        tenues(*args)
     elif commande == "remplacer" and len(args) == 3:
         remplacer(*args)
     elif commande == "positions" and len(args) in (2, 3):

@@ -179,16 +179,20 @@ void LoadedHelicopter::setLivery(Livery livery) {
            Limite : les trois atlas 4096 restent tous chargés (+258 Mo de mémoire
            vidéo mesurés le 2026-12-13),
            les charger à la demande si elle manque. */
-        const char* noeud = nullptr;
+        std::string noeud = "livree-";
         switch (livery) {
-            case Livery::Gendarmerie:      noeud = "livree-gendarmerie";      break;
-            case Livery::ArmeeDeTerre:     noeud = "livree-armeedeterre";     break;
-            case Livery::ProtectionCivile: noeud = "livree-protectioncivile"; break;
-            case Livery::Blanche:          break;
+            case Livery::Gendarmerie:      noeud += "gendarmerie";      break;
+            case Livery::ArmeeDeTerre:     noeud += "armeedeterre";     break;
+            case Livery::ProtectionCivile: noeud += "protectioncivile"; break;
+            case Livery::Blanche:          noeud += "blanche";          break;
         }
         const Texture* cible = m_fuselage.textureDuNoeud("livree-origine");
-        const Texture* tex   = noeud != nullptr ? m_fuselage.textureDuNoeud(noeud) : nullptr;
+        const Texture* tex   = m_fuselage.textureDuNoeud(noeud);
         m_fuselage.setLivery(cible != nullptr ? tex : nullptr, cible);
+        /* Tenues de l'équipage (tools/livree/tenues_3dexport.py) ; la tête garde
+           la sienne. */
+        m_equipageDroit.setLivery(m_fuselage.textureDuNoeud(noeud + "-pilote"));
+        m_equipageGauche.setLivery(m_fuselage.textureDuNoeud(noeud + "-copilote"));
     } else {
         m_fuselage.setLivery(fuselageTex);
     }

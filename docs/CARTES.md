@@ -715,6 +715,9 @@ Cette option trace les forêts à 4 m par pixel au lieu de 10, d'après la carte
 CoSIA et les hauteurs du LiDAR HD. Les routes, les parkings et les coupes rases
 restent sans arbres.
 
+CoSIA prend souvent le pin maritime pour un feuillu : là où la BD Forêt dit "pin", on
+garde le pin. Sur les cartes landaises (`CARTES_PINEDES`), tout résineux est un pin.
+
 Elle écrit aussi `forest_hauteur.png`, la hauteur des arbres en mètres. Sans ce
 fichier, le jeu tire leur taille au hasard entre 8 et 14 m.
 

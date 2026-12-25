@@ -52,6 +52,9 @@ NATURES_ROUTE = ("Type autoroutier", "Route à 2 chaussées", "Route à 1 chauss
 CHAUSSEE_MIN_M = 4.0
 MARGE_ROUTE_M = 6.0
 
+# Cartes du sable landais : tout résineux y est un pin.
+CARTES_PINEDES = ("arcachon", "bordeaux", "cote-landes", "dax", "dax-arene")
+
 # Mot entier : "sapin" ne doit pas être pris pour un pin.
 RE_PIN = re.compile(r"\bpins?\b")
 # Autres essences résineuses de la BD Forêt, reconnues par mot-clé.

@@ -69,7 +69,7 @@ from terrain.meta import read_meta
 from foret.essences import essence_bdforet, essence_bdtopo, porte_des_arbres
 from foret.geometrie import en_pixels, epaisseur_route, surface
 from foret.masque import gommer, peindre
-from foret.reglages import (CHAUSSEE_MIN_M, CONIFERE, FEUILLU, MIXTE,
+from foret.reglages import (CARTES_PINEDES, CHAUSSEE_MIN_M, CONIFERE, FEUILLU, MIXTE,
                             NATURES_ROUTE, NON_BOISE, PIN, PX_M, WFS_LAYER_DEPT,
                             WFS_LAYER_ESSENCE, WFS_LAYER_VEGETATION)
 from foret.service_ign import fetch_pages, filtre_natures
@@ -173,6 +173,8 @@ def main():
     print(f"[forêt]   gomme : {n_routes} tronçons de chaussée, "
           f"{n_surfaces} terrains de sport et pistes")
     masque = np.where((gomme > 0) & (masque > 0), NON_BOISE, masque)
+    if carte in CARTES_PINEDES:
+        masque = np.where(masque == CONIFERE, PIN, masque)
 
     chemin_hauteur = out_dir / "forest_hauteur.png"
     if fin:

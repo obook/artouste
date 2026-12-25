@@ -77,6 +77,8 @@ def fusionner(base, essence, hauteur, connu):
         proche = ndimage.distance_transform_edt(~resineux, return_distances=False,
                                                 return_indices=True)
         essence = np.where(essence == CONIFERE, base[tuple(proche)], essence)
+    # CoSIA prend souvent le pin maritime pour un feuillu : la BD Forêt tranche.
+    essence = np.where((essence == FEUILLU) & (base == PIN), PIN, essence)
     mesure = connu & (base > 0)
     masque = np.where(mesure, np.where(essence > 0, essence, NON_BOISE), base)
     return masque.astype(np.uint8), np.where(mesure, hauteur, 0.0)
@@ -162,6 +164,8 @@ def autotest():
     assert connu[0].tolist() == [True] * 4 + [False] * 2
 
     base = np.array([[PIN, PIN, PIN, NON_BOISE, FEUILLU, 0]], np.uint8)
+    assert fusionner(np.array([[PIN]], np.uint8), np.array([[FEUILLU]]), np.array([[9.0]]),
+                     np.array([[True]]))[0][0, 0] == PIN
     masque, hauteur = fusionner(base, essence, hauteur, connu)
     assert masque[0].tolist() == [PIN, NON_BOISE, NON_BOISE, FEUILLU, FEUILLU, 0], masque
     assert hauteur[0, 4] == 0.0

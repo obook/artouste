@@ -26,11 +26,15 @@ Ressources tierces utilisées dans Artouste, avec leur licence d'origine.
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Images recadrées,
   teintes ajustées à la photo française (`tools/terrain/combler_frontiere.py`).
 
-## Image de la lune
+## Images du ciel
 
 - **Disque lunaire** : [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/), mosaïque
   de la sonde LRO par le Scientific Visualization Studio de la NASA. Fichier :
   `assets/textures/lune.jpg`, projeté par `tools/textures/disque_lune.py`.
+
+- **Voie lactée** : [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851/), par le
+  Scientific Visualization Studio de la NASA. Fichier :
+  `assets/textures/voie-lactee.jpg`, converti par `tools/textures/voie_lactee.py`.
 
 ## Code tiers versionné
 

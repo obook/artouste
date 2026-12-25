@@ -15,12 +15,37 @@
 
 #include "render/Shader.hpp"
 
+#include <cmath>
+
 namespace artouste::render {
 
-Skybox::Skybox(const std::filesystem::path& cheminLune) {
+namespace {
+
+/* Passage du repère monde (X est, Y haut, Z sud) aux coordonnées équatoriales, pour
+   un soir de la mi-août à 43 degrés nord. L'heure se lit sur la course du soleil. */
+mat4 versEquatorial(const vec3& sunDir) {
+    constexpr float LATITUDE       = 0.7505f; /* 43 degrés */
+    constexpr float SIDERAL_MINUIT = 5.655f;  /* 21 h 36 au méridien, à minuit solaire */
+    const float heure = std::atan2(sunDir.y, sunDir.x) + 0.5f * PI + SIDERAL_MINUIT;
+    const vec3  sud(0.0f, std::cos(LATITUDE), std::sin(LATITUDE)); /* équateur au méridien */
+    const vec3  est(1.0f, 0.0f, 0.0f);
+    const vec3  pole(0.0f, std::sin(LATITUDE), -std::cos(LATITUDE));
+    const vec3  x = std::cos(heure) * sud - std::sin(heure) * est;
+    const vec3  y = std::sin(heure) * sud + std::cos(heure) * est;
+    return mat4(glm::transpose(mat3(x, y, pole)));
+}
+
+} /* namespace */
+
+Skybox::Skybox(const std::filesystem::path& cheminLune,
+               const std::filesystem::path& cheminVoieLactee) {
     glGenVertexArrays(1, &m_vao);
     if (std::filesystem::exists(cheminLune)) {
         m_lune = Texture(cheminLune);
+    }
+    m_aVoieLactee = std::filesystem::exists(cheminVoieLactee);
+    if (m_aVoieLactee) {
+        m_voieLactee = Texture(cheminVoieLactee);
     }
 }
 
@@ -31,7 +56,7 @@ Skybox::~Skybox() {
 }
 
 void Skybox::draw(Shader& shader, const mat4& invRotProj, const vec3& sunDir, const vec3& moonDir,
-                  const vec3& fogColor, float timeSeconds) const {
+                  const vec3& fogColor, float timeSeconds, float noirceur) const {
     shader.use();
     shader.setMat4("u_invViewProj", invRotProj);
     shader.setVec3("u_sunDir", sunDir);
@@ -40,6 +65,12 @@ void Skybox::draw(Shader& shader, const mat4& invRotProj, const vec3& sunDir, co
     shader.setFloat("u_time", timeSeconds);
     shader.setInt("u_lune", 0);
     m_lune.bind(0);
+    shader.setMat4("u_celeste", versEquatorial(sunDir));
+    shader.setFloat("u_voieForce", m_aVoieLactee ? noirceur : 0.0f);
+    shader.setInt("u_voieLactee", 1);
+    if (m_aVoieLactee) {
+        m_voieLactee.bind(1);
+    }
 
     /*
      * On désactive le test et l'écriture de profondeur le temps de

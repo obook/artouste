@@ -895,6 +895,9 @@ Trois points à contrôler sur chacun :
 
 ### Ciel et nuages
 
+- [x] Voie lactée la nuit, orientée comme un soir de la mi-août. Elle tourne avec l'heure
+  et s'efface au-dessus des grandes villes, dont l'éclairage la noie.
+
 - [~] Prototype de nuages en billboards (`render::Clouds`), sur le modèle de la
   végétation. Une couche de cumulus épars est semée au-dessus du relief (base déduite
   de l'altitude maximale du terrain) : chaque nuage est un amas de bouffées (sprites

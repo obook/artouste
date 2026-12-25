@@ -21,6 +21,10 @@ uniform vec3 u_moonDir;  /* direction vers la lune (opposée au soleil) */
 uniform float u_time;    /* horloge d'animation (s), pour le scintillement des étoiles */
 uniform sampler2D u_lune; /* pleine lune, nord en haut, disque tangent aux bords */
 
+uniform sampler2D u_voieLactee; /* carte du ciel, racine carrée de la lumière */
+uniform mat4 u_celeste;         /* du repère monde aux coordonnées équatoriales */
+uniform float u_voieForce;      /* 1 loin des villes, 0 sans carte ou en pleine ville */
+
 /* Rayon apparent de la lune : 1,1 degré, quatre fois le vrai. À sa taille réelle,
    le disque ferait une dizaine de pixels et l'image ne se verrait pas. */
 const float LUNE_RAYON = 0.0192;
@@ -104,18 +108,20 @@ void main()
 	   donnait un carré net dès que la caméra zoomait). La densité tient compte de la
 	   déformation de la projection. Visibles la nuit et au-dessus de l'horizon, en
 	   fondu, comme la lune. */
-	vec3 ad = abs(dir);
+	/* Le champ tourne avec la Voie lactée, autour du pôle céleste. */
+	vec3 astre = mat3(u_celeste) * dir;
+	vec3 ad = abs(astre);
 	vec2 uv;
 	float face;
 	if (ad.x >= ad.y && ad.x >= ad.z) {
-		uv = dir.yz / ad.x;
-		face = dir.x > 0.0 ? 0.0 : 1.0;
+		uv = astre.yz / ad.x;
+		face = astre.x > 0.0 ? 0.0 : 1.0;
 	} else if (ad.y >= ad.z) {
-		uv = dir.xz / ad.y;
-		face = dir.y > 0.0 ? 2.0 : 3.0;
+		uv = astre.xz / ad.y;
+		face = astre.y > 0.0 ? 2.0 : 3.0;
 	} else {
-		uv = dir.xy / ad.z;
-		face = dir.z > 0.0 ? 4.0 : 5.0;
+		uv = astre.xy / ad.z;
+		face = astre.z > 0.0 ? 4.0 : 5.0;
 	}
 	vec2 starGrid = uv * 400.0;
 	vec3 starCell = vec3(floor(starGrid), face * 131.0);
@@ -141,6 +147,20 @@ void main()
 	float stars = starPresence * starShape * mix(0.4, 1.0, starBright) * twinkle * starMask * night
 	              * (1.0 - moonDisc); /* pas d'étoile devant la lune */
 	color += vec3(stars);
+
+	/* Voie lactée : ascension droite croissante vers la gauche, 0 h au centre. Niveau 0
+	   imposé, sinon la couture de la carte se verrait. */
+	if (u_voieForce * night > 0.0) {
+		vec2 carte = vec2(0.5 - atan(astre.y, astre.x) / 6.2831853, 0.5 + asin(clamp(astre.z, -1.0, 1.0)) / 3.1415927);
+		vec3 voie = textureLod(u_voieLactee, carte, 0.0).rgb;
+		/* Elle s'efface près de l'horizon et autour de la pleine lune. */
+		float fondu = smoothstep(0.02, 0.35, dir.y) * (1.0 - 0.85 * moonUp * pow(moonAlign, 6.0));
+		/* L'oeil voit peu les couleurs la nuit : teinte adoucie. L'exposant relève les
+		   parties pâles sans brûler le coeur. */
+		voie = mix(vec3(dot(voie, vec3(0.30, 0.59, 0.11))), voie, 0.45);
+		color += pow(voie, vec3(1.5)) * vec3(0.92, 0.97, 1.08) * 0.17 * fondu * u_voieForce * night
+		         * (1.0 - moonDisc);
+	}
 
 	/* Tone mapping. */
 	color = vec3(1.0) - exp(-color * EXPOSITION);

@@ -134,7 +134,8 @@ void Application::initSceneShaders() {
                                                           assets / "shaders" / "zombie_eyes.frag");
     m_souffleShader = std::make_unique<render::Shader>(assets / "shaders" / "souffle.vert",
                                                        assets / "shaders" / "souffle.frag");
-    m_sky = std::make_unique<render::Skybox>(assets / "textures" / "lune.jpg");
+    m_sky = std::make_unique<render::Skybox>(assets / "textures" / "lune.jpg",
+                                             assets / "textures" / "voie-lactee.jpg");
 
     /* Souffle rotor : poussière soulevée près du sol, toujours active. Le rayon
        du rotor vient du modèle de l'appareil : c'est lui qui

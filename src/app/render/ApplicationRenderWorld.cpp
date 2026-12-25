@@ -16,6 +16,7 @@
 #include "render/Camera.hpp"
 #include "render/Clouds.hpp"
 #include "render/Mesh.hpp"
+#include "render/Lampadaires.hpp"
 #include "render/Shader.hpp"
 #include "render/Skybox.hpp"
 #include "render/Terrain.hpp"
@@ -36,12 +37,18 @@ void Application::renderSkyAndSea(const RenderContext& ctx, float timeSeconds) {
        soustraction de grands nombres, ce qui supprime le tremblement du soleil. */
     /* La lune est modélisée à l'opposé du soleil (voir preparerOmbre) : elle est
        donc levée quand le soleil est couché. */
+    /* L'éclairage des villes noie la Voie lactée : 6 lampadaires par km2 au Pic du
+       Midi, 90 sur la côte landaise, plus de 300 dans les grandes villes. */
+    const float km2      = 4e-6f * m_terrain->halfWidth() * m_terrain->halfHeight();
+    const float densite  = m_lampadaires ? static_cast<float>(m_lampadaires->count()) / km2 : 0.0f;
+    const float noirceur = 1.0f - 0.95f * glm::smoothstep(20.0f, 300.0f, densite);
     m_sky->draw(*m_skyShader,
                 glm::inverse(ctx.proj * mat4(mat3(ctx.view))),
                 ctx.lightDir,
                 -ctx.lightDir,
                 ctx.fogColor,
-                timeSeconds);
+                timeSeconds,
+                noirceur);
 
     /* Plan de mer : grand quadrilatère bleu qui se perd dans la brume au loin.
      * Il est toujours sous la mer du terrain (dessinée à y=0) et n'a jamais à

@@ -24,8 +24,9 @@ class Shader;
 class Skybox {
 public:
     /* 'cheminLune' : image du disque lunaire (tools/textures/disque_lune.py).
-       Absente, il ne reste que le halo de la lune. */
-    explicit Skybox(const std::filesystem::path& cheminLune);
+       Absente, il ne reste que le halo de la lune. 'cheminVoieLactee' : carte du
+       ciel (tools/textures/voie_lactee.py), facultative elle aussi. */
+    Skybox(const std::filesystem::path& cheminLune, const std::filesystem::path& cheminVoieLactee);
     ~Skybox();
 
     Skybox(const Skybox&)            = delete;
@@ -38,13 +39,17 @@ public:
        le soleil par perte de précision). 'sunDir' donne la position du soleil et
        'moonDir' celle de la lune (opposée au soleil), dessinée la nuit. 'fogColor' est
        la brume du lointain, que l'horizon rejoint de jour. 'timeSeconds'
-       (horloge d'animation, comme ailleurs dans le rendu) fait scintiller les étoiles. */
+       (horloge d'animation, comme ailleurs dans le rendu) fait scintiller les étoiles.
+       'noirceur' va de 1 loin des villes à 0 en pleine ville, où l'éclairage noie la
+       Voie lactée. */
     void draw(Shader& shader, const mat4& invRotProj, const vec3& sunDir, const vec3& moonDir,
-              const vec3& fogColor, float timeSeconds) const;
+              const vec3& fogColor, float timeSeconds, float noirceur) const;
 
 private:
     unsigned int m_vao = 0;
     Texture      m_lune;
+    Texture      m_voieLactee;
+    bool         m_aVoieLactee = false;
 };
 
 }  /* namespace artouste::render */

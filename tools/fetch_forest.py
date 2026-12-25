@@ -68,7 +68,7 @@ from terrain.meta import read_meta
 
 from foret.essences import essence_bdforet, essence_bdtopo, porte_des_arbres
 from foret.geometrie import en_pixels, epaisseur_route, surface
-from foret.masque import gommer, peindre
+from foret.masque import charger_routes, gommer, gommer_chaussees, peindre
 from foret.reglages import (CARTES_PINEDES, CHAUSSEE_MIN_M, CONIFERE, FEUILLU, MIXTE,
                             NATURES_ROUTE, NON_BOISE, PIN, PX_M, WFS_LAYER_DEPT,
                             WFS_LAYER_ESSENCE, WFS_LAYER_VEGETATION)
@@ -116,6 +116,13 @@ def autotest():
     assert coins[0] == (0.0, 0.0), coins            # nord-ouest = coin haut gauche
     assert coins[1] == (100.0, 50.0), coins         # sud-est = coin bas droite
     assert abs(surface([(0, 0), (10, 0), (10, 4), (0, 4)]) - 40.0) < 1e-9
+
+    # Rue de 4 m au milieu d'un bois de 10 mailles : seules les mailles touchées partent.
+    rue = {"properties": {"largeur_de_chaussee": 4},
+           "geometry": {"type": "LineString", "coordinates": [(0.55, 0.0), (0.55, 1.0)]}}
+    bois = gommer_chaussees(np.full((11, 11), FEUILLU, np.uint8), [rue], (0, 1, 0, 1), 4.0)
+    assert (bois[:, 5] == NON_BOISE).all(), bois
+    assert (bois == NON_BOISE).sum() <= 22 and bois[0, 3] == FEUILLU, bois
 
     from foret import affinage
     affinage.autotest()
@@ -169,7 +176,8 @@ def main():
 
     # Passe de gomme, en dernier. Bornée au territoire français (masque > 0) pour
     # ne pas transformer l'étranger, où l'on n'a pas de donnée, en "non boisé".
-    gomme, n_routes, n_surfaces = gommer(cadre, bbox)
+    routes = charger_routes(bbox)
+    gomme, n_routes, n_surfaces = gommer(cadre, bbox, routes)
     print(f"[forêt]   gomme : {n_routes} tronçons de chaussée, "
           f"{n_surfaces} terrains de sport et pistes")
     masque = np.where((gomme > 0) & (masque > 0), NON_BOISE, masque)
@@ -179,9 +187,10 @@ def main():
     chemin_hauteur = out_dir / "forest_hauteur.png"
     if fin:
         # Importé ici car seule cette option a besoin de SciPy.
-        from foret.affinage import affiner
-        masque, hauteur = affiner(masque, (lon_min, lon_max, lat_min, lat_max),
-                                  width_m, height_m)
+        from foret.affinage import CELLULE_M, affiner
+        bornes = (lon_min, lon_max, lat_min, lat_max)
+        masque, hauteur = affiner(masque, bornes, width_m, height_m)
+        masque = gommer_chaussees(masque, routes, bornes, CELLULE_M)
         Image.fromarray(hauteur).save(chemin_hauteur, optimize=True)
         print(f"[forêt] {chemin_hauteur} écrit : "
               f"{os.path.getsize(chemin_hauteur) / 1024.0:.0f} ko")

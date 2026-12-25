@@ -848,7 +848,7 @@ Trois points à contrôler sur chacun :
   sur une machine modeste. Activée par défaut : clé `arbres` de config.txt (`arbres 0`
   pour désactiver) ; `ARTOUSTE_NO_TREES` force la désactivation en priorité ;
   `ARTOUSTE_TREE_SPACING` règle la densité (défaut 8 m). En un seul appel de rendu
-  instancié (plafond de sécurité à 6 M).
+  instancié. Pendant le semis, un arbre sur deux est retiré chaque fois que l'on atteint 6 M.
   Sprites PHOTOGRAPHIQUES : cellules extraites des atlas d'arbres de FlightGear
   (`assets/vegetation/fgdata-trees/`, GPL v2 -- voir CREDITS.txt), assemblées en
   `trees_atlas.png` par `tools/vegetation/compose_trees_atlas.py` (arbre calé sur la
@@ -869,8 +869,9 @@ Trois points à contrôler sur chacun :
   couloirs routiers non plus). À 10 m/px, une haie de bord de route déborde encore d'un
   pixel sur la chaussée.
 
-    L'option `--fin` corrige ce défaut (voir docs/CARTES.md). Seule cote-landes l'utilise.
-  Validé en vol. Reste à mesurer la fluidité avant de faire les autres cartes.
+    L'option `--fin` corrige ce défaut (voir docs/CARTES.md). Toutes les cartes l'utilisent,
+  sans perte de fluidité mesurée sur cote-landes. Arcachon est trop grande pour le budget :
+  le jeu n'y garde qu'un arbre sur sept, la forêt y paraît clairsemée.
 
     Pour plus tard : placer chaque arbre à sa vraie position, avec un fichier
   `vegetation.bin` par carte. Essai du 25/12/2026 au péage de l'A63 : on cherche les cimes

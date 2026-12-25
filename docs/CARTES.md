@@ -750,7 +750,8 @@ Les cartes fournies avec le simulateur proviennent de l'[IGN](https://www.ign.fr
 (Institut national de l'information géographique et forestière), sous
 [Licence Ouverte Etalab 2.0](https://www.data.gouv.fr/pages/legal/licences/etalab-2.0).
 Ces données servent à générer les terrains et les bâtiments 3D du simulateur. Le
-relief 3D vient du LiDAR HD, le relevé laser aéroporté de l'IGN.
+relief 3D vient du LiDAR HD, le relevé laser aéroporté de l'IGN. Les arbres suivent
+aussi [CoSIA](https://cosia.ign.fr/), sa carte de couverture du sol.
 
 <img src="IGN_logo_2012.png" alt="Logo IGN" width="100" />
 

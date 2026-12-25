@@ -117,7 +117,7 @@ puis LOD) donne un meilleur résultat pour moins de complexité.
 
 ---
 
-Relief 3D (LiDAR HD, relevé laser aéroporté), orthophotos et emprises de
-bâtiments : [IGN](https://www.ign.fr/), sous [Licence Ouverte Etalab 2.0](https://www.data.gouv.fr/pages/legal/licences/etalab-2.0).
+Relief 3D (LiDAR HD, relevé laser aéroporté), orthophotos, emprises de
+bâtiments et couverture du sol (CoSIA) : [IGN](https://www.ign.fr/), sous [Licence Ouverte Etalab 2.0](https://www.data.gouv.fr/pages/legal/licences/etalab-2.0).
 
 <img src="IGN_logo_2012.png" alt="IGN" width="64" />

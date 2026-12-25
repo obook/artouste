@@ -394,7 +394,9 @@ une ville de nuit sans attendre le coucher du soleil.
 Les terrains et bâtiments 3D sont générés hors-ligne depuis les données de
 l'[IGN](https://www.ign.fr/) (Licence Ouverte Etalab 2.0). Le relief vient du
 **LiDAR HD**, le relevé laser aéroporté de l'IGN : c'est lui qui donne au terrain
-son détail métrique, crêtes et barres rocheuses comprises. Détails, configuration
+son détail métrique, crêtes et barres rocheuses comprises. Les arbres sont placés
+d'après le LiDAR HD et [CoSIA](https://cosia.ign.fr/), la carte de couverture du sol
+de l'IGN. Détails, configuration
 complète et régénération : [docs/CARTES.md](docs/CARTES.md) ; étude du pipeline de
 terrain : [docs/TERRAIN.md](docs/TERRAIN.md). Les sources documentaires du modèle
 de vol et des données sont réunies dans [REFERENCES.md](REFERENCES.md).

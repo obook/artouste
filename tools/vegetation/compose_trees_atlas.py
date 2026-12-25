@@ -110,8 +110,10 @@ def fit_cell(src):
     if bbox is not None:
         src = src.crop(bbox)
     w, h = src.size
-    scale = min(CELL_W / w, (CELL_H * FILL_H) / h)
-    nw, nh = max(1, int(round(w * scale))), max(1, int(round(h * scale)))
+    # Hauteur toujours remplie : le moteur y fait correspondre la hauteur de l'arbre.
+    # Un arbre trop large pour la cellule est donc étiré (le feuillu, de 17 %).
+    nh = int(round(CELL_H * FILL_H))
+    nw = min(CELL_W, max(1, int(round(w * nh / h))))
     src = src.resize((nw, nh), Image.LANCZOS)
 
     cell = Image.new("RGBA", (CELL_W, CELL_H), (0, 0, 0, 0))

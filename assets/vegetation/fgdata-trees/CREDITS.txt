@@ -6,7 +6,8 @@ Ces quatre images sont des cellules extraites des atlas d'arbres de FlightGear
 
   conifer_fir.png     <- Textures/Trees/coniferous.png     (une variété, saison été)
   conifer_spruce.png  <- Textures/Trees/coniferous-alt.png (une variété, saison été)
-  broadleaf.png       <- Textures/Trees/deciduous.png      (une variété en feuilles)
+  broadleaf.png       <- Textures/Trees/deciduous-alt.png  (le feuillu de la
+                         4e colonne, en feuilles : tronc haut, houppier rond)
   pine.png            <- Textures/Trees/mediterranean-evergreen.png (le pin de la
                          4e colonne : verticilles de longues aiguilles)
 

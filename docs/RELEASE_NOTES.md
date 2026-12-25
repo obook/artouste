@@ -6,7 +6,7 @@
 - **Pins des Landes.** Long tronc nu et couronne ronde.
 - **Neige.** Un vol sur deux à Ossau, Cauterets et Bigorre.
 - **Observatoire du Pic du Midi.** Refait en entier. On peut se poser sur la terrasse.
-- **Voie lactée.** Elle se voit la nuit, loin des grandes villes.
+- **Voie lactée.** Elle se voit la nuit, loin des grandes villes. Il y a aussi moins d'étoiles en ville.
 - **Vagues.** La mer a de la houle et de l'écume. Les ports et le bassin d'Arcachon restent calmes.
 - **Hélico blanc F-BRHP.** Avec un chat aux magnolias et des pilotes en blanc. Sur le modèle des archives, il remplace "POLICE".
 - **Arcachon.** Le phare du Cap Ferret, le wharf de La Salie et les balises du port.
@@ -16,6 +16,7 @@
 ### Changements
 
 - La nuit dure autant que le jour. Pour la raccourcir : `lune_vitesse 2` dans `config.txt`.
+- Dans le HUD, les fps passent à l'orange sous 30 et au rouge sous 20.
 - Le modèle libre a les bonnes proportions et ses pièces autour du moteur.
 - Les feux rouges de l'appareil sont refaits d'après des photos.
 - Sur le modèle des archives, la tenue des pilotes change avec la livrée.
@@ -26,6 +27,7 @@
 - Capbreton : les jetées, la passerelle et les balises sont à leur place.
 - Ossau et Cauterets : plus de zones blanches côté espagnol.
 - Plus de rectangles blancs au large.
+- Les cartes graphiques Quadro affichaient "AUTRE" dans le HUD.
 
 ## v0.56.0 - 24 décembre 2026
 

@@ -20,6 +20,7 @@ from PIL import Image
 # chemise (combinaison) et le casque, mesurés sur general_pilot.png.
 SHIRT_RECT = (139, 352, 286, 486)
 HELMET_RECT = (400, 512, 0, 175)
+TROUSERS_RECT = (227, 351, 130, 286)
 
 
 def region_mask(mx, rect):
@@ -52,8 +53,9 @@ def tint(out, lum, mask, target_hex, floor):
     return out
 
 
-def make_pilot_outfit(src, dst, shirt_hex, helmet_hex):
-    """Repeint la tenue (chemise + casque) de src vers dst."""
+def make_pilot_outfit(src, dst, shirt_hex, helmet_hex, trousers_hex=None, shirt_floor=0.30):
+    """Repeint la tenue (chemise + casque, pantalon si demandé) de src vers dst.
+       shirt_floor : plus haut pour une tenue claire, sinon ses plis sont gris."""
     img = np.asarray(Image.open(src).convert("RGB")).astype(np.float32) / 255.0
     r, g, b = img[..., 0], img[..., 1], img[..., 2]
     mx = np.maximum(np.maximum(r, g), b)
@@ -63,8 +65,10 @@ def make_pilot_outfit(src, dst, shirt_hex, helmet_hex):
     helmet = region_mask(mx, HELMET_RECT)
 
     out = img.copy()
-    out = tint(out, lum, shirt, shirt_hex, floor=0.30)
+    out = tint(out, lum, shirt, shirt_hex, floor=shirt_floor)
     out = tint(out, lum, helmet, helmet_hex, floor=0.50)
+    if trousers_hex is not None:
+        out = tint(out, lum, region_mask(mx, TROUSERS_RECT), trousers_hex, floor=shirt_floor)
 
     out = np.clip(out, 0.0, 1.0)
     Image.fromarray((out * 255).astype("uint8")).save(dst)

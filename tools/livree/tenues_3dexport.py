@@ -23,12 +23,13 @@ from PIL import Image
 from pilot import tint
 
 MARINE = (0x1e, 0x26, 0x38)
-# Blouson, pantalon.
+BLANC = (0xec, 0xec, 0xe8)
+# Blouson, pantalon, clarté des plis (haute sur du blanc, sinon ils sont gris).
 TENUES = {
-    "gendarmerie": ((0x37, 0x4f, 0x6b), MARINE),
-    "armeedeterre": ((0x4b, 0x4e, 0x35), (0x3e, 0x41, 0x2c)),
-    "protectioncivile": ((0xe8, 0x60, 0x0a), MARINE),
-    "blanche": ((0x8d, 0x2f, 0x29), (0x26, 0x26, 0x29)),
+    "gendarmerie": ((0x37, 0x4f, 0x6b), MARINE, 0.35),
+    "armeedeterre": ((0x4b, 0x4e, 0x35), (0x3e, 0x41, 0x2c), 0.35),
+    "protectioncivile": ((0xe8, 0x60, 0x0a), MARINE, 0.35),
+    "blanche": (BLANC, BLANC, 0.62),
 }
 # Rectangles de l'atlas (x0, x1, y0, y1) : devant, dos, manches, poignets.
 BLOUSON = [(0, 174, 0, 224), (175, 358, 0, 200), (0, 139, 274, 512), (333, 394, 267, 362)]
@@ -53,11 +54,11 @@ def main():
     for siege, source in (("pilote", sys.argv[1]), ("copilote", sys.argv[2])):
         img = np.asarray(Image.open(source).convert("RGB")).astype(np.float32) / 255.0
         lum = img @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
-        for livree, (blouson, pantalon) in TENUES.items():
+        for livree, (blouson, pantalon, plis) in TENUES.items():
             sortie = img.copy()
             for zones, teinte in ((BLOUSON, blouson), (PANTALON, pantalon)):
                 for zone in zones:
-                    sortie = tint(sortie, lum, masque(img.min(-1), zone), teinte, floor=0.35)
+                    sortie = tint(sortie, lum, masque(img.min(-1), zone), teinte, floor=plis)
             chemin = os.path.join(sys.argv[3], f"{livree}-{siege}.jpg")
             Image.fromarray((np.clip(sortie, 0, 1) * 255).astype(np.uint8)).save(chemin, quality=92)
 

@@ -125,13 +125,13 @@ private:
     void drawVitrages(Shader& shader, const mat4& root) const;
 
     /* Tenue de rechange (chemise et casque) d'un segment du pilote : une texture
-       de rechange par livrée non blanche (la blanche garde la tenue d'origine,
-       chemise civile). Tous les segments du pilote (torse, bras, jambes) sont
+       de rechange par livrée. Tous les segments du pilote (torse, bras, jambes) sont
        découpés dans le même fichier general_pilot.ac/.png (voir le constructeur),
        donc chacun a besoin de sa propre copie de ces textures de rechange : une
        Model ne partage pas son cache de textures avec les autres. */
     struct PilotSkin {
         Model*         model            = nullptr;
+        const Texture* blanche          = nullptr;
         const Texture* gendarmerie      = nullptr;
         const Texture* armeeDeTerre     = nullptr;
         const Texture* protectionCivile = nullptr;

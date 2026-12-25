@@ -155,6 +155,7 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
 void LoadedHelicopter::loadPilotSkin(const std::filesystem::path& pilotDir, Model& model) {
     PilotSkin skin;
     skin.model            = &model;
+    skin.blanche          = model.acquireTexture(pilotDir / "general_pilot-blanche.png");
     skin.gendarmerie      = model.acquireTexture(pilotDir / "general_pilot-gendarmerie.png");
     skin.armeeDeTerre     = model.acquireTexture(pilotDir / "general_pilot-armeedeterre.png");
     skin.protectionCivile = model.acquireTexture(pilotDir / "general_pilot-protectioncivile.png");
@@ -198,15 +199,14 @@ void LoadedHelicopter::setLivery(Livery livery) {
     }
 
     /* Tenue du pilote (chemise et casque) : bleu Gendarmerie, olive armée de
-       terre, orange Protection civile ; la livrée blanche garde la tenue
-       civile d'origine (nullptr = texture d'origine, comme le fuselage). */
+       terre, orange Protection civile, uniforme blanc sur la livrée blanche. */
     for (const PilotSkin& skin : m_pilotSkins) {
         const Texture* pilotTex = nullptr;
         switch (livery) {
             case Livery::Gendarmerie:      pilotTex = skin.gendarmerie;      break;
             case Livery::ArmeeDeTerre:     pilotTex = skin.armeeDeTerre;     break;
             case Livery::ProtectionCivile: pilotTex = skin.protectionCivile; break;
-            case Livery::Blanche:          pilotTex = nullptr;               break;
+            case Livery::Blanche:          pilotTex = skin.blanche;          break;
         }
         skin.model->setLivery(pilotTex);
     }

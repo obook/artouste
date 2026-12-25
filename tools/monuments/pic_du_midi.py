@@ -443,10 +443,12 @@ def batir(m):
     m.disque(x, y, 2908.2, 2.5, "sombre", 8)
     m.garde_corps(cercle(x, y, 2.4, 8), 2908.2, "sombre")
     m.tour(x, y, 2908.0, 2945.0, 1.15, ["mat"], r_haut=1.0, cotes=12)
-    m.tour(x, y, 2944.0, 2945.6, 1.0, ["inox"], r_haut=1.7, cotes=12)
-    m.disque(x, y, 2945.6, 1.7, "inox", 12)
-    m.tour(x, y, 2945.0, 2963.2, 0.6, ["blanc_nu"], r_haut=0.45, cotes=8)
-    m.disque(x, y, 2963.2, 0.45, "blanc_nu", 8)
+    # Collerette, puis le tube gris et son embout blanc.
+    m.tour(x, y, 2943.6, 2944.8, 1.75, ["inox"], cotes=12)
+    m.tour(x, y, 2944.8, 2946.6, 1.75, ["inox"], r_haut=0.6, cotes=12)
+    m.tour(x, y, 2946.0, 2960.2, 0.6, ["mat"], cotes=12)
+    m.tour(x, y, 2960.2, 2963.2, 0.6, ["blanc_nu"], cotes=12)
+    m.disque(x, y, 2963.2, 0.6, "blanc_nu", 12)
     m.treillis(x - 2.5, y, 1.3, 2866.0, 2911.0, 2.25)
     m.treillis(x - 1.45, y, 0.5, 2911.0, 2944.0, 1.5)
 

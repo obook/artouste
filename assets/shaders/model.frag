@@ -274,10 +274,13 @@ void main() {
     vec3  viewDir   = normalize(u_camPos - v_worldPos);
     float headlight = max(dot(n, viewDir), 0.0);
 
-    /* La nuit, même chute que le terrain (NUIT dans terrain.frag) ; le phare
-       de caméra (headlight) garde l'appareil lisible. */
+    /* La nuit, même chute que le terrain (NUIT dans terrain.frag). Le phare de
+       caméra (headlight) reste entier de près, pour lire la cabine ; vu du
+       dehors il faisait luire l'appareil comme un néon. */
     float nuit  = mix(0.18, 1.0, u_isDay);
-    float light = (0.40 + 0.45 * diffuse) * nuit + 0.45 * headlight;
+    float pres  = 1.0 - smoothstep(3.0, 6.0, distance(u_camPos, v_worldPos));
+    float phare = mix(0.18, 0.45, max(u_isDay, pres));
+    float light = (0.40 + 0.45 * diffuse) * nuit + phare * headlight;
     /* Ombre de l'appareil sur un hélipad : même assombrissement que le sol. */
     float ombre = ombreHelico(v_worldPos);
     light      *= 1.0 - 0.45 * ombre;

@@ -79,9 +79,13 @@ void Application::drawHelipads(const mat4& view, const mat4& proj, const vec3& l
            travers vu de dessous. */
         if (m_padSkirt) {
             glDepthMask(GL_TRUE);
+            /* Sans décalage de profondeur : il la ferait traverser le sol, en
+               pointillés, au bord du disque. */
+            glDisable(GL_POLYGON_OFFSET_FILL);
             m_shader->use();
             m_shader->setFloat("u_alpha", 1.0f);
-            m_shader->setVec3("u_tint", vec3{1.0f});
+            /* Teinte du disque : à l'ombre, la tranche faisait un filet noir. */
+            m_shader->setVec3("u_tint", vec3{glm::mix(1.0f, 2.6f, glm::min(isDay / 0.6f, 1.0f))});
             m_shader->setFloat("u_texMix", 0.0f);
             m_shader->setMat4("u_view", view);
             m_shader->setMat4("u_proj", proj);
@@ -89,8 +93,10 @@ void Application::drawHelipads(const mat4& view, const mat4& proj, const vec3& l
                 "u_model",
                 glm::translate(mat4(1.0f),
                                vec3{x - m_renderOrigin.x, padTop + 0.06f, z - m_renderOrigin.z}));
-            m_shader->setVec3("u_lightDir", lightDir);
+            /* Lumière verticale : la paroi ne reçoit que l'ambiante, égale sur tout le tour. */
+            m_shader->setVec3("u_lightDir", vec3{0.0f, 1.0f, 0.0f});
             m_padSkirt->draw();
+            glEnable(GL_POLYGON_OFFSET_FILL);
             glDepthMask(GL_FALSE);
         }
         if (m_helipadModel) {

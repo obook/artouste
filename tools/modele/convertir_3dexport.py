@@ -328,10 +328,10 @@ def refaire_poignee(obj, etiquette):
     piece(bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=0.5,
                                     matrix=place(OLIVE, OLIVE[2] / 2), calc_uvs=True),
           0, lisse=True)
-    # Plaque : grille qui épouse le devant de l'olive, 0,3 mm au-dessus.
+    # Plaque : plate en hauteur, 0,9 mm au-dessus, sinon l'olive bombée la traverse.
     a, b, c = (t / 2 for t in OLIVE)
     nx = 12
-    grille = [[bm.verts.new((x, y, c + c * math.sqrt(1 - (x / a) ** 2 - (y / b) ** 2) + 0.0003))
+    grille = [[bm.verts.new((x, y, c + c * math.sqrt(1 - (x / a) ** 2 - (y / b) ** 2) + 0.0009))
                for y in (-ETIQUETTE[1] / 2, ETIQUETTE[1] / 2)]
               for x in (ETIQUETTE[0] * (i / nx - 0.5) for i in range(nx + 1))]
     for i in range(nx):

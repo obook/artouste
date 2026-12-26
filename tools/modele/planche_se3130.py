@@ -413,11 +413,11 @@ def poignee_frein(p, n_tour=24, n_haut=12):
         quad = [pos(*bord[0], fond), pos(*bord[1], fond), pos(*bord[1], 0.0), pos(*bord[0], 0.0)]
         p.face(quad, [metal] * 4, eu * (bord[0][0] + bord[1][0]) + es * (bord[0][1] + bord[1][1]))
 
-    # Plaque : bande qui épouse l'olive, 0,3 mm devant.
+    # Plaque : plate en hauteur, 0,9 mm devant, sinon l'olive bombée la traverse.
     lp, hp = D.FREIN_PLAQUE
     ud, sd, ld, hd = D.FREIN_PLAQUE_DESSIN
     coin = lambda x, y: (
-        pos(x, y, c * math.sqrt(1.0 - (x / a) ** 2 - (y / b) ** 2) + 0.0003),
+        pos(x, y, c * math.sqrt(1.0 - (x / a) ** 2 - (y / b) ** 2) + 0.0009),
         D.uv(ud + x / lp * ld, sd + y / hp * hd))
     xs = [lp * (i / 12 - 0.5) for i in range(13)]
     for x0, x1 in zip(xs, xs[1:]):

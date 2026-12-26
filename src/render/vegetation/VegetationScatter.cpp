@@ -212,7 +212,12 @@ std::vector<float> Vegetation::scatterTrees(
             bool        conifere = false;
             switch (classeForet) {
                 case ForestFeuillu:  conifere = false; break;
-                case ForestPin:      species = 3.0f;   break;
+                case ForestPin:
+                    /* La planche est un pin des Landes : en montagne, un pin
+                       ressemble plutôt au sapin ou au mélèze. */
+                    species  = 3.0f;
+                    conifere = y > 400.0f;
+                    break;
                 case ForestConifere: conifere = true;  break;
                 case ForestMixte:    conifere = (r1 < 0.5f); break;
                 default:             conifere = (r1 < 0.30f + 0.45f * t); break;

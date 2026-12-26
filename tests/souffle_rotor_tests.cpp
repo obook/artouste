@@ -182,6 +182,21 @@ TEST_CASE("nuage : un pas nul fige le nuage sans l'effacer", "[souffle]") {
     REQUIRE(souffle.bouffees().front().centre == premiere);
 }
 
+TEST_CASE("nuage : au bord d'une terrasse et contre un mur, aucun saut", "[souffle]") {
+    SouffleRotor souffle;
+    /* Terrasse de 8 m : vide de 100 m d'un côté, mur de 10 m de l'autre. */
+    const auto sol = [](float x, float) { return x > 8.0f ? -100.0f : (x < -8.0f ? 10.0f : 0.0f); };
+    for (int i = 0; i < 300; ++i) {
+        souffle.update(1.0f / 60.0f, vec3{0.0f, 1.0f, 0.0f}, 1.0f, 0.8f, sol);
+        for (const SouffleRotor::Bouffee& b : souffle.bouffees()) {
+            /* 3 m/s de sol qui descend pendant 3,8 s au plus, et la montée propre. */
+            REQUIRE(b.hauteurSol < 25.0f);
+            REQUIRE(b.centre.y < 10.0f);
+            REQUIRE(b.centre.x > -8.01f);
+        }
+    }
+}
+
 TEST_CASE("nuage : vider efface tout", "[souffle]") {
     SouffleRotor souffle;
     avancer(souffle, 1.0f, 1.0f, 1.0f, 0.8f);

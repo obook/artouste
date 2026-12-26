@@ -98,6 +98,7 @@ private:
         float rotation = 0.0f;
         float vitesseRotation = 0.0f;
         float hauteurSol = 0.0f; /* au-dessus du terrain, relevée à chaque pas */
+        float sol = 0.0f;        /* altitude du sol vue par la bouffée (voir CHUTE_SOL) */
     };
 
     /* Fait naître une bouffée sur l'anneau au sol, sous le disque rotor. */

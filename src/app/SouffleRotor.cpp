@@ -9,6 +9,7 @@
 
 #include "app/SouffleRotor.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 namespace artouste::app {
@@ -16,7 +17,7 @@ namespace artouste::app {
 namespace {
 
 /* Débit de bouffées à pleine intensité (par seconde). Avec une vie moyenne de
-   2,35 s, le nuage plafonne autour de 165 bouffées, sous la capacité que lui
+   3 s, le nuage plafonne autour de 210 bouffées, sous la capacité que lui
    donne l'application (voir SOUFFLE_CAPACITY, ApplicationSceneShaders.cpp) :
    relever ce débit sans relever la capacité ne ferait rien de plus, l'émission
    s'arrête au plafond. Et ce n'est le débit qu'AU CONTACT du sol, pas en
@@ -25,8 +26,8 @@ constexpr float DEBIT_MAX = 70.0f;
 
 /* Durée de vie d'une bouffée (s) : assez longue pour qu'elle s'écarte loin et
    remonte, assez courte pour que le nuage suive l'appareil qui se déplace. */
-constexpr float VIE_MIN = 1.8f;
-constexpr float VIE_MAX = 2.9f;
+constexpr float VIE_MIN = 2.2f;
+constexpr float VIE_MAX = 3.8f;
 
 /* Vitesse d'écartement au ras du sol (m/s). Le flux descendant frappe le sol et
    repart en nappe horizontale : c'est ce qui donne l'anneau qui s'ouvre. */
@@ -56,13 +57,20 @@ constexpr float GROSSISSEMENT = 1.9f;
    applique le shader : à l'écran, une bouffée isolée est bien plus discrète que
    ce chiffre. Le nuage se construit par accumulation, mais trop bas cette valeur
    ne donne qu'un voile invisible sur un sol de la même teinte. */
-constexpr float OPACITE_MAX = 0.38f;
+constexpr float OPACITE_MAX = 0.30f;
 
 /* Hauteur de naissance au-dessus du sol (m) et garde au sol conservée ensuite :
    la bouffée ne doit ni percer le terrain ni y coller au point de disparaître
    sous une pente. */
 constexpr float HAUTEUR_NAISSANCE = 0.40f;
 constexpr float GARDE_SOL = 0.30f;
+
+/* Au bord d'une terrasse, le sol tombe d'un coup : la bouffée le voit descendre à
+   cette vitesse (m/s), sinon le rendu l'efface en une image. */
+constexpr float CHUTE_SOL = 3.0f;
+
+/* Marche (m) qui arrête une bouffée : c'est un mur, pas une pente. */
+constexpr float HAUTEUR_MUR = 1.5f;
 
 } /* namespace */
 
@@ -119,7 +127,8 @@ void SouffleRotor::emettre(const vec3& centreRotor,
     const float vitesse = VITESSE_RADIALE * (0.65f + 0.5f * alea()) * (0.5f + 0.5f * force);
 
     Particule p;
-    p.position = vec3{cx, hauteurSol(cx, cz) + HAUTEUR_NAISSANCE, cz};
+    p.sol = hauteurSol(cx, cz);
+    p.position = vec3{cx, p.sol + HAUTEUR_NAISSANCE, cz};
     p.hauteurSol = HAUTEUR_NAISSANCE;
     p.vitesse =
         radial * vitesse + tangent * (vitesse * PART_TANGENTIELLE) + vec3{0.0f, 0.35f, 0.0f};
@@ -175,10 +184,20 @@ void SouffleRotor::update(float dt,
         /* Recirculation : la nappe qui s'écarte finit par remonter, d'autant plus
            qu'elle est vieille, ce qui referme le tore autour de l'appareil. */
         p.vitesse.y += MONTEE * k * dt;
+        const vec3 avant = p.position;
         p.position += p.vitesse * dt;
         /* Le sol n'est pas plat : une bouffée qui court vers un talus s'y
            enfoncerait, et on la verrait disparaître dans la pente. */
-        const float sol = hauteurSol(p.position.x, p.position.z);
+        float sol = hauteurSol(p.position.x, p.position.z);
+        if (sol > p.sol + HAUTEUR_MUR) {
+            p.position.x = avant.x;
+            p.position.z = avant.z;
+            p.vitesse.x = 0.0f;
+            p.vitesse.z = 0.0f;
+            sol = p.sol;
+        }
+        sol = std::max(sol, p.sol - CHUTE_SOL * dt);
+        p.sol = sol;
         if (p.position.y < sol + GARDE_SOL) {
             p.position.y = sol + GARDE_SOL;
             p.vitesse.y = p.vitesse.y > 0.0f ? p.vitesse.y : 0.0f;
@@ -188,15 +207,16 @@ void SouffleRotor::update(float dt,
         ++i;
     }
 
-    /* Vue pour le rendu : enveloppe d'opacité en cloche (montée franche,
-       extinction douce) et grossissement continu. */
+    /* Vue pour le rendu : montée franche, puis extinction étalée sur toute la vie,
+       de pente nulle à la fin, et grossissement continu. */
     m_bouffees.clear();
     for (const Particule& p : m_particules) {
         const float k = p.age / p.vie;
         Bouffee b;
         b.centre = p.position;
         b.diametre = p.diametre0 * (1.0f + (GROSSISSEMENT - 1.0f) * k);
-        b.opacite = p.opacite0 * std::pow(std::sin(PI * k), 0.7f);
+        const float montee = clamp(k / 0.15f, 0.0f, 1.0f);
+        b.opacite = p.opacite0 * montee * std::pow(1.0f - k, 1.6f);
         b.graine = p.graine;
         b.rotation = p.rotation;
         b.hauteurSol = p.hauteurSol;

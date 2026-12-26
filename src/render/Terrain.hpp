@@ -17,6 +17,7 @@
 #pragma once
 
 #include "render/Bc7.hpp"
+#include "render/terrain/PlansEau.hpp"
 #include "render/terrain/PointsCarte.hpp"
 #include "render/Mesh.hpp"
 #include "render/Texture.hpp"
@@ -108,6 +109,16 @@ public:
     /* Faut-il dessiner le plan de mer ? Faux pour un terrain de montagne (sans mer),
        où un plan bleu sous le relief serait incongru. Vrai par défaut (bord de mer). */
     [[nodiscard]] bool drawsSea() const noexcept { return m_drawSea; }
+
+    /* Lacs de barrage au bon niveau (plans_eau.txt, voir terrain/PlansEau.hpp). */
+    [[nodiscard]] bool aDesNappes() const noexcept { return m_nappes != nullptr; }
+    [[nodiscard]] vec3 teinteNappes() const noexcept { return m_plansEau.teinte(); }
+    void               dessinerNappes() const { m_nappes->draw(); }
+    /* Vrai si une nappe couvre le sol en ce point. */
+    [[nodiscard]] bool sousNappe(float x, float z) const noexcept {
+        const float h = heightCoarse(x, z);
+        return m_plansEau.surface(x, z, h) > h;
+    }
 
     /* Le calage fournit-il un point de départ propre au terrain (sinon l'appelant
        garde le sien) ? Coordonnées monde en mètres (X est, Z sud). */
@@ -242,6 +253,9 @@ private:
     void construireMaillage(int sommetsMax);
 
     void buildPadPlatforms();
+    /* Lit plans_eau.txt, rabote le relief d'ensemble et prépare les nappes. À faire
+       avant le maillage. Fichier absent : rien. */
+    void chargerPlansEau(const std::filesystem::path& chemin);
     /* Met à plat les noeuds du relief dans un rayon (mètres) autour de la cellule
        (colf, rowf), à la hauteur interpolée en ce point. */
     void flattenAround(float colf, float rowf, float radiusM);
@@ -306,6 +320,8 @@ private:
         bool  enHauteur = false; /* sur un monument : on peut passer dessous */
     };
     std::vector<PadPlatform> m_padPlatforms;
+    PlansEau                 m_plansEau;
+    std::unique_ptr<Mesh>    m_nappes; /* nul sans lac de barrage */
 };
 
 } /* namespace artouste::render */

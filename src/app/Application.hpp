@@ -309,6 +309,11 @@ private:
 
     /* Ciel en dégradé et plan de mer. Définie dans ApplicationRenderWorld.cpp. */
     void renderSkyAndSea(const RenderContext& ctx, float timeSeconds);
+    /* Nappes des lacs de barrage (plans_eau.txt), après le terrain qui en découpe
+       les rives. */
+    void renderNappes(const RenderContext& ctx);
+    /* Shader de l'eau, commun à la mer et aux nappes. houle : 1 en mer, 0 sur un lac. */
+    void preparerEau(const RenderContext& ctx, const vec3& teinte, float houle);
 
     /* Terrain texturé (ou repli à couleurs de sommets) et bâtiments 3D extrudés.
        Définie dans ApplicationRenderTerrain.cpp. */

@@ -41,6 +41,9 @@ float Terrain::heightUnder(float x, float z, float y) const noexcept {
         }
     }
 
+    /* Lac de barrage : on se pose sur l'eau, pas sur le fond. */
+    h = m_plansEau.surface(x, z, h);
+
     /* Plates-formes d'hélisurface : dans leur emprise, le sol porteur ne descend
        jamais sous le plateau du pad. Un pad perché (sommet du pic du Midi d'Ossau)
        porte ainsi l'appareil sans déformer le relief alentour. */

@@ -161,6 +161,20 @@ void Terrain::corrigerTuileRelief(float x0, float z0, float pasX, float pasZ, in
         return;
     }
 
+    /* Ouvrage modélisé (barrage) : sa crête, plus étroite que la maille, sortait du
+       relief fin en dents de scie. */
+    if (const float etendue = static_cast<float>(cote - 1);
+        m_plansEau.rabotDans(x0, z0, x0 + etendue * pasX, z0 + etendue * pasZ)) {
+        for (int j = 0; j < cote; ++j) {
+            for (int i = 0; i < cote; ++i) {
+                float& h = hauteurs[static_cast<std::size_t>(j) * static_cast<std::size_t>(cote) +
+                                    static_cast<std::size_t>(i)];
+                h = m_plansEau.raboter(x0 + static_cast<float>(i) * pasX,
+                                       z0 + static_cast<float>(j) * pasZ, h);
+            }
+        }
+    }
+
     /* Là où le moteur pose quelque chose de plat, le relief fin doit revenir à
        la carte, sinon il passe par-dessus :
 

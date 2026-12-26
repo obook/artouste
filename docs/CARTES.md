@@ -628,6 +628,27 @@ tools/.venv/bin/python tools/fetch_eau.py arcachon
 
 Sans ce fichier, le moteur retombe sur le test de couleur.
 
+## Lacs de barrage (plans_eau.txt)
+
+Un lac de barrage n'a souvent pas le même niveau dans le relief et sur la photo. Ce
+fichier facultatif pose une nappe plate au bon niveau et rabote le relief sous un
+ouvrage modélisé. Il s'applique aussi aux tuiles de relief fin, sans les refaire.
+
+```
+eau <r> <v> <b>                  nappe et sa teinte, de 0 à 1
+rabot                            relief ramené sous une altitude
+<lon> <lat> <lon> <lat> <alt>    une paire de points par ligne
+```
+
+Deux lignes qui se suivent forment un quadrilatère. La nappe peut déborder sur la rive,
+le relief la cache.
+
+Celui d'Ossau est écrit, avec le barrage, par :
+
+```bash
+tools/.venv/bin/python tools/monuments/barrage_artouste.py
+```
+
 ## Éclairage public (lampadaires.bin, lampadaires.png)
 
 La nuit, une ville vue d'hélicoptère est un chapelet de points orangés qui

@@ -192,6 +192,10 @@ std::vector<float> Vegetation::scatterTrees(
             if (terrain.drawsSea() && y < 0.5f) {
                 continue;
             }
+            if (terrain.aDesNappes()
+                && terrain.sousNappe(x + terrain.originX(), z + terrain.originZ())) {
+                continue; /* noyé dans un lac de barrage */
+            }
 
             const float tirage = unitOf(seed ^ 0x2545f491u);
             float       width  = TREE_WIDTH_MIN + tirage * (TREE_WIDTH_MAX - TREE_WIDTH_MIN);

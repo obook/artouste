@@ -897,6 +897,17 @@ Trois points à contrôler sur chacun :
   la nuit.
 - [ ] Tables de la terrasse et câbles du téléphérique.
 
+### Barrage et niveau du lac d'Artouste
+
+- [x] Barrage et mur ouest modélisés d'après le LiDAR HD
+  (`tools/monuments/barrage_artouste.py`). Leur crête, plus étroite que la maille du
+  relief, sortait en dents de scie.
+- [x] Lac remonté de 1957 à 1984,5 m, le niveau de la photo : une nappe plate posée sur le
+  relief (`plans_eau.txt`), qui date d'un lac presque vide.
+- [ ] Aspect du parement et du garde-corps : supposés, à comparer à des photos.
+- [ ] Ombre de l'hélicoptère sur la nappe.
+- [ ] Vérifier les autres lacs de barrage (Fabrèges, Bious-Artigues).
+
 ### Ciel et nuages
 
 - [x] Voie lactée la nuit, orientée comme un soir de la mi-août. Elle tourne avec

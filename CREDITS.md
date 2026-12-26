@@ -14,8 +14,9 @@ Ressources tierces utilisées dans Artouste, avec leur licence d'origine.
   3D des cartes livrées (`assets/terrain/`), ainsi que les tuiles fines
   téléchargées depuis le gestionnaire de cartes. Le LiDAR HD, par ses modèles
   dérivés MNT et MNS, sert en plus à fabriquer les monuments modelés d'après le
-  terrain réel, à commencer par l'observatoire du Pic du Midi
-  (`assets/models/monuments/pic-du-midi/`, voir `tools/monuments/pic_du_midi.py`). La
+  terrain réel : l'observatoire du Pic du Midi
+  (`assets/models/monuments/pic-du-midi/`, voir `tools/monuments/pic_du_midi.py`) et le
+  barrage d'Artouste (`assets/models/monuments/artouste/`). La
   licence demande de citer la source : elle l'est ici, dans le README, sur la
   page de présentation et dans la notice PDF.
 

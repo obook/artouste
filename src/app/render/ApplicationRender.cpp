@@ -149,6 +149,7 @@ void Application::renderScene(const mat4& base,
         renderSkyAndSea(ctx, timeSeconds);
     }
     renderTerrainAndBuildings(ctx);
+    renderNappes(ctx);
     renderMonuments(ctx, timeSeconds);
     renderVegetationAndClouds(ctx);
     renderCombatEntities(ctx, timeSeconds);

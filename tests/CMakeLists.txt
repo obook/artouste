@@ -41,6 +41,7 @@ add_executable(artouste_tests
     relief_emboitement_tests.cpp
     monument_nuit_tests.cpp
     pad_hauteur_tests.cpp
+    plans_eau_tests.cpp
     fabrique_tuiles_tests.cpp
     fabrique_relief_tests.cpp
     pales_tests.cpp
@@ -101,6 +102,7 @@ add_executable(artouste_tests
     ${CMAKE_SOURCE_DIR}/src/render/Camera.cpp
     ${CMAKE_SOURCE_DIR}/src/render/Bc7.cpp
     ${CMAKE_SOURCE_DIR}/src/render/terrain/ChargerHeightmap.cpp
+    ${CMAKE_SOURCE_DIR}/src/render/terrain/PlansEau.cpp
     ${CMAKE_SOURCE_DIR}/src/render/tuiles/Pyramide.cpp
 )
 

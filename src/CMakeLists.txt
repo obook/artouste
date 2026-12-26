@@ -142,6 +142,7 @@ add_executable(artouste
     render/terrain/TerrainDetail.cpp
     render/terrain/TerrainMaillage.cpp
     render/terrain/TerrainMetadata.cpp
+    render/terrain/PlansEau.cpp
     render/terrain/TerrainPads.cpp
     render/TerrainSetup.cpp
     render/TerrainQuery.cpp

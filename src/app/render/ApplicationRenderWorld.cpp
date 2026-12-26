@@ -58,26 +58,39 @@ void Application::renderSkyAndSea(const RenderContext& ctx, float timeSeconds) {
      * plan rapproché (near) dégrade fortement la précision de profondeur. */
     /* En montagne (terrain sans mer), on ne dessine pas le plan de mer. */
     if (m_terrain->drawsSea()) {
-        m_seaShader->use();
-        m_seaShader->setMat4("u_view", ctx.view);
-        m_seaShader->setMat4("u_proj", ctx.proj);
-        m_seaShader->setMat4("u_model", ctx.toRel);
-        m_seaShader->setVec3("u_seaColor", SEA_COLOR);
-        m_seaShader->setVec3("u_lightDir", ctx.lightDir);
-        m_seaShader->setVec3("u_spotPos", m_projecteurPos);
-        m_seaShader->setVec3("u_spotDir", m_projecteurDir);
-        m_seaShader->setFloat("u_spotOn", m_projecteurOn);
-        m_seaShader->setFloat("u_isDay", ctx.isDay);
-        m_seaShader->setVec3("u_camPos", ctx.camPosRel);
-        m_seaShader->setVec3("u_fogColor", ctx.fogColor);
-        m_seaShader->setFloat("u_fogStart", m_fogStart);
-        m_seaShader->setFloat("u_fogEnd", m_fogEnd);
-        m_seaShader->setFloat("u_time", static_cast<float>(glfwGetTime()));
-        m_seaShader->setVec2("u_originXZ", vec2{m_renderOrigin.x, m_renderOrigin.z});
+        preparerEau(ctx, SEA_COLOR, 1.0f);
         glDepthMask(GL_FALSE);
         m_sea->draw();
         glDepthMask(GL_TRUE);
     }
+}
+
+void Application::preparerEau(const RenderContext& ctx, const vec3& teinte, float houle) {
+    m_seaShader->use();
+    m_seaShader->setMat4("u_view", ctx.view);
+    m_seaShader->setMat4("u_proj", ctx.proj);
+    m_seaShader->setMat4("u_model", ctx.toRel);
+    m_seaShader->setVec3("u_seaColor", teinte);
+    m_seaShader->setFloat("u_houle", houle);
+    m_seaShader->setVec3("u_lightDir", ctx.lightDir);
+    m_seaShader->setVec3("u_spotPos", m_projecteurPos);
+    m_seaShader->setVec3("u_spotDir", m_projecteurDir);
+    m_seaShader->setFloat("u_spotOn", m_projecteurOn);
+    m_seaShader->setFloat("u_isDay", ctx.isDay);
+    m_seaShader->setVec3("u_camPos", ctx.camPosRel);
+    m_seaShader->setVec3("u_fogColor", ctx.fogColor);
+    m_seaShader->setFloat("u_fogStart", m_fogStart);
+    m_seaShader->setFloat("u_fogEnd", m_fogEnd);
+    m_seaShader->setFloat("u_time", static_cast<float>(glfwGetTime()));
+    m_seaShader->setVec2("u_originXZ", vec2{m_renderOrigin.x, m_renderOrigin.z});
+}
+
+void Application::renderNappes(const RenderContext& ctx) {
+    if (!m_terrain->aDesNappes()) {
+        return;
+    }
+    preparerEau(ctx, m_terrain->teinteNappes(), 0.0f);
+    m_terrain->dessinerNappes();
 }
 
 } /* namespace artouste::app */

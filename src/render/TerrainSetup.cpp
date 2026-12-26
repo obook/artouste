@@ -196,6 +196,33 @@ void Terrain::calerDepartSurHelipad() {
     m_startZ = bestZ;
 }
 
+void Terrain::chargerPlansEau(const std::filesystem::path& chemin) {
+    std::ifstream f(chemin);
+    if (!f || !m_hasGeo) {
+        return;
+    }
+    m_plansEau.lire(f, [this](float lon, float lat, float& x, float& z) {
+        worldAt(lon, lat, x, z);
+    });
+    const float dx = m_widthM / static_cast<float>(m_cols - 1);
+    const float dz = m_heightM / static_cast<float>(m_rows - 1);
+    for (int j = 0; j < m_rows; ++j) {
+        const float z = m_originZ - 0.5f * m_heightM + static_cast<float>(j) * dz;
+        for (int i = 0; i < m_cols; ++i) {
+            float& h = m_heights[static_cast<std::size_t>(j) * static_cast<std::size_t>(m_cols) +
+                                 static_cast<std::size_t>(i)];
+            h = m_plansEau.raboter(m_originX - 0.5f * m_widthM + static_cast<float>(i) * dx, z, h);
+        }
+    }
+    if (m_plansEau.nappes() > 0) {
+        std::vector<Vertex>       sommets;
+        std::vector<unsigned int> indices;
+        m_plansEau.maillage(sommets, indices);
+        m_nappes = std::make_unique<Mesh>(sommets, indices);
+        std::printf("[Terrain] %d nappe(s) d'eau posée(s).\n", m_plansEau.nappes());
+    }
+}
+
 void Terrain::flattenPads() {
     if (m_heights.empty() || m_cols < 2 || m_rows < 2) {
         return;

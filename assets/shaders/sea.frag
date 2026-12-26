@@ -24,6 +24,7 @@ uniform vec3  u_fogColor;   /* teinte de l'horizon vers laquelle on fond */
 uniform float u_fogStart;   /* distance où la brume commence (m) */
 uniform float u_fogEnd;     /* distance où tout est noyé dans la brume (m) */
 uniform float u_time;       /* secondes écoulées : le clapot dérive */
+uniform float u_houle;      /* 1 en mer, 0 sur un lac de barrage */
 uniform float u_isDay;      /* 1 en plein jour, 0 soleil couché (ApplicationRender.cpp) */
 const float NUIT = 0.18;    /* part de l'éclairage qui reste la nuit (lune) */
 uniform vec2  u_originXZ;   /* origine de rendu : reconstitue le monde absolu */
@@ -62,7 +63,7 @@ void main() {
        image, elles suivraient l'appareil. Hors de la carte, toujours le large. */
     Eau  e     = surfaceEau(v_worldPos.xz + u_originXZ, dFdx(v_worldPos.xz), dFdy(v_worldPos.xz),
                             normalize(u_camPos - v_worldPos), normalize(u_lightDir), dist,
-                            u_time, 1.0, 0.0);
+                            u_time, u_houle, 0.0);
     vec3 color = mix(u_seaColor * clarte * e.ton, u_fogColor, e.ciel) + COULEUR_SOLEIL * e.soleil;
     color      = mix(color, COULEUR_ECUME * clarte, e.ecume);
     float fog  = smoothstep(u_fogStart, u_fogEnd, dist);

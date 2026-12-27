@@ -1,3 +1,27 @@
+## v0.58.0 - 27 décembre 2026
+
+### Nouvelles fonctionnalités
+
+- **Projecteur.** Un vrai projecteur est monté sous le nez quand le phare sert (touche G).
+- **Barrage d'Artouste.** Il est modélisé, et le lac est remonté à son vrai niveau.
+
+### Changements
+
+- Mode zombies : la marche n'accélère plus au-delà de 1,5 fois. Les jets de pneus suivent toujours la difficulté.
+- Les tirs, les explosions, les feux de l'appareil et la tuyère ont une lueur douce, sans contour.
+- La nuit, l'hélico est moins éclairé.
+
+### Corrections
+
+- Les zombies ne se superposent plus.
+- Tous les zombies marchent avec leurs deux jambes, sans glisser.
+- Leurs yeux verts sont à leur place.
+- Plus d'arbres en mer ni sur les routes, et plus de pins des Landes en montagne.
+- Les feuillus ont un nouveau dessin et la bonne hauteur.
+- Plus de filet noir autour des pads.
+- La poussière ne disparaît plus d'un coup au bord d'une terrasse.
+- L'étiquette du frein rotor ne s'enfonce plus dans la poignée.
+
 ## v0.57.0 - 25 décembre 2026
 
 ### Nouvelles fonctionnalités

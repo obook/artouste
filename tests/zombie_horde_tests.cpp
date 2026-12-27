@@ -263,7 +263,16 @@ TEST_CASE("ZombieHorde : largueur (boss)", "[combat][zombie][boss]") {
             const float chemin = x0 - horde.zombies()[0].position.x;
             const float temps  = horde.tempsMarche() - t0;
             CHECK(chemin / temps == Catch::Approx(horde.zombies()[0].clipSpeedMs).margin(1e-3));
+            CHECK(temps == Catch::Approx(0.1f * std::min(facteur, artouste::app::ALLURE_MAX)));
         }
+    }
+
+    SECTION("les jets suivent toute la difficulté, pas seulement l'allure") {
+        ZombieHorde tireur;
+        tireur.spawn(vec3{20.0f, 0.0f, 0.0f});
+        tireur.update(0.01f, vec3{0.0f, 10.0f, 0.0f}, 10.0f, 2.5f, flatGround);
+        CHECK(tireur.zombies()[0].throwCooldownS <=
+              artouste::app::THROW_COOLDOWN_MAX_S / 2.5f + 1.0e-4f);
     }
 
     SECTION("une roquette ne suffit pas : il en faut cinq") {

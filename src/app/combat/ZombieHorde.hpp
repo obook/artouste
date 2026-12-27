@@ -208,7 +208,7 @@ private:
 
     /* Écarte les zombies debout qui se chevauchent (plan horizontal). Le largueur
        ne cède pas : les marcheurs le contournent. */
-    void ecarter(float dt, float speedFactor) noexcept;
+    void ecarter(float dt, float allure) noexcept;
 
     std::vector<Zombie> m_zombies;
     float                m_tempsMarche = 0.0f; /* voir tempsMarche */

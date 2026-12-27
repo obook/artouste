@@ -46,6 +46,11 @@ inline constexpr float VITESSE_VARIANTE_MS[] = {
    sur la variante voulue. */
 inline constexpr unsigned int VARIANTES_PACK = 9u;
 
+/* Accélération maximale de la marche avec la difficulté : environ 170 pas par minute.
+   Au-delà, des gestes de marcheur passent pour un film accéléré. Les jets, eux,
+   suivent toute la difficulté. */
+inline constexpr float ALLURE_MAX = 1.5f;
+
 [[nodiscard]] inline float vitesseVariante(unsigned int variante) noexcept {
     return VITESSE_VARIANTE_MS[variante % VARIANTES_PACK];
 }

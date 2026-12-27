@@ -174,7 +174,7 @@ bool ecarterPaire(ZombieHorde::Zombie& a, ZombieHorde::Zombie& b, std::size_t pa
 }
 } /* namespace */
 
-void ZombieHorde::ecarter(float dt, float speedFactor) noexcept {
+void ZombieHorde::ecarter(float dt, float allure) noexcept {
     /* Limite : toutes les paires sont comparées, 45 000 à la capacité de 300. Passer à
        une grille si la horde grossit. */
     std::vector<vec3> depart;
@@ -199,7 +199,7 @@ void ZombieHorde::ecarter(float dt, float speedFactor) noexcept {
         Zombie&     z   = m_zombies[i];
         const vec3  e   = z.position - depart[i];
         const float pas = glm::length(e);
-        const float max = (z.clipSpeedMs * z.scale * speedFactor + VITESSE_ECART_MS) * dt;
+        const float max = (z.clipSpeedMs * z.scale * allure + VITESSE_ECART_MS) * dt;
         if (pas > max) {
             z.position = depart[i] + e * (max / pas);
         }
@@ -209,7 +209,8 @@ void ZombieHorde::ecarter(float dt, float speedFactor) noexcept {
 std::vector<ThrowRequest> ZombieHorde::update(float dt, const vec3& playerPos, float playerAgl,
                                               float speedFactor,
                                               const std::function<float(float, float)>& terrainHeight) noexcept {
-    m_tempsMarche += dt * speedFactor;
+    const float allure = std::min(speedFactor, ALLURE_MAX);
+    m_tempsMarche += dt * allure;
     std::vector<ThrowRequest> requests;
     std::uniform_real_distribution<float> cooldownDist(THROW_COOLDOWN_MIN_S, THROW_COOLDOWN_MAX_S);
 
@@ -238,7 +239,7 @@ std::vector<ThrowRequest> ZombieHorde::update(float dt, const vec3& playerPos, f
                foulée d'autant, donc il couvre scale fois plus de terrain. C'est
                la seule combinaison qui ne fait pas glisser les pieds. Le facteur
                de difficulté accélère aussi l'animation (voir tempsMarche). */
-            const float speed = z.clipSpeedMs * z.scale * speedFactor;
+            const float speed = z.clipSpeedMs * z.scale * allure;
             const float step  = std::min(speed * dt, dist);
             z.position.x += dir.x * step;
             z.position.z += dir.z * step;
@@ -266,7 +267,7 @@ std::vector<ThrowRequest> ZombieHorde::update(float dt, const vec3& playerPos, f
                                    [](const Zombie& z) { return z.state == State::Dead; }),
                     m_zombies.end());
 
-    ecarter(dt, speedFactor);
+    ecarter(dt, allure);
     snapToGround(terrainHeight);
     return requests;
 }

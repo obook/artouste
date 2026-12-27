@@ -131,8 +131,8 @@ private:
     void emprunterMarche(const std::vector<std::string>& noms);
 
     /* Exprime les deux lueurs d'yeux dans le repère de l'os de tête, par
-       variante. Défini dans SkinnedModelCalage.cpp. */
-    void ancrerYeux();
+       variante. Défini dans SkinnedModelMarche.cpp. */
+    void ancrerYeux(const std::vector<std::string>& noms);
 
     /* Un noeud du squelette : sa transformation locale par défaut, son parent
        (index dans m_nodes, -1 pour la racine) et son canal d'animation

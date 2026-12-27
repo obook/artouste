@@ -1,6 +1,7 @@
 /*
  * SkinnedModelMarche.cpp
- * Marche des personnages : emprunt de jambes et ancrage des pieds au sol.
+ * Os des personnages : emprunt de jambes, ancrage des pieds au sol et des yeux
+ * sur la tête.
  *
  * Emprunt : les personnages du pack dont l'animation reste sur place reçoivent
  * les jambes et le bassin d'un personnage qui marche.
@@ -25,6 +26,7 @@
 #include <array>
 #include <cctype>
 #include <cstdio>
+#include <iterator>
 #include <limits>
 #include <string>
 #include <utility>
@@ -110,6 +112,21 @@ void SkinnedModel::emprunterMarche(const std::vector<std::string>& noms) {
             for (auto& cle : a->posKeys) {
                 cle.second *= echelle;
             }
+        }
+    }
+}
+
+void SkinnedModel::ancrerYeux(const std::vector<std::string>& noms) {
+    for (std::size_t mi = 0; mi < m_meshes.size() && mi < std::size(YEUX_HAUT); ++mi) {
+        MeshData& md = m_meshes[mi];
+        for (std::size_t b = 0; b < md.boneNode.size(); ++b) {
+            if (nomOs(noms[static_cast<std::size_t>(md.boneNode[b])]) != "bip Head") {
+                continue;
+            }
+            const mat4 tete = glm::inverse(md.boneOffset[b]); /* repère de l'os -> maillage */
+            md.eyeBone      = static_cast<int>(b);
+            md.eyeLocal[0]  = vec3(tete * vec4(YEUX_HAUT[mi], YEUX_AVANT, -YEUX_ECART, 1.0f));
+            md.eyeLocal[1]  = vec3(tete * vec4(YEUX_HAUT[mi], YEUX_AVANT, YEUX_ECART, 1.0f));
         }
     }
 }

@@ -210,7 +210,7 @@ SkinnedModel::SkinnedModel(const std::filesystem::path& path) {
     calibrerVariantes();
     ancrerPieds(noms);
 
-    ancrerYeux();
+    ancrerYeux(noms);
 
     /* --- Texture atlas embarquée (unique, partagée par toutes les variantes) - */
     if (scene->mNumTextures > 0) {

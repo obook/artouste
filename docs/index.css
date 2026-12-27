@@ -272,6 +272,7 @@ section { max-width: 1120px; margin: 0 auto; padding: 84px 28px; }
   font-family: "SFMono-Regular", "JetBrains Mono", Consolas, "Liberation Mono", Menlo, monospace;
   letter-spacing: 0.03em;
 }
+.video-titre { margin: 56px 0 18px; text-align: center; font-size: 1.3rem; color: var(--alu); }
 
 /* --------------------------------------------------------------------------
    Galerie : chaque capture est un bouton cliquable qui ouvre la modale

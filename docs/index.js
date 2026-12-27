@@ -41,17 +41,14 @@
    requête vers YouTube, donc aucun cookie tiers n'est déposé. Sans
    JavaScript, la façade reste un lien ordinaire vers la vidéo.
    -------------------------------------------------------------------------- */
-(function () {
-  var facade = document.getElementById('videoFacade');
-  if (!facade) { return; }
-
+document.querySelectorAll('.video-facade').forEach(function (facade) {
   facade.addEventListener('click', function (e) {
     var embed = facade.getAttribute('data-embed');
     if (!embed) { return; }  /* pas d'URL de lecteur : on suit le lien normal */
     e.preventDefault();
     var lecteur = document.createElement('iframe');
     lecteur.src = embed;
-    lecteur.title = 'Vidéo de présentation d\'Artouste';
+    lecteur.title = facade.getAttribute('data-titre');
     lecteur.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; ' +
                     'gyroscope; picture-in-picture; web-share';
     lecteur.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -59,7 +56,7 @@
     facade.replaceWith(lecteur);
     lecteur.focus();
   });
-})();
+});
 
 /* --------------------------------------------------------------------------
    Galerie : modale (lightbox) affichant une capture en grand.

@@ -77,6 +77,12 @@ struct MeshData {
    sont celles de la paroi. Sert au faisceau du projecteur. */
 [[nodiscard]] MeshData cone(float length, float halfAngleRad, int segments);
 
+/* Pièce de révolution autour de l'axe X. Chaque point du profil est (x, rayon) ; la
+   matière est à droite du sens de parcours : vers +X on dessine un extérieur, vers -X
+   un intérieur. Arêtes vives entre deux segments. */
+[[nodiscard]] MeshData revolution(const std::vector<vec2>& profil, int segments,
+                                  const vec3& color);
+
 [[nodiscard]] MeshData helipad(float radius, int segments, const vec3& padColor,
                                const vec3& ringColor, const vec3& letterColor);
 

@@ -231,6 +231,28 @@ MeshData cone(float length, float halfAngleRad, int segments) {
     return out;
 }
 
+MeshData revolution(const std::vector<vec2>& profil, int segments, const vec3& color) {
+    MeshData out;
+    for (std::size_t k = 0; k + 1 < profil.size(); ++k) {
+        const vec2 a = profil[k];
+        const vec2 b = profil[k + 1];
+        const vec2 t = glm::normalize(b - a);
+        const auto n = static_cast<unsigned int>(out.vertices.size());
+        for (int i = 0; i <= segments; ++i) {
+            const float angle = static_cast<float>(i) * (TWO_PI / static_cast<float>(segments));
+            const vec3  r{0.0f, std::cos(angle), std::sin(angle)};
+            const vec3  normale = vec3{-t.y, 0.0f, 0.0f} + r * t.x;
+            out.vertices.push_back({vec3{a.x, 0.0f, 0.0f} + r * a.y, normale, color});
+            out.vertices.push_back({vec3{b.x, 0.0f, 0.0f} + r * b.y, normale, color});
+        }
+        for (int i = 0; i < segments; ++i) {
+            const unsigned int s = n + static_cast<unsigned int>(2 * i);
+            out.indices.insert(out.indices.end(), {s, s + 1, s + 3, s, s + 3, s + 2});
+        }
+    }
+    return out;
+}
+
 MeshData helipad(float radius, int segments, const vec3& padColor, const vec3& ringColor,
                  const vec3& letterColor) {
     MeshData   out;

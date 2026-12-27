@@ -112,6 +112,8 @@ Application::~Application() {
     m_shadowDisc.reset();
     m_glowSphere.reset();
     m_faisceauCone.reset();
+    m_projecteurCorps.reset();
+    m_disqueLueur.reset();
     m_phareCone.reset();
     m_bonusSphere.reset();
     m_bonusRocket.reset();
@@ -123,6 +125,7 @@ Application::~Application() {
     m_sky.reset();
     m_flatShader.reset();
     m_faisceauShader.reset();
+    m_lueurShader.reset();
     m_shadowShader.reset();
     m_ombreShader.reset();
     m_ombreHelico.reset();

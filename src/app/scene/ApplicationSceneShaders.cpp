@@ -97,6 +97,8 @@ void Application::initSceneShaders() {
                                                     assets / "shaders" / "flat.frag");
     m_faisceauShader = std::make_unique<render::Shader>(assets / "shaders" / "faisceau.vert",
                                                         assets / "shaders" / "faisceau.frag");
+    m_lueurShader = std::make_unique<render::Shader>(assets / "shaders" / "lueur.vert",
+                                                     assets / "shaders" / "lueur.frag");
     m_shadowShader = std::make_unique<render::Shader>(assets / "shaders" / "shadow.vert",
                                                       assets / "shaders" / "shadow.frag");
     m_ombreShader = std::make_unique<render::Shader>(assets / "shaders" / "ombre_helico.vert",
@@ -191,6 +193,7 @@ void Application::initSceneShaders() {
     /* Cône du faisceau du projecteur : 180 m de long, 10 degrés de demi-angle. */
     const auto coneData = render::primitives::cone(180.0f, glm::radians(10.0f), 48);
     m_faisceauCone = std::make_unique<render::Mesh>(coneData.vertices, coneData.indices);
+    creerProjecteur();
 
     /* Faisceau du phare de la tour Eiffel : étroit, 8 km avant de se perdre. */
     const auto phareData = render::primitives::cone(8000.0f, glm::radians(0.7f), 32);

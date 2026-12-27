@@ -122,34 +122,21 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
         m_glowSphere->draw();
     };
 
-    /* Traînée lumineuse tendue entre deux points monde : la sphère unité est
-       étirée en ellipsoïde le long du segment (axe long = direction du trait),
-       pour un traceur continu en un seul dessin plutôt qu'un chapelet de
-       sphères. Rendu relatif à la caméra comme drawGlow. */
+    /* Traînée lumineuse tendue entre deux points monde : un disque de lueur étiré le
+       long du segment et tourné vers l'oeil, donc sans contour. */
     const auto drawStreak = [&](const vec3& a, const vec3& b, float radius, const vec4& color) {
-        if (color.a <= 0.01f) {
-            return;
+        const vec3  milieu = 0.5f * (a + b);
+        const vec3  cote   = glm::cross(b - a, m_camera.position() - milieu);
+        const float n      = glm::length(cote);
+        if (n < 1e-4f) {
+            return; /* pile dans l'axe du regard : le halo de l'ogive suffit */
         }
-        const vec3  seg    = b - a;
-        const float length = glm::length(seg);
-        if (length < 1e-4f) {
-            return;
-        }
-        const vec3 xAxis = seg / length;
-        /* Base orthonormée dont X suit le segment ; l'up de référence bascule
-           près de la verticale pour éviter un produit vectoriel dégénéré. */
-        const vec3 ref   = std::abs(xAxis.y) < 0.99f ? vec3{0.0f, 1.0f, 0.0f} : vec3{1.0f, 0.0f, 0.0f};
-        const vec3 zAxis = glm::normalize(glm::cross(xAxis, ref));
-        const vec3 yAxis = glm::cross(zAxis, xAxis);
-        mat4       rot(1.0f);
-        rot[0] = vec4{xAxis, 0.0f};
-        rot[1] = vec4{yAxis, 0.0f};
-        rot[2] = vec4{zAxis, 0.0f};
-        const vec3 mid = 0.5f * (a + b) - m_renderOrigin;
-        m_flatShader->setMat4("u_model", glm::translate(mat4(1.0f), mid) * rot *
-                                             glm::scale(mat4(1.0f), vec3{length * 0.5f, radius, radius}));
-        m_flatShader->setVec4("u_color", color);
-        m_glowSphere->draw();
+        mat4 pose(1.0f);
+        pose[0] = vec4{0.5f * (b - a), 0.0f};
+        pose[2] = vec4{cote * (radius / n), 0.0f};
+        pose[1] = vec4{glm::normalize(glm::cross(vec3(pose[2]), vec3(pose[0]))), 0.0f};
+        pose[3] = vec4{milieu - m_renderOrigin, 1.0f};
+        drawLueur(pose, vec3(color), color.a, false);
     };
 
     m_flatShader->use();
@@ -168,7 +155,7 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
         const auto drawLight = [&](const vec3& bodyPos, const vec3& rgb) {
             const vec3 w = bodyToWorld(bodyPos);
             drawGlow(w, NAV_RADIUS, vec4{rgb, 0.95f * nuit});
-            drawGlow(w, NAV_RADIUS * 2.2f, vec4{rgb, 0.22f * nuit});
+            drawHalo(w, NAV_RADIUS * 4.0f, rgb, 0.7f * nuit);
         };
         drawLight(navLeft, vec3{1.0f, 0.05f, 0.05f});   /* bâbord : rouge */
         drawLight(navRight, vec3{0.05f, 1.0f, 0.10f});  /* tribord : vert */
@@ -183,19 +170,17 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
         if (beaconPhase < BEACON_ON) {
             const vec3 feu = bodyToWorld(BEACON_POS);
             drawGlow(feu, BEACON_RADIUS, vec4{1.0f, 0.08f, 0.08f, 0.95f});
-            drawGlow(feu, BEACON_RADIUS * 2.2f, vec4{1.0f, 0.08f, 0.08f, 0.22f * nuit});
+            drawHalo(feu, BEACON_RADIUS * 4.0f, vec3{1.0f, 0.08f, 0.08f}, 0.7f * nuit);
         }
 
         /* --- Tuyère -------------------------------------------------------------- */
         /* Air chaud rejeté par la turbine : pas de flamme, mais une distorsion
            thermique, suggérée par un léger halo bleuté qui ondule doucement (deux
-           sinus de fréquences différentes pour un scintillement non répétitif),
-           plus un petit coeur tiède sur le métal de la tuyère. */
+           sinus de fréquences différentes pour un scintillement non répétitif). */
         const float heat        = clamp(turbineFraction, 0.0f, 1.0f);
         const float shimmer     = 0.85f + 0.15f * std::sin(timeSeconds * 9.0f) * std::sin(timeSeconds * 5.3f);
         const vec3  nozzleWorld = bodyToWorld(nozzlePos);
-        drawGlow(nozzleWorld, NOZZLE_RADIUS * shimmer, vec4{0.55f, 0.75f, 1.0f, 0.10f * heat});
-        drawGlow(nozzleWorld, NOZZLE_RADIUS * 0.5f * shimmer, vec4{0.80f, 0.88f, 1.0f, 0.14f * heat});
+        drawHalo(nozzleWorld, NOZZLE_RADIUS * 1.8f * shimmer, vec3{0.55f, 0.75f, 1.0f}, 0.14f * heat);
     }
 
     if (muzzleFlash) {
@@ -207,8 +192,8 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
          * CombatMode place déjà devant l'appareil (au-delà de l'oeil du pilote,
          * COCKPIT_EYE.x ~3,55 m), origine commune avec les traceurs. */
         const vec3 flashPos = m_combat.muzzleVisualPos();
-        drawGlow(flashPos, 0.30f, vec4{1.0f, 0.95f, 0.55f, 0.90f});
-        drawGlow(flashPos, 0.55f, vec4{1.0f, 0.85f, 0.30f, 0.35f});
+        drawHalo(flashPos, 0.90f, vec3{1.0f, 0.80f, 0.35f}, 0.8f);
+        drawHalo(flashPos, 0.40f, vec3{1.0f, 0.97f, 0.80f}, 0.9f);
     }
 
     /* --- Roquettes en vol ------------------------------------------------------
@@ -216,9 +201,9 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
      * traînée de feu étirée derrière elle (coeur clair doublé d'un halo orangé),
      * pour bien la voir voyager avant l'explosion. */
     for (const RocketSystem::RocketView& rk : rockets) {
-        drawStreak(rk.tail, rk.head, 0.18f, vec4{1.0f, 0.55f, 0.20f, 0.55f});
-        drawStreak(rk.tail, rk.head, 0.09f, vec4{1.0f, 0.90f, 0.55f, 0.85f});
-        drawGlow(rk.head, 0.22f, vec4{1.0f, 0.95f, 0.75f, 0.95f});
+        drawStreak(rk.tail, rk.head, 0.42f, vec4{1.0f, 0.55f, 0.20f, 0.9f});
+        drawStreak(rk.tail, rk.head, 0.20f, vec4{1.0f, 0.90f, 0.55f, 1.0f});
+        drawHalo(rk.head, 0.60f, vec3{1.0f, 0.90f, 0.65f}, 0.95f);
     }
 
     /* --- Flash d'impact des roquettes ------------------------------------------
@@ -233,17 +218,15 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
         }
         const vec3  c = bl.center + vec3{0.0f, 1.2f, 0.0f};
         const float r = 1.6f + 2.2f * (1.0f - k);  /* enfle en s'éteignant */
-        drawGlow(c, r, vec4{1.0f, 0.95f, 0.75f, 0.85f * k});
-        drawGlow(c, r * 0.5f, vec4{1.0f, 1.0f, 0.9f, 0.9f * k});
+        drawHalo(c, r * 2.4f, vec3{1.0f, 0.80f, 0.45f}, 0.9f * k);
+        drawHalo(c, r * 1.3f, vec3{1.0f, 0.97f, 0.85f}, k);
     }
 
     /* --- Faisceau du projecteur (vues extérieures) --------------------------
-     * Cône très léger à bords fondus (voir faisceau.frag), plus un point
-     * d'éblouissement à la lampe. Caché en cockpit : on est dans le faisceau. */
+     * Cône très léger à bords fondus (voir faisceau.frag), plus la vitre et son
+     * éblouissement. Caché en cockpit : on est dans le faisceau. */
     if (m_projecteurOn > 0.0f && m_viewMode != 1 && m_faisceauCone && m_faisceauShader) {
-        const vec3 lampe = m_projecteurPos + m_renderOrigin;
-        drawGlow(lampe, 0.15f, vec4{1.0f, 0.98f, 0.9f, 0.9f * m_projecteurOn});
-        drawGlow(lampe, 0.40f, vec4{1.0f, 0.95f, 0.8f, 0.22f * m_projecteurOn});
+        drawLueurProjecteur();
 
         const vec3 x   = m_projecteurDir;
         const vec3 ref = std::abs(x.y) < 0.99f ? vec3{0.0f, 1.0f, 0.0f} : vec3{1.0f, 0.0f, 0.0f};

@@ -425,6 +425,16 @@ private:
     void drawEngineEffects(const mat4& base, float turbineFraction, float timeSeconds,
                            float nuit);
 
+    /* Projecteur de recherche sous le nez, et lueurs douces. Définis dans
+       ApplicationProjecteur.cpp. drawHalo prend un centre en repère monde ; les lueurs
+       s'appellent depuis drawEngineEffects, qui pose l'état de mélange. */
+    void creerProjecteur();
+    void drawProjecteur(const RenderContext& ctx);
+    void drawLueurProjecteur();
+    void drawHalo(const vec3& centre, float rayon, const vec3& couleur, float force);
+    void drawLueur(const mat4& pose, const vec3& couleur, float force, bool net);
+    [[nodiscard]] mat4 repereProjecteur() const;
+
     /* Souffle rotor : avance le nuage de poussière soulevé près du sol (émission
        sous l'axe du mât, que 'base' situe dans le monde) puis le dessine. Un pas
        de temps nul fige le nuage sans le faire disparaître (pause).
@@ -558,6 +568,7 @@ private:
     std::unique_ptr<render::Shader> m_skyShader;      /* ciel en dégradé */
     std::unique_ptr<render::Shader> m_flatShader;     /* couleur unie (lueurs) */
     std::unique_ptr<render::Shader> m_faisceauShader; /* cône lumineux du projecteur */
+    std::unique_ptr<render::Shader> m_lueurShader;    /* vitre allumée et halos doux */
     std::unique_ptr<render::Shader> m_shadowShader;   /* décalque sombre au dégradé doux */
     std::unique_ptr<render::Shader> m_ombreShader;    /* profondeur de l'appareil vue du soleil */
     std::unique_ptr<render::OmbreHelico> m_ombreHelico; /* carte d'ombre de l'appareil */
@@ -582,6 +593,8 @@ private:
     std::unique_ptr<render::Skybox> m_sky;
     std::unique_ptr<render::Mesh> m_shadowDisc;
     std::unique_ptr<render::Mesh> m_faisceauCone;  /* cône du projecteur (vue extérieure) */
+    std::unique_ptr<render::Mesh> m_projecteurCorps; /* projecteur sous le nez */
+    std::unique_ptr<render::Mesh> m_disqueLueur;   /* disque unité des vitres et halos */
     std::unique_ptr<render::Mesh> m_phareCone;     /* cône d'un faisceau du phare de la tour Eiffel */
     std::unique_ptr<render::Mesh> m_glowSphere;    /* petite sphère lumineuse (strombo, tuyère) */
     std::unique_ptr<render::Mesh> m_bonusSphere;     /* sphère du double kill (mode zombie) */
@@ -817,6 +830,7 @@ private:
     float m_projecteurOn    = 0.0f;
     vec3  m_projecteurPos{0.0f};
     vec3  m_projecteurDir{0.0f, -1.0f, 0.0f};
+    vec3  m_projecteurHaut{0.0f, 1.0f, 0.0f}; /* haut de l'appareil, où tient l'étrier */
     bool m_confirmReset = false; /* panneau Oui/Non avant un reset (touche X/R) */
     bool m_confirmDemo = false;  /* panneau Oui/Non avant de lancer la démo (réservé) */
 

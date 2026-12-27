@@ -157,6 +157,11 @@ void Application::captureScreenshot(const std::filesystem::path& path) {
         m_camera.orbit(shotPos + vec3{targetX, targetY, targetZ}, radius, height, angle);
     }
 
+    /* ARTOUSTE_SHOT_PHARE : projecteur monté, et allumé si la nuit est tombée. */
+    if (shotFlag("ARTOUSTE_SHOT_PHARE")) {
+        m_projecteurVoulu = true;
+    }
+
     const ui::HudData hud = hudDeCapture(shotPos);
 
     /* Commandes de capture (pour vérifier les animations pédales/jambes/manche). */

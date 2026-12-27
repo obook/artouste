@@ -142,6 +142,7 @@ void Application::renderScene(const mat4& base,
     }
     m_projecteurPos = vec3(base * vec4{PROJECTEUR_POS, 1.0f}) - m_renderOrigin;
     m_projecteurDir = glm::normalize(vec3(base * vec4{PROJECTEUR_DIR, 0.0f}));
+    m_projecteurHaut = glm::normalize(vec3(base * vec4{0.0f, 1.0f, 0.0f, 0.0f}));
 
     preparerOmbre(ctx, base, rotorAngle, rotorFraction, rudder, cyclicLong, cyclicLat,
                   collective);
@@ -168,6 +169,7 @@ void Application::renderScene(const mat4& base,
     }
     renderHelicopter(
         ctx, base, rotorAngle, rudder, cyclicLong, cyclicLat, collective, rotorFraction);
+    drawProjecteur(ctx);
 
     /* Souffle rotor : la poussière passe devant les patins et le bas du fuselage,
        elle vient donc après l'appareil. */

@@ -61,6 +61,7 @@ add_executable(artouste
     app/render/ApplicationRenderTerrain.cpp
     app/render/ApplicationRenderActors.cpp
     app/render/ApplicationRenderEffects.cpp
+    app/render/ApplicationProjecteur.cpp
     app/render/ApplicationRenderSouffle.cpp
     app/monuments/ApplicationAmpoules.cpp
     app/monuments/ApplicationMonuments.cpp

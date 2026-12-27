@@ -24,6 +24,7 @@ constexpr int   BASE_ZOMBIES         = 5;    /* vague 1 */
 constexpr int   ZOMBIES_STEP         = 3;    /* zombies ajoutés par vague */
 constexpr int   MAX_ZOMBIES_PER_WAVE = 60;   /* plafond (marge large sous la capacité GPU, 300) */
 constexpr float SPAWN_INTERVAL_S     = 0.6f; /* entre deux apparitions (vagues 2+) */
+constexpr float SPAWN_RAYON_M        = 4.0f; /* apparition au hasard autour du point */
 constexpr float WAVE_MAX_DURATION_S  = 90.0f; /* anti-blocage (zombie coincé, relief) */
 constexpr float SPEED_STEP           = 0.12f; /* += facteur de difficulté par vague */
 constexpr float MAX_DIFFICULTY       = 2.5f;   /* plafond du facteur de difficulté */
@@ -88,7 +89,14 @@ void WaveManager::spawnOne(ZombieHorde& horde) noexcept {
     std::uniform_int_distribution<std::size_t> pointDist(0, m_spawnPoints.size() - 1);
     std::uniform_real_distribution<float>      yawDist(0.0f, TWO_PI);
     std::uniform_real_distribution<float>      phaseDist(0.0f, TWO_PI);
-    horde.spawn(m_spawnPoints[pointDist(m_rng)], yawDist(m_rng), phaseDist(m_rng));
+    /* Autour du point et non dessus : deux zombies nés au même endroit, à la même
+       allure, resteraient collés tout le trajet. */
+    std::uniform_real_distribution<float> rayonDist(0.0f, 1.0f);
+    const float angle  = yawDist(m_rng);
+    const float rayon  = SPAWN_RAYON_M * std::sqrt(rayonDist(m_rng));
+    const vec3  autour = m_spawnPoints[pointDist(m_rng)] +
+                        vec3{std::sin(angle) * rayon, 0.0f, std::cos(angle) * rayon};
+    horde.spawn(autour, yawDist(m_rng), phaseDist(m_rng));
 }
 
 void WaveManager::spawnFromBrood(ZombieHorde& horde) noexcept {

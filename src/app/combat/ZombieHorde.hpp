@@ -205,6 +205,10 @@ private:
        et de buildEyes, pour que les lueurs ne puissent pas se décaler du corps. */
     [[nodiscard]] mat4 instanceMatrix(const Zombie& z) const;
 
+    /* Écarte les zombies debout qui se chevauchent (plan horizontal). Le largueur
+       ne cède pas : les marcheurs le contournent. */
+    void ecarter(float dt, float speedFactor) noexcept;
+
     std::vector<Zombie> m_zombies;
     float                m_time = 0.0f;  /* horloge locale de la horde (oscillation d'attente) */
     /* Cooldowns de jet désynchronisés entre zombies (voir update) : RNG dédié

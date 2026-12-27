@@ -13,7 +13,10 @@
 #include "app/combat/ZombieHorde.hpp"
 #include "app/combat/ZombieHordeReglages.hpp"
 
+#include <algorithm>
+#include <cmath>
 #include <set>
+#include <vector>
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -28,6 +31,85 @@ float flatGround(float, float) noexcept {
     return 0.0f;
 }
 } /* namespace */
+
+namespace {
+/* Plus petite distance au sol entre deux marcheurs debout. */
+float ecartMin(const ZombieHorde& horde) {
+    float       mini = 1.0e9f;
+    const auto& z    = horde.zombies();
+    for (std::size_t i = 0; i < z.size(); ++i) {
+        for (std::size_t j = i + 1; j < z.size(); ++j) {
+            mini = std::min(mini, std::hypot(z[i].position.x - z[j].position.x,
+                                             z[i].position.z - z[j].position.z));
+        }
+    }
+    return mini;
+}
+} /* namespace */
+
+TEST_CASE("ZombieHorde : les zombies ne se superposent pas", "[combat][zombie]") {
+    using namespace artouste::app;
+    constexpr float DT = 1.0f / 60.0f;
+    ZombieHorde     horde;
+
+    SECTION("soixante zombies nés au même point s'écartent, joueur immobile au-dessus") {
+        for (int i = 0; i < 60; ++i) {
+            horde.spawn(vec3{30.0f, 0.0f, 0.0f});
+        }
+        /* Allure des dernières manches : c'est là que la foule presse le plus. */
+        for (int i = 0; i < 40 * 60; ++i) {
+            horde.update(DT, vec3{0.0f, 100.0f, 0.0f}, 100.0f, 2.5f, flatGround);
+        }
+        CHECK(ecartMin(horde) > 0.9f * ECART_MARCHEURS_M);
+
+        /* Foule arrivée : elle ne doit ni trembler ni tourner sur place. */
+        std::vector<vec3> avant;
+        for (const auto& z : horde.zombies()) {
+            avant.push_back(z.position);
+        }
+        float pas = 0.0f;
+        horde.update(DT, vec3{0.0f, 100.0f, 0.0f}, 100.0f, 2.5f, flatGround);
+        for (std::size_t i = 0; i < avant.size(); ++i) {
+            pas = std::max(pas, glm::distance(avant[i], horde.zombies()[i].position));
+        }
+        CHECK(pas < 0.02f);
+    }
+
+    SECTION("l'écartement ne fait sauter personne") {
+        for (int i = 0; i < 20; ++i) {
+            horde.spawn(vec3{100.0f, 0.0f, 0.0f});
+        }
+        for (int n = 0; n < 120; ++n) {
+            const auto avant = horde.zombies();
+            horde.update(DT, vec3{0.0f, 100.0f, 0.0f}, 100.0f, 1.0f, flatGround);
+            for (std::size_t i = 0; i < avant.size(); ++i) {
+                const float marche = avant[i].clipSpeedMs;
+                REQUIRE(glm::distance(avant[i].position, horde.zombies()[i].position) <=
+                        (2.0f * marche + VITESSE_ECART_MS) * DT + 1.0e-4f);
+            }
+        }
+    }
+
+    SECTION("le largueur garde sa route, les marcheurs le contournent") {
+        horde.spawnBrood(vec3{50.0f, 0.0f, 0.0f});
+        horde.spawn(vec3{50.2f, 0.0f, 0.1f});
+        const float vitesse = horde.zombies()[0].clipSpeedMs * ZombieHorde::BROOD_SCALE;
+        for (int i = 0; i < 120; ++i) {
+            horde.update(DT, vec3{0.0f, 100.0f, 0.0f}, 100.0f, 1.0f, flatGround);
+        }
+        CHECK(horde.zombies()[0].position.x == Catch::Approx(50.0f - 2.0f * vitesse).margin(0.01));
+        CHECK(horde.zombies()[0].position.z == Catch::Approx(0.0f).margin(0.01));
+        CHECK(ecartMin(horde) > 0.45f * ECART_MARCHEURS_M * (1.0f + ZombieHorde::BROOD_SCALE));
+    }
+
+    SECTION("un zombie qui tombe ne repousse personne") {
+        horde.spawn(vec3{0.0f, 0.0f, 0.0f});
+        horde.spawn(vec3{0.1f, 0.0f, 0.0f});
+        horde.applyDamage(0, 1000.0f);
+        horde.update(DT, vec3{0.1f, 100.0f, 0.0f}, 100.0f, 1.0f, flatGround);
+        CHECK(horde.zombies()[1].position.x == Catch::Approx(0.1f));
+    }
+}
 
 TEST_CASE("ZombieHorde : dégâts, mort et despawn", "[combat][zombie]") {
     ZombieHorde horde;

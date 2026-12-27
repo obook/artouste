@@ -139,6 +139,74 @@ void ZombieHorde::snapToGround(const std::function<float(float, float)>& terrain
     }
 }
 
+namespace {
+/* Sépare deux zombies debout qui se chevauchent, chacun de la moitié. Vrai s'ils se
+   touchaient. */
+bool ecarterPaire(ZombieHorde::Zombie& a, ZombieHorde::Zombie& b, std::size_t paire) noexcept {
+    if (a.state != ZombieHorde::State::Alive || b.state != ZombieHorde::State::Alive) {
+        return false;
+    }
+    const float voulu = 0.5f * ECART_MARCHEURS_M * (a.scale + b.scale);
+    float       dx    = b.position.x - a.position.x;
+    float       dz    = b.position.z - a.position.z;
+    const float d2    = dx * dx + dz * dz;
+    if (d2 >= voulu * voulu) {
+        return false;
+    }
+    const float d     = std::sqrt(d2);
+    const float reste = voulu - d;
+    if (d < 1.0e-3f) {
+        /* Même point : une direction propre à la paire, sinon tous partiraient du même côté. */
+        const float angle = 2.4f * static_cast<float>(paire);
+        dx                = std::cos(angle);
+        dz                = std::sin(angle);
+    } else {
+        dx /= d;
+        dz /= d;
+    }
+    const bool  aFixe = a.type == ZombieHorde::Type::Brood;
+    const bool  bFixe = b.type == ZombieHorde::Type::Brood;
+    const float partA = aFixe == bFixe ? 0.5f : (aFixe ? 0.0f : 1.0f);
+    a.position.x -= dx * reste * partA;
+    a.position.z -= dz * reste * partA;
+    b.position.x += dx * reste * (1.0f - partA);
+    b.position.z += dz * reste * (1.0f - partA);
+    return true;
+}
+} /* namespace */
+
+void ZombieHorde::ecarter(float dt, float speedFactor) noexcept {
+    /* Limite : toutes les paires sont comparées, 45 000 à la capacité de 300. Passer à
+       une grille si la horde grossit. */
+    std::vector<vec3> depart;
+    depart.reserve(m_zombies.size());
+    for (const Zombie& z : m_zombies) {
+        depart.push_back(z.position);
+    }
+    /* Écarter une paire en rapproche une autre : un seul passage laisse le centre de la
+       foule à 0,55 m, six le tiennent vers 0,85 m. */
+    constexpr int PASSAGES = 6;
+    bool          touche   = true;
+    for (int passage = 0; passage < PASSAGES && touche; ++passage) {
+        touche = false;
+        for (std::size_t i = 0; i < m_zombies.size(); ++i) {
+            for (std::size_t j = i + 1; j < m_zombies.size(); ++j) {
+                touche = ecarterPaire(m_zombies[i], m_zombies[j], i + j) || touche;
+            }
+        }
+    }
+    /* Plafond au-dessus de la marche : plus bas, la foule qui converge se tasserait. */
+    for (std::size_t i = 0; i < m_zombies.size(); ++i) {
+        Zombie&     z   = m_zombies[i];
+        const vec3  e   = z.position - depart[i];
+        const float pas = glm::length(e);
+        const float max = (z.clipSpeedMs * z.scale * speedFactor + VITESSE_ECART_MS) * dt;
+        if (pas > max) {
+            z.position = depart[i] + e * (max / pas);
+        }
+    }
+}
+
 std::vector<ThrowRequest> ZombieHorde::update(float dt, const vec3& playerPos, float playerAgl,
                                               float speedFactor,
                                               const std::function<float(float, float)>& terrainHeight) noexcept {
@@ -202,6 +270,7 @@ std::vector<ThrowRequest> ZombieHorde::update(float dt, const vec3& playerPos, f
                                    [](const Zombie& z) { return z.state == State::Dead; }),
                     m_zombies.end());
 
+    ecarter(dt, speedFactor);
     snapToGround(terrainHeight);
     return requests;
 }

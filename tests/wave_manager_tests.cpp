@@ -15,6 +15,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <cmath>
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
@@ -51,6 +52,21 @@ TEST_CASE("WaveManager : première vague, escalade et score", "[combat][waves]")
         CHECK(waves.waveNumber() == 1);
         CHECK(horde.count() == 5); /* BASE_ZOMBIES */
         CHECK(waves.score() == 0); /* vague 1 pas encore survécue */
+    }
+
+    SECTION("apparition autour des points, jamais deux zombies au même endroit") {
+        WaveManager waves;
+        ZombieHorde horde;
+        REQUIRE(waves.start(dir, horde));
+        const auto& z = horde.zombies();
+        for (std::size_t i = 0; i < z.size(); ++i) {
+            CHECK(std::abs(z[i].position.z) <= 4.0f);
+            CHECK(z[i].position.x >= 6.0f);
+            CHECK(z[i].position.x <= 34.0f);
+            for (std::size_t j = i + 1; j < z.size(); ++j) {
+                CHECK(z[i].position != z[j].position);
+            }
+        }
     }
 
     SECTION("vague suivante déclenchée par l'extermination, difficulté accrue") {

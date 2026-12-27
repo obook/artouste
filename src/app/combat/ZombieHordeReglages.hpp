@@ -74,6 +74,14 @@ inline constexpr float VITESSE_EMPRUNTEE_MS = 0.93f;
     const float mesuree = VITESSE_VARIANTE_MS[variante % VARIANTES_PACK];
     return mesuree >= SEUIL_VRAIE_MARCHE_MS ? mesuree : VITESSE_EMPRUNTEE_MS;
 }
+
+/* Distance minimale (m) entre deux marcheurs, à l'échelle près : une largeur d'épaules
+   et les bras. */
+inline constexpr float ECART_MARCHEURS_M = 0.9f;
+/* Vitesse d'écartement (m/s), ajoutée à la marche : sans plafond, deux zombies nés au
+   même point sauteraient d'un coup à leur place. */
+inline constexpr float VITESSE_ECART_MS = 2.0f;
+
 /* Portée maximale d'un jet (m, distance horizontale). Hors de portée, un
    zombie continue de marcher vers le joueur sans lancer. */
 constexpr float TOXIC_RANGE_MAX_M = 60.0f;

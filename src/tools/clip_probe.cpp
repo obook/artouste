@@ -4,10 +4,8 @@
  * skinné, la vitesse à laquelle le sol doit défiler sous le personnage pour que
  * ses pieds ne glissent pas.
  *
- * Le clip du pack de zombies est une marche SUR PLACE : sa dérive de root motion
- * oscille autour de zéro et revient à son point de départ à chaque boucle (voir
- * SkinnedModel::rootDriftXZ), il n'y a donc aucune translation à lire dedans. La
- * vitesse se déduit des pieds : un pied posé doit reculer, dans le repère du
+ * Le clip du pack de zombies est une marche SUR PLACE, qui revient à son point de
+ * départ à chaque boucle : il n'y a aucune translation à lire dedans. La vitesse se déduit des pieds : un pied posé doit reculer, dans le repère du
  * personnage, exactement à la vitesse de marche. On repère donc les sommets au
  * contact du sol (la calibration pose les pieds à Y=0) et on mesure leur
  * déplacement horizontal d'un échantillon à l'autre.
@@ -47,13 +45,12 @@ constexpr int   ECHANTILLONS = 240;
 /* Hauteur sous laquelle un sommet est considéré au contact du sol (m). */
 constexpr float SEUIL_CONTACT_M = 0.03f;
 
-/* Positions des sommets d'une variante à l'instant t, root motion compensé --
+/* Positions des sommets d'une variante à l'instant t, recalés sur le pied d'appui :
    exactement ce que le rendu affiche (voir SkinnedZombies::posedBones). */
 std::vector<vec3> sommetsPoses(const SkinnedModel& modele, std::size_t variante, float t) {
     const std::vector<mat4> globals = modele.poseAtTime(t);
     std::vector<mat4>       bones   = modele.boneMatrices(variante, globals);
-    const vec2              drift   = modele.rootDriftXZ(variante, t);
-    const mat4 corr = glm::translate(mat4(1.0f), vec3{-drift.x, 0.0f, -drift.y});
+    const mat4 corr = glm::translate(mat4(1.0f), -modele.derive(variante, t));
     for (mat4& b : bones) {
         b = corr * b;
     }
@@ -129,8 +126,12 @@ int main(int argc, char** argv) {
         code = 1;
     } else {
 
-    std::printf("%-9s %14s %16s %12s\n", "variante", "vitesse (m/s)",
-                "parcouru/cycle", "amplitude derive");
+    /* pied : hauteur du point le plus bas, au pire sur le cycle. Négative, il
+       s'enfonce ; positive, il flotte. glisse : écart moyen entre le recul du pied
+       d'appui et l'avance du personnage, qui marche vers +Z à vitesse constante.
+       cap : direction de la marche, 0 si elle est bien droit devant. */
+    std::printf("%-9s %14s %15s %9s %13s %8s\n", "variante", "vitesse (m/s)",
+                "pied (cm)", "", "glisse (m/s)", "cap");
     std::vector<float> parVariante;
 
     for (std::size_t v = 0; v < modele.meshCount(); ++v) {
@@ -142,6 +143,9 @@ int main(int argc, char** argv) {
            lieu de se compenser et gonflait la mesure. */
         float cumulX = 0.0f;
         float cumulZ = 0.0f;
+        float basMin = 1e9f;
+        float basMax = -1e9f;
+        std::vector<vec2> reculs; /* m/s, un par instant avec un pied au sol */
 
         std::vector<vec3> avant = sommetsPoses(modele, v, 0.0f);
         for (int s = 1; s <= ECHANTILLONS; ++s) {
@@ -163,7 +167,14 @@ int main(int argc, char** argv) {
             if (dxs.size() >= 8) {
                 cumulX += mediane(dxs);
                 cumulZ += mediane(dzs);
+                reculs.push_back(vec2{mediane(dxs), mediane(dzs)} / dt);
             }
+            float bas = 1e9f;
+            for (const vec3& p : apres) {
+                bas = std::min(bas, p.y);
+            }
+            basMin = std::min(basMin, bas);
+            basMax = std::max(basMax, bas);
             if (detail >= 0 && static_cast<std::size_t>(detail) == v) {
                 std::printf("  t=%6.3f  contacts=%4zu  cumul=(%7.3f %7.3f)\n",
                             static_cast<double>(t), dxs.size(),
@@ -172,28 +183,24 @@ int main(int argc, char** argv) {
             avant = apres;
         }
 
-        /* Le sol recule sous les pieds : la distance parcourue est l'opposée,
-           mais seule la norme nous intéresse. */
-        const float foulee  = std::sqrt(cumulX * cumulX + cumulZ * cumulZ);
-        const float vitesse = foulee / duree;
+        const float vitesse = modele.vitesseMarche(v);
 
-        float driftMin = 1e9f;
-        float driftMax = -1e9f;
-        for (int s = 0; s <= ECHANTILLONS; ++s) {
-            const vec2 d = modele.rootDriftXZ(v, dt * static_cast<float>(s));
-            driftMin     = std::min(driftMin, d.y);
-            driftMax     = std::max(driftMax, d.y);
+        float glisse = 0.0f;
+        for (const vec2& r : reculs) {
+            glisse += glm::length(r + vec2{0.0f, vitesse});
         }
+        glisse /= static_cast<float>(std::max<std::size_t>(1, reculs.size()));
 
         parVariante.push_back(vitesse);
-        std::printf("%-9zu %14.3f %14.3f %12.3f\n", v, static_cast<double>(vitesse),
-                    static_cast<double>(foulee), static_cast<double>(driftMax - driftMin));
+        std::printf("%-9zu %14.3f %8.1f a %5.1f %17.2f %7.0f\n", v, static_cast<double>(vitesse),
+                    100.0 * static_cast<double>(basMin), 100.0 * static_cast<double>(basMax),
+                    static_cast<double>(glisse),
+                    static_cast<double>(glm::degrees(std::atan2(-cumulX, -cumulZ))));
     }
 
     std::printf("\nMédiane toutes variantes : %.3f m/s\n",
                 static_cast<double>(mediane(parVariante)));
-    std::printf("\nÀ reporter dans VARIANTES_MARCHE (ZombieHordeReglages.hpp) :\n");
-    std::printf("garder les variantes qui marchent vraiment, avec leur vitesse.\n");
+    std::printf("\nVitesses à reporter dans VITESSE_VARIANTE_MS (ZombieHordeReglages.hpp).\n");
     }
     }
     }

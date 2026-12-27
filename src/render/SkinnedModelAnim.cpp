@@ -2,7 +2,7 @@
  * SkinnedModelAnim.cpp
  * Évaluation de l'animation d'un modèle skinné déjà chargé : pose du
  * squelette à un instant donné (poseAtTime), matrices d'os finales
- * (boneMatrices) et dérive de root motion (rootDriftXZ). Le chargement
+ * (boneMatrices) et recalage sur le pied d'appui (derive). Le chargement
  * (import Assimp, calibration) est dans SkinnedModelLoad.cpp.
  *
  * Auteur : O. Booklage
@@ -114,18 +114,18 @@ bool SkinnedModel::eyePoints(std::size_t meshIndex, const std::vector<mat4>& bon
     return true;
 }
 
-vec2 SkinnedModel::rootDriftXZ(std::size_t meshIndex, float t) const {
-    if (meshIndex >= m_centerTable.size() || m_centerTable[meshIndex].empty()) {
-        return vec2{0.0f};
+vec3 SkinnedModel::derive(std::size_t meshIndex, float t) const {
+    if (meshIndex >= m_derive.size() || m_derive[meshIndex].empty()) {
+        return vec3{0.0f};
     }
-    const std::vector<vec2>& table = m_centerTable[meshIndex];
+    const std::vector<vec3>& table = m_derive[meshIndex];
     const float tt = (m_durationS > 1e-4f)
                          ? std::fmod(std::fmod(t, m_durationS) + m_durationS, m_durationS)
                          : 0.0f;
     const float phase = (m_durationS > 1e-4f) ? tt / m_durationS : 0.0f; /* 0..1 */
-    const float f = phase * static_cast<float>(CENTER_SAMPLES - 1);
+    const float f = phase * static_cast<float>(POSES_CYCLE - 1);
     const int i0 = static_cast<int>(f);
-    const int i1 = std::min(i0 + 1, CENTER_SAMPLES - 1);
+    const int i1 = std::min(i0 + 1, POSES_CYCLE - 1);
     const float frac = f - static_cast<float>(i0);
     return table[static_cast<std::size_t>(i0)] * (1.0f - frac) +
            table[static_cast<std::size_t>(i1)] * frac;

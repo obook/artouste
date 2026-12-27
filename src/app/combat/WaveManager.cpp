@@ -88,7 +88,6 @@ void WaveManager::spawnOne(ZombieHorde& horde) noexcept {
     }
     std::uniform_int_distribution<std::size_t> pointDist(0, m_spawnPoints.size() - 1);
     std::uniform_real_distribution<float>      yawDist(0.0f, TWO_PI);
-    std::uniform_real_distribution<float>      phaseDist(0.0f, TWO_PI);
     /* Autour du point et non dessus : deux zombies nés au même endroit, à la même
        allure, resteraient collés tout le trajet. */
     std::uniform_real_distribution<float> rayonDist(0.0f, 1.0f);
@@ -96,14 +95,13 @@ void WaveManager::spawnOne(ZombieHorde& horde) noexcept {
     const float rayon  = SPAWN_RAYON_M * std::sqrt(rayonDist(m_rng));
     const vec3  autour = m_spawnPoints[pointDist(m_rng)] +
                         vec3{std::sin(angle) * rayon, 0.0f, std::cos(angle) * rayon};
-    horde.spawn(autour, yawDist(m_rng), phaseDist(m_rng));
+    horde.spawn(autour, yawDist(m_rng));
 }
 
 void WaveManager::spawnFromBrood(ZombieHorde& horde) noexcept {
     std::uniform_real_distribution<float> angleDist(0.0f, TWO_PI);
     std::uniform_real_distribution<float> radiusDist(BROOD_SPAWN_RADIUS_MIN_M,
                                                      BROOD_SPAWN_RADIUS_MAX_M);
-    std::uniform_real_distribution<float> phaseDist(0.0f, TWO_PI);
 
     const float angle  = angleDist(m_rng);
     const float radius = radiusDist(m_rng);
@@ -111,7 +109,7 @@ void WaveManager::spawnFromBrood(ZombieHorde& horde) noexcept {
                         vec3{std::sin(angle) * radius, 0.0f, std::cos(angle) * radius};
     /* L'altitude est recalée sur le relief au prochain ZombieHorde::update,
        comme pour les apparitions ordinaires (voir spawnOne). */
-    horde.spawnBroodling(around, angleDist(m_rng), phaseDist(m_rng));
+    horde.spawnBroodling(around, angleDist(m_rng));
 }
 
 void WaveManager::beginWave(int number, ZombieHorde& horde, bool immediateEscort) noexcept {
@@ -122,7 +120,7 @@ void WaveManager::beginWave(int number, ZombieHorde& horde, bool immediateEscort
     if (isBossWave(number) && !m_spawnPoints.empty()) {
         std::uniform_int_distribution<std::size_t> pointDist(0, m_spawnPoints.size() - 1);
         std::uniform_real_distribution<float>      yawDist(0.0f, TWO_PI);
-        horde.spawnBrood(m_spawnPoints[pointDist(m_rng)], yawDist(m_rng), yawDist(m_rng));
+        horde.spawnBrood(m_spawnPoints[pointDist(m_rng)], yawDist(m_rng));
     }
 
     const int count = zombiesForWave(number);

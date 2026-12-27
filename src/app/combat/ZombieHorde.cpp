@@ -18,13 +18,12 @@
 
 namespace artouste::app {
 
-void ZombieHorde::spawn(const vec3& position, float yaw, float phase) {
+void ZombieHorde::spawn(const vec3& position, float yaw) {
     Zombie z;
     z.position = position;
     z.yaw      = yaw;
-    z.phase    = phase;
     /* Les neuf personnages du pack sont tirés, pour la variété des silhouettes.
-       Chacun avance à la vitesse de sa propre animation, plancher compris (voir
+       Chacun avance à la vitesse de sa propre animation (voir
        vitesseVariante) : le rendu fait variante = kind % VARIANTES_PACK, le
        reste du nombre décorrélant le groupe de phase (voir
        render::SkinnedZombies::bucketIndex). */
@@ -33,16 +32,16 @@ void ZombieHorde::spawn(const vec3& position, float yaw, float phase) {
     m_zombies.push_back(z);
 }
 
-void ZombieHorde::spawnBrood(const vec3& position, float yaw, float phase) {
-    spawn(position, yaw, phase);
+void ZombieHorde::spawnBrood(const vec3& position, float yaw) {
+    spawn(position, yaw);
     Zombie& z = m_zombies.back();
     z.type    = Type::Brood;
     z.scale   = BROOD_SCALE;
     z.health  = BROOD_HEALTH;
 }
 
-void ZombieHorde::spawnBroodling(const vec3& position, float yaw, float phase) {
-    spawn(position, yaw, phase);
+void ZombieHorde::spawnBroodling(const vec3& position, float yaw) {
+    spawn(position, yaw);
     m_zombies.back().fromBrood = true;
 }
 
@@ -210,7 +209,7 @@ void ZombieHorde::ecarter(float dt, float speedFactor) noexcept {
 std::vector<ThrowRequest> ZombieHorde::update(float dt, const vec3& playerPos, float playerAgl,
                                               float speedFactor,
                                               const std::function<float(float, float)>& terrainHeight) noexcept {
-    m_time += dt;
+    m_tempsMarche += dt * speedFactor;
     std::vector<ThrowRequest> requests;
     std::uniform_real_distribution<float> cooldownDist(THROW_COOLDOWN_MIN_S, THROW_COOLDOWN_MAX_S);
 
@@ -237,11 +236,8 @@ std::vector<ThrowRequest> ZombieHorde::update(float dt, const vec3& playerPos, f
             /* Chaque zombie avance à la vitesse de SA propre animation, mise à
                l'échelle de sa taille : un zombie agrandi de scale allonge sa
                foulée d'autant, donc il couvre scale fois plus de terrain. C'est
-               la seule combinaison qui ne fait pas glisser les pieds. Reste le
-               facteur de difficulté, qui accélère la marche sans accélérer
-               l'animation : le glissement revient donc avec les manches.
-               ponytail: cadence d'animation fixe, à piloter par groupe de rendu
-               (render::SkinnedZombies) si le glissement en fin de partie gêne. */
+               la seule combinaison qui ne fait pas glisser les pieds. Le facteur
+               de difficulté accélère aussi l'animation (voir tempsMarche). */
             const float speed = z.clipSpeedMs * z.scale * speedFactor;
             const float step  = std::min(speed * dt, dist);
             z.position.x += dir.x * step;

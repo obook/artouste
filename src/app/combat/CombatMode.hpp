@@ -84,6 +84,9 @@ public:
        rendu skinné y lit variante de personnage et groupe de phase de marche. */
     [[nodiscard]] std::vector<int> zombieKinds() const { return m_horde.buildKinds(); }
 
+    /* Horloge d'animation de la horde (voir ZombieHorde::tempsMarche). */
+    [[nodiscard]] float zombieTempsMarche() const noexcept { return m_horde.tempsMarche(); }
+
     /* Instances de pneus toxiques courants, prêts pour
        render::Projectiles::updateInstances. */
     [[nodiscard]] std::vector<vec4> projectileInstances() const {

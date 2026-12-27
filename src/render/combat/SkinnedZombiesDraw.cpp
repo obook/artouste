@@ -29,12 +29,10 @@ std::size_t SkinnedZombies::bucketIndex(int kind) const noexcept {
 
 std::vector<mat4> SkinnedZombies::posedBones(std::size_t variant, const std::vector<mat4>& globals,
                                              float tg) const {
-    /* Compensation du root motion : on retranche la dérive horizontale du
-       centre pour épingler le zombie sur sa position logique (pas de
-       glissement). Appliquée a gauche de chaque os = translation de la
-       sortie skinnée avant la matrice d'instance. */
-    const vec2 drift = m_model.rootDriftXZ(variant, tg);
-    const mat4 corr  = glm::translate(mat4(1.0f), vec3{-drift.x, 0.0f, -drift.y});
+    /* Recalage sur le pied d'appui, qui reste posé et immobile au sol. Appliqué à
+       gauche de chaque os = translation de la sortie skinnée avant la matrice
+       d'instance. */
+    const mat4 corr = glm::translate(mat4(1.0f), -m_model.derive(variant, tg));
     std::vector<mat4> bones = m_model.boneMatrices(variant, globals);
     for (mat4& b : bones) {
         b = corr * b;

@@ -27,9 +27,7 @@ mat4 ZombieHorde::instanceMatrix(const Zombie& z) const {
         m = glm::rotate(m, z.yaw, vec3{0.0f, 1.0f, 0.0f});
         m = glm::rotate(m, progress * HALF_PI, vec3{1.0f, 0.0f, 0.0f});
     } else {
-        const float bob =
-            std::sin(m_time * IDLE_BOB_FREQ_HZ * TWO_PI + z.phase) * IDLE_BOB_AMPLITUDE_M;
-        m = glm::translate(mat4(1.0f), z.position + vec3{0.0f, bob, 0.0f});
+        m = glm::translate(mat4(1.0f), z.position);
         m = glm::rotate(m, z.yaw, vec3{0.0f, 1.0f, 0.0f});
     }
     if (z.scale != 1.0f) {

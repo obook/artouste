@@ -168,6 +168,7 @@ add_executable(artouste
     render/vegetation/VegetationScatter.cpp
     render/vegetation/VegetationBudget.cpp
     render/SkinnedModelLoad.cpp
+    render/SkinnedModelMarche.cpp
     render/SkinnedModelCalage.cpp
     render/SkinnedModelAnim.cpp
     render/ExplosionModel.cpp
@@ -348,6 +349,7 @@ if(ARTOUSTE_BUILD_TOOLS)
         render/SkinnedModelAnim.cpp
         render/SkinnedModelCalage.cpp
         render/SkinnedModelLoad.cpp
+        render/SkinnedModelMarche.cpp
         render/Texture.cpp
     )
     target_include_directories(clip_probe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

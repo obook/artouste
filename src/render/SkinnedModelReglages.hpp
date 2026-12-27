@@ -14,6 +14,8 @@
 
 #include <assimp/matrix4x4.h>
 
+#include <cstddef>
+
 namespace artouste::render {
 
 /* Hauteur cible (m) d'un zombie une fois recalé, comme pour le modèle statique
@@ -40,6 +42,14 @@ constexpr float EYE_NOSE_INSET_M = 0.015f;  /* et en retrait de sa pointe */
    bas : trop haut se voit tout de suite, un peu bas passe pour un regard. */
 constexpr float EYE_BELOW_CROWN_MIN_M = 0.11f;
 constexpr float EYE_BELOW_CROWN_MAX_M = 0.18f;
+
+/* Variantes du pack animées sur place, et celle dont chacune emprunte les jambes (voir
+   SkinnedModelMarche.cpp). Marches réelles : 4 rapide, 6 et 7 moyennes, 8 lente. */
+struct EmpruntMarche {
+    std::size_t receveur;
+    std::size_t donneur;
+};
+constexpr EmpruntMarche EMPRUNTS_MARCHE[] = {{0, 6}, {1, 8}, {2, 7}, {3, 6}, {5, 7}};
 
 inline mat4 toGlm(const aiMatrix4x4& a) {
     /* Assimp range par lignes, GLM par colonnes : la conversion transpose. */

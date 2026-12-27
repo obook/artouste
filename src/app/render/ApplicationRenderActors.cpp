@@ -135,7 +135,7 @@ void Application::renderCombatEntities(const RenderContext& ctx, float timeSecon
      * d'os) posé par le renderer par lot. Le tampon d'instances est reconstruit
      * chaque image à partir de l'état courant de la horde (CombatMode) :
      * position/orientation de chaque zombie, et son "kind" (variante + groupe).
-     * timeSeconds sert d'horloge d'animation.
+     * L'horloge d'animation vient de la horde : elle suit la vitesse de marche.
      */
     if (m_combat.active() && m_zombiesRender && m_zombiesRender->built()) {
         m_zombieShader->use();
@@ -153,7 +153,7 @@ void Application::renderCombatEntities(const RenderContext& ctx, float timeSecon
         m_zombieShader->setInt("u_texture", 0);
         m_zombiesRender->updateInstances(
             m_combat.zombieTransforms(), m_combat.zombieHitFlashes(), m_combat.zombieKinds());
-        m_zombiesRender->draw(*m_zombieShader, timeSeconds);
+        m_zombiesRender->draw(*m_zombieShader, m_combat.zombieTempsMarche());
     }
 
     /*

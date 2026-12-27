@@ -65,7 +65,6 @@ public:
     struct Zombie {
         vec3  position{0.0f};        /* centre au sol (monde) */
         float yaw           = 0.0f;  /* orientation (rad), pour varier les silhouettes */
-        float phase         = 0.0f;  /* déphasage de l'oscillation d'attente, par zombie */
         float health        = 100.0f;
         float throwCooldownS = 0.0f;  /* utilisé à partir de l'étape 3 (pneus toxiques) */
         State state         = State::Alive;
@@ -82,7 +81,7 @@ public:
            nombre. */
         unsigned int kind = 0;
         /* Vitesse propre de l'animation de sa variante (m/s), recopiée à
-           l'apparition depuis VARIANTES_MARCHE. Le déplacement s'y cale, à
+           l'apparition depuis VITESSE_VARIANTE_MS. Le déplacement s'y cale, à
            l'échelle près : c'est ce qui empêche les pieds de glisser. */
         float clipSpeedMs = 1.0f;
         /* Marcheur lâché par le largueur, et non venu du bord de l'arène : il ne
@@ -90,16 +89,14 @@ public:
         bool fromBrood = false;
     };
 
-    /* Fait apparaître un zombie à la position donnée. yaw/phase varient
-       l'orientation et le déphasage de l'oscillation d'attente entre zombies
-       (sans quoi ils seraient tous parfaitement synchronisés). */
-    void spawn(const vec3& position, float yaw = 0.0f, float phase = 0.0f);
+    /* Fait apparaître un zombie à la position donnée. */
+    void spawn(const vec3& position, float yaw = 0.0f);
 
     /* Fait apparaître un largueur (le boss, voir Type) à la position donnée.
        Un seul à la fois en pratique : le gestionnaire de vagues n'en lance
        qu'un par manche de boss, et les accesseurs ci-dessous renvoient le
        premier trouvé. */
-    void spawnBrood(const vec3& position, float yaw = 0.0f, float phase = 0.0f);
+    void spawnBrood(const vec3& position, float yaw = 0.0f);
 
     /* Un largueur est-il encore debout (Alive, ni en train de tomber ni
        mort) ? Le gestionnaire de vagues s'en sert pour larguer autour de lui
@@ -113,7 +110,7 @@ public:
 
     /* Fait apparaître un marcheur LÂCHÉ par le largueur, à la position donnée :
        même chose qu'un marcheur ordinaire, mais marqué comme sien (fromBrood). */
-    void spawnBroodling(const vec3& position, float yaw = 0.0f, float phase = 0.0f);
+    void spawnBroodling(const vec3& position, float yaw = 0.0f);
 
     /* Tue d'un coup tous les marcheurs encore debout lâchés par le largueur, et
        renvoie leurs positions -- à l'appelant d'y poser une explosion et un cri
@@ -195,6 +192,10 @@ public:
        que le rendu prend pour "pas de lueur". */
     [[nodiscard]] std::vector<EyeTint> buildEyeTints() const;
 
+    /* Horloge de l'animation (s) : elle accélère avec la marche, pour que les pas
+       couvrent le terrain parcouru et que les pieds ne glissent pas. */
+    [[nodiscard]] float tempsMarche() const noexcept { return m_tempsMarche; }
+
     [[nodiscard]] std::size_t count() const noexcept { return m_zombies.size(); }
     [[nodiscard]] std::vector<Zombie>&       zombies() noexcept { return m_zombies; }
     [[nodiscard]] const std::vector<Zombie>& zombies() const noexcept { return m_zombies; }
@@ -210,7 +211,7 @@ private:
     void ecarter(float dt, float speedFactor) noexcept;
 
     std::vector<Zombie> m_zombies;
-    float                m_time = 0.0f;  /* horloge locale de la horde (oscillation d'attente) */
+    float                m_tempsMarche = 0.0f; /* voir tempsMarche */
     /* Cooldowns de jet désynchronisés entre zombies (voir update) : RNG dédié
        plutôt qu'un tirage global, pour rester déterministe par horde. */
     std::mt19937         m_rng{std::random_device{}()};

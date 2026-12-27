@@ -236,10 +236,7 @@ TEST_CASE("ZombieHorde : largueur (boss)", "[combat][zombie][boss]") {
     }
 
     SECTION("les neuf personnages sortent du chapeau, et aucun ne reste planté") {
-        /* On garde les neuf silhouettes du pack, y compris les cinq qui n'ont
-           pas de marche propre : elles empruntent l'allure plancher (voir
-           VITESSE_PLANCHER_MS). Sans ce plancher, deux variantes sur neuf
-           resteraient immobiles et ne rejoindraient jamais le joueur. */
+        /* Une vitesse sous 0,5 m/s trahirait une variante restée sans marche. */
         ZombieHorde  beaucoup;
         std::set<unsigned int> vues;
         for (int i = 0; i < 400; ++i) {
@@ -249,24 +246,23 @@ TEST_CASE("ZombieHorde : largueur (boss)", "[combat][zombie][boss]") {
             const unsigned int variante = z.kind % artouste::app::VARIANTES_PACK;
             vues.insert(variante);
             CHECK(z.clipSpeedMs == Catch::Approx(artouste::app::vitesseVariante(variante)));
-            CHECK(z.clipSpeedMs >= artouste::app::SEUIL_VRAIE_MARCHE_MS);
+            CHECK(z.clipSpeedMs >= 0.5f);
         }
         CHECK(vues.size() == artouste::app::VARIANTES_PACK);
     }
 
-    SECTION("une vraie marche garde SA vitesse, seules les autres empruntent") {
-        /* Le remplacement ne doit toucher que les animations qui n'avancent
-           pas : dégrader une marche mesurée juste la ferait glisser pour rien. */
-        using artouste::app::SEUIL_VRAIE_MARCHE_MS;
-        using artouste::app::VITESSE_EMPRUNTEE_MS;
-        using artouste::app::VITESSE_VARIANTE_MS;
-        using artouste::app::vitesseVariante;
-        for (unsigned int v = 0; v < artouste::app::VARIANTES_PACK; ++v) {
-            if (VITESSE_VARIANTE_MS[v] >= SEUIL_VRAIE_MARCHE_MS) {
-                CHECK(vitesseVariante(v) == Catch::Approx(VITESSE_VARIANTE_MS[v]));
-            } else {
-                CHECK(vitesseVariante(v) == Catch::Approx(VITESSE_EMPRUNTEE_MS));
-            }
+    SECTION("la cadence des pas suit la vitesse de marche") {
+        /* Deux fois plus vite : deux fois plus de chemin, donc deux fois plus de pas,
+           sinon les pieds glissent. */
+        horde.spawn(vec3{100.0f, 0.0f, 0.0f});
+        const vec3 joueur{0.0f, 100.0f, 0.0f};
+        for (const float facteur : {1.0f, 2.5f}) {
+            const float x0 = horde.zombies()[0].position.x;
+            const float t0 = horde.tempsMarche();
+            horde.update(0.1f, joueur, 100.0f, facteur, flatGround);
+            const float chemin = x0 - horde.zombies()[0].position.x;
+            const float temps  = horde.tempsMarche() - t0;
+            CHECK(chemin / temps == Catch::Approx(horde.zombies()[0].clipSpeedMs).margin(1e-3));
         }
     }
 

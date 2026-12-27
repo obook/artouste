@@ -61,38 +61,6 @@ void SkinnedModel::calibrerVariantes() {
                           glm::translate(mat4(1.0f), -center) * zUpToYUp;
         }
     }
-
-    /* --- Table de dérive (root motion) par variante ------------------------
-     * On mesure le centre horizontal (X,Z final) de chaque variante a plusieurs
-     * instants : l'animation "Take 001" déplace le personnage (~0,4 m), ce qui,
-     * non compensé, le fait GLISSER par rapport a sa position logique (et
-     * différemment selon le groupe de phase). Le rendu retranche cette dérive
-     * pour l'épingler au sol. Dernier échantillon = t bouclé sur le premier. */
-    m_centerTable.resize(m_meshes.size());
-    for (std::size_t mi = 0; mi < m_meshes.size(); ++mi) {
-        m_centerTable[mi].resize(static_cast<std::size_t>(CENTER_SAMPLES));
-        for (int s = 0; s < CENTER_SAMPLES; ++s) {
-            const float t = (m_durationS > 1e-4f) ? m_durationS * static_cast<float>(s) /
-                                                        static_cast<float>(CENTER_SAMPLES - 1)
-                                                  : 0.0f;
-            const std::vector<mat4> globals = poseAtTime(t);
-            const std::vector<mat4> bones = boneMatrices(mi, globals);
-            const MeshData& md = m_meshes[mi];
-            vec3 lo{std::numeric_limits<float>::max()};
-            vec3 hi{std::numeric_limits<float>::lowest()};
-            for (const SkinnedVertex& sv : md.vertices) {
-                mat4 skin(0.0f);
-                for (int k = 0; k < 4; ++k) {
-                    skin += sv.weights[k] * bones[static_cast<std::size_t>(sv.joints[k])];
-                }
-                const vec3 p = vec3(skin * vec4(sv.position, 1.0f));
-                lo = glm::min(lo, p);
-                hi = glm::max(hi, p);
-            }
-            m_centerTable[mi][static_cast<std::size_t>(s)] =
-                vec2{(lo.x + hi.x) * 0.5f, (lo.z + hi.z) * 0.5f};
-        }
-    }
 }
 
 void SkinnedModel::ancrerYeux() {

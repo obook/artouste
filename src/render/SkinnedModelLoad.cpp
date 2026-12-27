@@ -4,7 +4,7 @@
  * canaux d'animation), sélection des variantes de personnage exploitables et
  * calibration de leur correction de recentrage/échelle (localFix), plus la
  * table de dérive (root motion). L'évaluation de l'animation (poseAtTime,
- * boneMatrices, rootDriftXZ) est dans SkinnedModelAnim.cpp.
+ * boneMatrices, derive) est dans SkinnedModelAnim.cpp.
  *
  * Auteur : O. Booklage
  * Date : juillet 2026
@@ -47,6 +47,7 @@ SkinnedModel::SkinnedModel(const std::filesystem::path& path) {
 
     /* --- Arbre des noeuds : aplati en tableau, parent avant enfants --------- */
     std::unordered_map<std::string, int> nodeByName;
+    std::vector<std::string> noms;
     /* Parcours en profondeur explicite (pile), en enregistrant chaque noeud à la
        suite : un parent reçoit toujours un index inférieur à ses enfants, ce qui
        permet plus tard de calculer les matrices globales en une seule passe. */
@@ -64,6 +65,7 @@ SkinnedModel::SkinnedModel(const std::filesystem::path& path) {
         n.parent = p.parent;
         m_nodes.push_back(n);
         nodeByName[p.node->mName.C_Str()] = index;
+        noms.emplace_back(p.node->mName.C_Str());
         /* Empilement en ordre inverse pour un parcours gauche-droite stable. */
         for (int c = static_cast<int>(p.node->mNumChildren) - 1; c >= 0; --c) {
             stack.push_back({p.node->mChildren[static_cast<unsigned int>(c)], index});
@@ -203,7 +205,10 @@ SkinnedModel::SkinnedModel(const std::filesystem::path& path) {
         }
     }
 
+    emprunterMarche(noms);
+
     calibrerVariantes();
+    ancrerPieds(noms);
 
     ancrerYeux();
 

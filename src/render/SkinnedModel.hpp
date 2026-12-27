@@ -33,6 +33,7 @@
 #include <cstddef>
 #include <filesystem>
 #include <memory>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -103,19 +104,31 @@ public:
     [[nodiscard]] bool eyePoints(std::size_t meshIndex, const std::vector<mat4>& bones,
                                  vec3& left, vec3& right) const;
 
-    /* Décalage horizontal (X,Z en repère final) du centre de la variante a
-       l'instant t, dû au "root motion" de l'animation (le personnage se déplace
-       dans le cycle). Nul a t=0 (localFix y recentre) ; ailleurs, le rendu le
-       retranche pour épingler le zombie sur sa position logique et supprimer le
-       glissement. Interpolé depuis une petite table précalculée ; t est bouclé
-       comme dans poseAtTime. Définie dans SkinnedModelAnim.cpp. */
-    [[nodiscard]] vec2 rootDriftXZ(std::size_t meshIndex, float t) const;
+    /* Décalage que le rendu retranche à la variante à l'instant t, en repère final.
+       Le pied d'appui reste alors immobile au sol quand le personnage avance à la
+       vitesse de sa marche (voir SkinnedModelMarche.cpp). Interpolé depuis une table
+       précalculée ; t est bouclé comme dans poseAtTime. Définie dans
+       SkinnedModelAnim.cpp. */
+    [[nodiscard]] vec3 derive(std::size_t meshIndex, float t) const;
+
+    /* Vitesse (m/s) à laquelle faire avancer la variante pour que ses pieds ne
+       glissent pas. À reporter dans app::VITESSE_VARIANTE_MS. */
+    [[nodiscard]] float vitesseMarche(std::size_t meshIndex) const {
+        return m_vitesse[meshIndex];
+    }
 
 private:
     /* Après le chargement des maillages : mesure la pose réelle de chaque
-       variante et en déduit son localFix, puis sa table de dérive. Défini dans
-       SkinnedModelCalage.cpp. */
+       variante et en déduit son localFix. Défini dans SkinnedModelCalage.cpp. */
     void calibrerVariantes();
+
+    /* Remplit m_derive, après calibrerVariantes. Défini dans SkinnedModelMarche.cpp. */
+    void ancrerPieds(const std::vector<std::string>& noms);
+
+    /* Donne une vraie marche aux variantes animées sur place. noms : nom de chaque
+       noeud, dans l'ordre de m_nodes. Avant calibrerVariantes, qui mesure la pose.
+       Défini dans SkinnedModelMarche.cpp. */
+    void emprunterMarche(const std::vector<std::string>& noms);
 
     /* Exprime les deux lueurs d'yeux dans le repère de l'os de tête, par
        variante. Défini dans SkinnedModelCalage.cpp. */
@@ -138,15 +151,15 @@ private:
         std::vector<std::pair<float, vec3>> scaleKeys;
     };
 
-    /* Nombre d'échantillons de la table de dérive (root motion) par variante. */
-    static constexpr int CENTER_SAMPLES = 32;
+    /* Poses mesurées sur le cycle pour suivre le pied d'appui : une tous les 3
+       centièmes de seconde. */
+    static constexpr int POSES_CYCLE = 241;
 
     std::vector<Node> m_nodes;
     std::vector<Channel> m_channels;
     std::vector<MeshData> m_meshes;
-    /* Décalage (X,Z final) du centre par variante, échantillonné sur l'animation
-       (CENTER_SAMPLES points, dernier = premier pour boucler proprement). */
-    std::vector<std::vector<vec2>> m_centerTable;
+    std::vector<std::vector<vec3>> m_derive; /* par variante, POSES_CYCLE points (voir derive) */
+    std::vector<float> m_vitesse;            /* par variante (voir vitesseMarche) */
     std::unique_ptr<Texture> m_texture;
     mat4 m_globalInverse{1.0f};
     float m_durationS = 0.0f;

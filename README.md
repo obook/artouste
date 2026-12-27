@@ -6,6 +6,8 @@
 
 Deuxième vidéo : [la simulation en détail](https://youtu.be/vzAl4Dv_MUk), avec la mise en route, le pilotage, les cartes et le vol de nuit.
 
+Troisième vidéo : [le mode zombies](https://youtu.be/Q_FNmJG3Gz8).
+
 Artouste est un simulateur de vol personnel consacré au pilotage 3D de l'hélicoptère **Aérospatiale Alouette II** SE.3130.
 
 Son objectif est de restituer fidèlement la séquence de démarrage de la turbine Turboméca puis des rotors, le comportement en vol de cet appareil sans servo-commandes dans une ambiance sonore caractéristique de sa turbine et de ses trois pales.

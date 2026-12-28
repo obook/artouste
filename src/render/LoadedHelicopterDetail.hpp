@@ -141,9 +141,9 @@ inline const vec3 CYCLIC_COPILOT_OFFSET = fgToAssimp(vec3{-4.18685f, 0.33800f, -
    redressé (le vrai collectif monte en biais), et on l'anime avec la commande.
    Coordonnées dans le repère du modèle (avant correction) : x avant/arrière (négatif
    vers l'avant), y vertical, z latéral (négatif = côté droit, place du pilote). */
-inline const vec3      COLLECTIVE_PILOT_OFFSET   = vec3{-3.74f, -0.70f, -0.19f}; /* à gauche du pilote (siège droit) */
-inline const vec3      COLLECTIVE_COPILOT_OFFSET = vec3{-3.74f, -0.70f, 0.19f};  /* à gauche du copilote (siège gauche) */
-inline constexpr float COLLECTIVE_STAND_DEG = 30.0f;  /* redressement de base du levier (au repos) */
+inline const vec3      COLLECTIVE_PILOT_OFFSET   = vec3{-3.74f, -0.80f, -0.13f}; /* le long du siège du pilote, côté pupitre */
+inline const vec3      COLLECTIVE_COPILOT_OFFSET = vec3{-3.74f, -0.80f, 0.13f};  /* de même, siège du copilote */
+inline constexpr float COLLECTIVE_STAND_DEG = 19.0f;  /* au repos, poignée au bord avant du coussin (photo ALAT) */
 inline constexpr float COLLECTIVE_RAISE_DEG = 16.0f;  /* levée supplémentaire à plein collectif */
 inline constexpr float COLLECTIVE_SCALE     = 1.3f;   /* léger grossissement pour la lisibilité */
 

@@ -1,4 +1,4 @@
-## v0.58.0 - 27 décembre 2026
+## v0.58.0 - 28 décembre 2026
 
 ### Nouvelles fonctionnalités
 
@@ -10,6 +10,8 @@
 - Mode zombies : la marche n'accélère plus au-delà de 1,5 fois. Les jets de pneus suivent toujours la difficulté.
 - Les tirs, les explosions, les feux de l'appareil et la tuyère ont une lueur douce, sans contour.
 - La nuit, l'hélico est moins éclairé.
+- Les cadrans de la planche sont en unités françaises : km/h, centaines de mètres, m/s et litres.
+- Les aiguilles ont le moyeu noir et la lame blanche.
 
 ### Corrections
 
@@ -21,6 +23,9 @@
 - Plus de filet noir autour des pads.
 - La poussière ne disparaît plus d'un coup au bord d'une terrasse.
 - L'étiquette du frein rotor ne s'enfonce plus dans la poignée.
+- La pression d'huile est bien graduée.
+- Le voltmètre, la montre et la jauge de carburant ne dépassent plus de la planche.
+- Modèle libre : le collectif est plus bas et ne cache plus les cadrans. Les patins sont noirs sur toutes les livrées.
 
 ## v0.57.0 - 25 décembre 2026
 

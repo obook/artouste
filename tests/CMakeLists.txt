@@ -49,6 +49,7 @@ add_executable(artouste_tests
     rotor_blur_tests.cpp
     placement_cadran_tests.cpp
     planche_bord_tests.cpp
+    bords_vitre_tests.cpp
     commandes_poste_tests.cpp
     bras_pilote_tests.cpp
     ligne_commande_tests.cpp

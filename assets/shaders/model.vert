@@ -31,6 +31,7 @@ out vec3 v_normal;
 out vec2 v_uv;
 out vec3 v_worldPos;
 out vec3 v_pos;
+out float v_bord;   /* vitrage : distance au montant, en mètres (BordsVitre.hpp) */
 
 void main() {
     vec3 pos = a_pos;
@@ -43,6 +44,7 @@ void main() {
     vec4 world  = u_model * vec4(pos, 1.0);
     v_worldPos  = world.xyz;
     v_pos       = a_pos;
+    v_bord      = a_color.x;
     v_normal    = mat3(u_model) * a_normal;
     v_uv        = a_uv + u_uvDecalage;
     gl_Position = u_proj * u_view * world;

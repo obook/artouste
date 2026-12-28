@@ -13,6 +13,7 @@ in vec3 v_normal;
 in vec2 v_uv;
 in vec3 v_worldPos;
 in vec3 v_pos;      /* repère modèle : les fêlures s'y accrochent, voir fissures() */
+in float v_bord;    /* vitrage : distance au montant, en mètres */
 
 out vec4 frag_color;
 
@@ -24,6 +25,8 @@ uniform float     u_isDay;     /* 1 en plein jour, 0 soleil couché (Application
 uniform vec3      u_camPos;    /* position de la caméra (sert de lumière d'appoint) */
 uniform float     u_opacity;   /* 1 = opaque, < 1 = translucide */
 uniform int       u_glass;     /* 1 = vitrage : ajouter le reflet de Fresnel */
+uniform int       u_vitrage;   /* 1 = plexiglas du modèle libre (voir plexiglas), 0 sinon */
+uniform mat4      u_model;     /* le même que dans model.vert */
 uniform float     u_damage;    /* 0 = verrière intacte, 1 = en miettes (mode zombie) */
 uniform vec3      u_spotPos;   /* projecteur d'appareil, posé seulement pendant le dessin du pad */
 uniform vec3      u_spotDir;
@@ -259,6 +262,104 @@ float projecteur(vec3 p, vec3 n) {
     return 1.0 - exp(-2.5 * e);
 }
 
+/* Micro-rayures : une par case, au hasard, sur huit grilles. Une rayure ne
+   brille que perpendiculaire à la direction du soleil 't' (vue dans le plan du
+   verre) : ensemble elles dessinent des cercles autour de lui. */
+float rayures(vec2 p, vec2 t, float pas) {
+    float somme = 0.0;
+    for (int i = 0; i < 8; ++i) {
+        float fi    = float(i);
+        float echelle = 9.0 + 2.3 * fi;
+        /* Grille tournée à chaque passe, pour ne pas aligner les cases. */
+        vec2  axe   = vec2(cos(fi), sin(fi));
+        vec2  g     = vec2(dot(p, axe), dot(p, vec2(-axe.y, axe.x))) * echelle + 17.3 * fi;
+        vec3  h     = germe(vec3(floor(g), fi));
+        vec2  f     = fract(g) - 0.5 - 0.2 * (h.yz - 0.5);
+        float a     = 3.14159 * h.x;
+        vec2  d     = vec2(cos(a), sin(a));
+        float s     = dot(f, d);
+        float larg  = abs(dot(f, vec2(-d.y, d.x)) + (h.z - 0.5) * s * s);
+        float pixel = max(pas * echelle, 1e-4);
+        float trait = 1.0 - smoothstep(0.0, 1.2 * pixel, larg);
+        trait      *= 1.0 - smoothstep(0.10, 0.40, abs(s));
+        /* Direction ramenée dans le repère de p, où est donné 't'. */
+        vec2  dp    = d.x * axe + d.y * vec2(-axe.y, axe.x);
+        somme      += trait * pow(max(1.0 - abs(dot(dp, t)), 0.0), 5.0) * (0.3 + 0.7 * h.y);
+    }
+    return somme;
+}
+
+/* Grains de poussière flous et quelques longues rayures, visibles sous tous les
+   éclairages. 'pas' : taille d'un pixel dans le repère de p. */
+float poussiere(vec2 p, float pas) {
+    float somme = 0.0;
+    for (int i = 0; i < 3; ++i) {
+        float echelle = 18.0 + 11.0 * float(i);
+        vec2  g = p * echelle + 41.7 * float(i);
+        vec3  h = germe(vec3(floor(g), 50.0 + float(i)));
+        /* Un grain toutes les quatre cases. Rayon de 1 à 3 mm, jamais sous le pixel. */
+        float rayon = max(mix(0.001, 0.003, h.x * h.x), 0.9 * pas) * echelle;
+        float d     = length(fract(g) - 0.5 - 0.7 * (h.yz - 0.5));
+        somme += step(0.75, fract(h.x * 7.0)) * (1.0 - smoothstep(0.2 * rayon, rayon, d))
+               * (0.4 + 0.6 * h.y);
+    }
+    for (int i = 0; i < 2; ++i) {
+        float echelle = 4.0 + 2.7 * float(i);
+        vec2  g = p * echelle + 23.1 * float(i);
+        vec3  h = germe(vec3(floor(g), 70.0 + float(i)));
+        vec2  f = fract(g) - 0.5 - 0.3 * (h.yz - 0.5);
+        vec2  d = vec2(cos(3.14159 * h.x), sin(3.14159 * h.x));
+        float s = dot(f, d);
+        float larg = abs(dot(f, vec2(-d.y, d.x)) + 0.6 * (h.z - 0.5) * s * s);
+        somme += 0.6 * (1.0 - smoothstep(0.0, 1.2 * pas * echelle, larg))
+               * (1.0 - smoothstep(0.05, 0.35, abs(s)));
+    }
+    return min(somme, 1.0);
+}
+
+/* Plexiglas de la verrière : teinte plus dense le long des montants, poussière
+   et rayures allumées par le soleil, éclat du soleil sur la courbure. Rend la
+   couleur et son opacité. */
+vec4 plexiglas(vec3 viewDir, vec3 n, vec3 lightDir, float nuit) {
+    /* Joint sombre au ras du montant, puis teinte qui se dilue vers le centre. */
+    float joint  = 1.0 - smoothstep(0.004, 0.014, v_bord);
+    float teinte = 0.06 + 0.26 * exp(-v_bord / 0.06) + 0.25 * joint;
+    vec3  couleur = mix(vec3(0.42, 0.62, 0.60), vec3(0.05, 0.08, 0.08), joint) * nuit;
+
+    /* Repère du verre, collé au modèle : les rayures ne glissent pas en vol. */
+    mat3  versModele = transpose(mat3(u_model));
+    vec3  soleil = versModele * lightDir;
+    vec3  regard = versModele * -viewDir;
+    vec3  q = normalize(v_pos - vec3(-3.6, -0.2, 0.0));
+    vec3  eu = normalize(vec3(-q.z, 0.0, q.x));
+    vec3  ev = cross(q, eu);
+    vec2  p = vec2(atan(q.z, -q.x), asin(clamp(q.y, -1.0, 1.0)));
+    vec3  ecart = soleil - regard * dot(soleil, regard);
+    vec2  t = vec2(dot(ecart, eu), dot(ecart, ev));
+    t /= max(length(t), 1e-3);
+
+    float face  = max(dot(soleil, regard), 0.0);
+    /* Coûteuses : calculées seulement du côté du soleil. fwidth reste hors du test. */
+    float pas    = max(fwidth(p.x), fwidth(p.y));
+    float allume = smoothstep(0.55, 0.98, face) * u_isDay;
+    float trait  = allume > 0.01 ? rayures(p, t, pas) * allume : 0.0;
+    /* Assez claire pour se détacher aussi devant le ciel pâle de l'horizon. */
+    float grain = 0.28 * poussiere(p, pas);
+    teinte  = mix(teinte, 1.0, grain);
+    couleur = mix(couleur, vec3(0.88, 0.90, 0.88) * nuit, grain / teinte);
+
+    float voile = 0.10 * pow(face, 6.0) + 0.16 * pow(face, 40.0);
+
+    /* Éclat : la normale est tournée vers l'oeil, des deux côtés du verre. */
+    vec3  nn     = dot(n, viewDir) < 0.0 ? -n : n;
+    float miroir = max(dot(reflect(-viewDir, nn), lightDir), 0.0);
+    float eclat  = 0.75 * pow(miroir, 700.0) + 0.16 * pow(miroir, 40.0);
+
+    float lumiere = clamp(0.30 * trait + voile + eclat, 0.0, 0.9) * u_isDay;
+    float a = mix(teinte, 1.0, lumiere);
+    return vec4(mix(couleur, vec3(1.0, 0.97, 0.90), lumiere / max(a, 1e-3)), a);
+}
+
 void main() {
     vec4 albedo = texture(u_texture, v_uv);
 
@@ -340,6 +441,12 @@ void main() {
                           smoothstep(0.0, 0.25, r.y));
         color = mix(color, teinte, fresnel * 0.6);
         alpha = clamp(alpha + fresnel * 0.5, 0.0, 1.0);
+
+        if (u_vitrage == 1) {
+            vec4 verre = plexiglas(viewDir, n, lightDir, nuit);
+            alpha = mix(alpha, 1.0, verre.a);
+            color = mix(color, verre.rgb, verre.a / max(alpha, 1e-3));
+        }
 
         /* Verrière fêlée (mode zombie). Le trait opacifie le verre en plus de
            l'éclaircir, sinon il disparaît contre un ciel clair. Dessiné avec la

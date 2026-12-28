@@ -11,6 +11,7 @@
 
 #include "render/ModelLoader.hpp"
 
+#include "render/BordsVitre.hpp"
 #include "render/CelluleEmbarquee.hpp"
 
 #include "util/Math.hpp"
@@ -185,8 +186,12 @@ void processNode(Model& model, const aiScene* scene, const aiNode* node, const m
             /* On n'ajoute la partie que si elle contient vraiment de la géométrie. */
             if (!indices.empty()) {
                 model.recordVertices(vertices, indices);
-                model.addPart(Mesh(vertices, indices),
-                              resolveTexture(model, scene, mesh, baseDir), isTransparent,
+                const Texture* texture = resolveTexture(model, scene, mesh, baseDir);
+                /* Le verre sans texture est celui de la cellule glTF, laissé tel quel. */
+                if (isTransparent && texture != nullptr) {
+                    marquerBords(vertices, indices);
+                }
+                model.addPart(Mesh(vertices, indices), texture, isTransparent,
                               opacity, resolveRelief(model, scene, mesh, baseDir),
                               node->mName.C_Str());
             }

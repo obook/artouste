@@ -122,7 +122,11 @@ void LoadedHelicopter::drawVitrages(Shader& shader, const mat4& root) const {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDepthMask(GL_FALSE);
+    /* Le verre de la cellule glTF n'a pas de texture : il lit la dernière liée,
+       ce qui lui fait déjà des reflets. */
+    shader.setInt("u_vitrage", m_gltf ? 0 : 1);
     drawModel(shader, m_fuselage, root * m_fuselageFix, Pass::Transparent);
+    shader.setInt("u_vitrage", 0);
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
 }

@@ -147,51 +147,6 @@ inline constexpr float COLLECTIVE_STAND_DEG = 19.0f;  /* au repos, poignée au b
 inline constexpr float COLLECTIVE_RAISE_DEG = 16.0f;  /* levée supplémentaire à plein collectif */
 inline constexpr float COLLECTIVE_SCALE     = 1.3f;   /* léger grossissement pour la lisibilité */
 
-/* Vario (VSI) : convertit une vitesse verticale (en ft/min) en angle de rotation de
-   l'aiguille (en degrés). Le cadran n'est pas linéaire : la table ci-dessous a été
-   relevée sur la face vsi.png (0 à 9 heures, montée vers le haut, descente vers le
-   bas). On interpole linéairement entre les points, la descente est symétrique de la
-   montée (angle de signe opposé), et au-delà de la pleine échelle l'aiguille reste
-   contre la butée (+/- 2500 ft/min). */
-inline float vsiNeedleAngleDeg(float fpm) {
-    static const float kFpm[]   = {0.0f, 500.0f, 1000.0f, 2000.0f, 2500.0f};
-    static const float kAngle[] = {0.0f, 36.0f,  66.0f,   116.0f,  151.0f};
-    const int   count = 5;
-    const float mag   = std::fabs(fpm);
-    float       angle = kAngle[count - 1];  /* pleine échelle par défaut (butée) */
-    for (int i = 0; i < count - 1; ++i) {
-        if (mag <= kFpm[i + 1]) {
-            const float t = (mag - kFpm[i]) / (kFpm[i + 1] - kFpm[i]);
-            angle = kAngle[i] + t * (kAngle[i + 1] - kAngle[i]);
-            break;
-        }
-    }
-    return fpm < 0.0f ? -angle : angle;
-}
-
-/* Anémomètre (ASI) : convertit une vitesse air (en noeuds) en angle de l'aiguille (en
-   degrés, sens horaire depuis sa butée de repos à 6 heures). Le cadran n'est pas
-   linéaire : la table a été relevée sur les grandes graduations de asi.png (une tous
-   les 10 kt de 20 à 140, chiffres à moins de 2 degrés de leur graduation), plus serrée
-   sous 20 kt comme sur un vrai anémomètre. Au-delà de 140 kt, l'aiguille reste en butée. */
-inline float asiNeedleAngleDeg(float kt) {
-    static const float kKt[]    = {0.0f, 20.0f, 40.0f, 50.0f, 60.0f, 70.0f, 80.0f,
-                                   90.0f, 100.0f, 110.0f, 120.0f, 130.0f, 140.0f};
-    static const float kAngle[] = {0.0f, 20.0f, 67.0f, 101.0f, 133.0f, 167.0f, 196.0f,
-                                   222.0f, 246.0f, 271.0f, 294.0f, 315.0f, 337.0f};
-    const int count = 13;
-    if (kt <= 0.0f) {
-        return 0.0f;
-    }
-    for (int i = 0; i < count - 1; ++i) {
-        if (kt <= kKt[i + 1]) {
-            const float t = (kt - kKt[i]) / (kKt[i + 1] - kKt[i]);
-            return kAngle[i] + t * (kAngle[i + 1] - kAngle[i]);
-        }
-    }
-    return kAngle[count - 1];
-}
-
 /* Charge une pièce du modèle et affiche un petit compte-rendu (nom du fichier et
    nombre de parties obtenues), pratique pour vérifier le chargement. */
 inline Model loadPart(const std::filesystem::path& path, const std::vector<std::string>& skip,

@@ -26,8 +26,8 @@ using namespace heli_detail;
 
 void LoadedHelicopter::draw(Shader& shader, const mat4& base, float rotorAngle,
                             float rotorFraction, bool fullPilot, float rudder, float cyclicLong,
-                            float cyclicLat, float collective, float altitudeFt,
-                            float varioFpm, float airspeedKt) const {
+                            float cyclicLat, float collective, float altitudeM,
+                            float varioMs, float vitesseKmh) const {
     /* Correction commune à tout l'appareil : demi-tour autour de l'axe vertical
        (le nez FlightGear est à l'opposé du nôtre) puis remontée pour poser les
        patins au sol. 'root' est la transformation de base de tout l'hélicoptère. */
@@ -38,7 +38,7 @@ void LoadedHelicopter::draw(Shader& shader, const mat4& base, float rotorAngle,
     /* Passe opaque : cellule et commandes, instruments du tableau de bord, puis
        rotors. Enfin la passe transparente (vitrages). */
     drawAirframe(shader, root, fullPilot, rudder, cyclicLong, cyclicLat, collective);
-    drawInstruments(shader, root, altitudeFt, varioFpm, airspeedKt);
+    drawInstruments(shader, root, altitudeM, varioMs, vitesseKmh);
     drawRotors(shader, root, rotorAngle, rotorFraction);
     drawVitrages(shader, root);
 }

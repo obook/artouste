@@ -58,8 +58,8 @@ public:
     void draw(Shader& shader, const mat4& base, float rotorAngle, float rotorFraction = 0.0f,
               bool fullPilot = true,
               float rudder = 0.0f, float cyclicLong = 0.0f, float cyclicLat = 0.0f,
-              float collective = 0.0f, float altitudeFt = 0.0f, float varioFpm = 0.0f,
-              float airspeedKt = 0.0f) const;
+              float collective = 0.0f, float altitudeM = 0.0f, float varioMs = 0.0f,
+              float vitesseKmh = 0.0f) const;
 
     /* Ce que montrent les cadrans dessinés (montre, tachymètre, unité
        triple...). À donner à chaque image, avant draw. */
@@ -102,7 +102,7 @@ private:
        et la rose du compas, puis dessine aiguilles, voyants et rose selon
        m_etatPlanche. Définis dans LoadedHelicopterPlanche.cpp. */
     void chargerPlanche(const std::filesystem::path& dir);
-    void dessinerPlanche(Shader& shader, const mat4& root, float vitesseKt) const;
+    void dessinerPlanche(Shader& shader, const mat4& root, float vitesseKmh) const;
     /* Lampes de planche sur les faces peintes dans l'atlas de la cellule :
        allumées le temps du dessin de la cellule, éteintes ensuite. */
     void lampesFacesGltf(Shader& shader, bool allumees) const;
@@ -113,8 +113,8 @@ private:
                       float cyclicLong, float cyclicLat, float collective) const;
 
     /* Dessine la planche de bord et ses instruments selon l'état de vol. */
-    void drawInstruments(Shader& shader, const mat4& root, float altitudeFt, float varioFpm,
-                         float airspeedKt) const;
+    void drawInstruments(Shader& shader, const mat4& root, float altitudeM, float varioMs,
+                         float vitesseKmh) const;
 
     /* Dessine les rotors (moyeux et pales, principaux et de queue), animés à partir
        de l'angle du rotor principal. Le régime commande le fondu vers le flou. */
@@ -193,34 +193,27 @@ private:
     Model              m_sieges;        /* sièges, banquette et ceintures du modèle libre */
     Model              m_harnais;       /* dossier et bretelles du pilote, cachés en vue cockpit */
 
-    /* Altimètre animé : cadran statique + trois aiguilles (centaines, milliers et
-       dizaines de milliers de pieds) qui tournent autour de X avec l'altitude. */
+    /* Altimètre : cadran seul, ses deux aiguilles sont m_aiguille. */
     Model              m_altStatic;
-    Model              m_altN100;
-    Model              m_altN1000;
-    Model              m_altN10000;
     mat4               m_altPlace{1.0f};  /* pose du cadran dans le repère racine */
     bool               m_hasAlt = false;
 
-    /* Vario (VSI) animé : cadran statique + aiguille unique qui tourne autour de X
-       selon la vitesse verticale (table non linéaire relevée sur la face du cadran). */
+    /* Vario (VSI) : cadran seul, son aiguille est m_aiguille. */
     Model              m_vsiStatic;
-    Model              m_vsiNeedle;
     mat4               m_vsiPlace{1.0f};  /* pose du cadran dans le repère racine */
 
     /* Cadrans dessinés : une lame d'aiguille commune et l'état qu'elles
        affichent. */
     Model              m_aiguille;
+    Model              m_traitFoi;    /* trait blanc devant la rose du compas */
     Model              m_bille;       /* bille de l'indicateur de virage */
     std::vector<Model> m_voyants;     /* coupoles des voyants, par couleur et état */
     Model              m_roseCompas;  /* bande graduée devant la fenêtre du compas */
     EtatPlanche        m_etatPlanche;
     bool               m_hasVsi = false;
 
-    /* Anémomètre (ASI) animé : cadran statique + aiguille unique qui tourne autour de X
-       proportionnellement à la vitesse air (face linéaire, ~1.75 deg/kt). */
+    /* Anémomètre (ASI) : cadran seul, son aiguille est m_aiguille. */
     Model              m_asiStatic;
-    Model              m_asiNeedle;
     mat4               m_asiPlace{1.0f};  /* pose du cadran dans le repère racine */
     bool               m_hasAsi = false;
     Model              m_mainHub;

@@ -90,16 +90,16 @@ const CadranDessine UNITE_TRIPLE{{-4.3789f, -0.2567f, 0.1370f}, {0.948f, 0.319f,
                                  0.0021f, 0.0008f};
 const CadranDessine PAS_COLLECTIF{{-4.3787f, -0.2569f, -0.0871f}, {0.947f, 0.321f, 0.001f}, 0.0377f,
                                   0.0012f, 0.0007f};
-const CadranDessine VOLTMETRE{{-4.3306f, -0.3988f, 0.0735f}, {0.948f, 0.318f, 0.002f}, 0.0281f,
-                              0.0019f, 0.0014f};
-const CadranDessine CARBURANT{{-4.3306f, -0.3988f, -0.0778f}, {0.948f, 0.318f, 0.002f}, 0.0278f,
-                              0.0012f, 0.0014f};
+/* Voltmètre, carburant et montre : enfoncés dans la planche (atlas_glb.py
+   enfoncer), ils n'ont plus de flanc à compenser. */
+const CadranDessine VOLTMETRE{{-4.3356f, -0.4005f, 0.0735f}, {0.948f, 0.318f, 0.002f}, 0.0281f,
+                              0.0f, 0.0f};
+const CadranDessine CARBURANT{{-4.3356f, -0.4005f, -0.0778f}, {0.948f, 0.318f, 0.002f}, 0.0278f,
+                              0.0f, 0.0f};
 const CadranDessine SERVO{{-4.3582f, -0.3684f, 0.1585f}, {0.945f, 0.328f, 0.005f}, 0.0203f,
                           0.0016f, 0.0009f};
-/* Montre agrandie à 97 % du disque (le décalage la fait déborder d'un mm en
-   haut à droite, sur le flanc). */
-const CadranDessine MONTRE{{-4.3397f, -0.3719f, -0.0058f}, {0.946f, 0.323f, 0.0f}, 0.0294f,
-                           0.0015f, 0.0013f};
+const CadranDessine MONTRE{{-4.3447f, -0.3736f, -0.0058f},{0.946f, 0.323f, 0.0f}, 0.0273f,
+                           0.0f, 0.0f};
 /* Les deux petits cadrans à gauche du capot, côté copilote. */
 const CadranDessine VIRAGE{{-4.3826f, -0.2481f, 0.2884f}, {0.945f, 0.326f, -0.003f}, 0.0198f,
                            0.0022f, 0.0006f};
@@ -282,14 +282,6 @@ struct Disposition {
     const Voyant*         pressionCarburant = nullptr;  /* repère 9, modèle libre seulement */
     vec3                  compasCentre;
     vec3                  compasNormale;
-    Graduation            gradTurbine;
-    Graduation            gradRotor;
-    Graduation            gradTuyere;
-    Graduation            gradHuileC;
-    Graduation            gradHuileBar;
-    Graduation            gradPas;
-    Graduation            gradCarburant;
-    Graduation            gradAnemometre{};  /* seulement avec 'anemometre' */
 };
 
 const Disposition POSTE_3DEXPORT{
@@ -308,14 +300,7 @@ const Disposition POSTE_3DEXPORT{
                        {{VOYANT_X, VOYANT_Y, VOYANT_GENERATRICE_Z}, VOYANTS_NORMALE},
                        {{VOYANT_X, VOYANT_Y, VOYANT_HUILE_BTP_Z}, VOYANTS_NORMALE}}},
     .compasCentre  = COMPAS_CENTRE,
-    .compasNormale = COMPAS_NORMALE,
-    .gradTurbine   = lineaire(ECHELLE_TURBINE),
-    .gradRotor     = lineaire(ECHELLE_ROTOR),
-    .gradTuyere    = lineaire(ECHELLE_TUYERE),
-    .gradHuileC    = lineaire(ECHELLE_HUILE_C),
-    .gradHuileBar  = GRAD_HUILE_BAR_3DEXPORT,
-    .gradPas       = lineaire(ECHELLE_PAS),
-    .gradCarburant = lineaire(ECHELLE_CARBURANT)};
+    .compasNormale = COMPAS_NORMALE};
 
 /* Modèle libre : voyants sur le bandeau sous le col, huile de boîte en haut
    du capot ; compas suspendu au montant de la verrière, penché vers le pilote. */
@@ -337,32 +322,40 @@ const Disposition PLANCHE_SE3130{
                         {{-4.3587f, -0.1754f, 0.0600f}, NORMALE_CAPOT_SE3130}}},
     .pressionCarburant = &PRESSION_CARBURANT_SE3130,
     .compasCentre   = {-4.2811f, 0.0331f, 0.0f},
-    .compasNormale  = {0.9848f, -0.1736f, 0.0f},
-    .gradTurbine    = GRAD_TURBINE_SE3130,
-    .gradRotor      = GRAD_ROTOR_SE3130,
-    .gradTuyere     = lineaire(ECHELLE_TUYERE),
-    .gradHuileC     = lineaire(ECHELLE_HUILE_C),
-    .gradHuileBar   = GRAD_HUILE_BAR_SE3130,
-    .gradPas        = GRAD_PAS_SE3130,
-    .gradCarburant  = lineaire(ECHELLE_CARBURANT),
-    .gradAnemometre = GRAD_ANEMOMETRE_SE3130};
+    .compasNormale  = {0.9848f, -0.1736f, 0.0f}};
 
-/* Lame d'aiguille dans le plan du cadran : longueur 1 vers midi, base de
-   largeur 1, pointe effilée, petite queue derrière le pivot. */
-Model aiguilleUnite() {
+/* Bande de y0 à y1, de demi-largeur d0 puis d1, dans le plan du cadran. */
+Mesh bande(float y0, float y1, float d0, float d1) {
     std::vector<Vertex> v(4);
-    v[0].position = vec3{0.0f, -0.15f, -0.5f};
-    v[1].position = vec3{0.0f, -0.15f, 0.5f};
-    v[2].position = vec3{0.0f, 1.0f, 0.15f};
-    v[3].position = vec3{0.0f, 1.0f, -0.15f};
+    v[0].position = vec3{0.0f, y0, -d0};
+    v[1].position = vec3{0.0f, y0, d0};
+    v[2].position = vec3{0.0f, y1, d1};
+    v[3].position = vec3{0.0f, y1, -d1};
     for (Vertex& s : v) {
         s.normal = vec3{1.0f, 0.0f, 0.0f};
         s.color  = vec3{1.0f};
         s.uv     = vec2{0.5f};
     }
-    const std::vector<unsigned int> idx{0, 1, 2, 0, 2, 3};
+    return Mesh(v, std::vector<unsigned int>{0, 1, 2, 0, 2, 3});
+}
+
+/* Lame d'aiguille : longueur 1 vers midi, base de largeur 1, pointe effilée.
+   Queue et moyeu noirs, blanche ensuite, comme sur les vrais instruments
+   (norme MS33585). */
+Model aiguilleUnite() {
     Model m;
-    m.addPart(Mesh(v, idx), m.acquireEmbeddedTexture("blanc", BLANC_PNG, sizeof(BLANC_PNG)));
+    m.addPart(bande(-0.15f, 0.2f, 0.5f, 0.39f),
+              m.acquireEmbeddedTexture("noir", NOIR_PNG, sizeof(NOIR_PNG)));
+    m.addPart(bande(0.2f, 1.0f, 0.39f, 0.15f),
+              m.acquireEmbeddedTexture("blanc", BLANC_PNG, sizeof(BLANC_PNG)));
+    return m;
+}
+
+/* Trait blanc du compas : hauteur 1, largeur 1. */
+Model traitFoi() {
+    Model m;
+    m.addPart(bande(0.0f, 1.0f, 0.5f, 0.5f),
+              m.acquireEmbeddedTexture("blanc", BLANC_PNG, sizeof(BLANC_PNG)));
     return m;
 }
 
@@ -370,6 +363,7 @@ Model aiguilleUnite() {
 
 void LoadedHelicopter::chargerPlanche(const std::filesystem::path& dir) {
     m_aiguille = aiguilleUnite();
+    m_traitFoi = traitFoi();
     m_bille    = disque("noir", NOIR_PNG, sizeof(NOIR_PNG));
     /* Coupoles des voyants : une par bande de voyants.png. Chacune charge la
        petite texture (une Model ne partage pas son cache). */
@@ -393,7 +387,7 @@ void LoadedHelicopter::chargerPlanche(const std::filesystem::path& dir) {
     }
 }
 
-void LoadedHelicopter::dessinerPlanche(Shader& shader, const mat4& root, float vitesseKt) const {
+void LoadedHelicopter::dessinerPlanche(Shader& shader, const mat4& root, float vitesseKmh) const {
     const EtatPlanche& e    = m_etatPlanche;
     const Disposition& d    = m_posteGltf ? POSTE_3DEXPORT : PLANCHE_SE3130;
     int                rang = 0;
@@ -411,19 +405,18 @@ void LoadedHelicopter::dessinerPlanche(Shader& shader, const mat4& root, float v
     };
 
     /* Tachymètre double : rotor (courte) sous turbine (longue). */
-    aiguille(*d.tachymetre, 0.0f, 0.55f, 0.10f, angleSur(d.gradRotor, e.rotorTpm));
-    aiguille(*d.tachymetre, 0.0f, 0.85f, 0.07f, angleSur(d.gradTurbine, e.turbineTpm));
+    aiguille(*d.tachymetre, 0.0f, 0.55f, 0.10f, angleSur(GRAD_ROTOR_SE3130, e.rotorTpm));
+    aiguille(*d.tachymetre, 0.0f, 0.85f, 0.07f, angleSur(GRAD_TURBINE_SE3130, e.turbineTpm));
     /* Unité triple : tuyère au centre, huile autour du pivot bas. */
-    aiguille(*d.triple, 0.0f, 0.80f, 0.07f, angleSur(d.gradTuyere, e.tuyereC));
-    aiguille(*d.triple, -0.45f, 0.42f, 0.07f, angleSur(d.gradHuileC, e.huileC));
-    aiguille(*d.triple, -0.45f, 0.42f, 0.07f, angleSur(d.gradHuileBar, e.huileBar));
-    aiguille(*d.pas, 0.0f, 0.85f, 0.07f, angleSur(d.gradPas, e.pasDeg));
+    aiguille(*d.triple, 0.0f, 0.80f, 0.07f, angleSur(ECHELLE_TUYERE, e.tuyereC));
+    aiguille(*d.triple, -0.45f, 0.42f, 0.07f, angleSur(ECHELLE_HUILE_C, e.huileC));
+    aiguille(*d.triple, -0.45f, 0.42f, 0.07f, angleSur(GRAD_HUILE_BAR_SE3130, e.huileBar));
+    aiguille(*d.pas, 0.0f, 0.85f, 0.07f, angleSur(GRAD_PAS_SE3130, e.pasDeg));
     aiguille(*d.volts, 0.0f, 0.80f, 0.08f, angleSur(ECHELLE_VOLTS, e.volts));
-    aiguille(*d.carburant, 0.0f, 0.80f, 0.08f,
-             angleSur(d.gradCarburant, gallonsUs(e.carburantL)));
+    aiguille(*d.carburant, 0.0f, 0.80f, 0.08f, angleSur(GRAD_CARBURANT_SE3130, e.carburantL));
     aiguille(*d.servo, 0.0f, 0.80f, 0.09f, angleSur(ECHELLE_SERVO, e.servoBar));
     if (d.anemometre != nullptr) {
-        aiguille(*d.anemometre, 0.0f, 0.85f, 0.07f, angleSur(d.gradAnemometre, vitesseKt));
+        aiguille(*d.anemometre, 0.0f, 0.85f, 0.07f, angleSur(GRAD_ANEMOMETRE_SE3130, vitesseKmh));
     }
     /* Boîtier latéral : indicateur de virage (aiguille et bille) et
        thermomètre extérieur. La bille se décale à droite quand elle est
@@ -480,7 +473,7 @@ void LoadedHelicopter::dessinerPlanche(Shader& shader, const mat4& root, float v
         const mat4 foi = fenetre *
                          glm::translate(mat4(1.0f), vec3{0.0005f, -0.5f * COMPAS_HAUTEUR, 0.0f}) *
                          glm::scale(mat4(1.0f), vec3{1.0f, COMPAS_HAUTEUR, 0.0012f});
-        drawModel(shader, m_aiguille, foi, Pass::Opaque);
+        drawModel(shader, m_traitFoi, foi, Pass::Opaque);
     }
 }
 

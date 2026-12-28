@@ -37,55 +37,6 @@ BLANC = (225, 225, 218)
 GRIS = (120, 120, 118)
 
 
-# Faces du modèle libre d'après les graduations du manuel (figure 1-1) : les
-# barres épaisses du schéma sont des traits rouges, ses arcs creux des arcs
-# verts. Les autres faces (volts, servo) restent celles du poste 3dexport.
-G = D.GRADUATIONS
-_TACHY_INT = dict(r_ext=0.50, r_maj=0.42, r_min=0.46, r_chiffres=0.31, police=0.12, r_arc=0.52,
-                  l_arc=0.05)
-_HUILE = dict(pivot=0.45, r_ext=0.45, r_maj=0.36, r_min=0.40, r_chiffres=0.26, police=0.10,
-              r_arc=0.42, l_arc=0.05)
-FACES = dict(I.FACES)
-FACES.update({
-    "tachymetre": dict(
-        echelles=[
-            I.echelle(None, None, 0, 40000, 2000,
-                      {0: "0", 10000: "10", 20000: "20", 30000: "30", 40000: "40"},
-                      arcs=[(32000, 35000, I.VERT)], table=G["turbine"],
-                      reperes=[(32000, I.ROUGE), (35000, I.ROUGE)]),
-            I.echelle(None, None, 0, 420, 25, {v: str(v // 10) for v in range(50, 401, 50)},
-                      arcs=[(280, 420, I.VERT)], table=G["rotor"],
-                      reperes=[(280, I.ROUGE), (420, I.ROUGE), (325, I.TRAIT)], **_TACHY_INT),
-        ],
-        textes=[("ROTOR", 0.20, 0.09), ("TURBINE", 0.80, 0.10)], moyeux=[0.0]),
-    "triple": dict(
-        echelles=[
-            I.echelle(-65, 130, 0, 800, 50, {0: "0", 200: "2", 400: "4", 600: "6", 800: "8"},
-                      reperes=[(550, I.ROUGE)]),
-            I.echelle(-100, 85, 0, 120, 10, {0: "0", 40: "4", 80: "8", 120: "12"},
-                      arcs=[(20, 80, I.VERT)], reperes=[(20, I.ROUGE), (80, I.ROUGE)], **_HUILE),
-            I.echelle(None, None, 0, 6, 0.5, {0: "0", 2: "2", 4: "4", 6: "6"},
-                      arcs=[(0.8, 4, I.VERT)], table=G["huile_bar"],
-                      reperes=[(0.8, I.ROUGE), (4, I.ROUGE)], **_HUILE),
-        ],
-        textes=[("TUYÈRE x100", -0.40, 0.09), ("HUILE", 0.86, 0.09)], moyeux=[0.0, 0.45]),
-    "pas": dict(
-        echelles=[I.echelle(None, None, 6, 20, 1, {v: str(v) for v in range(6, 21, 2)},
-                            table=G["pas"], reperes=[(14.5, I.ROUGE)], police=0.15)],
-        textes=[("PAS", 0.36, 0.12), ("degrés", 0.54, 0.10)], moyeux=[0.0]),
-    "carburant": dict(
-        echelles=[I.echelle(-60, 120, 0, 150, 10, {0: "0", 30: "3", 60: "6", 90: "9", 120: "12",
-                                                   150: "15"},
-                            reperes=[(4, I.ROUGE)], police=0.17)],
-        textes=[("CARBURANT", 0.38, 0.10), ("US gal x10", 0.56, 0.09)], moyeux=[0.0]),
-    "anemometre": dict(
-        echelles=[I.echelle(None, None, 20, 140, 5, {v: str(v) for v in range(20, 141, 20)},
-                            arcs=[(30, 95, I.VERT), (95, 105, I.JAUNE)], table=G["anemometre"],
-                            reperes=[(105, I.ROUGE)], police=0.15, r_chiffres=0.60)],
-        textes=[("kt", 0.42, 0.14)], moyeux=[0.0]),
-})
-
-
 def px(u, s):
     x, y = D.pixel(u, s)
     return (x * SURECH, y * SURECH)
@@ -245,7 +196,7 @@ def dessiner():
     for nom, u, s, _, r_face, _ in D.CADRANS:
         if r_face <= 0.0:
             continue
-        motif = I.face_cadran(D.metres_en_px(r_face), nom, FACES)
+        motif = I.face_cadran(D.metres_en_px(r_face), nom)
         x, y = D.pixel(u, s)
         img.alpha_composite(motif, (int(round(x - motif.width / 2)),
                                     int(round(y - motif.height / 2))))

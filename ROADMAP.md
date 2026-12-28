@@ -10,6 +10,14 @@ Liste des instruments par priorité : voir Priorité 1 du fichier PANEL.md
 
 - [x] Le tableau de bord du modèle FlightGear était une planche d'avion générique : remplacé par une planche SE 3130 selon le manuel de vol (figure 2-5a), construite par tools/modele/planche_se3130.py.
 
+- [x] Vario de la planche gradué en m/s, comme le HUD. L'appareil d'origine
+  était sans doute en hm/mn (hectomètres par minute). Autre solution : tout
+  passer en hm/mn, HUD compris.
+
+- [ ] Rotor principal : 10,20 m de diamètre selon le manuel de vol (figure 2-2,
+  https://www.sud-aviation-helicopters-museum.com/alouette-ii-1/), 10 m dans le
+  jeu (`MAIN_ROTOR_RADIUS`).
+
 - [x] Étudier la possibilité de recevoir des messages radio (pré-enregistrés, synthèse vocale) : fait, messages de la tour en synthèse vocale (Flite) avec sous-titre à l'écran
 
 - [X] Ajouter les livées Armée de l'Air, Armée de Terre (ALAT), Marine nationale, Sécurité civile

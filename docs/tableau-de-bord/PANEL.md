@@ -8,6 +8,10 @@ appendice 1 figure 1-1). Deux variantes documentées : appareils n° 1327 et inf
 > Ce fichier sert de référence pour l'implémentation du HUD et du cockpit 3D du simulateur
 > Artouste. Ne pas utiliser comme référence de vol réel.
 
+> Ce manuel anglais est en noeuds et en gallons US. Les planches 3D du jeu sont en km/h,
+> hectomètres et litres, d'après la photo d'un SA 318 de l'ALAT. Le vario est en m/s, comme
+> le HUD.
+
 ## 1. Instruments de vol et de navigation
 
 ### 1.1 Tachymètre double (item 8 - "Engine-rotor tachometer" / Tachymètre moteur-rotor)

@@ -7,8 +7,12 @@ sans le FBX ni Blender. Sans autre précision, l'image est l'atlas extérieur
 
     atlas_glb.py extraire  cellule.glb sortie.jpg [nom de l'image]
     atlas_glb.py positions cellule.glb prefixe [taille]
-    atlas_glb.py remplacer cellule.glb atlas.jpg sortie.glb
+    atlas_glb.py remplacer cellule.glb atlas.jpg sortie.glb [nom de l'image]
     atlas_glb.py tenues    cellule.glb dossier sortie.glb
+    atlas_glb.py enfoncer  cellule.glb sortie.glb
+
+enfoncer rentre dans la planche les trois cadrans du bas. Une seule fois après
+une conversion.
 
 tenues ajoute les images de tenues_3dexport.py, sur des noeuds livree-*-pilote
 et livree-*-copilote que le moteur lit au changement de livrée.
@@ -33,6 +37,11 @@ IMAGE = "sa_313b"
 NOEUD = "fuselage"
 TYPES = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 TAILLES = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
+# Voltmètre, carburant et montre (repère du .glb, mètres). Ils dépassent de
+# 6,8 mm : enfoncés de 5,3 mm, il reste un rebord de 1,5 mm.
+ENFONCES = [(0.0733, -0.3988, 4.3305), (-0.0779, -0.3984, 4.3306), (-0.0055, -0.3722, 4.3394)]
+PLANCHE_NORMALE = (-0.002, 0.318, -0.948)
+ENFONCEMENT = 0.0053
 
 
 def lire_glb(chemin):
@@ -59,12 +68,53 @@ def extraire(chemin, sortie, nom=IMAGE):
         f.write(vues(gltf, binaire)[gltf["images"][numero_image(gltf, nom)]["bufferView"]])
 
 
-def remplacer(chemin, image, sortie):
+def remplacer(chemin, image, sortie, nom=IMAGE):
     gltf, binaire = lire_glb(chemin)
     donnees = vues(gltf, binaire)
     with open(image, "rb") as f:
-        donnees[gltf["images"][numero_image(gltf)]["bufferView"]] = f.read()
+        donnees[gltf["images"][numero_image(gltf, nom)]["bufferView"]] = f.read()
     ecrire_glb(gltf, donnees, sortie)
+
+
+def enfoncer(chemin, sortie):
+    """Enfonce dans la planche les cadrans de ENFONCES, îlots séparés du maillage."""
+    gltf, binaire = lire_glb(chemin)
+    donnees = [bytearray(d) for d in vues(gltf, binaire)]
+
+    def tableau(i):
+        a = gltf["accessors"][i]
+        n = TAILLES[a["type"]]
+        return np.frombuffer(donnees[a["bufferView"]], TYPES[a["componentType"]], a["count"] * n,
+                             a.get("byteOffset", 0)).reshape(-1, n)
+
+    noeud = next(n for n in gltf["nodes"] if n.get("name") == NOEUD)
+    faits = 0
+    for prim in gltf["meshes"][noeud["mesh"]]["primitives"]:
+        sommets = tableau(prim["attributes"]["POSITION"])
+        # Les sommets d'un même point sont dédoublés aux coutures : on les réunit.
+        _, points = np.unique(np.round(sommets, 5), axis=0, return_inverse=True)
+        points = points.reshape(-1)
+        triangles = points[tableau(prim["indices"]).reshape(-1, 3)]
+        for centre in ENFONCES:
+            proche = np.linalg.norm(sommets - centre, axis=1) < 0.034
+            ilot = np.zeros(points.max() + 1, bool)
+            face = np.abs((sommets - centre) @ PLANCHE_NORMALE) < 0.0008
+            ilot[points[proche & face]] = True
+            while True:
+                touches = triangles[ilot[triangles].any(axis=1)]
+                if ilot[touches].all():
+                    break
+                ilot[touches] = True
+            choisis = ilot[points]
+            if not choisis.any():
+                continue
+            if not proche[choisis].all():
+                raise SystemExit(f"cadran en {centre} : îlot soudé au reste, rien n'est écrit")
+            sommets[choisis] -= (ENFONCEMENT * np.array(PLANCHE_NORMALE)).astype(np.float32)
+            faits += 1
+    if faits != len(ENFONCES):
+        raise SystemExit(f"{faits} cadrans trouvés sur {len(ENFONCES)}, rien n'est écrit")
+    ecrire_glb(gltf, [bytes(d) for d in donnees], sortie)
 
 
 def tenues(chemin, dossier, sortie):
@@ -162,9 +212,11 @@ def main():
     commande, args = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
     if commande == "extraire" and len(args) in (2, 3):
         extraire(*args)
+    elif commande == "enfoncer" and len(args) == 2:
+        enfoncer(*args)
     elif commande == "tenues" and len(args) == 3:
         tenues(*args)
-    elif commande == "remplacer" and len(args) == 3:
+    elif commande == "remplacer" and len(args) in (3, 4):
         remplacer(*args)
     elif commande == "positions" and len(args) in (2, 3):
         positions(args[0], args[1], int(args[2]) if len(args) == 3 else 4096)

@@ -17,6 +17,9 @@ Usage :
     python3 tools/modele/interieur_4096.py .../civil/sa_313b_interior_c.jpg \\
         .../civil/sa_313b_interior_c_4096.jpg
 
+Pour repeindre seulement les cadrans d'un atlas déjà agrandi :
+    python3 tools/modele/interieur_4096.py --cadrans atlas.jpg sortie.jpg
+
 Auteur : O. Booklage
 Date : novembre 2026
 Licence : GPL v2
@@ -29,6 +32,8 @@ import sys
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+from planche_se3130_donnees import GRADUATIONS as G
 
 ECHELLE = 4
 SURECH = 4  # suréchantillonnage du dessin, pour des traits lisses
@@ -67,8 +72,8 @@ DISJONCTEURS = [
 
 # Cadrans dessinés, d'après le manuel de vol SE 3130 (figure 2-5a et
 # graduations de l'appendice 1) : centre et rayon de la face en px de l'atlas
-# 1024. La face couvre 90 % du disque plat du .glb (97 % pour la montre). Son
-# centre est celui du disque, décalé vers la droite et le haut du pilote de
+# 1024. La face couvre 90 % du disque plat du .glb. Voltmètre, carburant et
+# montre sont centrés sur leur disque ; pour les autres, le centre est décalé vers la droite et le haut du pilote de
 # la moitié du flanc du cylindre vu de l'oeil (voir CadranDessine dans
 # src/render/LoadedHelicopterPlanche.cpp, mêmes décalages en mm), puis
 # ramené dans l'atlas par le dépliage du disque (barycentrique, 1 px = 1,6 mm).
@@ -77,10 +82,10 @@ CADRANS = [
     (570.42, 941.46, 22.05, "tachymetre"),
     (493.64, 945.02, 24.1, "triple"),
     (536.86, 992.16, 23.2, "pas"),
-    (510.06, 685.18, 17.2, "volts"),
-    (837.26, 215.18, 17.0, "carburant"),
+    (509.01, 686.07, 17.2, "volts"),
+    (836.59, 215.81, 17.0, "carburant"),
     (878.64, 206.14, 12.4, "servo"),
-    (509.17, 627.76, 18.2, "montre"),
+    (508.09, 628.82, 16.9, "montre"),
     # Côté copilote, hors figure du manuel : bille-aiguille et thermomètre.
     (647.15, 998.79, 11.34, "virage"),
     (554.18, 678.64, 12.06, "air"),
@@ -113,44 +118,69 @@ def angle_table(table, v):
     return table[-1][1]
 
 
-# Mêmes échelles que src/render/PlancheBord.hpp : changer l'une, c'est changer
-# l'autre. Textes : (texte, hauteur sous le centre en rayons, taille).
+_TACHY_INT = dict(r_ext=0.50, r_maj=0.42, r_min=0.46, r_chiffres=0.31, police=0.12, r_arc=0.52,
+                  l_arc=0.05)
+_HUILE = dict(pivot=0.45, r_ext=0.45, r_maj=0.36, r_min=0.40, r_chiffres=0.26, police=0.10,
+              r_arc=0.42, l_arc=0.05)
+# Descente du vario, symétrique de la montée.
+_VARIO_BAS = [(v, -180 - a) for v, a in G["vario"]]
+
+# Faces des deux postes, à garder d'accord avec src/render/PlancheBord.hpp.
+# Textes : (texte, hauteur sous le centre en rayons, taille).
 FACES = {
     "tachymetre": dict(
         echelles=[
-            echelle(-135, 270, 0, 40000, 2000, {0: "0", 10000: "10", 20000: "20", 30000: "30",
-                                                40000: "40"},
-                    arcs=[(32000, 34000, VERT), (35000, 36000, ROUGE)]),
-            echelle(-135, 270, 0, 420, 20, {100: "10", 200: "20", 300: "30", 400: "40"},
-                    arcs=[(340, 380, VERT), (410, 420, ROUGE)], r_ext=0.50, r_maj=0.42,
-                    r_min=0.46, r_chiffres=0.31, police=0.12, r_arc=0.52, l_arc=0.05),
+            echelle(None, None, 0, 40000, 2000,
+                    {0: "0", 10000: "10", 20000: "20", 30000: "30", 40000: "40"},
+                    arcs=[(32000, 35000, VERT)], table=G["turbine"],
+                    reperes=[(32000, ROUGE), (35000, ROUGE)]),
+            echelle(None, None, 0, 420, 25, {v: str(v // 10) for v in range(50, 401, 50)},
+                    arcs=[(280, 420, VERT)], table=G["rotor"],
+                    reperes=[(280, ROUGE), (420, ROUGE), (325, TRAIT)], **_TACHY_INT),
         ],
         textes=[("ROTOR", 0.20, 0.09), ("TURBINE", 0.80, 0.10)], moyeux=[0.0]),
     "triple": dict(
         echelles=[
             echelle(-65, 130, 0, 800, 50, {0: "0", 200: "2", 400: "4", 600: "6", 800: "8"},
-                    arcs=[(400, 480, VERT), (545, 565, ROUGE)]),
-            echelle(-100, 85, 0, 120, 10, {0: "0", 60: "6", 120: "12"}, arcs=[(20, 85, VERT)],
-                    pivot=0.45, r_ext=0.45, r_maj=0.36, r_min=0.40, r_chiffres=0.26,
-                    police=0.10, r_arc=0.42, l_arc=0.05),
-            echelle(100, -85, 0, 0.8, 0.1, {0: "0", 0.4: "4", 0.8: "8"},
-                    arcs=[(0.0, 0.3, ROUGE), (0.5, 0.7, VERT)], pivot=0.45, r_ext=0.45,
-                    r_maj=0.36, r_min=0.40, r_chiffres=0.26, police=0.10, r_arc=0.42, l_arc=0.05),
+                    reperes=[(550, ROUGE)]),
+            echelle(-100, 85, 0, 120, 10, {0: "0", 40: "4", 80: "8", 120: "12"},
+                    arcs=[(20, 80, VERT)], reperes=[(20, ROUGE), (80, ROUGE)], **_HUILE),
+            echelle(None, None, 0, 6, 0.5, {0: "0", 2: "2", 4: "4", 6: "6"},
+                    arcs=[(0.8, 4, VERT)], table=G["huile_bar"],
+                    reperes=[(0.8, ROUGE), (4, ROUGE)], **_HUILE),
         ],
         textes=[("TUYÈRE x100", -0.40, 0.09), ("HUILE", 0.86, 0.09)], moyeux=[0.0, 0.45]),
     "pas": dict(
-        echelles=[echelle(-75, 150, 0, 20, 1, {0: "0", 5: "5", 10: "10", 15: "15", 20: "20"},
-                          arcs=[(14.5, 15.0, ROUGE)], l_arc=0.12)],
-        textes=[("PAS", 0.36, 0.12), ("degrés", 0.54, 0.10)], moyeux=[0.0]),
+        echelles=[echelle(None, None, 6, 20, 1, {v: str(v) for v in range(6, 21, 2)},
+                          table=G["pas"], reperes=[(14.5, ROUGE)], police=0.15)],
+        textes=[("PAS GÉNÉRAL", 0.40, 0.12)], moyeux=[0.0]),
     "volts": dict(
         echelles=[echelle(-60, 120, 0, 30, 2, {0: "0", 10: "10", 20: "20", 30: "30"},
                           arcs=[(26, 29, VERT)])],
         textes=[("VOLTS", 0.40, 0.13)], moyeux=[0.0]),
+    # Trait rouge à 15 litres (4 gallons US dans le manuel).
     "carburant": dict(
-        echelles=[echelle(-60, 120, 0, 150, 10, {0: "0", 30: "3", 60: "6", 90: "9", 120: "12",
-                                                 150: "15"},
-                          arcs=[(0, 4, ROUGE)], police=0.17)],
-        textes=[("CARBURANT", 0.38, 0.10), ("US gal x10", 0.56, 0.09)], moyeux=[0.0]),
+        echelles=[echelle(None, None, 0, 550, 50,{v: str(v // 100) for v in range(0, 501, 100)},
+                          table=G["carburant"], reperes=[(15, ROUGE)], police=0.17)],
+        textes=[("CARBURANT", 0.38, 0.10), ("LITRES x100", 0.56, 0.09)], moyeux=[0.0]),
+    # Repères du manuel : 30, 95 et 105 kt (VNE).
+    "anemometre": dict(
+        echelles=[echelle(None, None, 30, 250, 10, {v: str(v) for v in range(50, 251, 50)},
+                          arcs=[(55, 176, VERT), (176, 195, JAUNE)], table=G["anemometre"],
+                          reperes=[(195, ROUGE)], police=0.17, r_chiffres=0.58)],
+        textes=[("km/h", 0.34, 0.12)], moyeux=[0.0]),
+    # Le 12 est écrit par instruments_flightgear.py.
+    "vario": dict(
+        echelles=[echelle(None, None, 0, 12, 1, {0: "0", 2: "2", 5: "5", 8: "8", 12: ""},
+                          table=G["vario"]),
+                  echelle(None, None, 0, 12, 1, {2: "2", 5: "5", 8: "8", 12: ""},
+                          table=_VARIO_BAS)],
+        textes=[("m/s", 0.24, 0.12)], moyeux=[0.0]),
+    # Chiffres rentrés pour dégager la fenêtre de calage.
+    "altimetre": dict(
+        echelles=[echelle(180, 360, 0, 1000, 20, {v: str(v // 100) for v in range(0, 1000, 100)},
+                          r_chiffres=0.56, police=0.17)],
+        textes=[("hm", 0.36, 0.10)], moyeux=[0.0]),
     "servo": dict(
         echelles=[echelle(-135, 270, 0, 40, 5, {0: "0", 10: "10", 20: "20", 30: "30", 40: "40"},
                           arcs=[(30, 40, VERT)], police=0.22)],
@@ -222,9 +252,8 @@ def dessiner_echelle(d, c, S, e, epais):
                anchor="mm")
 
 
-def face_cadran(R, nature, faces=None):
-    """Face de cadran de rayon R (px de l'atlas final), sans aiguilles, d'après
-    'faces' (FACES par défaut)."""
+def face_cadran(R, nature):
+    """Face de cadran de rayon R (px de l'atlas final), sans aiguilles, d'après FACES."""
     S = R * SURECH
     W = int(2 * S)
     img = Image.new("RGBA", (W, W), (0, 0, 0, 0))
@@ -235,7 +264,7 @@ def face_cadran(R, nature, faces=None):
     if nature == "montre":
         face_montre(d, c, S, epais)
     else:
-        spec = (faces or FACES)[nature]
+        spec = FACES[nature]
         for e in spec["echelles"]:
             dessiner_echelle(d, c, S, e, epais)
         if R > 40:  # sinon illisibles
@@ -328,7 +357,21 @@ def coller(img, motif, u, v):
                                 int(round(v * ECHELLE - motif.height / 2))))
 
 
+def coller_cadrans(img):
+    for u, v, r, nature in CADRANS:
+        coller(img, face_cadran(r * ECHELLE, nature), u, v)
+
+
 def main():
+    if sys.argv[1] == "--cadrans":
+        entree, sortie = sys.argv[2:4]
+        img = Image.open(entree).convert("RGBA")
+        if img.size != (1024 * ECHELLE, 1024 * ECHELLE):
+            sys.exit("interieur_4096 : --cadrans attend l'atlas agrandi, pas %dx%d" % img.size)
+        coller_cadrans(img)
+        img.convert("RGB").save(sortie, quality=92, subsampling=0)
+        print("interieur_4096 : cadrans repeints", sortie)
+        return
     entree, sortie = sys.argv[1:3]
     bgr = cv2.imread(entree)
     if bgr is None:
@@ -340,8 +383,7 @@ def main():
     net = cv2.addWeighted(grand, 1.5, flou, -0.5, 0)
     img = Image.fromarray(vieillir(cv2.cvtColor(net, cv2.COLOR_BGR2RGB))).convert("RGBA")
 
-    for u, v, r, nature in CADRANS:
-        coller(img, face_cadran(r * ECHELLE, nature), u, v)
+    coller_cadrans(img)
     src = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
     for u, v, r in VOYANTS:
         coller(img, lentille(r * ECHELLE, couleur_lentille(src, u, v, r, 0.30)), u, v)

@@ -267,13 +267,12 @@ void Application::renderHelicopter(const RenderContext& ctx,
            aussi aux autres modèles. */
         m_modelShader->setFloat("u_damage",
                                 m_combat.active() ? 1.0f - m_combat.healthPct() : 0.0f);
-        /* Altitude au-dessus du niveau de la mer (y = 0), en pieds, pour l'altimètre. */
-        const float altitudeFt = base[3].y * 3.28084f;
-        /* Vitesse verticale en ft/min (m/s * 196.85), pour le vario. */
-        const float varioFpm = m_flight.body().velocity.y * 196.85f;
-        /* Vitesse air en noeuds (vitesse horizontale * 1.94384), pour l'anémomètre. */
-        const float airspeedKt =
-            glm::length(vec2{m_flight.body().velocity.x, m_flight.body().velocity.z}) * 1.94384f;
+        /* Altitude au-dessus du niveau de la mer (y = 0), pour l'altimètre. */
+        const float altitudeM = base[3].y;
+        const float varioMs   = m_flight.body().velocity.y;
+        /* Vitesse horizontale, pour l'anémomètre. */
+        const float vitesseKmh =
+            glm::length(vec2{m_flight.body().velocity.x, m_flight.body().velocity.z}) * 3.6f;
 
         /* En vue cockpit, le pilote est dessiné sans tête ni casque (la caméra est
            à hauteur de ses yeux) : on garde ses bras et ses jambes. Le palonnier
@@ -290,9 +289,9 @@ void Application::renderHelicopter(const RenderContext& ctx,
                            cyclicLong,
                            cyclicLat,
                            collective,
-                           altitudeFt,
-                           varioFpm,
-                           airspeedKt);
+                           altitudeM,
+                           varioMs,
+                           vitesseKmh);
     } else {
         m_helicopter->draw(*m_shader, ctx.toRel * base, rotorAngle);
     }

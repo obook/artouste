@@ -275,6 +275,13 @@ python3 tools/livree/tenues_3dexport.py pilote.png copilote.png tenues
 python3 tools/modele/atlas_glb.py tenues cellule.glb tenues sortie.glb
 ```
 
+Une conversion remet aussi le voltmètre, la montre et la jauge de carburant en
+relief. Les rentrer dans la planche, une seule fois :
+
+```bash
+python3 tools/modele/atlas_glb.py enfoncer cellule.glb sortie.glb
+```
+
 La planche suit le manuel de vol (figure 2-5a). Les cadrans absents de
 FlightGear sont peints sans aiguilles dans l'atlas intérieur, agrandi en 4096
 et vieilli par `tools/modele/interieur_4096.py` : le résultat, dérivé du
@@ -283,6 +290,20 @@ anime leurs aiguilles (`src/render/LoadedHelicopterPlanche.cpp`, échelles
 dans `PlancheBord.hpp`). La rose du compas et les coupoles des voyants ont
 leurs textures dans `Interior/`, produites par `tools/modele/rose_compas.py`
 et `tools/modele/voyants.py`.
+
+Les faces des deux postes sont décrites dans `FACES` (`interieur_4096.py`).
+Après une retouche, refaire la planche du modèle libre (voir plus haut), puis :
+
+```bash
+python3 tools/modele/instruments_flightgear.py
+python3 tools/modele/atlas_glb.py extraire cellule.glb atlas.jpg sa_313b_interior_c_4096
+python3 tools/modele/interieur_4096.py --cadrans atlas.jpg neuf.jpg
+python3 tools/modele/atlas_glb.py remplacer cellule.glb neuf.jpg sortie.glb sa_313b_interior_c_4096
+```
+
+`--cadrans` n'efface pas une ancienne face déplacée ou plus grande. Refaire aussi
+l'atlas à côté du FBX (commande complète de `interieur_4096.py`), sinon la
+prochaine conversion remet les anciennes faces.
 
 Livraison aux joueurs : la licence Basic de 3dexport autorise un jeu gratuit,
 mais pas de fournir le modèle lui-même, ni sous une forme où l'utilisateur

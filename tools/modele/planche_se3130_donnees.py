@@ -173,14 +173,16 @@ FREIN_PLAQUE = (0.034, 0.005)
 FREIN_TIGE_RAYON = 0.004
 FREIN_ROTOR_COURSE = 0.025  # tirée de 25 mm vers le pilote, frein serré
 
-# Graduations relevées sur le manuel de vol (figure 1-1, al2m10.jpeg) :
-# (valeur, angle en degrés depuis midi, sens horaire). Recopiées dans
-# src/render/PlancheBord.hpp (GRAD_*_SE3130).
+# Graduations : (valeur, angle depuis midi, sens horaire). À recopier dans
+# src/render/PlancheBord.hpp. Turbine, rotor, pas et huile : manuel de vol
+# (al2m10.jpeg). Anémomètre et carburant : photo d'un SA 318 de l'ALAT.
 GRADUATIONS = {
     "turbine": [(0, -160), (10000, -90), (20000, 0), (30000, 90), (40000, 160)],
     "rotor": [(0, -150), (100, -90), (200, -7), (300, 70), (350, 109), (400, 143), (420, 155)],
-    "anemometre": [(20, -172), (40, -125), (60, -55), (80, 5), (100, 58), (120, 115),
-                   (140, 155)],
+    "anemometre": [(0, -180), (50, -154), (100, -82), (150, 3), (200, 78), (250, 147)],
+    # Montée en m/s, comme le HUD (hm/mn sur la photo).
+    "vario": [(0, -90), (2, -53), (5, -8), (8, 30), (10, 55), (12, 85)],
+    "carburant": [(0, -54), (100, -36), (200, -12), (300, 13), (400, 30), (500, 41), (580, 48)],
     "pas": [(6, -70), (20, 65)],
     "huile_bar": [(0, 100), (6, 15)],
 }

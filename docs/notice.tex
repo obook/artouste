@@ -170,9 +170,10 @@
 % Repères de la silhouette : bord supérieur presque droit (2.43 au centre, 2.58
 % sur les bosses d'épaulière) ; le point le plus large (4.28) est bas ; les
 % poignées descendent à -2.62 et le creux entre elles reste haut (-0.74).
+% Schéma réduit à 90 % pour que toute la partie "Commandes de vol" tienne sur la page.
 \NewDocumentCommand{\manetteps}{mmmm}{%
 \begin{center}
-\resizebox{1.0\linewidth}{!}{%
+\resizebox{0.9\linewidth}{!}{%
 \begin{tikzpicture}[>=stealth, thick, lbl/.style={font=\small}]
   % Gâchettes (L2/R2) puis épaulières (L1/R1) avant le boîtier, même principe
   % que sur la version Xbox : c'est lui qui masque ce qui rentre dedans.
@@ -230,7 +231,7 @@
   \draw[->] ( 3.34, 1.20) -- ( 7.2,  0.5) node[lbl,anchor=west] {#3 : \textbf{HUD}};
   \draw[->] ( 2.10, 1.20) -- ( 7.2, -0.5) node[lbl,anchor=west] {#2 : \textbf{Reset} position};
   \draw[->] ( 2.72, 0.60) -- ( 7.2, -1.5) node[lbl,anchor=west] {#4 : \textbf{Livrée}};
-  \draw[->] ( 1.37, 0.00) -- ( 1.37, -3.6) node[lbl,anchor=north] {Stick droit : \textbf{Palonnier}};
+  \draw[->] ( 1.37, 0.00) -- ( 1.37, -2.8) node[lbl,anchor=north] {Stick droit : \textbf{Palonnier}};
 \end{tikzpicture}%
 }
 \end{center}%

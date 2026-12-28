@@ -26,6 +26,9 @@ Artouste modélise l'Alouette II SE.3130 avec une précision que FlightGear n'at
 > Un **PC** et **une manette de jeu** suffisent.
 > Aucune installation n'est nécessaire : on extrait l'archive, on lance le programme, on décolle !
 
+> [!WARNING]
+> Ce document concerne le simulateur Artouste. Ne pas l'utiliser pour piloter un appareil réel.
+
 ## Histoire
 
 L'Alouette II n'était pas destinée à devenir une légende.

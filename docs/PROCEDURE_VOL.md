@@ -17,7 +17,7 @@ pilotes PPRuNe, manuel FlightGear FGMEMBERS/Alouette-II.
 | Régime rotor principal nominal | 360 tr/min |
 | Rotor principal | Tripale, 10,20 m de diamètre |
 | Rotor anticouple | Bipale, 1,80 m de diamètre |
-| Transmission | Roue libre (freewheel) - engagement rotor automatique au-delà d'un seuil de régime turbine (simplification simulateur) |
+| Transmission | Embrayage et roue libre - engagement rotor automatique au-delà d'un seuil de régime turbine (simplification simulateur) |
 | Masse à vide | 877 kg |
 | MTOW | 1 500 - 1 600 kg selon génération |
 | Vitesse de croisière max | 180 km/h |
@@ -60,10 +60,10 @@ pilotes PPRuNe, manuel FlightGear FGMEMBERS/Alouette-II.
 
 ### 1.4 Engagement du rotor
 
-Sur le SE 3130 Artouste IIC, la turbine est reliée au rotor par une roue libre (freewheel),
-sans embrayage centrifuge. Dans le simulateur, l'engagement du rotor est simplifié :
-le frein se lâche tout seul, sans action du pilote, quelques secondes après que la
-turbine a atteint le ralenti accéléré (environ 23 000 tr/min).
+Un embrayage relie la turbine au rotor et le lance progressivement. Le frein, lui, se
+lâche d'un coup (à confirmer dans le manuel de vol). Dans le simulateur, il se lâche
+tout seul, quelques secondes après que la turbine a atteint le ralenti accéléré
+(environ 23 000 tr/min).
 
 6. Rotor : engagement automatique au ralenti accéléré.
    - Le rotor commence à tourner lentement, s'accélère progressivement.
@@ -163,7 +163,7 @@ DÉMARRAGE
     -> allumage (~12 000 tr/min)
     -> ralenti 19 000 tr/min atteint
   vérification micro-switch 2/3
-    -> engagement rotor automatique au seuil de régime (roue libre)
+    -> engagement rotor automatique au seuil de régime (embrayage)
     -> rotor accélère (~45 s)
     -> régime nominal : turbine 33-34 000 tr/min, rotor 360 tr/min
   stabilisation 1-2 min

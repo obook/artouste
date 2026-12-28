@@ -111,8 +111,8 @@ done
 
 `marquages.py` peint les textes dans l'atlas ("armée de TERRE", BBN,
 "PROTECTION CIVILE", F-AYEM, F-BRHP) et efface les cocardes de la Protection
-civile et de la blanche. La blanche a le dessus et le dessous du réservoir en noir,
-comme les patins. Ses décors, `cuisson/panneau-chat.png` et
+civile et de la blanche. Il noircit aussi les patins de ces trois livrées. La
+blanche a le dessus et le dessous du réservoir en noir. Ses décors, `cuisson/panneau-chat.png` et
 `cuisson/panneau-arriere.png`, vont sur les flancs du réservoir et du carter
 arrière. Les dessins d'origine sont les `.svg` du même dossier.
 

@@ -19,8 +19,8 @@ Licence : GPL v2
 
 import sys
 
-from marquages import (ARRIERE, COCARDES_ARRIERE, COCARDES_PORTE, DROITE, PENCHEE,
-                       SOUS_PORTE, ecrire, effacer_cocardes)
+from marquages import (ARRIERE, COCARDES_ARRIERE, COCARDES_PORTE, DROITE, PATINS, PENCHEE,
+                       SOUS_PORTE, ecrire, effacer_cocardes, noircir)
 from retint import retint
 
 SRC_DEFAUT = "assets/models/Alouette-II/Models/texture-fond.png"
@@ -36,6 +36,7 @@ def main():
     effacer_cocardes(dst, COCARDES_PORTE + COCARDES_ARRIERE)
     ecrire(dst, "PROTECTION CIVILE", SOUS_PORTE, 0.165, PENCHEE)
     ecrire(dst, "F-AYEM", ARRIERE, 0.070, DROITE)
+    noircir(dst, PATINS)
 
 
 if __name__ == "__main__":

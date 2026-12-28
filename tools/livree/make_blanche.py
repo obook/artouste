@@ -21,8 +21,8 @@ Licence : GPL v2
 
 import sys
 
-from marquages import (COCARDES_ARRIERE, COCARDES_PORTE, DROITE, SOMBRE, SOUS_PORTE, coller,
-                       ecrire, effacer_cocardes, noircir)
+from marquages import (COCARDES_ARRIERE, COCARDES_PORTE, DROITE, PATINS, SOMBRE, SOUS_PORTE,
+                       coller, ecrire, effacer_cocardes, noircir)
 from retint import retint
 
 SRC_DEFAUT = "assets/models/Alouette-II/Models/texture-fond.png"
@@ -36,14 +36,11 @@ DECORS = [
     (CUISSON + "panneau-chat.png", (1530, 1250), 1760.5),    # réservoir
     (CUISSON + "panneau-arriere.png", (1495, 915), 1769.0),  # carter arrière
 ]
-# Dessus et dessous du réservoir, puis longerons des patins sans leurs jambes.
+# Dessus et dessous du réservoir.
 RESERVOIR_NOIR = [
     [(1598, 1270), (1923, 1270), (1923, 1278), (1598, 1278)],
     [(1558, 1470), (1963, 1470), (1963, 1490), (1558, 1490)],
 ]
-PATIN = [(36, 1958), (80, 1971), (120, 1986), (164, 1994), (976, 1994),
-         (976, 2017), (164, 2017), (120, 2009), (80, 1994), (36, 1981)]
-PATINS = [PATIN, [(x, 3849 - y) for x, y in PATIN]]
 
 
 def marquer(dst):

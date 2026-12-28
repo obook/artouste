@@ -27,6 +27,10 @@ COCARDES_PORTE = ((0.3815, 0.3590, 0.0185), (0.6435, 0.3590, 0.0185))
 COCARDES_ARRIERE = ((0.8145, 0.519, 0.027), (0.908, 0.519, 0.027))
 LISERE = 0.88  # bord extérieur du liseré jaune, en fraction du rayon ci-dessus
 ECLAT = 1.2    # le blanc d'origine est à 195, celui des textes à 235
+# Longerons des patins sans leurs jambes, pour noircir().
+PATIN = [(36, 1958), (80, 1971), (120, 1986), (164, 1994), (976, 1994),
+         (976, 2017), (164, 2017), (120, 2009), (80, 1994), (36, 1981)]
+PATINS = [PATIN, [(x, 3849 - y) for x, y in PATIN]]
 
 
 def ecrire(chemin, texte, centres, largeur, police, couleur=BLANC, serrage=1.0):

@@ -40,7 +40,8 @@ void LoadedHelicopter::draw(Shader& shader, const mat4& base, float rotorAngle,
     drawAirframe(shader, root, fullPilot, rudder, cyclicLong, cyclicLat, collective);
     drawInstruments(shader, root, altitudeM, varioMs, vitesseKmh);
     drawRotors(shader, root, rotorAngle, rotorFraction);
-    drawVitrages(shader, root);
+    /* Le pilote n'est allégé (fullPilot faux) que vu du poste. */
+    drawVitrages(shader, root, !fullPilot);
 }
 
 void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullPilot,

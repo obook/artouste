@@ -117,14 +117,14 @@ void LoadedHelicopter::drawRotors(Shader& shader, const mat4& root, float rotorA
     glDisable(GL_BLEND);
 }
 
-void LoadedHelicopter::drawVitrages(Shader& shader, const mat4& root) const {
+void LoadedHelicopter::drawVitrages(Shader& shader, const mat4& root, bool vuePoste) const {
     /* Vitrages, dessinés en dernier. Les marquages sont dans les textures. */
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDepthMask(GL_FALSE);
     /* Le verre de la cellule glTF n'a pas de texture : il lit la dernière liée,
        ce qui lui fait déjà des reflets. */
-    shader.setInt("u_vitrage", m_gltf ? 0 : 1);
+    shader.setInt("u_vitrage", m_gltf ? 0 : (vuePoste ? 2 : 1));
     drawModel(shader, m_fuselage, root * m_fuselageFix, Pass::Transparent);
     shader.setInt("u_vitrage", 0);
     glDepthMask(GL_TRUE);

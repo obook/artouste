@@ -121,8 +121,8 @@ private:
     void drawRotors(Shader& shader, const mat4& root, float rotorAngle,
                     float rotorFraction) const;
 
-    /* Passe transparente : vitrages. */
-    void drawVitrages(Shader& shader, const mat4& root) const;
+    /* Passe transparente : vitrages. Rayures et poussière seulement vues du poste. */
+    void drawVitrages(Shader& shader, const mat4& root, bool vuePoste) const;
 
     /* Tenue de rechange (chemise et casque) d'un segment du pilote : une texture
        de rechange par livrée. Tous les segments du pilote (torse, bras, jambes) sont

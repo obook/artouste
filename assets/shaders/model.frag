@@ -25,7 +25,7 @@ uniform float     u_isDay;     /* 1 en plein jour, 0 soleil couché (Application
 uniform vec3      u_camPos;    /* position de la caméra (sert de lumière d'appoint) */
 uniform float     u_opacity;   /* 1 = opaque, < 1 = translucide */
 uniform int       u_glass;     /* 1 = vitrage : ajouter le reflet de Fresnel */
-uniform int       u_vitrage;   /* 1 = plexiglas du modèle libre (voir plexiglas), 0 sinon */
+uniform int       u_vitrage;   /* plexiglas du modèle libre : 1 vu du dehors, 2 vu du poste ; 0 sinon */
 uniform mat4      u_model;     /* le même que dans model.vert */
 uniform float     u_damage;    /* 0 = verrière intacte, 1 = en miettes (mode zombie) */
 uniform vec3      u_spotPos;   /* projecteur d'appareil, posé seulement pendant le dessin du pad */
@@ -342,9 +342,11 @@ vec4 plexiglas(vec3 viewDir, vec3 n, vec3 lightDir, float nuit) {
     /* Coûteuses : calculées seulement du côté du soleil. fwidth reste hors du test. */
     float pas    = max(fwidth(p.x), fwidth(p.y));
     float allume = smoothstep(0.55, 0.98, face) * u_isDay;
-    float trait  = allume > 0.01 ? rayures(p, t, pas) * allume : 0.0;
+    /* Du dehors, un trait d'un pixel couvre des centimètres : la verrière paraît givrée. */
+    bool  poste  = u_vitrage == 2;
+    float trait  = poste && allume > 0.01 ? rayures(p, t, pas) * allume : 0.0;
     /* Assez claire pour se détacher aussi devant le ciel pâle de l'horizon. */
-    float grain = 0.28 * poussiere(p, pas);
+    float grain = poste ? 0.28 * poussiere(p, pas) : 0.0;
     teinte  = mix(teinte, 1.0, grain);
     couleur = mix(couleur, vec3(0.88, 0.90, 0.88) * nuit, grain / teinte);
 
@@ -442,7 +444,7 @@ void main() {
         color = mix(color, teinte, fresnel * 0.6);
         alpha = clamp(alpha + fresnel * 0.5, 0.0, 1.0);
 
-        if (u_vitrage == 1) {
+        if (u_vitrage != 0) {
             vec4 verre = plexiglas(viewDir, n, lightDir, nuit);
             alpha = mix(alpha, 1.0, verre.a);
             color = mix(color, verre.rgb, verre.a / max(alpha, 1e-3));

@@ -37,8 +37,8 @@ namespace {
  * Strombo (feu anti-collision) : le dôme rouge du toit s'allume une brève fraction
  * de la période tant que la turbine tourne.
  */
-const vec3      BEACON_POS{3.65f, 2.095f, 0.0f};  /* dôme de tools/modele/feux.py */
-constexpr float BEACON_RADIUS = 0.055f;          /* rayon de la sphère (m) */
+const vec3      BEACON_POS{3.785f, 2.006f, 0.0f};  /* dôme de tools/modele/feux.py */
+constexpr float BEACON_RADIUS = 0.050f;          /* rayon de la sphère (m) */
 constexpr float BEACON_PERIOD = 1.2f;            /* période du clignotement (s) */
 constexpr float BEACON_ON     = 0.18f;         /* fraction de la période où le feu est allumé */
 

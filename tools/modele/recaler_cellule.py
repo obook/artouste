@@ -177,7 +177,7 @@ def recaler(nom, p, faces):
         return reservoir(p)
     if nom in ("supports", "lamper"):
         # Ancien feu du toit, trop petit : caché dans le cône de feux.py.
-        p = np.where(((p[:, 0] > -3.5) & (p[:, 1] > 0.4))[:, None], p + (-0.54, 0.02, 0.0), p)
+        p = np.where(((p[:, 0] > -3.5) & (p[:, 1] > 0.4))[:, None], p + (-0.675, 0.0, 0.0), p)
     if nom.startswith("structure"):
         p = affiner_tubes(p, FINESSE_TUBES)
     return deformer(p)

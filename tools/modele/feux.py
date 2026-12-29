@@ -24,8 +24,10 @@ from pieces_moteur import anneaux, objet
 
 # Pied du feu (x, y), sens (1 vers le haut), cône (distance au pied, rayon),
 # puis dôme : distance au pied, rayon, hauteur. Repère du .ac.
-TOIT = ((-3.65, 0.490), 1, [(-0.025, 0.099), (0.0, 0.095), (0.190, 0.062), (0.196, 0.056)],
-        (0.194, 0.046, 0.055))
+# Au croisement de l'arceau et du montant central : 3,81 m sur le modèle libre,
+# 3,76 m sur le modèle 3dexport. La pièce est commune, d'où l'entre-deux.
+TOIT = ((-3.785, 0.461), 1, [(-0.025, 0.099), (0.0, 0.095), (0.163, 0.062), (0.169, 0.056)],
+        (0.167, 0.046, 0.038))
 # Sous le premier noeud bas du treillis.
 POUTRE = ((0.09, -0.600), -1, [(-0.012, 0.070), (0.0, 0.076), (0.150, 0.056), (0.156, 0.050)],
           (0.154, 0.042, 0.050))
@@ -64,8 +66,10 @@ def main():
         im.paste(ROUGE, (16, 0, 32, 32))
         im.save(dossier / f"feux-{nom}.png")
     # Centres des lueurs, à recopier dans ApplicationRenderEffects.cpp (x avant, y depuis le sol).
-    for quoi, (pied, sens, _, dome) in (("BEACON_POS", TOIT), ("NAV_BOOM_POS", POUTRE)):
-        print(f"{quoi} : {-pied[0]:.2f} {pied[1] + sens * (dome[0] + 0.02) + 1.387:.3f}")
+    # Décalage depuis la base du dôme : la sphère de lueur doit à peine le dépasser.
+    for quoi, (pied, sens, _, dome), decalage in (("BEACON_POS", TOIT, -0.009),
+                                                  ("NAV_BOOM_POS", POUTRE, 0.02)):
+        print(f"{quoi} : {-pied[0]:.3f} {pied[1] + sens * (dome[0] + decalage) + 1.387:.3f}")
 
 
 if __name__ == "__main__":

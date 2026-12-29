@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 
 import pieces_moteur
+from cadres import aplatir_cadres, groupes
 
 FICHIERS = {"alouette.ac": "alouette.ac", "tailguard.ac": "tailguard.ac",
             "interior.ac": "Interior/interior.ac"}
@@ -61,19 +62,6 @@ def deformer(p, lateral=True):
     # Le menton garde sa place : seul le haut du nez avance.
     glisse = np.interp(x, *GLISSEMENT) * np.where(x < -4.0, np.clip((y + 0.85) / 0.35, 0, 1), 1)
     return np.stack([x + glisse, y + montee(x, y), z * echelle if lateral else z], 1)
-
-
-def groupes(n, aretes):
-    """Donne le même numéro aux sommets reliés entre eux."""
-    lab = np.arange(n)
-    while len(aretes):
-        m = np.minimum(lab[aretes[:, 0]], lab[aretes[:, 1]])
-        avant = lab.copy()
-        np.minimum.at(lab, aretes[:, 0], m)
-        np.minimum.at(lab, aretes[:, 1], m)
-        if (lab == avant).all():
-            break
-    return lab
 
 
 def affiner_tubes(p, facteur):
@@ -224,6 +212,7 @@ def traiter(source, cible):
                 lignes[debut + k] = f"{v[0]:.6f} {v[1]:.6f} {v[2]:.6f}"
         i += 1
     if "moteur" in extremes:
+        aplatir_cadres(lignes)
         pieces = pieces_moteur.objets()
         racine = next(k for k, l in enumerate(lignes) if l.startswith("kids"))
         lignes[racine] = f"kids {int(lignes[racine].split()[1]) + len(pieces)}"

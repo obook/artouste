@@ -28,8 +28,18 @@ class Peau:
                 self.triangles += [points[[coins[0], coins[k], coins[k + 1]]]
                                    for k in range(1, n - 1)]
 
+    def couvre(self, x, y):
+        """Vrai si l'objet a une surface en (x, y)."""
+        return self.chercher(x, y) is not None
+
     def trouver(self, x, y):
         """Point le plus à l'extérieur en (x, y) et sa normale."""
+        trouve = self.chercher(x, y)
+        assert trouve is not None and trouve[0][2] * self.cote > 0, f"rien en {x:.3f} {y:.3f}"
+        return trouve
+
+    def chercher(self, x, y):
+        """Comme trouver, mais None s'il n'y a rien."""
         trouve = None
         for a, b, c in self.triangles:
             base = np.array([b - a, c - a])[:, :2].T
@@ -43,5 +53,4 @@ class Peau:
                 normale = np.cross(b - a, c - a)
                 normale *= np.sign(normale[2]) * self.cote / np.linalg.norm(normale)
                 trouve = point, normale
-        assert trouve is not None and trouve[0][2] * self.cote > 0, f"rien en {x:.3f} {y:.3f}"
         return trouve

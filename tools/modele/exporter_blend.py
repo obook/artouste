@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 exporter_blend.py
-Exporte les .blend de blender/Alouette-II vers les .ac lus par le jeu. Seuls les
-objets modifiés sont réécrits : les autres gardent leur texte d'origine.
+Exporte les .blend de blender/Alouette-II vers les .ac du jeu. Seuls les objets
+modifiés sont réécrits.
 
 Usage (depuis la racine du dépôt) :
     blender -b --factory-startup -P tools/modele/exporter_blend.py -- [options] [noms]
@@ -45,7 +45,7 @@ FICHIERS = {
     "instrument-asi": INSTRUMENTS + "asi/asi.ac",
     "instrument-vsi": INSTRUMENTS + "vsi/vsi.ac",
 }
-# Pièces refaites par leur script : un export serait perdu à son prochain lancement.
+# Pièces à modifier dans leur script, pas dans Blender.
 FABRIQUES = {
     "feux": "feux.py",
     "antenne": "antenne.py",
@@ -55,7 +55,7 @@ FABRIQUES = {
 
 # Passage du repère de Blender (z en haut) à celui du .ac (y en haut).
 VERS_AC = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
-# Écarts en dessous desquels rien n'a bougé : Blender arrondit en simple précision.
+# Écarts dus aux arrondis de Blender.
 TOLERANCE_M = 5e-6
 TOLERANCE_UV = 2e-6
 LISSE = 0x10
@@ -70,7 +70,7 @@ class Objet:
         self.sommets = []
         self.faces = []
         self.texture = False
-        # Lignes du .ac d'origine, reprises telles quelles si rien n'a changé.
+        # Lignes du .ac, recopiées si rien n'a changé.
         self.lignes = []
         self.entete = []
         self.texte_sommets = []
@@ -129,11 +129,11 @@ def lire_ac(lignes):
 
 
 def lire_blender(source, materiaux):
-    """Lit un maillage de la scène, modificateurs appliqués, dans le repère du .ac."""
+    """Lit un objet de la scène, modificateurs appliqués."""
     objet = Objet(source.name)
     evalue = source.evaluated_get(bpy.context.evaluated_depsgraph_get())
     maillage = evalue.to_mesh()
-    # L'origine de l'objet va dans "loc", sa rotation et son échelle dans les sommets.
+    # La position va dans "loc", la rotation et l'échelle dans les sommets.
     pose = VERS_AC @ source.matrix_world
     objet.position = pose.to_translation()
     orientation = pose.to_3x3()
@@ -142,7 +142,7 @@ def lire_blender(source, materiaux):
     indices = []
     for case in source.material_slots:
         nom = case.material.name if case.material else ""
-        # Matériau inconnu du .ac : le premier. Le moteur n'en lit que la texture.
+        # Matériau absent du .ac : le premier convient, le jeu ne lit que la texture.
         indices.append(materiaux.index(nom) if nom in materiaux else 0)
     uv = maillage.uv_layers.active.data if maillage.uv_layers.active else None
     for face in maillage.polygons:
@@ -151,7 +151,7 @@ def lire_blender(source, materiaux):
             u, v = uv[boucle].uv if uv else (0.0, 0.0)
             coins.append((maillage.loops[boucle].vertex_index, u, v))
         if orientation.determinant() < 0:
-            coins.reverse()  # objet en miroir : la face se retournerait
+            coins.reverse()  # objet en miroir
         materiau = indices[face.material_index] if indices else 0
         objet.faces.append((LISSE if face.use_smooth else 0, materiau, coins))
     evalue.to_mesh_clear()
@@ -159,7 +159,7 @@ def lire_blender(source, materiaux):
 
 
 def meme_face(face, face_ac, texture):
-    """Compare deux faces, coin par coin. Sans texture, les UV ne comptent pas."""
+    """Compare deux faces. Sans texture, les UV ne comptent pas."""
     if face[:2] != face_ac[:2] or len(face[2]) != len(face_ac[2]):
         return False
     for (i, u, v), (j, s, t) in zip(face[2], face_ac[2]):
@@ -169,7 +169,7 @@ def meme_face(face, face_ac, texture):
 
 
 def identiques(objet, objet_ac):
-    """Vrai si l'objet a la géométrie de celui du .ac, à l'arrondi près."""
+    """Vrai si l'objet a la même forme que dans le .ac."""
     if len(objet.sommets) != len(objet_ac.sommets) or len(objet.faces) != len(objet_ac.faces):
         return False
     for p, q in zip(objet.sommets, objet_ac.sommets):
@@ -179,7 +179,7 @@ def identiques(objet, objet_ac):
 
 
 def entete_nouveau(source, dossier):
-    """En-tête d'un objet absent du .ac d'origine : son nom et sa texture."""
+    """En-tête d'un objet ajouté dans Blender."""
     for case in source.material_slots:
         noeuds = case.material.node_tree.nodes if case.material and case.material.use_nodes else []
         for noeud in noeuds:
@@ -187,11 +187,11 @@ def entete_nouveau(source, dossier):
                 image = Path(bpy.path.abspath(noeud.image.filepath)).resolve()
                 texture = Path(os.path.relpath(image, dossier)).as_posix()
                 return ["OBJECT poly", f'name "{source.name}"', f'texture "{texture}"']
-    sys.exit(f"{source.name} : nouvel objet sans texture, le jeu ne saurait pas le peindre")
+    sys.exit(f"{source.name} : ajouter une texture à ce nouvel objet")
 
 
 def ecrire_objet(objet, ancien, entete):
-    """Bloc de texte d'un objet, en gardant les lignes d'origine encore justes."""
+    """Texte d'un objet. Les lignes inchangées sont recopiées."""
     lignes = [ligne for ligne in entete if not ligne.startswith("loc ")]
     if objet.position.length > 0:
         lignes.insert(2, "loc %.6f %.6f %.6f" % tuple(objet.position))
@@ -214,7 +214,7 @@ def ecrire_objet(objet, ancien, entete):
 
 
 def date(chemin):
-    """Date du dernier commit, ou du fichier s'il n'est pas commité tel quel."""
+    """Date du fichier s'il a changé depuis le dernier commit, sinon celle du commit."""
     def git(*arguments):
         resultat = subprocess.run(["git", "-C", str(RACINE), *arguments, "--", str(chemin)],
                                   capture_output=True, text=True, check=False)
@@ -264,14 +264,13 @@ def exporter(nom, verifier, forcer):
     for changement in changements:
         print("   ", changement)
     if date(cible) > date(blend) and not forcer:
-        print("    REFUSÉ : le .ac est plus récent que le .blend, l'export effacerait ce qu'il a "
-              "de nouveau. Réimporter le .ac, ou relancer avec --forcer.")
+        print("    REFUSÉ : le .ac est plus récent que le .blend (--forcer pour l'écraser)")
         return False
     if verifier:
         return True
 
     entete = [f"kids {len(ordre)}" if ligne.startswith("kids ") else ligne for ligne in entete]
-    # Relecture avant d'écrire : le texte doit redonner la géométrie de Blender.
+    # Relire le texte avant d'écraser le .ac.
     relus = lire_ac(entete + blocs)[2]
     assert len(relus) == len(voulus) and all(map(identiques, voulus, relus)), nom
     cible.write_text("\n".join(entete + blocs) + "\n", encoding="utf-8")

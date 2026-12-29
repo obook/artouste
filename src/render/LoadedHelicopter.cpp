@@ -44,6 +44,7 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
     std::vector<std::string> skipFuselage = skipBody;
     skipFuselage.emplace_back("equipage");     /* pilotes du poste glTF, chargés à part */
     skipFuselage.emplace_back("tete-pilote");
+    skipFuselage.emplace_back("lampe");        /* anciens feux, remplacés par feux et feux-avant */
     m_fuselage  = loadPart(modelFile, skipFuselage, glass);
 
     /* Modèle glTF (.glb/.gltf) : autre convention d'axes que les .ac FlightGear
@@ -154,6 +155,8 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
 
     /* Feux rouges du toit et de la poutre (tools/modele/feux.py), sur les deux cellules. */
     m_feux = loadPart(dir / "feux.ac", {});
+    /* Feux de position avant (tools/modele/feux_avant.py), un fichier par cellule. */
+    m_feuxAvant = loadPart(dir / (m_gltf ? "feux-avant-3dexport.ac" : "feux-avant.ac"), {});
 
     /* Antenne du nez et ouïes des portes (tools/modele) : la cellule glTF a déjà les siennes. */
     if (!m_gltf) {

@@ -155,7 +155,20 @@ dans la boîte `ANTENNE_MIN` / `ANTENNE_MAX` de `model.vert` :
 python3 tools/modele/antenne.py $M
 ```
 
-Si les cotes changent, mettre à jour :
+Les ouïes d'aération des portes, sur le modèle libre seulement :
+
+```bash
+python3 tools/modele/ouies.py $M
+```
+
+Les feux de position avant, un fichier par modèle. Le script affiche la place des
+lueurs, à recopier dans `ApplicationRenderEffects.cpp` :
+
+```bash
+python3 tools/modele/feux_avant.py $M
+```
+
+Si les cotes changent, relancer ces scripts et mettre à jour :
 
 - les feux dans `ApplicationRenderEffects.cpp` ;
 - le pied de l'antenne du nez (`ANTENNE_CROISEMENT`) dans `LoadedHelicopterDraw.cpp` ;

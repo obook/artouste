@@ -46,19 +46,20 @@ constexpr float BEACON_ON     = 0.18f;         /* fraction de la période où le
  * Feux de position, placés sur les lampes du modèle, en repère corps. Allumés la
  * nuit (voir renderScene). Rouge à bâbord (gauche), vert à tribord (droite).
  */
-const vec3      NAV_LEFT_POS{4.24f, 0.356f, -0.59f};   /* feu de navigation bâbord (rouge) */
-const vec3      NAV_RIGHT_POS{4.24f, 0.356f, 0.59f};   /* feu de navigation tribord (vert) */
-/* Mêmes feux sur la cellule 3dexport (glTF) : sur ses carters de feu, en bas
-   des flancs avant ; aux positions FlightGear ils flottaient sous la cabine. */
-const vec3      NAV_LEFT_POS_GLTF{4.27f, 0.52f, -0.69f};
-const vec3      NAV_RIGHT_POS_GLTF{4.27f, 0.52f, 0.705f};
+/* Ampoules des feux avant, valeurs affichées par tools/modele/feux_avant.py. */
+const vec3      NAV_LEFT_POS{4.264f, 0.350f, -0.573f};   /* bâbord (rouge) */
+const vec3      NAV_RIGHT_POS{4.264f, 0.350f, 0.573f};   /* tribord (vert) */
+const vec3      NAV_LEFT_POS_GLTF{4.313f, 0.520f, -0.655f};   /* modèle 3dexport */
+const vec3      NAV_RIGHT_POS_GLTF{4.313f, 0.520f, 0.670f};
+constexpr float NAV_AVANT_RADIUS = 0.025f;            /* rayon du coeur d'un feu avant (m) */
+constexpr float NAV_HALO_RADIUS  = 0.20f;             /* rayon du halo de tous les feux (m) */
 /* Feu de queue blanc : mis en commentaire, l'Alouette II du plan n'en a pas à
    cet endroit ; le feu rouge de poutre (NAV_BOOM_POS) le remplace.
 const vec3      NAV_TAIL_POS{-3.96f, 1.566f, 0.20f};
 */
 /* Feu rouge suspendu sous la poutre, dôme de tools/modele/feux.py. */
 const vec3      NAV_BOOM_POS{-0.09f, 0.613f, 0.0f};
-constexpr float NAV_RADIUS = 0.05f;                   /* rayon du coeur d'un feu (m) */
+constexpr float NAV_BOOM_RADIUS = 0.05f;              /* rayon de son coeur (m) */
 
 /*
  * Tuyère : sortie de la turbine, derrière le bloc moteur, au départ de la poutre.
@@ -152,15 +153,15 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
        comme l'éclairage public (nuit = nuitLampadaires), éteints le jour.
        Sur batterie : allumés même turbine coupée. */
     if (nuit > 0.0f) {
-        const auto drawLight = [&](const vec3& bodyPos, const vec3& rgb) {
+        const auto drawLight = [&](const vec3& bodyPos, const vec3& rgb, float rayon) {
             const vec3 w = bodyToWorld(bodyPos);
-            drawGlow(w, NAV_RADIUS, vec4{rgb, 0.95f * nuit});
-            drawHalo(w, NAV_RADIUS * 4.0f, rgb, 0.7f * nuit);
+            drawGlow(w, rayon, vec4{rgb, 0.95f * nuit});
+            drawHalo(w, NAV_HALO_RADIUS, rgb, 0.7f * nuit);
         };
-        drawLight(navLeft, vec3{1.0f, 0.05f, 0.05f});   /* bâbord : rouge */
-        drawLight(navRight, vec3{0.05f, 1.0f, 0.10f});  /* tribord : vert */
+        drawLight(navLeft, vec3{1.0f, 0.05f, 0.05f}, NAV_AVANT_RADIUS);   /* bâbord : rouge */
+        drawLight(navRight, vec3{0.05f, 1.0f, 0.10f}, NAV_AVANT_RADIUS);  /* tribord : vert */
         /* drawLight(NAV_TAIL_POS, vec3{1.0f, 1.0f, 0.95f});  queue : blanc, voir NAV_TAIL_POS */
-        drawLight(NAV_BOOM_POS,vec3{1.0f, 0.05f, 0.05f});   /* poutre : rouge */
+        drawLight(NAV_BOOM_POS, vec3{1.0f, 0.05f, 0.05f}, NAV_BOOM_RADIUS);   /* poutre : rouge */
     }
 
     if (engineGlows) {

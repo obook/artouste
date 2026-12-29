@@ -16,11 +16,13 @@
 
 #pragma once
 
+#include "render/BrasPilote.hpp"
 #include "render/Livery.hpp"
 #include "render/Model.hpp"
 #include "render/PlancheBord.hpp"
 #include "util/Math.hpp"
 
+#include <array>
 #include <filesystem>
 #include <vector>
 
@@ -140,6 +142,11 @@ private:
        LoadedHelicopterPilote.cpp. */
     void chargerPilote(const std::filesystem::path& dir);
 
+    /* Dessine les deux occupants, mains et pieds sur leurs commandes. 'cyclicR' :
+       inclinaison des manches ; 'leverLocal' : levier de collectif sur son embase. */
+    void dessinerEquipage(Shader& shader, const mat4& root, bool fullPilot, float rudder,
+                          const mat4& cyclicR, const mat4& leverLocal) const;
+
     /* Charge les trois tenues de rechange d'un segment du pilote et l'enregistre
        pour que setLivery() puisse ensuite commuter sa texture. Appelé une fois
        par segment (torse, bras, jambes) depuis le constructeur. */
@@ -167,20 +174,18 @@ private:
     const Texture*     m_tailGuardLivery   = nullptr;  /* arceau de queue Gendarmerie (jaune uni) */
     const Texture*     m_tailGuardOrigine  = nullptr;  /* arceau de queue livrée d'origine (gris métal) */
     Model              m_interior;
-    Model              m_pilot;         /* pilote entier (vues externes) */
-    Model              m_pilotCockpit;  /* pilote sans tête, casque ni jambes (vue cockpit) */
-    Model              m_copiloteCockpit;  /* copilote sans la poignée du manche (vue cockpit) */
-    Model              m_legLeft;       /* jambe gauche du pilote (animée au palonnier) */
-    Model              m_legRight;      /* jambe droite du pilote (animée au palonnier) */
-    Model              m_armUpper;      /* haut du bras droit, fixe (au repos) */
-    Model              m_forearm;       /* avant-bras droit (plie au coude) */
-    Model              m_grip;          /* poignée (manche) : suit rigidement le manche */
-    vec3               m_elbowLocal{0.0f};  /* jonction réelle haut du bras / avant-bras */
-    vec3               m_wristLocal{0.0f};  /* jonction réelle avant-bras / poignée */
-    Model              m_armUpperLeft;  /* haut du bras gauche, fixe (au repos) */
-    Model              m_forearmLeft;   /* avant-bras gauche, avec la main (plie au coude vers le collectif) */
-    vec3               m_elbowLeftLocal{0.0f};  /* jonction réelle haut du bras gauche / avant-bras */
-    vec3               m_handLeftLocal{0.0f};   /* bout de l'avant-bras gauche (la main, au repos) */
+    /* Équipage du modèle libre, partagé par les deux sièges. */
+    struct Membre {
+        Model  haut;  /* bras ou cuisse */
+        Model  bas;   /* avant-bras avec la main, ou jambe */
+        OsBras os{};  /* articulations au repos : épaule, coude, poignet (ou hanche, genou, cheville) */
+    };
+    Model                 m_buste;       /* torse, tête et casque */
+    Model                 m_poignee;     /* poignée du manche, dans la main droite */
+    Membre                m_brasDroit;
+    Membre                m_brasGauche;
+    std::array<Membre, 2> m_jambes;      /* gauche, droite */
+    std::array<Model, 2>  m_pieds;       /* gauche, droit */
     vec3               m_collectiveGripLocal{0.0f};  /* poignée au bout du levier (repère du levier) */
     Model              m_pedalLeft;     /* pédale gauche (paloG, animée au palonnier) */
     Model              m_pedalRight;    /* pédale droite (paloD, animée au palonnier) */

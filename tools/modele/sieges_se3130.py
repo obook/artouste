@@ -53,8 +53,9 @@ PLANCHER = -0.875
 # et devant du dossier (bas, haut), en (x, y). Le bord intérieur laisse passer
 # le levier de pas collectif, à z = 0,19.
 SIEGE_Z, SIEGE_DEMI = 0.365, 0.160
-ASSISE = ((-4.110, -0.612), (-3.600, -0.690))
-DOSSIER = ((-3.580, -0.670), (-3.455, -0.095))
+# Assise à 38 cm du plancher et dossier au ras de la ceinture, d'après des photos.
+ASSISE = ((-4.110, -0.492), (-3.600, -0.570))
+DOSSIER = ((-3.580, -0.550), (-3.455, -0.060))
 EPAISSEUR = 0.070
 # Banquette : trois places, même principe.
 BANC_Z, BANC_DEMI = (-0.390, 0.0, 0.390), 0.190
@@ -63,7 +64,7 @@ BANC_DOSSIER = ((-2.945, -0.560), (-2.800, -0.050))
 
 # Passage de la sangle ventrale, relevé sur general_pilot.ac : z, puis avance
 # des deux bords depuis HANCHE. Repère du pilote, posé à PILOTE.
-PILOTE = (-3.97159, -0.54200)
+PILOTE = (-3.97159, -0.42200)  # PILOT_OFFSET dans LoadedHelicopterDetail.hpp
 PILOTE_Z = 0.3500
 HANCHE = (0.33, -0.10)
 VERS_AVANT = V((-0.64, 0.77, 0.0)).normalized()
@@ -204,7 +205,7 @@ def siege(p, harnais, z):
     boucle(p, base + VERS_AVANT * 0.272, VERS_AVANT, (0.0, 0.0, 1.0))
     # Bretelles : de l'épaule, par-dessus le dossier, jusqu'à la barre du dos.
     for dz in BRETELLES_Z:
-        sangle_plate(harnais, [(-3.560, -0.112, zp + dz), (-3.520, -0.096, zp + dz),
+        sangle_plate(harnais, [(-3.560, 0.008, zp + dz), (-3.520, 0.024, zp + dz),
                                (xd - 0.005, yd + 0.016, z + dz), (xd + 0.045, yd + 0.012, z + dz),
                                (xd2 + 0.012, yd - 0.05, z + dz),
                                ((xc2 + xd2) / 2 + 0.012, (yc + yd) / 2, z + dz)],

@@ -381,7 +381,7 @@ private:
     static constexpr float GROUND_IMPACT_HEALTH_COEFF = 0.35f;
 
     /* Décalage du canon visible par rapport au centre de l'appareil : en avant
-       de l'oeil du pilote (COCKPIT_EYE.x ~3,55 m) pour rester devant lui en vue
+       de l'oeil du pilote (COCKPIT_EYE.x ~3,6 m) pour rester devant lui en vue
        cockpit, et légèrement remonté. */
     static constexpr float MUZZLE_FWD_M = 6.0f;
     static constexpr float MUZZLE_UP_M  = 0.436f;

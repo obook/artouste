@@ -191,7 +191,7 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
          * un tir qui ne touche rien ne se voit ni ne s'entend, ce qui donne
          * l'impression que la gâchette ne fait rien. Posé au canon visible que
          * CombatMode place déjà devant l'appareil (au-delà de l'oeil du pilote,
-         * COCKPIT_EYE.x ~3,55 m), origine commune avec les traceurs. */
+         * COCKPIT_EYE.x ~3,6 m), origine commune avec les traceurs. */
         const vec3 flashPos = m_combat.muzzleVisualPos();
         drawHalo(flashPos, 0.90f, vec3{1.0f, 0.80f, 0.35f}, 0.8f);
         drawHalo(flashPos, 0.40f, vec3{1.0f, 0.97f, 0.80f}, 0.9f);

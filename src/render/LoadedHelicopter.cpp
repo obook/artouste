@@ -95,8 +95,7 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
     m_collectiveBase  = loadPart(collectivePath, {"collective"});  /* ne garde que l'embase */
     m_collectiveLever = loadPart(collectivePath, {"base"});        /* ne garde que le levier */
     /* Poignée = bout du levier le plus en avant (x le plus négatif dans son repère),
-       là où la main gauche vient se poser. C'est bien le pommeau qui est saisi : c'est
-       la PAUME (et non le bout des doigts) qui y est ancrée, voir m_handLeftLocal. */
+       là où la main gauche vient se poser (voir dessinerEquipage). */
     {
         float minX = 1e30f;
         for (const vec3& p : m_collectiveLever.positions()) {

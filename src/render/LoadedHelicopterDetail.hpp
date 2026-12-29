@@ -112,29 +112,34 @@ inline const CadranPoste CADRAN_ALTIMETRE_SE3130{{-4.3021f, -0.3494f, 0.0f}, 0.0
 
 /* Position du pilote sur son siège (issue de Pilot/all-pilots.xml). Sur l'Alouette
    II le pilote est à droite : on prend donc le côté latéral négatif (la place
-   "copilote" de FlightGear). Le pilote est purement décoratif : ses animations
-   FlightGear (tête, bras, jambes suivant les commandes) sont ignorées, comme les
-   aiguilles figées des cadrans. */
+   "copilote" de FlightGear). */
 /* Pilotes et commandes rapprochés de l'axe de 5 cm : la cabine est plus étroite
-   que celle de FlightGear. */
-inline const vec3 PILOT_OFFSET = fgToAssimp(vec3{-3.97159f, -0.35000f, -0.54200f});
+   que celle de FlightGear. Pilotes relevés de PILOTE_RELEVE, d'après des photos :
+   les yeux 20 cm au-dessus de la ceinture. Même valeur dans sieges_se3130.py. */
+inline constexpr float PILOTE_RELEVE = 0.12f;
+inline const vec3 PILOT_OFFSET = fgToAssimp(vec3{-3.97159f, -0.35000f, -0.54200f + PILOTE_RELEVE});
 
 /* Copilote sur le siège gauche : même position que le pilote mais côté latéral
    opposé (c'est le placement d'origine du pilote chez FlightGear). */
-inline const vec3 COPILOT_OFFSET = fgToAssimp(vec3{-3.97159f, 0.35000f, -0.54200f});
+inline const vec3 COPILOT_OFFSET = fgToAssimp(vec3{-3.97159f, 0.35000f, -0.54200f + PILOTE_RELEVE});
 
 /* Palonniers (rudder) au sol, en avant des sièges (issus de all-pedals.xml). Une
-   paire par siège ; leurs animations FlightGear (bascule au palonnier) sont
-   ignorées, comme tout le reste, on les laisse fixes. */
+   paire par siège. */
+inline constexpr float PEDALS_DEG = 15.0f;  /* bascule à fond de palonnier */
 inline const vec3 PEDALS_PILOT_OFFSET   = fgToAssimp(vec3{-4.46341f, -0.33800f, -0.83315f});
 inline const vec3 PEDALS_COPILOT_OFFSET = fgToAssimp(vec3{-4.46341f, 0.33800f, -0.83315f});
 
 /* Manche cyclique complet (modèle yokes/yoke.ac, colonne depuis le plancher) : une
    colonne par siège, devant le pilote (issus de all-yokes.xml). La poignée incluse
    dans le modèle pilote n'en est qu'un bout ; c'est ce yoke qui fait la vraie tige.
-   Ses animations FlightGear sont ignorées, on le laisse fixe. */
-inline const vec3 CYCLIC_PILOT_OFFSET   = fgToAssimp(vec3{-4.18685f, -0.33800f, -0.80400f});
-inline const vec3 CYCLIC_COPILOT_OFFSET = fgToAssimp(vec3{-4.18685f, 0.33800f, -0.80400f});
+   Tige allongée de CYCLIC_ALLONGE dans yoke.ac et avancée de CYCLIC_AVANCE : la
+   main est à hauteur de la ceinture, comme sur les photos. */
+inline constexpr float CYCLIC_ALLONGE = 0.178f;
+inline constexpr float CYCLIC_AVANCE  = 0.07f;
+inline const vec3 CYCLIC_PILOT_OFFSET =
+    fgToAssimp(vec3{-4.18685f - CYCLIC_AVANCE, -0.33800f, -0.80400f});
+inline const vec3 CYCLIC_COPILOT_OFFSET =
+    fgToAssimp(vec3{-4.18685f - CYCLIC_AVANCE, 0.33800f, -0.80400f});
 
 /* Levier de collectif, un par siège, à gauche de chaque pilote. Le modèle FlightGear
    le pose presque à plat au plancher, où il est masqué ; on le replace bien en vue,
@@ -146,6 +151,10 @@ inline const vec3      COLLECTIVE_COPILOT_OFFSET = vec3{-3.74f, -0.80f, 0.60f}; 
 inline constexpr float COLLECTIVE_STAND_DEG = 19.0f;  /* au repos, poignée au bord avant du coussin (photo ALAT) */
 inline constexpr float COLLECTIVE_RAISE_DEG = 16.0f;  /* levée supplémentaire à plein collectif */
 inline constexpr float COLLECTIVE_SCALE     = 1.3f;   /* léger grossissement pour la lisibilité */
+/* Vu du poste, levier allongé pour que la main gauche entre dans le champ : au
+   repos, puis en plus à plein collectif. Même astuce que poseCollectifCockpit. */
+inline constexpr float COLLECTIVE_COCKPIT_ALLONGE = 1.40f;
+inline constexpr float COLLECTIVE_COCKPIT_COURSE  = 0.15f;
 
 /* Charge une pièce du modèle et affiche un petit compte-rendu (nom du fichier et
    nombre de parties obtenues), pratique pour vérifier le chargement. */
@@ -155,30 +164,6 @@ inline Model loadPart(const std::filesystem::path& path, const std::vector<std::
     std::printf("[modèle] %-44s : %zu parties\n", path.filename().string().c_str(),
                 model.partCount());
     return model;
-}
-
-/* Transformation d'un avant-bras articulé : il pivote autour du coude (point fixe
-   rattaché au haut du bras) pour amener son extrémité de sa position de repos 'end0'
-   vers la cible 'end1' (poignée du manche cyclique ou du collectif), avec un léger
-   étirement le long de l'os pour atteindre exactement la cible sans laisser de trou.
-   'pilotBase' est la pose du pilote, 'elbowLocal' le coude dans le repère du modèle
-   pilote, et 'elbow' ce même coude exprimé dans le repère du pilote. */
-inline mat4 forearmTransform(const mat4& pilotBase, const vec3& elbowLocal, const vec3& elbow,
-                             const vec3& end0, const vec3& end1) {
-    const float len0 = glm::length(end0 - elbow);
-    const float len1 = glm::length(end1 - elbow);
-    const vec3  d0   = (end0 - elbow) / glm::max(len0, 1e-4f);
-    const vec3  d1   = (end1 - elbow) / glm::max(len1, 1e-4f);
-    mat4        aim  = mat4(1.0f);
-    const vec3  axis = glm::cross(d0, d1);
-    const float sinA = glm::length(axis);
-    if (sinA > 1e-4f) {
-        aim = glm::rotate(mat4(1.0f), std::atan2(sinA, glm::dot(d0, d1)), axis / sinA);
-    }
-    const float stretch = len0 > 1e-4f ? len1 / len0 : 1.0f;
-    const mat4  scale   = mat4(mat3(1.0f) + (stretch - 1.0f) * glm::outerProduct(d0, d0));
-    return pilotBase * glm::translate(mat4(1.0f), elbowLocal) * aim * scale *
-           glm::translate(mat4(1.0f), -elbowLocal);
 }
 
 }  /* namespace artouste::render::heli_detail */

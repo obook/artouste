@@ -14,7 +14,8 @@ les `.blend`.
 | `commande-*.blend` | manche cyclique, collectif, palonnier |
 | `instrument-*.blend` | altimètre, anémomètre, variomètre |
 | `sieges.blend`, `planche.blend` | sièges, planche de bord |
-| `feux.blend`, `antenne.blend` | feux rouges, antenne du nez |
+| `feux.blend`, `feux-avant.blend` | feux rouges, feux de position avant |
+| `antenne.blend`, `ouies.blend` | antenne du nez, ouïes des portes |
 
 Garder ces fichiers dans ce dossier, sinon les textures et l'assemblage se perdent.
 
@@ -36,8 +37,8 @@ La première commande montre les changements. La seconde les écrit dans les `.a
 - Relancer `recaler_cellule.py` efface les retouches de `alouette`, `tailguard`
   et `interior`.
 
-Les sièges, la planche, les feux et l'antenne se modifient dans leur script, dans
-`tools/modele/`.
+Les sièges, la planche, les feux, l'antenne et les ouïes se modifient dans leur
+script, dans `tools/modele/`.
 
 ## Appareil assemblé
 

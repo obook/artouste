@@ -48,6 +48,8 @@ FICHIERS = {
 # Pièces à modifier dans leur script, pas dans Blender.
 FABRIQUES = {
     "feux": "feux.py",
+    "feux-avant": "feux_avant.py",
+    "ouies": "ouies.py",
     "antenne": "antenne.py",
     "sieges": "sieges_se3130.py",
     "planche": "planche_se3130.py",

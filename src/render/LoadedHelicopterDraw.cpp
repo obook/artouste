@@ -70,10 +70,15 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
        dessine simplement à sa place, sans z-fighting. */
     if (!m_gltf) {
         drawModel(shader, m_tailGuard, root, Pass::Opaque);
-        /* Dans le repère de la cellule glTF, où model.vert fait plier l'antenne. */
+        /* Dans le repère de la cellule glTF, où model.vert fait plier l'antenne.
+           Le décalage pose son pied au croisement du montant central et de la
+           ceinture, mesuré sur alouette.ac. */
+        constexpr vec3 ANTENNE_CROISEMENT{0.0f, -0.169f, 0.163f};
         shader.setVec2("u_antenne", m_etatPlanche.antenne);
         drawModel(shader, m_antenne,
-                  root * glm::rotate(mat4(1.0f), -PI / 2.0f, vec3{0.0f, 1.0f, 0.0f}), Pass::Opaque);
+                  root * glm::rotate(mat4(1.0f), -PI / 2.0f, vec3{0.0f, 1.0f, 0.0f}) *
+                      glm::translate(mat4(1.0f), ANTENNE_CROISEMENT),
+                  Pass::Opaque);
         shader.setVec2("u_antenne", vec2{0.0f});
     }
     drawModel(shader, m_feux, root, Pass::Opaque);

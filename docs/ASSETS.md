@@ -158,6 +158,7 @@ python3 tools/modele/antenne.py $M
 Si les cotes changent, mettre à jour :
 
 - les feux dans `ApplicationRenderEffects.cpp` ;
+- le pied de l'antenne du nez (`ANTENNE_CROISEMENT`) dans `LoadedHelicopterDraw.cpp` ;
 - le montant du compas dans `planche_se3130_donnees.py` ;
 - les pilotes dans `LoadedHelicopterDetail.hpp` et les sièges dans `sieges_se3130.py` ;
 - les appuis au sol dans `physics/constants.hpp`.

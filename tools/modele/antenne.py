@@ -6,6 +6,8 @@ souple sur une embase. Écrit antenne.ac et antenne.png.
 
 La pièce est dans le repère de la cellule glTF (nez vers +Z) : model.vert y fait
 plier l'antenne du modèle 3dexport, dans une boîte que la tige doit respecter.
+Le moteur la décale ensuite au croisement des montants (ANTENNE_CROISEMENT dans
+LoadedHelicopterDraw.cpp).
 
 Usage (depuis la racine du dépôt) :
     python3 tools/modele/antenne.py assets/models/Alouette-II/Models

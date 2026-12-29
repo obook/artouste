@@ -1,7 +1,7 @@
 # Sources Blender du modèle
 
-Un fichier `.blend` par fichier `.ac` de `assets/models/Alouette-II/Models/`,
-pour pouvoir retoucher la géométrie sans passer par AC3D.
+Un fichier `.blend` par fichier `.ac` ou `.glb` du modèle libre, dans
+`assets/models/Alouette-II/Models/`.
 
 | Fichier | Source |
 |---|---|
@@ -12,15 +12,25 @@ pour pouvoir retoucher la géométrie sans passer par AC3D.
 | `tailguard.blend` | arceau de protection |
 | `feux.blend`, `antenne.blend` | feux rouges du toit et de la poutre, antenne du nez |
 | `instrument-*.blend` | trois cadrans et trois commandes |
+| `sieges.blend` | sièges, banquette et ceintures (`sieges-se3130.glb`) |
+| `planche.blend` | planche de bord (`planche-se3130.glb`) |
 
 Les textures sont référencées en chemin relatif vers `assets/`, donc les fichiers
-restent légers mais doivent rester à cet emplacement.
+restent légers mais doivent rester à cet emplacement. Celles des sièges et de la
+planche sont dans le `.blend`, comme dans leur `.glb`.
+
+## Pièces fabriquées par un script
+
+Les sièges, la planche, les feux et l'antenne sortent de `tools/modele/`
+(`sieges_se3130.py`, `planche_se3130.py`, `feux.py`, `antenne.py`). Leur `.blend`
+sert à les regarder : une retouche doit se faire dans le script, qui réécrit le
+modèle à chaque exécution.
 
 ## Aller-retour avec le .ac
 
 L'import et l'export passent par l'add-on `io_scene_ac3d`, à installer dans
-Blender. Les 16 fichiers ont été réimportés le 29 décembre 2026
-avec Blender 4.0 : mêmes objets, faces, sommets et coordonnées.
+Blender. Les 16 fichiers `.ac` ont été réimportés le 29 décembre 2026 avec
+Blender 4.0 : mêmes objets, faces, sommets et coordonnées.
 
-Le moteur lit les `.ac`, jamais les `.blend` : après une retouche, il faut
-réexporter vers `assets/models/Alouette-II/Models/`.
+Le moteur ne lit jamais les `.blend` : après une retouche, il faut réexporter le
+`.ac` vers `assets/models/Alouette-II/Models/`.

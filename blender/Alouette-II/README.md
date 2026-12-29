@@ -42,10 +42,10 @@ script, dans `tools/modele/`.
 
 ## Appareil assemblé
 
-Il suit les changements des autres `.blend`, sauf pour les avant-bras gauches des
-pilotes. Les positions sont celles de `LoadedHelicopterDraw.cpp` et
-`LoadedHelicopterRotors.cpp`, à reprendre à la main si elles changent. Il manque
-les aiguilles, les voyants et la rose du compas, dessinés par le jeu.
+Il suit les changements des autres `.blend`, sauf pour les jambes des pilotes. Les
+positions sont celles du jeu (`LoadedHelicopter*.cpp`), à reprendre à la main si
+elles changent. Il manque les aiguilles, les voyants et la rose du compas,
+dessinés par le jeu.
 
 ## Réimporter un .ac
 

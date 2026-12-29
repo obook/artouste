@@ -262,6 +262,9 @@ float projecteur(vec3 p, vec3 n) {
     return 1.0 - exp(-2.5 * e);
 }
 
+/* Rayures et poussière du plexiglas, mises de côté : passer à 1 pour les revoir. */
+#define RAYURES 0
+#if RAYURES
 /* Micro-rayures : une par case, au hasard, sur huit grilles. Une rayure ne
    brille que perpendiculaire à la direction du soleil 't' (vue dans le plan du
    verre) : ensemble elles dessinent des cercles autour de lui. */
@@ -316,21 +319,24 @@ float poussiere(vec2 p, float pas) {
     }
     return min(somme, 1.0);
 }
+#endif
 
-/* Plexiglas de la verrière : teinte plus dense le long des montants, poussière
-   et rayures allumées par le soleil, éclat du soleil sur la courbure. Rend la
-   couleur et son opacité. */
+/* Plexiglas de la verrière : teinte plus dense le long des montants, éclat du
+   soleil sur la courbure. Rend la couleur et son opacité. */
 vec4 plexiglas(vec3 viewDir, vec3 n, vec3 lightDir, float nuit) {
     /* Joint sombre au ras du montant, puis teinte qui se dilue vers le centre. */
     float joint  = 1.0 - smoothstep(0.004, 0.014, v_bord);
     float teinte = 0.06 + 0.26 * exp(-v_bord / 0.06) + 0.25 * joint;
     vec3  couleur = mix(vec3(0.42, 0.62, 0.60), vec3(0.05, 0.08, 0.08), joint) * nuit;
 
+    float face  = max(dot(lightDir, -viewDir), 0.0);
+    float trait = 0.0;
+#if RAYURES
     /* Repère du verre, collé au modèle : les rayures ne glissent pas en vol. */
     mat3  versModele = transpose(mat3(u_model));
     vec3  soleil = versModele * lightDir;
     vec3  regard = versModele * -viewDir;
-    vec3  q = normalize(v_pos - vec3(-3.6, -0.2, 0.0));
+    vec3  q= normalize(v_pos - vec3(-3.6, -0.2, 0.0));
     vec3  eu = normalize(vec3(-q.z, 0.0, q.x));
     vec3  ev = cross(q, eu);
     vec2  p = vec2(atan(q.z, -q.x), asin(clamp(q.y, -1.0, 1.0)));
@@ -338,17 +344,17 @@ vec4 plexiglas(vec3 viewDir, vec3 n, vec3 lightDir, float nuit) {
     vec2  t = vec2(dot(ecart, eu), dot(ecart, ev));
     t /= max(length(t), 1e-3);
 
-    float face  = max(dot(soleil, regard), 0.0);
     /* Coûteuses : calculées seulement du côté du soleil. fwidth reste hors du test. */
     float pas    = max(fwidth(p.x), fwidth(p.y));
     float allume = smoothstep(0.55, 0.98, face) * u_isDay;
     /* Du dehors, un trait d'un pixel couvre des centimètres : la verrière paraît givrée. */
     bool  poste  = u_vitrage == 2;
-    float trait  = poste && allume > 0.01 ? rayures(p, t, pas) * allume : 0.0;
+    trait = poste && allume > 0.01 ? rayures(p, t, pas) * allume : 0.0;
     /* Assez claire pour se détacher aussi devant le ciel pâle de l'horizon. */
     float grain = poste ? 0.28 * poussiere(p, pas) : 0.0;
     teinte  = mix(teinte, 1.0, grain);
     couleur = mix(couleur, vec3(0.88, 0.90, 0.88) * nuit, grain / teinte);
+#endif
 
     float voile = 0.10 * pow(face, 6.0) + 0.16 * pow(face, 40.0);
 

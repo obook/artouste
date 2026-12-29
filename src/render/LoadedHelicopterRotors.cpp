@@ -127,6 +127,8 @@ void LoadedHelicopter::drawVitrages(Shader& shader, const mat4& root, bool vuePo
     shader.setInt("u_vitrage", m_gltf ? 0 : (vuePoste ? 2 : 1));
     drawModel(shader, m_fuselage, root * m_fuselageFix, Pass::Transparent);
     shader.setInt("u_vitrage", 0);
+    /* Sans la teinte des bords, trop sombre sur de si petites pièces. */
+    drawModel(shader, m_ouies, root, Pass::Transparent);
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
 }

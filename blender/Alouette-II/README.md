@@ -11,7 +11,10 @@ Un fichier `.blend` par fichier `.ac` ou `.glb` du modèle libre, dans
 | `tailrotor.blend`, `tailrotor-blade.blend` | rotor de queue : moyeu et pale |
 | `tailguard.blend` | arceau de protection |
 | `feux.blend`, `antenne.blend` | feux rouges du toit et de la poutre, antenne du nez |
-| `instrument-*.blend` | trois cadrans et trois commandes |
+| `commande-cyclique.blend` | manche cyclique (`yoke.ac`) |
+| `commande-collectif.blend` | levier de pas collectif (`collective.ac`) |
+| `commande-palonnier.blend` | palonnier (`pedals.ac`) |
+| `instrument-*.blend` | altimètre, anémomètre et variomètre |
 | `sieges.blend` | sièges, banquette et ceintures (`sieges-se3130.glb`) |
 | `planche.blend` | planche de bord (`planche-se3130.glb`) |
 

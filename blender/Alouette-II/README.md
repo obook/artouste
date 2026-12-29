@@ -42,11 +42,28 @@ pilotes. Les positions sont à reprendre si elles changent dans le code.
 Les aiguilles, les voyants et la rose du compas n'y sont pas : le moteur les
 dessine sans fichier de modèle.
 
-## Aller-retour avec le .ac
+## Exporter vers le jeu
 
-L'import et l'export passent par l'add-on `io_scene_ac3d`, à installer dans
-Blender. Les 16 fichiers `.ac` ont été réimportés le 29 décembre 2026 avec
-Blender 4.0 : mêmes objets, faces, sommets et coordonnées.
+Le moteur ne lit jamais les `.blend`. Après une retouche, enregistrer dans
+Blender puis lancer, depuis la racine du dépôt :
 
-Le moteur ne lit jamais les `.blend` : après une retouche, il faut réexporter le
-`.ac` vers `assets/models/Alouette-II/Models/`.
+```bash
+blender -b --factory-startup -P tools/modele/exporter_blend.py -- --verifier
+blender -b --factory-startup -P tools/modele/exporter_blend.py
+```
+
+La première commande montre les objets modifiés sans rien écrire. La seconde met
+à jour les `.ac`, pour les objets modifiés seulement. Ajouter `-- pilot` pour
+n'exporter que `pilot.blend`.
+
+- Garder le nom des objets : le moteur s'en sert pour animer et masquer des pièces.
+- Un objet existant garde la texture du `.ac`, même si elle est changée dans Blender.
+- L'export est refusé si le `.ac` est plus récent que le `.blend`. Réimporter
+  alors le `.ac`, ou ajouter `--forcer` pour l'écraser.
+- `recaler_cellule.py` repart des fichiers d'origine : le relancer efface les
+  retouches de `alouette`, `tailguard` et `interior`.
+
+## Réimporter un .ac
+
+L'import passe par l'add-on `io_scene_ac3d`, à installer dans Blender. Les 16
+fichiers `.ac` ont été réimportés le 29 décembre 2026 avec Blender 4.0.

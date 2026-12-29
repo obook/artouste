@@ -5,7 +5,7 @@ Un fichier `.blend` par fichier `.ac` ou `.glb` du modèle libre, dans
 
 | Fichier | Source |
 |---|---|
-| `alouette.blend` | la cellule complète |
+| `alouette.blend` | la cellule : fuselage, portes, vitres, moteur, patins |
 | `interior.blend`, `pilot.blend` | cabine, pilote |
 | `mainrotor.blend`, `mainrotor-blade.blend` | rotor principal : moyeu et pale |
 | `tailrotor.blend`, `tailrotor-blade.blend` | rotor de queue : moyeu et pale |
@@ -25,6 +25,19 @@ Les sièges, la planche, les feux et l'antenne sortent de `tools/modele/`
 (`sieges_se3130.py`, `planche_se3130.py`, `feux.py`, `antenne.py`). Leur `.blend`
 sert à les regarder : une retouche doit se faire dans le script, qui réécrit le
 modèle à chaque exécution.
+
+## Appareil assemblé
+
+`alouette-assemblee.blend` montre l'appareil complet, en livrée Gendarmerie,
+rotor arrêté. Les pièces y sont placées comme dans
+`src/render/LoadedHelicopterDraw.cpp` et `LoadedHelicopterRotors.cpp`.
+
+Il sert à regarder, pas à réexporter. Ses formes sont liées aux autres `.blend`
+du dossier et suivent leurs modifications, sauf les avant-bras gauches des
+pilotes. Les positions sont à reprendre si elles changent dans le code.
+
+Les aiguilles, les voyants et la rose du compas n'y sont pas : le moteur les
+dessine sans fichier de modèle.
 
 ## Aller-retour avec le .ac
 

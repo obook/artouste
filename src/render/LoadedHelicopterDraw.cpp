@@ -69,6 +69,11 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
        dessine simplement à sa place, sans z-fighting. */
     if (!m_gltf) {
         drawModel(shader, m_tailGuard, root, Pass::Opaque);
+        /* Dans le repère de la cellule glTF, où model.vert fait plier l'antenne. */
+        shader.setVec2("u_antenne", m_etatPlanche.antenne);
+        drawModel(shader, m_antenne,
+                  root * glm::rotate(mat4(1.0f), -PI / 2.0f, vec3{0.0f, 1.0f, 0.0f}), Pass::Opaque);
+        shader.setVec2("u_antenne", vec2{0.0f});
     }
     drawModel(shader, m_feux, root, Pass::Opaque);
     /* Poste du FBX : commandes mobiles, pilotes figés à part. En vue cockpit,

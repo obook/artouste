@@ -226,6 +226,7 @@ private:
     Model              m_tailDisc;
     Model              m_tailGuard;          /* arceau de protection du rotor de queue */
     Model              m_feux;               /* feux rouges du toit et de la poutre */
+    Model              m_antenne;            /* antenne du nez du modèle libre */
     std::filesystem::path m_dossier;         /* dossier du modèle, pour les textures des feux */
 };
 

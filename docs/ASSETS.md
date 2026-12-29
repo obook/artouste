@@ -148,6 +148,13 @@ modèles :
 python3 tools/modele/feux.py $M
 ```
 
+L'antenne du nez est posée sur le modèle libre seulement. Elle tremble en vol
+dans la boîte `ANTENNE_MIN` / `ANTENNE_MAX` de `model.vert` :
+
+```bash
+python3 tools/modele/antenne.py $M
+```
+
 Si les cotes changent, mettre à jour :
 
 - les feux dans `ApplicationRenderEffects.cpp` ;

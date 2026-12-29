@@ -154,6 +154,11 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
 
     /* Feux rouges du toit et de la poutre (tools/modele/feux.py), sur les deux cellules. */
     m_feux = loadPart(dir / "feux.ac", {});
+
+    /* Antenne du nez (tools/modele/antenne.py) : la cellule glTF a déjà la sienne. */
+    if (!m_gltf) {
+        m_antenne = loadPart(dir / "antenne.ac", {});
+    }
 }
 
 void LoadedHelicopter::loadPilotSkin(const std::filesystem::path& pilotDir, Model& model) {

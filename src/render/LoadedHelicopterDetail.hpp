@@ -120,6 +120,9 @@ inline const CadranPoste CADRAN_ALTIMETRE_SE3130{{-4.3021f, -0.2994f, 0.0f}, 0.0
 inline constexpr float PILOTE_RELEVE = 0.12f;
 /* Uniforme u_mat pendant le dessin de l'équipage : tenues et peau sans éclat. */
 inline constexpr float MATITE_TISSU = 0.95f;
+/* Tôles extérieures : satinées, presque mates pour l'armée de terre. */
+inline constexpr float MATITE_CIVILE = 0.45f;
+inline constexpr float MATITE_ARMEE  = 0.75f;
 /* Tête et pales du rotor : peinture terne. */
 inline constexpr float MATITE_ROTOR = 0.6f;
 inline const vec3 PILOT_OFFSET = fgToAssimp(vec3{-3.97159f, -0.35000f, -0.54200f + PILOTE_RELEVE});

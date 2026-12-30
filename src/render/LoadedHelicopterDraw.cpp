@@ -49,6 +49,10 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
                                     float collective) const {
     /* Fuselage (hors vitrages), intérieur et les deux occupants. Les pales du rotor
        principal sont traitées à part, en mélange, pour le fondu selon le régime. */
+    if (!m_gltf) {
+        drawModel(shader, m_interior, root, Pass::Opaque);
+    }
+    shader.setFloat("u_mat", m_matitePeinture);
     if (m_posteGltf) {
         /* Poste glTF : le nœud de la cellule seul ; ses commandes (nœuds
            commande-* du même modèle) se dessinent plus bas, chacune avec sa
@@ -61,9 +65,6 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
         lampesFacesGltf(shader, false);
     } else {
         drawModel(shader, m_fuselage, root * m_fuselageFix, Pass::Opaque);
-    }
-    if (!m_gltf) {
-        drawModel(shader, m_interior, root, Pass::Opaque);
     }
     /* Arceau de protection du rotor de queue (jaune en livrée Gendarmerie). Il a
        été retiré du fuselage (alouette.ac) et rechargé en pièce séparée, donc il se
@@ -85,6 +86,7 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
     }
     drawModel(shader, m_feux, root, Pass::Opaque);
     drawModel(shader, m_feuxAvant, root, Pass::Opaque);
+    shader.setFloat("u_mat", 0.0f);
     /* Poste du FBX : commandes mobiles, pilotes figés à part. En vue cockpit,
        la caméra est dans la tête du pilote : on la retire, on voit son corps,
        ses bras et ses mains. */

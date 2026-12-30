@@ -244,6 +244,7 @@ private:
     Model              m_tuyereCourbe;
     Model              m_tuyereManchon;      /* armée de terre, années 1980 */
     bool               m_manchon = false;
+    float              m_matitePeinture = 0.0f; /* selon la livrée, voir setLivery */
     std::filesystem::path m_dossier;         /* dossier du modèle, pour les textures des feux */
 };
 

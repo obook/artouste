@@ -239,6 +239,7 @@ void LoadedHelicopter::setLivery(Livery livery) {
     m_tailBlade.setLivery(verte ? m_tailBladeVerte : m_tailBladeLivery);
     m_tailGuard.setLivery(verte ? m_tailGuardVert : m_tailGuardLivery);
     m_manchon = verte;
+    m_matitePeinture = livery == Livery::ArmeeDeTerre ? MATITE_ARMEE : MATITE_CIVILE;
 }
 
 void LoadedHelicopter::drawModel(Shader& shader, const Model& model, const mat4& transform,

@@ -22,14 +22,14 @@ build_notice() {
         return 0
     fi
 
-    # Chaîne de version affichée dans la notice : dernière release (tag v*,
-    # sans le préfixe v) suivie du numéro de commit en décimal, c'est-à-dire
-    # le nombre total de commits (compteur séquentiel), ex. 0.8.0.231. Sans
-    # git ni tag, on écrit une valeur neutre. docs/version.tex n'est pas
-    # versionné : il est régénéré à chaque ./build.sh -d. Le || true évite que
-    # set -e n'interrompe le script quand git échoue (hors dépôt, sans tag).
+    # Chaîne de version affichée dans la notice : celle de CMakeLists.txt, suivie
+    # du nombre total de commits, ex. 0.8.0.231. Pas le dernier tag : la notice se
+    # régénère avant de le poser et annonçait la version précédente. Sans git, on
+    # écrit une valeur neutre. docs/version.tex n'est pas versionné : il est
+    # régénéré à chaque ./build.sh -d. Le || true évite que set -e n'interrompe le
+    # script quand git échoue (hors dépôt).
     local rel commit version
-    rel="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null | sed 's/^v//' || true)"
+    rel="$(sed -n 's/^ *VERSION  *\([0-9.]*\)$/\1/p' CMakeLists.txt | head -1)"
     commit="$(git rev-list --count HEAD 2>/dev/null || true)"
     if [ -n "$rel" ] && [ -n "$commit" ]; then
         version="${rel}.${commit}"

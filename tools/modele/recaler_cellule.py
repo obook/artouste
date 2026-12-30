@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 import pieces_moteur
-from cadres import aplatir_cadres, groupes
+from cadres import NOIR, aplatir_cadres, groupes, noircir_interieur
 
 FICHIERS = {"alouette.ac": "alouette.ac", "tailguard.ac": "tailguard.ac",
             "interior.ac": "Interior/interior.ac"}
@@ -212,8 +212,9 @@ def traiter(source, cible):
                 lignes[debut + k] = f"{v[0]:.6f} {v[1]:.6f} {v[2]:.6f}"
         i += 1
     if "moteur" in extremes:
-        aplatir_cadres(lignes)
-        pieces = pieces_moteur.objets()
+        joints = pieces_moteur.objet("joints", aplatir_cadres(lignes), [NOIR] * 4)
+        noircir_interieur(lignes)
+        pieces = [*pieces_moteur.objets(), joints]
         racine = next(k for k, l in enumerate(lignes) if l.startswith("kids"))
         lignes[racine] = f"kids {int(lignes[racine].split()[1]) + len(pieces)}"
         while not lignes[-1]:

@@ -91,8 +91,15 @@ bool ecrireReglages(const std::filesystem::path& config, const ReglagesTexte& re
     }
     bool                     lisible = false;
     std::vector<std::string> lignes  = lireLignes(config, lisible);
-    if (!lisible && std::filesystem::exists(config)) {
-        return false; /* présent mais illisible : ne pas l'écraser */
+    std::error_code ec;
+    if (std::filesystem::exists(config, ec)) {
+        /* Sous Linux, le remplacement réussirait même sur un fichier protégé : on
+           s'assure d'abord d'avoir le droit d'y écrire. */
+        if (!lisible || !std::ofstream(config, std::ios::app)) {
+            std::fprintf(stderr, "[Config] %s protégé, rien n'est écrit.\n",
+                         config.filename().string().c_str());
+            return false;
+        }
     }
     const std::string fdl = finDeLigne(lignes);
 

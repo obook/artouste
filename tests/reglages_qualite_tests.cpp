@@ -74,6 +74,27 @@ TEST_CASE("qualité : enregistrement sans aucun fichier", "[reglages]") {
     essais_config::effacerTemp(config);
 }
 
+/* Un échec ne doit pas faire croire, à l'essai suivant, que tout est déjà écrit. */
+TEST_CASE("qualité : enregistrer de nouveau après un échec", "[reglages]") {
+    const auto dossier =
+        essais_config::writeTemp("artouste_apres_echec", "").parent_path() / "absent";
+    const auto config = dossier / "config.txt";
+    REQUIRE_FALSE(enregistrerQualite(config, reglagesDe(Qualite::Legere)));
+    std::filesystem::create_directories(dossier);
+    REQUIRE(enregistrerQualite(config, reglagesDe(Qualite::Legere)));
+    REQUIRE(qualiteDe(lireDepuis(loadConfig(config))) == Qualite::Legere);
+    std::filesystem::remove_all(dossier.parent_path());
+}
+
+TEST_CASE("qualité : rien à changer, fichier intact", "[reglages]") {
+    const auto        config = essais_config::writeTemp("artouste_rien", "terrain dax\n");
+    (void)loadConfig(config);
+    const std::string avant = essais_config::lireTout(config);
+    REQUIRE(enregistrerQualite(config, reglagesDe(Qualite::Normale)));
+    REQUIRE(essais_config::lireTout(config) == avant);
+    essais_config::effacerTemp(config);
+}
+
 TEST_CASE("qualité : une valeur hors liste s'affiche et se décale", "[reglages]") {
     ReglagesQualite r = reglagesDe(Qualite::Normale);
     r.arbres = 750'000;

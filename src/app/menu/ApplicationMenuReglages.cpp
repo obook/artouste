@@ -85,12 +85,11 @@ void Application::runReglages() {
     bool echec  = false; /* config.txt refusé : on le dit avant de fermer */
 
     const auto enregistrer = [&] {
-        const ReglagesTexte lignes = changements(avant, voulu);
-        if (echec || lignes.empty()) {
+        if (echec) {
             fini = true;
             return;
         }
-        echec = !ecrireReglages(resolveAssetDir() / "config.txt", lignes);
+        echec = !enregistrerQualite(resolveAssetDir() / "config.txt", voulu);
         fini  = !echec;
         poserDans(m_config, voulu);
         appliquerReglagesQualite();
@@ -151,7 +150,7 @@ void Application::runReglages() {
         if (echec) {
             ImGui::TextColored(ImVec4(1.0f, 0.82f, 0.30f, 1.0f),
                                "config.txt n'est pas modifiable. "
-                               "Les réglages valent pour cette partie.");
+                               "Les réglages valent pour cette partie, sauf l'anticrénelage.");
         }
         /* Enregistrer reste surligné : c'est toujours ce que fait A. */
         const ImVec2 taille(ui::hud_widgets::sc(150.0f), 0.0f);

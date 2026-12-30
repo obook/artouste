@@ -12,6 +12,7 @@
 
 #include "app/Config.hpp"
 
+#include <filesystem>
 #include <string>
 
 namespace artouste::app {
@@ -49,5 +50,10 @@ void decaler(ReglagesQualite& r, LigneReglage ligne, int sens);
 /* Clés à écrire dans config.txt pour passer d'un état à l'autre. */
 [[nodiscard]] ReglagesTexte changements(const ReglagesQualite& avant,
                                         const ReglagesQualite& apres);
+
+/* Écrit dans config.txt ce qui diffère de son contenu actuel, relu ici : après un
+   échec, la configuration en mémoire est en avance sur le fichier. */
+[[nodiscard]] bool enregistrerQualite(const std::filesystem::path& config,
+                                      const ReglagesQualite& voulu);
 
 } /* namespace artouste::app */

@@ -180,4 +180,9 @@ ReglagesTexte changements(const ReglagesQualite& avant, const ReglagesQualite& a
     return lignes;
 }
 
+bool enregistrerQualite(const std::filesystem::path& config, const ReglagesQualite& voulu) {
+    const ReglagesTexte lignes = changements(lireDepuis(loadConfig(config)), voulu);
+    return lignes.empty() || ecrireReglages(config, lignes);
+}
+
 } /* namespace artouste::app */

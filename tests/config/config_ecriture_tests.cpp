@@ -14,6 +14,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <filesystem>
+#include <fstream>
 #include <string>
 
 using artouste::app::ecrireReglages;
@@ -75,6 +76,18 @@ TEST_CASE("écriture : une clé inconnue ne touche pas au fichier", "[config]") 
     const auto path = writeTemp("artouste_cfg_ecriture_inconnue", "terrain dax\n");
     REQUIRE_FALSE(ecrireReglages(path, {{"msaa", "0"}, {"essai", "1"}}));
     REQUIRE(lireTout(path) == "terrain dax\n");
+    effacerTemp(path);
+}
+
+TEST_CASE("écriture : fichier en lecture seule gardé tel quel", "[config]") {
+    const auto path = writeTemp("artouste_cfg_ecriture_protegee", "msaa 4\n");
+    std::filesystem::permissions(path, std::filesystem::perms::owner_read);
+    /* root écrit partout : le cas n'existe pas pour lui. */
+    if (!std::ofstream(path, std::ios::app)) {
+        REQUIRE_FALSE(ecrireReglages(path, {{"msaa", "0"}}));
+        REQUIRE(lireTout(path) == "msaa 4\n");
+    }
+    std::filesystem::permissions(path, std::filesystem::perms::owner_all);
     effacerTemp(path);
 }
 

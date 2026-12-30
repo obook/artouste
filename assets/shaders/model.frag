@@ -139,6 +139,10 @@ vec3 relief(vec3 n, vec3 worldPos, vec2 uv) {
     float invMax = inversesqrt(max(dot(t, t), dot(b, b)));
 
     vec3 m = texture(u_relief, uv).xyz * 2.0 - 1.0;
+    /* Pièce unie, dépliée sur un seul point : pas de repère, donc un fourmillement. */
+    if (max(dot(dux, dux), dot(duy, duy)) < 1e-12) {
+        return n;
+    }
     return normalize(mat3(t * invMax, b * invMax, n) * m);
 }
 
@@ -377,11 +381,15 @@ void main() {
     if (u_hasRelief != 0) {
         n = relief(n, v_worldPos, v_uv);
     }
+    vec3  viewDir = normalize(u_camPos - v_worldPos);
+    /* Tenue vue par l'envers (rabat du col, vu du poste) : sans cela, noire. */
+    if (u_mat > 0.9) {
+        n -= 2.0 * min(dot(n, viewDir), 0.0) * viewDir;
+    }
     float diffuse = dot(n, normalize(u_lightDir)) * 0.5 + 0.5;
 
     /* Lumière d'appoint depuis la caméra : éclaire ce que l'on regarde (par
        exemple la planche de bord, à l'intérieur, dans l'ombre de la cellule). */
-    vec3  viewDir   = normalize(u_camPos - v_worldPos);
     float headlight = max(dot(n, viewDir), 0.0);
 
     /* La nuit, même chute que le terrain (NUIT dans terrain.frag). Le phare de

@@ -141,7 +141,8 @@ void LoadedHelicopter::dessinerEquipage(Shader& shader, const mat4& root, bool f
            assis PILOTE_RELEVE plus bas. */
         const vec3 commandes = p.pilote - vec3{0.0f, PILOTE_RELEVE, 0.0f};
 
-        /* Main droite : la poignée reste sur le manche, le poignet la suit. */
+        /* Main droite (objet "manche" du pilote) : elle reste sur la poignée de
+           yoke.ac, le poignet la suit. */
         const mat4 poignee =
             autour(p.cyclique, cyclicR) *
             translation(commandes + vec3{-CYCLIC_AVANCE, CYCLIC_ALLONGE, 0.0f});

@@ -121,6 +121,7 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
         /* Pilote : le corps, puis ses bras posés par cinématique inverse, la
            main gauche sur la poignée du collectif, la droite sur celle du
            manche. Un modèle sans ces noeuds garde son pilote entier, figé. */
+        shader.setFloat("u_mat", MATITE_TISSU);
         shader.setMat4("u_model", cellule);
         m_equipageDroit.drawNoeud(shader, "equipage-droit", Pass::Opaque);
         const auto membre = [&](const char* haut, const char* bas, const PoseBras& pose) {
@@ -154,6 +155,7 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
             drawModel(shader, m_tetePilote, cellule, Pass::Opaque);
         }
         drawModel(shader, m_equipageGauche, cellule, Pass::Opaque);
+        shader.setFloat("u_mat", 0.0f);
         return;
     }
     drawModel(shader, m_sieges, root, Pass::Opaque);

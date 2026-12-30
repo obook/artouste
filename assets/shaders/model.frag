@@ -40,6 +40,7 @@ uniform float     u_planche;     /* 1 pendant le dessin des cadrans, 0 sinon */
 uniform int       u_nbFaces;     /* faces de cadrans peintes dans la texture (poste 3dexport), 0 sinon */
 uniform vec4      u_faces[9];    /* centre (repère modèle) et rayon de chacune */
 uniform float     u_emissif;     /* 1 = la pièce luit d'elle-même (voyant allumé), 0 sinon */
+uniform float     u_mat;         /* 1 = tissu ou peau, sans éclat ; 0 = tôle peinte */
 const vec3        PLANCHE = vec3(1.00, 0.45, 0.30); /* rouge chaud des lampes à capuchon */
 
 /* Taille d'une écaille de verre. La verrière fait environ un mètre : à 22 cm,
@@ -414,6 +415,8 @@ void main() {
     vec3  reflet   = ciel(r, lightDir, 0.0);
     float fresnel  = 0.16 * pow(1.0 - max(dot(n, viewDir), 0.0), 5.0);
     fresnel       *= 1.0 - 0.8 * u_planche;
+    soleil        *= 1.0 - u_mat;
+    fresnel       *= 1.0 - u_mat;
 
     vec3  color = albedo.rgb * min(light, 1.2) + vec3(soleil) + reflet * fresnel;
     /* Feux de pad : chacun pose un petit halo vert sur la dalle autour de lui. */

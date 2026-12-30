@@ -180,7 +180,8 @@ private:
         Model  bas;   /* avant-bras ou jambe */
         OsBras os{};  /* articulations au repos : épaule, coude, poignet (ou hanche, genou, cheville) */
     };
-    Model                 m_buste;       /* torse, tête et casque */
+    Model                 m_buste;       /* torse et tête */
+    Model                 m_casque;
     Model                 m_mainDroite;  /* moulée sur la poignée du cyclique */
     Model                 m_mainGauche;  /* moulée sur la poignée du collectif */
     Model                 m_mainDroitePosee;  /* mains ouvertes du copilote, sur ses cuisses */

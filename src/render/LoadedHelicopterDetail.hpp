@@ -117,6 +117,8 @@ inline const CadranPoste CADRAN_ALTIMETRE_SE3130{{-4.3021f, -0.2994f, 0.0f}, 0.0
    que celle de FlightGear. Pilotes relevés de PILOTE_RELEVE, d'après des photos :
    les yeux 20 cm au-dessus de la ceinture. Même valeur dans sieges_se3130.py. */
 inline constexpr float PILOTE_RELEVE = 0.12f;
+/* Uniforme u_mat pendant le dessin de l'équipage : tenues et peau sans éclat. */
+inline constexpr float MATITE_TISSU = 0.95f;
 inline const vec3 PILOT_OFFSET = fgToAssimp(vec3{-3.97159f, -0.35000f, -0.54200f + PILOTE_RELEVE});
 
 /* Copilote sur le siège gauche : même position que le pilote mais côté latéral

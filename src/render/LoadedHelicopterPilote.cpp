@@ -81,7 +81,8 @@ const vec3 COLLECTIF_TALON{-0.243f, 0.0800f, 0.0f};
 
 void LoadedHelicopter::chargerPilote(const std::filesystem::path& dir) {
     const std::filesystem::path pilote = dir / "Pilot/general_pilot.ac";
-    m_buste      = segment(pilote, {"tete", "casque", "corps"});
+    m_buste      = segment(pilote, {"tete", "corps"});
+    m_casque     = segment(pilote, {"casque"});
     m_mainDroite = segment(pilote, {"manche"});
     m_mainGauche = segment(pilote, {"maing"});
     m_mainDroitePosee = segment(pilote, {"maindposee"});
@@ -102,7 +103,7 @@ void LoadedHelicopter::chargerPilote(const std::filesystem::path& dir) {
     relever(m_jambes[1], articulation(m_jambes[1].bas, m_pieds[1]));
 
     /* Un segment ne partage pas ses textures avec les autres : à chacun ses tenues. */
-    for (Model* m : {&m_buste, &m_mainDroite, &m_mainGauche, &m_mainDroitePosee,
+    for (Model* m : {&m_buste, &m_casque, &m_mainDroite, &m_mainGauche, &m_mainDroitePosee,
                      &m_mainGauchePosee, &m_brasDroit.haut, &m_brasDroit.bas, &m_brasGauche.haut,
                      &m_brasGauche.bas, &m_jambes[0].haut, &m_jambes[0].bas, &m_jambes[1].haut,
                      &m_jambes[1].bas, &m_pieds[0], &m_pieds[1]}) {
@@ -134,6 +135,13 @@ void LoadedHelicopter::dessinerEquipage(Shader& shader, const mat4& root, bool f
         {COPILOT_OFFSET, CYCLIC_COPILOT_OFFSET, PEDALS_COPILOT_OFFSET, COLLECTIVE_COPILOT_OFFSET,
          true, false},
     };
+    /* Casques d'abord, brillants. Le reste est du tissu et de la peau, sans éclat. */
+    for (const Place& p : places) {
+        if (p.buste) {
+            drawModel(shader, m_casque, root * translation(p.pilote), Pass::Opaque);
+        }
+    }
+    shader.setFloat("u_mat", MATITE_TISSU);
     for (const Place& p : places) {
         const mat4 base = translation(p.pilote);
         if (p.buste) {
@@ -194,6 +202,7 @@ void LoadedHelicopter::dessinerEquipage(Shader& shader, const mat4& root, bool f
         drawModel(shader, m_mainGauche, root * gauche, Pass::Opaque);
         membre(m_brasGauche, appliquer(gauche, POIGNET_GAUCHE), TENSION_MAX, EPAULE_AVANCE_MAX);
     }
+    shader.setFloat("u_mat", 0.0f);
 }
 
 } /* namespace artouste::render */

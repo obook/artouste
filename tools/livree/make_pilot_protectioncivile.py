@@ -30,7 +30,7 @@ HELMET_HEX = (0xff, 0xff, 0xff)
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else SRC_DEFAUT
     dst = sys.argv[2] if len(sys.argv) > 2 else DST_DEFAUT
-    make_pilot_outfit(src, dst, SHIRT_HEX, HELMET_HEX)
+    make_pilot_outfit(src, dst, SHIRT_HEX, HELMET_HEX, trousers_hex=SHIRT_HEX, shirt_floor=0.45)
 
 
 if __name__ == "__main__":

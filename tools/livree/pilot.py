@@ -21,8 +21,12 @@ from PIL import Image, ImageFilter
 SHIRT_RECT = (139, 352, 286, 486)
 HELMET_RECT = (400, 512, 0, 175)
 TROUSERS_RECT = (227, 351, 130, 286)
+TRIM_RECT = (309, 328, 162, 211)  # dans le pantalon : liseré du casque, reste noir
 BOOTS_RECT = (140, 227, 181, 231)
-BOOTS_RGB = (34, 32, 31)
+BOOTS_RGB = (92, 56, 34)
+SOLE_RGB = (24, 22, 21)
+SOLE_Y = 38                      # haut de la semelle, dans BOOTS_RECT
+STRIPES_RECT = (28, 66, 16, 38)  # bandes des baskets, dans BOOTS_RECT
 
 
 def region_mask(mx, rect):
@@ -56,12 +60,20 @@ def tint(out, lum, mask, target_hex, floor):
 
 
 def boots(out, lum):
-    """Peint des bottes noires sur les baskets d'origine. Le flou efface leurs bandes."""
+    """Peint des chaussures en cuir brun sur les baskets d'origine, sans leurs bandes."""
+    def flou(image, rayon):
+        image = Image.fromarray((image * 255).astype("uint8"))
+        return np.asarray(image.filter(ImageFilter.GaussianBlur(rayon))).astype(np.float32) / 255.0
+
     x0, x1, y0, y1 = BOOTS_RECT
-    zone = Image.fromarray((lum[y0:y1, x0:x1] * 255).astype("uint8"))
-    flou = np.asarray(zone.filter(ImageFilter.GaussianBlur(6))).astype(np.float32) / 255.0
-    ombre = 0.55 + 0.65 * flou
+    zone = lum[y0:y1, x0:x1]
+    bandes = np.zeros_like(zone)
+    bx0, bx1, by0, by1 = STRIPES_RECT
+    bandes[by0:by1, bx0:bx1] = 1.0
+    bandes = flou(bandes, 3)
+    ombre = 0.50 + 0.65 * (flou(zone, 1) * (1.0 - bandes) + 0.72 * bandes)
     out[y0:y1, x0:x1] = np.array(BOOTS_RGB, dtype=np.float32) / 255.0 * ombre[..., None]
+    out[y0 + SOLE_Y:y1, x0:x1] = np.array(SOLE_RGB, dtype=np.float32) / 255.0
     return out
 
 
@@ -80,7 +92,8 @@ def make_pilot_outfit(src, dst, shirt_hex, helmet_hex, trousers_hex=None, shirt_
     out = tint(out, lum, shirt, shirt_hex, floor=shirt_floor)
     out = tint(out, lum, helmet, helmet_hex, floor=0.50)
     if trousers_hex is not None:
-        out = tint(out, lum, region_mask(mx, TROUSERS_RECT), trousers_hex, floor=shirt_floor)
+        trousers = region_mask(mx, TROUSERS_RECT) & ~region_mask(mx, TRIM_RECT)
+        out = tint(out, lum, trousers, trousers_hex, floor=shirt_floor)
 
     out = np.clip(boots(out, lum), 0.0, 1.0)
     Image.fromarray((out * 255).astype("uint8")).save(dst)

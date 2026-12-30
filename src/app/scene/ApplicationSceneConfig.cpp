@@ -41,6 +41,14 @@ void Application::appliquerReglagesQualite() {
         m_reliefWindow = false;
     }
 
+    /* Végétation : clé "arbres" de la configuration, forcée à faux par la variable
+       d'environnement ARTOUSTE_NO_TREES (prioritaire). Retenue dans un membre car
+       c'est loadTerrain (appelé à chaque changement de carte) qui sème. */
+    m_treesEnabled = m_config.trees;
+    if (std::getenv("ARTOUSTE_NO_TREES") != nullptr) {
+        m_treesEnabled = false;
+    }
+
     /* Budget d'arbres : clé "arbres_max" de la config, surchargée par la variable
        d'environnement ARTOUSTE_TREE_MAX (prioritaire). Passé à Vegetation par
        loadTerrain. C'est le principal levier de performance (poste de rendu le plus
@@ -103,14 +111,6 @@ void Application::initSceneConfig() {
     std::printf("[scène] brume : de %.0f m à %.0f m.\n",
                 static_cast<double>(m_fogStart),
                 static_cast<double>(m_fogEnd));
-
-    /* Végétation : clé "arbres" de la configuration, forcée à faux par la variable
-       d'environnement ARTOUSTE_NO_TREES (prioritaire). Retenue dans un membre car
-       c'est loadTerrain (appelé ici puis à chaque changement de carte) qui sème. */
-    m_treesEnabled = config.trees;
-    if (std::getenv("ARTOUSTE_NO_TREES") != nullptr) {
-        m_treesEnabled = false;
-    }
 
     appliquerReglagesQualite();
 

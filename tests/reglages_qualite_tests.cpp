@@ -104,9 +104,51 @@ TEST_CASE("qualité : une valeur hors liste s'affiche et se décale", "[reglages
 
     ReglagesQualite moins = r;
     decaler(moins, LigneReglage::Arbres, -1);
-    REQUIRE(moins.arbres == 500'000);
+    REQUIRE(moins.arbres == 200'000);
     decaler(r, LigneReglage::Arbres, +1);
-    REQUIRE(r.arbres == 1'000'000);
+    REQUIRE(r.arbres == 1'600'000);
+}
+
+TEST_CASE("qualité : arbres non, min, normal, max", "[reglages]") {
+    ReglagesQualite r = reglagesDe(Qualite::Legere);
+    REQUIRE(libelleValeur(r, LigneReglage::Arbres) == "min");
+    decaler(r, LigneReglage::Arbres, -1);
+    REQUIRE(libelleValeur(r, LigneReglage::Arbres) == "non");
+    decaler(r, LigneReglage::Arbres, -1);
+    REQUIRE(r.arbres == 0);
+    decaler(r, LigneReglage::Arbres, +1);
+    decaler(r, LigneReglage::Arbres, +1);
+    REQUIRE(libelleValeur(r, LigneReglage::Arbres) == "normal");
+    decaler(r, LigneReglage::Arbres, +1);
+    REQUIRE(libelleValeur(r, LigneReglage::Arbres) == "max");
+}
+
+/* "non" passe par la clé arbres : arbres_max 0 veut dire "valeur par défaut". */
+TEST_CASE("qualité : arbres coupés puis rallumés dans config.txt", "[reglages]") {
+    const auto config = essais_config::writeTemp("artouste_arbres", "arbres_max 200000\n");
+    ReglagesQualite r = lireDepuis(loadConfig(config));
+    r.arbres          = 0;
+    REQUIRE(enregistrerQualite(config, r));
+    Config lue = loadConfig(config);
+    REQUIRE_FALSE(lue.trees);
+    REQUIRE(lue.treeBudget == 200'000);
+    REQUIRE(lireDepuis(lue).arbres == 0);
+
+    r.arbres = 1'600'000;
+    REQUIRE(enregistrerQualite(config, r));
+    lue = loadConfig(config);
+    REQUIRE(lue.trees);
+    REQUIRE(lireDepuis(lue).arbres == 1'600'000);
+
+    poserDans(lue, reglagesDe(Qualite::Legere));
+    REQUIRE(lue.trees);
+    essais_config::effacerTemp(config);
+}
+
+TEST_CASE("qualité : arbres_max 0 vaut la valeur par défaut", "[reglages]") {
+    Config config;
+    config.treeBudget = 0;
+    REQUIRE(lireDepuis(config).arbres == 1'600'000);
 }
 
 TEST_CASE("qualité : le maillage complet vaut 0 et vient en dernier", "[reglages]") {
@@ -124,8 +166,6 @@ TEST_CASE("qualité : les listes s'arrêtent aux bouts", "[reglages]") {
     ReglagesQualite r = reglagesDe(Qualite::Legere);
     decaler(r, LigneReglage::Msaa, -1);
     REQUIRE(r.msaa == 0);
-    decaler(r, LigneReglage::Arbres, -1);
-    REQUIRE(r.arbres == 200'000);
     decaler(r, LigneReglage::Tuiles, -1);
     REQUIRE(r.tuiles == 0);
     REQUIRE(libelleValeur(r, LigneReglage::Tuiles) == "éteintes");

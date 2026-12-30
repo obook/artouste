@@ -21,9 +21,11 @@ struct Choix {
     const char* libelle; /* nul : le nombre lui-même */
 };
 
-/* Du plus léger au plus coûteux. */
-constexpr Choix ARBRES[]  = {{200'000, nullptr}, {500'000, nullptr}, {1'000'000, nullptr},
-                             {1'600'000, nullptr}};
+/* Du plus léger au plus coûteux. Sans limite d'arbres, Arcachon en sème 5,4
+   millions et une image y prend 31 ms : "max" s'arrête avant. */
+constexpr int   ARBRES_NORMAL = 1'600'000;
+constexpr Choix ARBRES[]  = {{0, "non"}, {200'000, "min"}, {ARBRES_NORMAL, "normal"},
+                             {3'200'000, "max"}};
 constexpr Choix MSAA[]    = {{0, "aucun"}, {2, "2x"}, {4, "4x"}, {8, "8x"}};
 constexpr Choix SOMMETS[] = {{300'000, "simplifié"}, {1'200'000, "normal"}, {0, "complet"}};
 constexpr Choix TUILES[]  = {{0, "éteintes"}, {4096, "réduites"}, {8192, "normales"},
@@ -96,13 +98,20 @@ Qualite qualiteDe(const ReglagesQualite& r) {
 }
 
 ReglagesQualite lireDepuis(const Config& config) {
-    return {config.reliefWindow, config.treeBudget, config.msaa, config.reliefVertexBudget,
+    /* arbres_max 0 veut dire "valeur par défaut" : c'est la clé arbres qui coupe. */
+    const int arbres = !config.trees          ? 0
+                       : config.treeBudget > 0 ? config.treeBudget
+                                               : ARBRES_NORMAL;
+    return {config.reliefWindow, arbres, config.msaa, config.reliefVertexBudget,
             config.detailWindowPx};
 }
 
 void poserDans(Config& config, const ReglagesQualite& r) {
     config.reliefWindow       = r.relief;
-    config.treeBudget         = r.arbres;
+    config.trees              = r.arbres > 0;
+    if (r.arbres > 0) {
+        config.treeBudget = r.arbres;
+    }
     config.msaa               = r.msaa;
     config.reliefVertexBudget = r.sommets;
     config.detailWindowPx     = r.tuiles;
@@ -173,7 +182,12 @@ ReglagesTexte changements(const ReglagesQualite& avant, const ReglagesQualite& a
             lignes.emplace_back(cle, std::to_string(apres.*champ));
         }
     };
-    comparer("arbres_max", &ReglagesQualite::arbres);
+    if ((avant.arbres > 0) != (apres.arbres > 0)) {
+        lignes.emplace_back("arbres", apres.arbres > 0 ? "1" : "0");
+    }
+    if (apres.arbres > 0) {
+        comparer("arbres_max", &ReglagesQualite::arbres);
+    }
     comparer("msaa", &ReglagesQualite::msaa);
     comparer("relief_sommets_max", &ReglagesQualite::sommets);
     comparer("tuiles_fenetre_px", &ReglagesQualite::tuiles);

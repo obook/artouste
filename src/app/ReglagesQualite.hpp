@@ -20,7 +20,7 @@ namespace artouste::app {
 /* Valeurs par défaut : celles du jeu, donc le niveau Normale. */
 struct ReglagesQualite {
     bool relief  = false;     /* relief_fenetre */
-    int  arbres  = 1'600'000; /* arbres_max */
+    int  arbres  = 1'600'000; /* arbres_max, 0 les coupe (clé arbres) */
     int  msaa    = 4;         /* msaa */
     int  sommets = 1'200'000; /* relief_sommets_max, 0 dessine tout */
     int  tuiles  = 8192;      /* tuiles_fenetre_px, 0 les éteint */

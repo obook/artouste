@@ -438,10 +438,14 @@ corrige à part :
 | Réglage | Légère | Normale | Élevée |
 |---------|--------|---------|--------|
 | Relief fin | non | non | oui |
-| Arbres | 200 000 | 1 600 000 | 1 600 000 |
+| Arbres | min | normal | normal |
 | Anticrénelage | aucun | 4x | 4x |
 | Maillage du sol | simplifié | normal | normal |
 | Tuiles fines | réduites | normales | larges |
+
+Les arbres ont quatre valeurs : non, min (200 000 au plus), normal (1 600 000) et
+max (3 200 000). `max` ne change que les grandes cartes boisées, comme cote-landes
+et Arcachon.
 
 `Normale` est le niveau d'une installation neuve. Les choix s'appliquent au vol
 suivant, sauf l'anticrénelage, qui attend le prochain lancement du jeu. Ils sont

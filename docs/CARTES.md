@@ -284,6 +284,9 @@ touche C. Il sert à trois choses : voir ce que chaque carte occupe, régler ce
 qu'elle affiche, et passer une carte de LR à HR ou l'inverse. Il fabrique
 lui-même les tuiles, sans passer par les scripts Python et sans rien installer.
 
+À la manette, haut et bas choisissent la carte, gauche et droite un bouton. A
+l'active, B revient au menu. Une confirmation s'ouvre sur `Annuler`.
+
 Sa règle de conduite : **annoncer avant d'agir**. La place occupée par chaque
 carte est affichée en permanence, celle qui reste sur le disque du jeu et sur
 celui des tuiles aussi, et rien de lourd ni de destructeur ne part sans un

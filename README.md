@@ -429,6 +429,31 @@ progression ; les lancements suivants sont immédiats.
 Ce cache est jetable : le supprimer ne fait perdre que ce temps de préparation.
 Il se refait tout seul si une carte est remplacée.
 
+### Réglages graphiques
+
+Si le jeu manque de fluidité, ouvrez le panneau `Réglages` du menu de démarrage
+(bouton ou touche R). Trois niveaux règlent tout d'un coup, puis chaque ligne se
+corrige à part :
+
+| Réglage | Légère | Normale | Élevée |
+|---------|--------|---------|--------|
+| Relief fin | non | non | oui |
+| Arbres | 200 000 | 1 600 000 | 1 600 000 |
+| Anticrénelage | aucun | 4x | 4x |
+| Maillage du sol | simplifié | normal | normal |
+| Tuiles fines | réduites | normales | larges |
+
+`Normale` est le niveau d'une installation neuve. Les choix s'appliquent au vol
+suivant, sauf l'anticrénelage, qui attend le prochain lancement du jeu. Ils sont
+écrits dans `assets/config.txt`. Le relief fin ne se voit que sur les cartes dont
+les tuiles de relief sont installées.
+
+### Le menu à la manette
+
+Haut et bas choisissent la carte ou la ligne. Gauche et droite choisissent un
+bouton, ou changent la valeur dans `Réglages`. A valide, B revient en arrière et
+quitte le jeu depuis le menu principal.
+
 ### Gestionnaire de cartes
 
 Le menu de démarrage ouvre un écran des cartes, par le bouton `Cartes` ou par la

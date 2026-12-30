@@ -1212,6 +1212,14 @@ Trois points à contrôler sur chacun :
 
 ## Interface
 
+- [x] Panneau Réglages du menu (`src/app/menu/ApplicationMenuReglages.cpp`) : trois
+  niveaux de qualité, puis le détail ligne par ligne, écrit dans `config.txt`.
+- [x] Menu entièrement pilotable à la manette, gestionnaire de cartes compris.
+- [ ] Calculer l'image en taille réduite (75 % par exemple) puis l'agrandir, pour
+  le plein écran sur un PC peu puissant.
+- [ ] Mesurer les trois niveaux sur un PC peu puissant. Sur un Quadro P2000, au
+  poste en 1280x720 : ossau 5,7 / 11,2 / 14,2 ms, Paris 13,3 / 18,3 / 26,1 ms.
+
 - [x] Options de lancement en ligne de commande (`src/app/LigneCommande.cpp`),
   pour reprendre un vol à un endroit précis sans convoyer l'appareil depuis le
   pad : `--carte`, `--monument`, `--lieu`, `--lon`/`--lat`, `--alt`, `--cap`,

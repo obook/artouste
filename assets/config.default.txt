@@ -108,7 +108,9 @@ radio_url https://ais-sa5.cdnstream1.com/b68000_128mp3
 
 # ==============================================================================
 #  AFFICHAGE ET PERFORMANCES
-#  Si le jeu manque de fluidité, essayez les valeurs proposées une par une.
+#  Si le jeu manque de fluidité, choisissez la qualité Légère dans le panneau
+#  Réglages du menu (touche R). Il écrit ici msaa, arbres_max, relief_sommets_max,
+#  relief_fenetre et tuiles_fenetre_px.
 # ==============================================================================
 
 # Lissage des contours : 4, 2 ou 0. À 0, le jeu est plus rapide mais les bords

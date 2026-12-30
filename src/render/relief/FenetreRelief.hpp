@@ -46,16 +46,19 @@ inline constexpr const char* NOM_INDEX = "index.txt";
 inline constexpr int TUILES_FENETRE = 6;
 
 /* Les deux grilles dessinées, du noyau vers l'anneau. Le noyau tessellise le
-   relief au pas des tuiles, l'anneau le prolonge quatre fois plus grossièrement
-   sur quatre fois plus de terrain, pour un quart de ses sommets : 1,05 M sur
-   2 km, puis 0,26 M sur 4 km. Les deux lisent les MÊMES altitudes, seule la
-   finesse du maillage change, si bien qu'aucune marche ne les sépare.
+   relief au pas des tuiles, l'anneau le prolonge quatre fois plus grossièrement :
+   0,26 M sommets sur 1,1 km, puis autant sur 4,4 km. Les deux lisent les MÊMES
+   altitudes, seule la finesse du maillage change, si bien qu'aucune marche ne
+   les sépare.
+
+   Noyau ramené de 1023 à 511 points le 30/12/2026 : au-delà de 560 m, ses
+   triangles étaient plus petits qu'un pixel et coûtaient 2 à 3 ms par image.
 
    Côté du noyau IMPAIR : terrain.vert pose ses sommets à demi = (cote - 1) / 2
    pas du centre, et ce demi ne tombe sur les texels que si le côté est impair.
    Avec 1024, tout le noyau glissait d'un demi-texel et lisait des moyennes de
    quatre texels, ce qui rabote les parois. Ne pas remettre 1024. */
-inline constexpr int COTE_GRILLE_POINTS  = 1023;
+inline constexpr int COTE_GRILLE_POINTS  = 511;
 inline constexpr int COTE_ANNEAU_POINTS  = 512;
 inline constexpr int PAS_ANNEAU          = 4;
 

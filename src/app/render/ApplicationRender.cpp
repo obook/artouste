@@ -73,9 +73,8 @@ render::EtatPlanche Application::etatPlanche(const mat4& base, float turbineFrac
        huile de la boîte de transmission tant que le rotor tourne trop lentement
        pour sa pompe ; pression carburant tant que rien ne pousse le carburant
        (turbine arrêtée) ou qu'il n'y en a plus ; bas niveau à 60 litres ;
-       débit maximal au-delà de la butée élastique du pas (hypothèse, le débit
-       suit le pas dans ce modèle). Aucune autre panne n'est
-       simulée. */
+       débit maximal au-delà de 14,5 degrés de pas (heli-archive.ch, voyant
+       "limite puissance"). Aucune autre panne n'est simulée. */
     using Etat = physics::Turbine::State;
     const Etat etat = m_flight.turbine().state();
     e.voyantDemarreur   = etat == Etat::Demarrage;

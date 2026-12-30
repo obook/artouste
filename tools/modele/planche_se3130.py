@@ -73,14 +73,15 @@ def axes(s):
     return n, eu, es
 
 
-def contour_capot(n_flanc=10, n_coin=8, n_arc=24):
+def contour_capot(n_flanc=10, n_coin=8, n_arc=24, niveaux=None):
     """Contour du capot en (u, s), sens trigonométrique, du bas du flanc droit
-    au bas du flanc gauche : flancs droits, coins arrondis, sommet en arc."""
+    au bas du flanc gauche : flancs droits, coins arrondis, sommet en arc.
+    'niveaux' impose les s des points des flancs."""
     _, u1, s0, _, r = D.CAPOT
     c = D.CAPOT_COIN
     s_coin = D.ARC_CENTRE + math.sqrt((r - c) ** 2 - (u1 - c) ** 2)
     a0 = math.atan2(s_coin - D.ARC_CENTRE, u1 - c)  # où le coin rejoint l'arc
-    droite = [(u1, s0 + (s_coin - s0) * k / n_flanc) for k in range(n_flanc)]
+    droite = [(u1, s) for s in niveaux or [s0 + (s_coin - s0) * k / n_flanc for k in range(n_flanc)]]
     droite += [(u1 - c + c * math.cos(a0 * k / n_coin), s_coin + c * math.sin(a0 * k / n_coin))
                for k in range(n_coin)]
     arc = [a0 + (math.pi - 2.0 * a0) * k / n_arc for k in range(n_arc + 1)]
@@ -141,24 +142,27 @@ def prisme(p, contour, x_fond=None, n_arete=3):
             p.face([a[i][0], a[j][0], b[j][0], b[i][0]], [gris] * 4, cote + n)
 
 
-def casquette(p, n_bord=8):
+def casquette(p, n_bord=12):
     """Tôle qui fait le tour du capot : un profil (débord, avance) balayé le long
-    du contour. L'avance grandit le long des flancs, puis reste constante."""
-    bord = contour_capot()
+    du contour et terminé par un bourrelet. Au bas des flancs, l'avance revient
+    en courbe contre la planche."""
+    fin, arrondi, plein = D.CASQUETTE_FIN, D.CASQUETTE_ARRONDI, D.CASQUETTE_HAUT - D.CASQUETTE_BAS
+    bord = contour_capot(niveaux=[D.S_CAPOT, fin] + [fin + arrondi * k / 14 for k in range(1, 15)])
     dehors = dehors_contour(bord, False)
     vers_pilote = V(D.normale(D.S_CAPOT))
-    s_plein = max(s for u, s in bord if u > D.CAPOT[1] - 1e-6)  # haut du flanc droit
     rayon = (D.CASQUETTE_DEHORS + D.CASQUETTE_DEDANS) / 2
     milieu = (D.CASQUETTE_DEHORS - D.CASQUETTE_DEDANS) / 2
     peinture, noir = aplat("peinture"), aplat("noir")
     sections = []
     for (u, s), (du, ds) in zip(bord, dehors):
-        t = min(1.0, (s - D.S_CAPOT) / (s_plein - D.S_CAPOT))
-        avance = D.CASQUETTE_BAS + (D.CASQUETTE_HAUT - D.CASQUETTE_BAS) * t
+        t = math.sin(math.pi / 2 * min(1.0, max(0.0, (s - fin) / arrondi)))
+        avance = D.CASQUETTE_BAS + plein * t
+        # Le bourrelet s'efface là où la tôle rejoint la planche.
+        r = rayon + (D.CASQUETTE_BOURRELET - rayon) * min(1.0, 4.0 * t)
+        a0 = math.acos(rayon / r)
         profil = [(D.CASQUETTE_DEHORS, -D.CAPOT_PROFONDEUR), (D.CASQUETTE_DEHORS, 0.0)]
-        profil += [(milieu + rayon * math.cos(math.pi * k / n_bord),
-                    avance - rayon + rayon * math.sin(math.pi * k / n_bord))
-                   for k in range(n_bord + 1)]
+        profil += [(milieu + r * math.cos(a), avance - r + r * math.sin(a))
+                   for a in (-a0 + (math.pi + 2.0 * a0) * k / n_bord for k in range(n_bord + 1))]
         profil.append((-D.CASQUETTE_DEDANS, -0.002))
         _, eu, es = axes(s)
         cote = eu * du + es * ds
@@ -174,8 +178,9 @@ def casquette(p, n_bord=8):
     for (ca, pa, a), (cb, _, b) in zip(sections, sections[1:]):
         for k in range(len(pa) - 1):
             dw, da = pa[k + 1][0] - pa[k][0], pa[k + 1][1] - pa[k][1]
-            # Le dessous est noir mat : il ne renvoie pas de lumière sur les cadrans.
-            teinte = noir if k == len(pa) - 2 else peinture
+            # Le dessous est noir mat, il ne renvoie pas de lumière sur les cadrans.
+            # Le bourrelet est en caoutchouc noir.
+            teinte = peinture if k < 2 else noir
             p.face([a[k], b[k], b[k + 1], a[k + 1]], [teinte] * 4,
                    (ca + cb) * da - vers_pilote * dw * 2.0)
     droite, gauche = sections[0][2], sections[-1][2]
@@ -235,11 +240,11 @@ def commandes(p):
             pastille(p, u, s, 1.25 * r, 0.0030, "lunette", base=base)
             pastille(p, u, s, r, 0.0140, "noir", base=base, dessin=True)
     pastille(p, *D.TEST_CARBURANT, 0.0050, "lunette")
-    # Capot de protection du sélecteur de démarrage.
+    # Capot de protection du sélecteur de démarrage, rouge sur l'appareil n. 65.
     u, s, demi_u, demi_s = D.SELECTEUR
     n, eu, es = axes(s)
     boite_arrondie(p, D.point(u, s), n, eu, es, demi_u, demi_s, 0.002, 0.0015, 0.011, 0.0,
-                   teinte="lunette")
+                   teinte="rouge")
 
 
 def nez(y):
@@ -300,7 +305,7 @@ def pied(p):
             continue
         axe = (pente + vers_avant * 0.35).normalized()
         h = D.LEVIER_HAUTEUR
-        tige(p, c, axe, h, [(0.0, 0.0035), (1.0, 0.0030)], "metal", n_seg=12)
+        tige(p, c, axe, h, [(0.0, 0.0035), (1.0, 0.0030)], "lunette", n_seg=12)
         if forme == "boule":
             # Butée réglable, au bas de la fente du régulateur.
             tige(p, c - vers_avant * 0.042, pente, 0.010, [(0.0, 0.008), (0.8, 0.008), (1.0, 0.006)],
@@ -309,9 +314,11 @@ def pied(p):
                  [(0.5 - 0.5 * math.cos(a), max(0.0125 * math.sin(a), 0.001))
                   for a in (math.pi * k / 10 for k in range(11))], teinte, n_seg=20)
         else:
-            travers = V((0.0, 0.0, -1.0))
-            boite_arrondie(p, c + axe * h, axe, travers, axe.cross(travers), 0.0095, 0.0055, 0.002,
-                           0.0015, 0.030, -0.002, teinte=teinte)
+            # Tête tournée vers le pilote, fermée des deux côtés.
+            tete, r = c + axe * (h + 0.006), 0.0125 if forme == "six pans" else 0.0105
+            for sens in (1.0, -1.0):
+                tige(p, tete, vers_avant * sens, 0.007, [(0.0, r), (0.8, r), (1.0, 0.85 * r)], teinte,
+                     n_seg=6 if forme == "six pans" else 24)
 
 
 def anneau(p, u, s, base, r_in, r_out, h, n_seg=48):
@@ -503,7 +510,7 @@ def construire():
 
 
 def compas(p):
-    """Compas suspendu au montant de la verrière : tambour, fenêtre, bride."""
+    """Compas fixé sous le montant de la verrière : tambour, fenêtre, patte."""
     (x, y), h, r = D.COMPAS_CENTRE, D.COMPAS_HAUTEUR, D.COMPAS_RAYON
     centre = V((x, y, 0.0))
     fenetre, n = (V(v) for v in D.compas())
@@ -524,16 +531,10 @@ def compas(p):
     for signe in (-1.0, 1.0):  # rebords au-dessus et au-dessous
         boite_arrondie(p, fenetre + haut * signe * (k + 0.0015), n, eu, haut, l + 0.003, 0.0018,
                        0.001, 0.0005, 0.005, -0.020, teinte="lunette")
-    # Tige et bride sur le montant.
-    pied = centre + haut * h * 0.45
-    y_montant, pente = D.COMPAS_MONTANT
-    le_long = V((math.cos(pente), math.sin(pente), 0.0))
-    travers = V((-math.sin(pente), math.cos(pente), 0.0))
-    dessous = V((x, y_montant, 0.0))
-    vers = dessous + travers * 0.004 - pied
-    tige(p, pied, vers, vers.length, [(0.0, 0.007), (1.0, 0.007)], "lunette", n_seg=16)
-    boite_arrondie(p, dessous, travers, eu, le_long, 0.018, 0.016, 0.005, 0.002, 0.037, -0.006,
-                   teinte="lunette")
+    # Patte plate, du tambour au montant.
+    y_haut, a, b = D.COMPAS_PATTE
+    boite_arrondie(p, V((x, y, 0.0)), V((0.0, 1.0, 0.0)), eu, V((1.0, 0.0, 0.0)), a, b, 0.002, 0.0005,
+                   y_haut - y, 0.0, teinte="lunette")
 
 
 def modules(p):

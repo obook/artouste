@@ -157,8 +157,8 @@ Tous les voyants suivants sont référencés dans la légende officielle (image 
 | 17 | Starter relay warning light | Voyant relais démarreur | Rouge | Anomalie relais démarreur |
 | 19 | Starter warning light | Voyant démarreur en marche | Vert | Démarreur en cours d'utilisation |
 | 20 | Micropump warning light | Voyant micropompe | Orange | Micropompe d'allumage en marche, au démarrage à partir de 4 000 tr/min (essai en vol, magazine Pilot) |
-| 36 | Fuel filter clogging warning light | Voyant filtre carburant colmaté | Variable | Filtre carburant obstrué |
-| 39 | Maximum fuel flow warning light | Voyant débit carburant maxi | Rouge | Débit carburant maximum atteint |
+| 36 | Fuel filter clogging warning light | Voyant filtre carburant colmaté | Orange (photos d'appareils français) | Filtre carburant obstrué |
+| 39 | Maximum fuel flow warning light | Voyant débit carburant maxi | Rouge | Débit carburant maximum atteint : pas de 14,5 degrés dépassé (heli-archive.ch, "limite puissance") |
 | 48 | Generator warning light | Voyant générateur | Rouge | Générateur hors service |
 | 66 | Pitot head heating indicator light | Voyant chauffage sonde Pitot | Variable | Optionnel |
 

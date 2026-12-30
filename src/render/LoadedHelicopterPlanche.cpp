@@ -314,7 +314,7 @@ const Disposition POSTE_3DEXPORT{
     .compasNormale = COMPAS_NORMALE};
 
 /* Modèle libre : voyants sur le bandeau sous le col, huile de boîte en haut
-   du capot ; compas suspendu au montant de la verrière, penché vers le pilote. */
+   du capot ; compas fixé sous le montant de la verrière, penché vers le pilote. */
 const Disposition PLANCHE_SE3130{
     .tachymetre     = &TACHYMETRE_SE3130,
     .triple         = &TRIPLE_SE3130,
@@ -332,7 +332,7 @@ const Disposition PLANCHE_SE3130{
                         {{-4.2142f, -0.5329f, -0.0495f}, NORMALE_COL_SE3130},
                         {{-4.3587f, -0.1254f, 0.0600f}, NORMALE_CAPOT_SE3130}}},
     .voyantsCapot   = &VOYANTS_CAPOT_SE3130,
-    .compasCentre   = {-4.2811f, 0.0331f, 0.0f},
+    .compasCentre   = {-4.4111f, 0.0171f, 0.0f},
     .compasNormale  = {0.9848f, -0.1736f, 0.0f}};
 
 /* Bande de y0 à y1, de demi-largeur d0 puis d1, dans le plan du cadran. */
@@ -469,7 +469,7 @@ void LoadedHelicopter::dessinerPlanche(Shader& shader, const mat4& root, float v
         if (d.voyantsCapot != nullptr) {
             const auto& [pression, filtre, debit] = *d.voyantsCapot;
             voyant(e.voyantPressionCarb, AMBRE_ALLUME, AMBRE_ETEINT, pression);
-            voyant(false, ROUGE_ALLUME, ROUGE_ETEINT, filtre);  /* colmatage non simulé */
+            voyant(false, AMBRE_ALLUME, AMBRE_ETEINT, filtre);  /* colmatage non simulé */
             voyant(e.voyantDebitMaxi, ROUGE_ALLUME, ROUGE_ETEINT, debit);
         }
         /* Bas niveau : lentille dans le haut de la jauge, peinte éteinte sur la face. */

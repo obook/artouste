@@ -79,10 +79,9 @@ def interrupteur(d, u, s, nom=None):
 
 
 def disjoncteur(d, u, s, nom=None):
-    disque(d, u, s, 0.0054, (200, 200, 195))
-    lignes = (nom or "").split("\n")
-    for k, ligne in enumerate(reversed(lignes)):
-        texte(d, u, s + 0.0105 + 0.0048 * k, ligne, 0.0034)
+    disque(d, u, s, 0.0054, (120, 48, 42))
+    if nom:
+        texte(d, u, s + 0.0105, nom, 0.0032)
 
 
 def bouton(d, u, s, r, nom=None):
@@ -122,7 +121,11 @@ def fond(img_l, img_h):
     bord = ndimage.distance_transform_edt(np.asarray(masque)) / mm(1.0)
     y = np.arange(img_h)[:, None]
     capot = (y < px(0, D.S_CAPOT)[1]) & (np.asarray(masque) > 0)
-    ombre = np.where(capot, OMBRE_FORCE * np.clip(1.0 - bord / OMBRE_LARGEUR, 0.0, 1.0) ** 1.5, 0.0)
+    # Elle s'efface avec les flancs de la casquette.
+    s = D.S1 * (1.0 - y / img_h)
+    part = np.clip((s - D.CASQUETTE_FIN + 0.02) / D.CASQUETTE_ARRONDI, 0.0, 1.0)
+    ombre = np.where(capot, part * OMBRE_FORCE
+                     * np.clip(1.0 - bord / OMBRE_LARGEUR, 0.0, 1.0) ** 1.5, 0.0)
     rgb = (base + grain[..., None]) * (1.0 - ombre[..., None])
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB")
 
@@ -155,7 +158,7 @@ def dessiner():
 
     # Aplats des pièces sans dessin.
     couleurs = {"peinture": PEINTURE, "lunette": (16, 16, 17), "rouge": (165, 20, 20),
-                "noir": (6, 6, 6), "metal": (140, 140, 140)}
+                "noir": (6, 6, 6), "metal": (140, 140, 140), "ivoire": (214, 204, 172)}
     for nom, (u, s) in D.APLATS.items():
         a = px(u - D.APLAT_DEMI, s + D.APLAT_DEMI)
         b = px(u + D.APLAT_DEMI, s - D.APLAT_DEMI)
@@ -173,12 +176,13 @@ def dessiner():
     for s0, s1 in D.PLAQUES_PUPITRE:
         plaque(d, D.PUPITRE[0], D.PUPITRE[1], s0, s1)
 
-    # Capot : étiquettes des voyants, sous eux (la casquette couvrirait celles
-    # du haut).
-    for nom, texte_voyant in (("huile_btp", "PRESS. HUILE BTP"), ("debit_maxi", "DÉBIT"),
-                              ("pression_carburant", "PRESS. CARB."), ("filtre", "COLM. FILT.")):
+    # Capot : étiquettes des voyants, sous ceux du haut (la casquette les
+    # couvrirait) et au-dessus des autres.
+    for nom, sens, texte_voyant in (
+            ("huile_btp", -1.0, "PRESS. HUILE BTP"), ("debit_maxi", -1.0, "DÉBIT"),
+            ("pression_carburant", 1.0, "PRESS. CARB."), ("filtre", 1.0, "FILTRE CARB.")):
         u, s = next((v[1], v[2]) for v in D.VOYANTS if v[0] == nom)
-        etiquette(d, u, s - D.rayons_voyant(nom)[1] - 0.006, texte_voyant, 0.0036)
+        etiquette(d, u, s + sens * (D.rayons_voyant(nom)[1] + 0.006), texte_voyant, 0.0036)
 
     # Col : étiquettes du frein rotor (12) et volet de contrôle puissance (49).
     u0, u1, s0, s1 = D.FREIN_ROTOR
@@ -196,15 +200,15 @@ def dessiner():
         c = s + signe * (demi_s + 0.0040)
         d.rectangle([px(u - demi_u, c + 0.0028), px(u + demi_u, c - 0.0028)], fill=(165, 25, 25))
         texte(d, u, c, nom, 0.0034)
-    for nom, texte_voyant in (("demarreur", "DÉMAR."), ("micropompe", "ROBIN."),
-                              ("relais", "BLOC."), ("generatrice", "GÉNÉ.")):
+    for nom, texte_voyant in (("demarreur", "DÉMAR."), ("micropompe", "ROBINET"),
+                              ("relais", "BLOC. DÉM."), ("generatrice", "GÉNÉ.")):
         u = next(v[1] for v in D.VOYANTS if v[0] == nom)
         texte(d, u, r + 0.0152, texte_voyant, 0.0034)
     for u, s, nom in D.INTERRUPTEURS_BORD:
         interrupteur(d, u, s)
         texte(d, u, s + 0.0152, nom, 0.0034)
-        texte(d, u, s + 0.0098, "M", 0.0034)
-        etiquette(d, u, s - 0.0120, "A", 0.0030)
+        texte(d, u, s + 0.0102, "MARCHE", 0.0030)
+        texte(d, u, s - 0.0110, "ARRÊT", 0.0030)
     for u, s, nom in D.INTERRUPTEURS:
         interrupteur(d, u, s, nom)
     for u, s, nom in D.DISJONCTEURS:

@@ -157,10 +157,14 @@ CAPOT_COIN = 0.022
 ARETE = 0.0015
 
 # Casquette, d'après les photos d'appareils réels : une seule tôle fine,
-# d'équerre avec la face, du dos du capot jusqu'au bord, coupée en biais sur
-# les flancs et évasée vers le pilote. Sans l'évasement, le flanc droit lui cacherait l'anémomètre.
+# d'équerre avec la face, du dos du capot jusqu'au bord et évasée vers le
+# pilote. Ses flancs s'arrêtent, arrondis, en haut de la rangée basse de cadrans
+# (board.jpg et photos du F-ZLAS et de l'appareil n. 65). Sans l'évasement, le flanc droit lui cacherait l'anémomètre.
 CASQUETTE_HAUT = 0.130
-CASQUETTE_BAS = 0.015
+CASQUETTE_BAS = 0.004      # simple rebord sous les flancs
+CASQUETTE_FIN = S_CAPOT + 0.36 * (S_HAUT - S_CAPOT)
+CASQUETTE_ARRONDI = 0.095  # hauteur sur laquelle le bord revient à la planche
+CASQUETTE_BOURRELET = 0.0035  # rayon du bord roulé
 CASQUETTE_DEHORS = 0.002   # débord hors du capot
 CASQUETTE_DEDANS = 0.001   # débord sur la planche
 CASQUETTE_EVASEMENT = (0.20, 0.06)  # sur les flancs, en haut (m par m d'avance)
@@ -214,7 +218,7 @@ VOYANTS = [
     # 9, entre les deux rangées de cadrans. Ambre d'après une photo du F-ZLAS :
     # le manuel ne donne pas sa couleur.
     ("pression_carburant", -0.0565, (_R1 + _R2) / 2),
-    ("filtre", 0.0565, (_R1 + _R2) / 2),     # 36, rouge d'après board.jpg
+    ("filtre", 0.0565, (_R1 + _R2) / 2),     # 36, ambre sur les appareils français
     ("debit_maxi", 0.060, _R1 + 0.072),      # 39, rouge, plus gros que les autres
 ]
 VOYANT_RAYONS = {"debit_maxi": (0.0115, 0.0155)}  # lentille, lunette
@@ -224,25 +228,25 @@ def rayons_voyant(nom):
     return VOYANT_RAYONS.get(nom, (VOYANT_RAYON, VOYANT_LUNETTE))
 
 # Commandes en relief : (u, s, nom), et le rayon pour les boutons. Bandeau d'après
-# la figure 2-5a du manuel, étiquettes lues sur docs/tableau-de-bord/board.jpg.
+# la figure 2-5a du manuel, étiquettes lues sur une photo de l'appareil n. 65.
 SELECTEUR = (-0.103, RANG_VOYANTS, 0.009, 0.0085)  # 18, sous capot : demi-côtés
 INTERRUPTEURS_BORD = [(0.020, RANG_VOYANTS, "POMPE"),  # 16, 50, 51
                       (0.079, RANG_VOYANTS, "GÉNÉ."), (0.1065, RANG_VOYANTS, "BATT.")]
 INTERRUPTEURS = [(0.0, 0.176, None)]  # marche de la radio
-# Côtés du pupitre : 29, 30, 32, 33, 34 à gauche, 59 à 62 à droite. Seuls "FEUX
-# POS." et "24 V" sont lus sur la photo, les autres traduisent la légende.
+# Côtés du pupitre : 29, 30, 32, 33, 34 à gauche, 59 à 62 à droite. Les trois
+# premiers sont lus sur la photo, les autres traduisent la légende.
 INTERRUPTEURS_COTES = [(-0.085, s, nom) for s, nom in (
-    (0.170, "FEUX POS."), (0.143, "ANTICOLL."), (0.116, "24 V"), (0.072, "FLOTT."),
+    (0.170, "FEUX POS."), (0.143, "ÉCL. EXT."), (0.116, "PRISE 24 V"), (0.072, "FLOTT."),
     (0.040, "COUVERT."))]
 INTERRUPTEURS_COTES += [(0.085, s, nom) for s, nom in (
     (0.170, "TREUIL"), (0.143, "RADIO"), (0.116, "INTERPH."), (0.072, "LARGAGE"))]
 # 22, 23, 24, 25, 27, 52, 53, 56, 55.
 DISJONCTEURS = [(-0.104 + i * 0.026, RANG_DISJONCTEURS, nom) for i, nom in enumerate(
-    ["24 V", "ÉCLAIR.\nUV", "ÉCLAIR.\nSEC.", "PHARE", "ÉCLAIR.\nCAB.", "FEUX\nPOS.", "RAD.",
-     "DÉMAR.", "P. BORD"])]
+    ["PRISE 24 V", "ÉCL. UV", "ÉCL. SEC.", "PHARE", "ÉCL. CAB.", "FX. POS.", "RADIO", "DÉMARR.",
+     "PL. BORD"])]
 # 26, 28, 58, 57.
 RHEOSTATS = [(u, RANG_RHEOSTATS, 0.0075, nom) for u, nom in (
-    (-0.092, "ÉCLAIR. UV"), (-0.031, "ÉCLAIR. SEC."), (0.031, "ÉCLAIR. CAB."),
+    (-0.092, "ÉCL. UV"), (-0.031, "ÉCL. SEC."), (0.031, "ÉCL. CAB."),
     (0.092, "INTERPH."))]
 TEST_CARBURANT = (0.039, _R3 + 0.028, 0.0045)  # 46, essai de la lampe de bas niveau
 # Radio (31), puis les deux sélecteurs d'interphone (63), tête-bêche.
@@ -255,8 +259,9 @@ RADIO_VUMETRE = (0.043, 0.162, 0.0165)
 RADIO_FENETRE = (0.030, 0.058, 0.130, 0.139)
 LAMPE_UV_PUPITRE = (0.0, 0.052, 0.013, 0.018)  # 65 : u, s, demi-côtés
 # Leviers du pied : coupe-carburant (70), régulateur (69), débit (68), fente
-# vide ; puis la butée réglable (71), sur la fente du régulateur.
-LEVIERS = [(-0.058, "poignee", "rouge"), (-0.026, "boule", "noir"), (0.004, "poignee", "noir"),
+# vide ; puis la butée réglable (71), sur la fente du régulateur. Formes et
+# couleurs d'après une photo de poste exposé en musée.
+LEVIERS = [(-0.058, "six pans", "rouge"), (-0.026, "boule", "noir"), (0.004, "disque", "ivoire"),
            (0.042, None, None)]
 
 # Modules en saillie du pupitre (interphone, radio) : u, s, relief.
@@ -264,14 +269,14 @@ MODULE_RELIEF = 0.008
 MODULES = [(-0.069, 0.069, 0.099, 0.189), (-0.067, -0.023, 0.012, 0.086),
            (0.023, 0.067, 0.012, 0.086)]
 
-# Compas magnétique (3) suspendu au montant central de la verrière, dont le
-# dessous est à y = 0,202 pour ce x. Fenêtre penchée vers le pilote, mêmes
-# dimensions que sur le poste 3dexport.
-COMPAS_CENTRE = (-4.320, 0.040)
+# Compas magnétique (3) contre le montant central de la verrière, dont le
+# dessous est à y = 0,105 pour ce x. Il reste sous l'horizon du pilote. Fenêtre
+# penchée vers lui, mêmes dimensions que sur le poste 3dexport.
+COMPAS_CENTRE = (-4.450, 0.024)
 COMPAS_PENTE = math.radians(10)
 COMPAS_RAYON, COMPAS_HAUTEUR = 0.034, 0.066
 COMPAS_FENETRE = dict(avance=0.0395, largeur=0.030, hauteur=0.016)
-COMPAS_MONTANT = (0.202, math.radians(36.4))  # y du dessous et pente du montant
+COMPAS_PATTE = (0.116, 0.008, 0.011)  # y du haut, noyé dans le montant, et demi-côtés
 
 
 def compas():
@@ -322,6 +327,7 @@ APLATS = {
     "rouge": (0.0, 0.885),
     "noir": (0.08, 0.885),
     "metal": (0.16, 0.885),
+    "ivoire": (0.222, 0.885),  # coupé par le bord de la texture
 }
 APLAT_DEMI = 0.03  # demi-côté d'un aplat, m
 # Dessin de la plaque du frein, agrandi, au bas de l'aplat "metal" : (u, s) du

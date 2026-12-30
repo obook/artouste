@@ -87,6 +87,8 @@ elif [ "$CHOIX" != 2 ]; then
     export ARTOUSTE_MODELE="$MODELE_LIBRE"
 else
     echo ">> Récupération du modèle commercial"
+    # Le jeu prend le modèle libre sauf demande contraire.
+    export ARTOUSTE_MODELE="$PWD/$CELLULE"
     if ! maj_cellule; then
         if [ -f "$CELLULE" ]; then
             echo "GitHub injoignable ou accès refusé : copie locale utilisée." >&2

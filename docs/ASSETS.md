@@ -250,10 +250,10 @@ s'ajoutent avec `git add -f`.
 ## Cellule de rechange en glTF (modèle 3dexport, hors dépôt)
 
 Le modèle commercial 3dexport de l'Alouette II (archive dans le coffre
-Obsidian, projets/artouste/3dmodel/) se charge à la place d'alouette.ac dès
-que `assets/models/Alouette-II/Models/alouette-3dexport.glb` existe (ce
-dossier est ignoré par git, le .glb reste local) ; ARTOUSTE_MODELE force un
-autre fichier. Les meubles du poste du FBX (planche, consoles, palonniers,
+Obsidian, projets/artouste/3dmodel/) se charge à la place d'alouette.ac quand
+ARTOUSTE_MODELE donne le chemin d'`alouette-3dexport.glb`, ce que fait le choix 2
+de `play-linux.sh`. Le fichier va dans `assets/models/Alouette-II/Models/`
+(dossier ignoré par git, le .glb reste local). Les meubles du poste du FBX (planche, consoles, palonniers,
 manches, collectif) sont retirés à la conversion, le jeu pose les siens ; les
 feux de poutre et de tuyère ont leurs repères propres (constantes *_GLTF dans
 ApplicationRenderEffects.cpp, celles du .ac restent à côté). Conversion depuis le FBX extrait (unrar, 7z ne lit pas cette archive) :

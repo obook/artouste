@@ -37,6 +37,7 @@ PLATEAU = 0.88                          # bas du plateau de rotor.py, qui tourne
 
 TUYERE_LONGUEUR = 0.50
 TUYERE_ANGLE = np.radians(14.0)         # mesuré sur photo
+MANCHON_ANGLE = np.radians(10.0)        # mesuré sur photos
 
 TAILLE = 1024
 MARGE = 8                               # évite que deux zones voisines se mélangent
@@ -393,7 +394,7 @@ def tuyere(t):
 
 
 def manchon(t):
-    """Tuyère à manchon droit, avec sa fente grillagée à droite."""
+    """Tuyère à manchon, montée de biais, avec sa fente grillagée à droite."""
     bas, haut = 1.115, 1.585
     t.tour([(bas, 0.157), (bas + 0.02, 0.188), (bas + 0.045, 0.200), (1.35, 0.205), (haut, 0.207),
             (haut + 0.0001, 0.202)], "manchon", 40, bouts=(False, False))
@@ -417,6 +418,9 @@ def manchon(t):
     a = np.radians(-82)
     t.tour([(1.135, 0.004), (1.14, 0.016), (1.155, 0.027), (1.18, 0.031), (1.42, 0.028), (1.50, 0.004)],
            "manchon", 16, h=0.196 * np.cos(a), l=0.196 * np.sin(a))
+    # Tout pivote vers le haut autour du collier.
+    pivot, c, s = lieu(1.10, 0.0, 0.0), np.cos(MANCHON_ANGLE), np.sin(MANCHON_ANGLE)
+    t.points = [pivot + (p - pivot) @ np.array([[c, s, 0.0], [-s, c, 0.0], [0.0, 0.0, 1.0]]) for p in t.points]
 
 
 def bruit(alea, h, w, *tailles):

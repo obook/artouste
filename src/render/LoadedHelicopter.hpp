@@ -242,7 +242,8 @@ private:
     Model              m_tailGuard;          /* arceau de protection du rotor de queue */
     Model              m_feux;               /* feux rouges du toit et de la poutre */
     Model              m_feuxAvant;          /* feux de position avant, rouge et vert */
-    Model              m_antenne;            /* antenne du nez du modèle libre */
+    Model              m_antenne;            /* tige du fil de laine du modèle libre */
+    Model              m_filLaine;
     Model              m_ouies;              /* ouïes d'aération des portes du modèle libre */
     Model              m_turbine;            /* turbine et boîte de transmission du modèle libre */
     Model              m_tuyereCourbe;

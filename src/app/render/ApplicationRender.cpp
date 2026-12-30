@@ -20,6 +20,7 @@
 #include "app/Application.hpp"
 #include "app/CycleJourNuit.hpp"
 #include "render/Camera.hpp"
+#include "render/FilLaine.hpp"
 #include "render/LoadedHelicopter.hpp"
 #include "util/Math.hpp"
 
@@ -63,6 +64,15 @@ render::EtatPlanche Application::etatPlanche(const mat4& base, float turbineFrac
     const float cadence = TWO_PI * 18.0f * timeSeconds;
     e.antenne = vec2{ampleur * (0.7f * std::sin(cadence) + 0.3f * std::sin(0.37f * cadence)),
                      0.6f * ampleur * std::sin(0.61f * cadence + 1.0f) - 0.015f * vent * vent};
+    /* Fil de laine : il suit le vent relatif, avec un léger battement. */
+    const mat3 versCorps = glm::transpose(mat3(base));
+    m_fil = lowPass(m_fil,
+                    render::directionFil(versCorps * m_flight.body().velocity,
+                                         versCorps * vec3{0.0f, -1.0f, 0.0f}, rotorFraction),
+                    dt, 0.12f);
+    const float battement = 0.04f * std::min(vent, 1.0f);
+    e.fil = glm::normalize(m_fil + battement * vec3{0.0f, std::sin(31.0f * timeSeconds),
+                                                    std::sin(23.0f * timeSeconds + 1.0f)});
     e.servoBar = 38.0f * rotorFraction;
     e.virageDegS = m_virageDegS;
     e.billeG     = m_billeG;

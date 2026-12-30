@@ -74,15 +74,25 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
         drawModel(shader, m_ouies, root, Pass::Opaque);
         drawModel(shader, m_turbine, root, Pass::Opaque);
         drawModel(shader, m_versionArmee ? m_tuyereManchon : m_tuyereCourbe, root, Pass::Opaque);
-        /* Repère de la cellule glTF, où model.vert fait plier l'antenne. Le pied
-           est décalé au croisement du montant central et de la ceinture. */
-        constexpr vec3 ANTENNE_CROISEMENT{0.0f, -0.169f, 0.163f};
-        shader.setVec2("u_antenne", m_etatPlanche.antenne);
-        drawModel(shader, m_antenne,
-                  root * glm::rotate(mat4(1.0f), -PI / 2.0f, vec3{0.0f, 1.0f, 0.0f}) *
-                      glm::translate(mat4(1.0f), ANTENNE_CROISEMENT),
-                  Pass::Opaque);
+        /* Tige du fil de laine. Repère de la cellule glTF, où model.vert la fait
+           plier. Le pied est sur le montant central, à mi-chemin entre la ceinture
+           et le compas (BEJ, musée de Dax). */
+        const mat4 tige = root * glm::rotate(mat4(1.0f), -PI / 2.0f, vec3{0.0f, 1.0f, 0.0f}) *
+                          glm::translate(mat4(1.0f), TIGE_PIED);
+        const vec2 fleche = TIGE_TREMBLEMENT * m_etatPlanche.antenne;
+        shader.setVec2("u_antenne", fleche);
+        drawModel(shader, m_antenne, tige, Pass::Opaque);
         shader.setVec2("u_antenne", vec2{0.0f});
+        /* Le fil, modelé vers le bas, tourné dans sa direction au bout de la tige.
+           Corps (avant, haut, droite) vers ce repère (droite, haut, avant). */
+        const vec3 haut = -vec3{-m_etatPlanche.fil.z, m_etatPlanche.fil.y, m_etatPlanche.fil.x};
+        const vec3 cote = glm::normalize(glm::cross(
+            haut, std::abs(haut.x) < 0.9f ? vec3{1.0f, 0.0f, 0.0f} : vec3{0.0f, 0.0f, 1.0f}));
+        const mat4 pose{vec4(cote, 0.0f), vec4(haut, 0.0f), vec4(glm::cross(cote, haut), 0.0f),
+                        vec4(TIGE_BOUT + TIGE_FLECHE_BOUT * vec3{fleche.x, 0.0f, fleche.y}, 1.0f)};
+        shader.setFloat("u_mat", MATITE_TISSU);
+        drawModel(shader, m_filLaine, tige * pose, Pass::Opaque);
+        shader.setFloat("u_mat", m_matitePeinture);
     }
     drawModel(shader, m_feux, root, Pass::Opaque);
     drawModel(shader, m_feuxAvant, root, Pass::Opaque);

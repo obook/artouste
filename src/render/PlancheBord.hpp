@@ -49,6 +49,8 @@ struct EtatPlanche {
     float freinRotor = 1.0f;
     /* Antenne avant : flèche de sa pointe, en mètres (x de côté, y vers le nez). */
     vec2 antenne{0.0f};
+    /* Fil de laine au bout de la tige : sa direction, repère du corps (FilLaine.hpp). */
+    vec3 fil{0.0f, -1.0f, 0.0f};
 };
 
 /* Échelle d'un cadran : angle de la valeur 'vmin' en degrés depuis midi,

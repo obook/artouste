@@ -154,8 +154,9 @@ modèles :
 python3 tools/modele/feux.py $M
 ```
 
-L'antenne du nez est posée sur le modèle libre seulement. Elle tremble en vol
-dans la boîte `ANTENNE_MIN` / `ANTENNE_MAX` de `model.vert` :
+La tige du nez et son fil de laine rouge (`fil-laine.ac`) sont sur le modèle libre
+seulement. La tige tremble en vol dans la boîte `ANTENNE_MIN` / `ANTENNE_MAX` de
+`model.vert`. Le fil suit le vent relatif (`FilLaine.hpp`) :
 
 ```bash
 python3 tools/modele/antenne.py $M
@@ -205,7 +206,7 @@ qu'aux plans flous du rotor lancé.
 Si les cotes changent, relancer ces scripts et mettre à jour :
 
 - les feux et la tuyère dans `ApplicationRenderEffects.cpp` ;
-- le pied de l'antenne du nez (`ANTENNE_CROISEMENT`) dans `LoadedHelicopterDraw.cpp` ;
+- le pied de la tige du fil de laine (`TIGE_PIED`) dans `LoadedHelicopterDetail.hpp` ;
 - le montant du compas dans `planche_se3130_donnees.py` ;
 - les pilotes dans `LoadedHelicopterDetail.hpp` et les sièges dans `sieges_se3130.py` ;
 - les appuis au sol dans `physics/constants.hpp`.
@@ -240,10 +241,10 @@ blender -b --factory-startup -P tools/modele/sieges_se3130.py -- \
     assets/models/Alouette-II/Models/Interior/sieges-se3130.glb
 ```
 
-Le dossier `assets/models/Alouette-II/` est ignoré par git : les .glb
 L'armée de terre a les siens, `sieges-se3130-armeedeterre.glb` : même commande
 avec ce nom de fichier, suivie de `armeedeterre`.
 
+Le dossier `assets/models/Alouette-II/` est ignoré par git : les .glb
 s'ajoutent avec `git add -f`.
 
 ## Cellule de rechange en glTF (modèle 3dexport, hors dépôt)

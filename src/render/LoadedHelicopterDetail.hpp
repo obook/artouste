@@ -118,6 +118,15 @@ inline const CadranPoste CADRAN_ALTIMETRE_SE3130{{-4.3021f, -0.2994f, 0.0f}, 0.0
    que celle de FlightGear. Pilotes relevés de PILOTE_RELEVE, d'après des photos :
    les yeux 20 cm au-dessus de la ceinture. Même valeur dans sieges_se3130.py. */
 inline constexpr float PILOTE_RELEVE = 0.12f;
+/* Tige du fil de laine : décalage de son pied, puis attache du fil (POINTE dans
+   tools/modele/antenne.py). */
+inline constexpr vec3 TIGE_PIED{0.0f, -0.044f, 0.039f};
+inline constexpr vec3 TIGE_BOUT{-0.003f, 0.2198f, 4.538f};
+/* Part du tremblement de l'antenne 3dexport : un fil d'acier de 2 mm résonne vers
+   55 Hz, loin des 18 Hz du rotor, son bout ne bouge que d'un millimètre. */
+inline constexpr float TIGE_TREMBLEMENT = 0.15f;
+/* Part de la flèche à l'attache, plus bas que le sommet de la boîte de model.vert. */
+inline constexpr float TIGE_FLECHE_BOUT = 0.70f;
 /* Uniforme u_mat pendant le dessin de l'équipage : tenues et peau sans éclat. */
 inline constexpr float MATITE_TISSU = 0.95f;
 /* Tôles extérieures : satinées, presque mates pour l'armée de terre. */

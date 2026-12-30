@@ -32,6 +32,7 @@ add_executable(artouste_tests
     zombie_horde_tests.cpp
     wave_manager_tests.cpp
     bille_tests.cpp
+    fil_laine_tests.cpp
     tablier_pont_tests.cpp
     toit_batiment_tests.cpp
     ground_impact_tests.cpp

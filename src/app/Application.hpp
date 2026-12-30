@@ -715,6 +715,7 @@ private:
     float m_huileC   = 15.0f;
     float m_plancheT = 0.0f;  /* instant du dernier calcul */
     float m_freinRotor = 1.0f;  /* poignée de frein rotor, glisse vers sa position */
+    vec3  m_fil{0.0f, -1.0f, 0.0f};  /* fil de laine, lissé */
     /* Valeurs réellement affichées : les précédentes calées sur la graduation de
        l'instrument, avec hystérésis. Sans elle, un régime posé sur une frontière
        d'arrondi ferait osciller le compteur entre deux graduations, ce qui est

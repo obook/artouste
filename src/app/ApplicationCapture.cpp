@@ -18,6 +18,7 @@
 #include "app/ApplicationCaptureReglages.hpp"
 #include "app/AppConstants.hpp"
 #include "render/Camera.hpp"
+#include "render/FilLaine.hpp"
 #include "render/LoadedHelicopter.hpp"
 #include "physics/constants.hpp"
 #include "render/Terrain.hpp"
@@ -115,6 +116,17 @@ void Application::captureScreenshot(const std::filesystem::path& path) {
     const mat4  rotation   = glm::rotate(mat4(1.0f), glm::radians(90.0f - headingDeg),
                                          vec3{0.0f, 1.0f, 0.0f});
     const mat4  base       = glm::translate(mat4(1.0f), shotPos) * rotation;
+
+    /* ARTOUSTE_SHOT_DERAPAGE : degrés, positif vers la droite, pour voir le fil de laine
+       à la vitesse ARTOUSTE_SHOT_IAS (km/h). */
+    if (std::getenv("ARTOUSTE_SHOT_DERAPAGE") != nullptr) {
+        const float derapage = glm::radians(shotFloat("ARTOUSTE_SHOT_DERAPAGE", 0.0f));
+        const vec3  vitesse  = vec3{std::cos(derapage), 0.0f, std::sin(derapage)} *
+                              (shotFloat("ARTOUSTE_SHOT_IAS", 170.0f) / 3.6f);
+        m_flight.reset(shotPos, glm::quat_cast(mat3(rotation)), mat3(rotation) * vitesse);
+        /* Déjà stabilisé : une capture n'a pas le temps du lissage. */
+        m_fil = render::directionFil(vitesse, vec3{0.0f, -1.0f, 0.0f}, 1.0f);
+    }
 
     /* ARTOUSTE_SHOT_CARBURANT : litres restants, pour voir la lampe de la jauge. */
     m_flight.drainFuel(m_flight.fuelLiters() -

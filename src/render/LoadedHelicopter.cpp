@@ -160,8 +160,9 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
         m_tailBladeVerte =
             m_tailBlade.acquireTexture(dir / "Externals/TailRotor/tailrotor-armeedeterre.png");
         m_tailGuardVert = m_tailGuard.acquireTexture(dir / "tailguard-armeedeterre.png");
-        m_antenne = loadPart(dir / "antenne.ac", {});
-        m_ouies   = loadPart(dir / "ouies.ac", {}, {"vitres"});
+        m_antenne  = loadPart(dir / "antenne.ac", {});
+        m_filLaine = loadPart(dir / "fil-laine.ac", {});
+        m_ouies    =loadPart(dir / "ouies.ac", {}, {"vitres"});
     }
 }
 

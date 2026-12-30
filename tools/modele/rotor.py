@@ -2,7 +2,9 @@
 """
 rotor.py
 Construit la tête, un bras et une pale du rotor principal, pour les deux modèles.
-Écrit rotor-tete.glb, rotor-bras.glb, rotor-pale.glb et rotor.png. Cotes prises sur le plan trois
+Écrit rotor-tete.glb, rotor-bras.glb, rotor-pale.glb, rotor.png et
+rotor-armeedeterre.png (pales olive à bout rouge). mainrotor-armeedeterre.png
+est le disque flou assorti, tiré de mainrotor.png. Cotes prises sur le plan trois
 vues et sur photos (voir docs/ASSETS.md).
 
 Usage (depuis la racine du dépôt) :
@@ -197,11 +199,16 @@ def pale(t):
     t.tige(0.96 * X - 0.045 * Z, 1.20 * X - 0.165 * Z - 0.012 * Y, 0.005, "acier", 0.008)
 
 
-def texture(chemin):
+# Pale et son bout. Armée de terre : olive et rouge, d'après BEJ au musée de Dax.
+PALES_CIVILES = (45, 49, 45), (196, 156, 34)
+PALES_ARMEE = (68, 68, 54), (124, 34, 30)
+
+
+def texture(chemin, couleurs=PALES_CIVILES):
     """Dessine rotor.png. Teintes choisies à l'oeil d'après les photos."""
     alea = np.random.default_rng(1020)
     image = np.zeros((TAILLE, TAILLE, 3), np.float32)
-    teintes = {"pale": (45, 49, 45), "tete": (62, 68, 75), "acier": (112, 113, 112), "noir": (26, 26, 27),
+    teintes = {"pale": couleurs[0], "tete": (62, 68, 75), "acier": (112, 113, 112), "noir": (26, 26, 27),
                "rouge": (138, 30, 28), "jaune": (188, 140, 30), "bleu": (52, 92, 128), "blanc": (172, 170, 160)}
     for nom, (x, y, w, h) in ZONES.items():
         c = np.ones((h, w, 1), np.float32) * np.array(teintes[nom], np.float32)
@@ -221,9 +228,19 @@ def texture(chemin):
             # Joints des caissons du bord de fuite.
             for r in np.arange(1.45, 4.95, 0.35):
                 ombre = np.where((np.abs(rayon - r) < 0.003) & (u > 0.35), ombre * 0.72, ombre)
-            c = np.where(rayon[..., None] > 4.97, np.array((196, 156, 34)), c)
+            c = np.where(rayon[..., None] > 4.97, np.array(couleurs[1]), c)
         image[y:y + h, x:x + w] = c * ombre[..., None]
     Image.fromarray(np.clip(image, 0, 255).astype(np.uint8)).save(chemin, optimize=True)
+
+
+def disque_armee(dossier):
+    """Plans flous du rotor lancé : le jaune des bouts passe au rouge."""
+    a = np.asarray(Image.open(dossier / "mainrotor.png").convert("RGBA")).astype(np.float32)
+    jaune = a[..., 0] - a[..., 2] > 50
+    clarte = a[..., :3].mean(-1, keepdims=True) / 133.0     # 133 : clarté moyenne du jaune
+    a[..., :3] = np.where(jaune[..., None], np.array(PALES_ARMEE[1]) * clarte, a[..., :3])
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(
+        dossier / "mainrotor-armeedeterre.png", optimize=True)
 
 
 def main():
@@ -231,6 +248,8 @@ def main():
         sys.exit(__doc__)
     dossier = Path(sys.argv[1])
     texture(dossier / "rotor.png")
+    texture(dossier / "rotor-armeedeterre.png", PALES_ARMEE)
+    disque_armee(dossier)
     pieces = {"tete": tete, "bras": manchon, "pale": pale}
     n = {}
     for nom, dessiner in pieces.items():

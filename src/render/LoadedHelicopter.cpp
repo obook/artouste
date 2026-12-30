@@ -105,7 +105,8 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
         m_facesPlanche = loadPart(planche, {"caisse", "frein"});
         m_freinRotor   = loadPart(planche, {"caisse", "faces"});
         /* Sièges, banquette et ceintures (tools/modele/sieges_se3130.py). */
-        m_sieges = loadPart(dir / "Interior/sieges-se3130.glb", {});
+        m_sieges      = loadPart(dir / "Interior/sieges-se3130.glb", {});
+        m_siegesArmee = loadPart(dir / "Interior/sieges-se3130-armeedeterre.glb", {});
     }
 
     /* Instruments animés du tableau de bord (chargés à part, voir
@@ -118,6 +119,8 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
     m_mainHub   = loadPart(dir / "Externals/MainRotor/rotor-tete.glb", {});
     m_mainArm   = loadPart(dir / "Externals/MainRotor/rotor-bras.glb", {});
     m_mainBlade = loadPart(dir / "Externals/MainRotor/rotor-pale.glb", {});
+    m_mainBladeArmee =
+        m_mainBlade.acquireTexture(dir / "Externals/MainRotor/rotor-armeedeterre.png");
     m_tailHub   = loadPart(dir / "Externals/TailRotor/tailrotor.ac", skipRotor);
     m_tailBlade = loadPart(dir / "Externals/TailRotor/blade.ac", skipRotor);
     /* Plans flous du modèle : ils sont dans blade.ac, à côté de la pale nette. On
@@ -126,6 +129,10 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
        disque) se répète tout autour du mât, d'où deux pièces séparées. */
     m_mainBlur = loadPart(dir / "Externals/MainRotor/blade.ac", {"blade", "disc"});
     m_mainDisc = loadPart(dir / "Externals/MainRotor/blade.ac", {"blade", "blur"});
+    const std::filesystem::path disqueArmee =
+        dir / "Externals/MainRotor/mainrotor-armeedeterre.png";
+    m_mainBlurArmee = m_mainBlur.acquireTexture(disqueArmee);
+    m_mainDiscArmee = m_mainDisc.acquireTexture(disqueArmee);
     m_tailBlur = loadPart(dir / "Externals/TailRotor/blade.ac", {"blade", "disc"});
     m_tailDisc = loadPart(dir / "Externals/TailRotor/blade.ac", {"blade", "blur"});
     /* Livrée Gendarmerie des pales de queue : texture de rechange (jaune zébré
@@ -236,7 +243,12 @@ void LoadedHelicopter::setLivery(Livery livery) {
     const bool verte = livery == Livery::ArmeeDeTerre && !m_gltf;
     m_tailBlade.setLivery(verte ? m_tailBladeVerte : m_tailBladeLivery);
     m_tailGuard.setLivery(verte ? m_tailGuardVert : m_tailGuardLivery);
-    m_manchon = verte;
+    m_versionArmee = verte;
+    /* Rotor principal : pièces communes aux deux modèles. */
+    const bool armee = livery == Livery::ArmeeDeTerre;
+    m_mainBlade.setLivery(armee ? m_mainBladeArmee : nullptr);
+    m_mainBlur.setLivery(armee ? m_mainBlurArmee : nullptr);
+    m_mainDisc.setLivery(armee ? m_mainDiscArmee : nullptr);
     m_matitePeinture = livery == Livery::ArmeeDeTerre ? MATITE_ARMEE : MATITE_CIVILE;
 }
 

@@ -10,6 +10,8 @@ y vers le haut, droite du pilote vers -z.
 Usage (depuis la racine du dépôt) :
     blender -b --factory-startup -P tools/modele/sieges_se3130.py -- \\
         assets/models/Alouette-II/Models/Interior/sieges-se3130.glb
+    Avec "armeedeterre" à la suite : skaï bleu marine et banquette en toile
+    (sieges-se3130-armeedeterre.glb).
 
 Auteur : O. Booklage
 Date : décembre 2026
@@ -35,6 +37,9 @@ TAILLE = 1024
 TEINTES = {"tissu": (112, 108, 98), "lisere": (112, 28, 26), "sangle": (66, 62, 66),
            "metal": (150, 150, 150), "lunette": (18, 18, 19), "noir": (6, 6, 6),
            "peinture": (66, 69, 52), "harnais": (40, 40, 40)}  # noir des sangles du pilote
+# Armée de terre, d'après BEJ (n° 1634, musée de Dax) et AMB (Malcros, page 9).
+ARMEE = {"tissu": (34, 40, 56), "dossier": (28, 31, 38), "lisere": (26, 30, 42),
+         "sangle": (62, 57, 72), "toile": (92, 86, 70)}
 NOMS = list(TEINTES)
 REGIONS = {"assise": (0.0, 0.5), "dossier": (0.5, 0.5)}  # coin bas gauche, côté 0,5
 
@@ -207,25 +212,59 @@ def siege(p, z):
                      dessus=(0.6, 1.0, 0.0), teinte="harnais")
 
 
-def banquette(p):
-    """Banquette arrière : caisson, trois places et leurs harnais débouclés."""
+def toile(p, a, b, z, demi, n, creux):
+    """Toile tendue de a à b, en (x, y), qui se creuse à l'opposé de n."""
+    a, b = V((*a, z)), V((*b, z))
+    bords = []
+    for k in range(9):
+        t = k / 8
+        c = a.lerp(b, t) - n * creux * 4.0 * t * (1.0 - t)
+        pente = ((b - a) - n * creux * 4.0 * (1.0 - 2.0 * t)).normalized()
+        m = V((-pente.y, pente.x, 0.0))
+        bords.append((c - V((0.0, 0.0, demi)), c + V((0.0, 0.0, demi)), m if m.dot(n) > 0.0 else -m))
+    ruban(p, bords, teinte="toile")
+
+
+def armature(p, large):
+    """Tubes de la banquette en toile : trois traverses et des pieds."""
+    (xa, ya), (xb, yb) = BANC_ASSISE
+    (xd, yd) = BANC_DOSSIER[1]
+    for x, y in ((xa, ya), (xb, yb), (xd, yd)):
+        tube(p, [(x, y - 0.012, -large), (x, y - 0.012, large)], 0.012)
+    for z in (-large + 0.10, -0.195, 0.195, large - 0.10):
+        tube(p, [(xa, ya - 0.012, z), (xa, PLANCHER, z)], 0.011)
+
+
+def banquette(p, en_toile):
+    """Banquette arrière : trois places et leurs harnais débouclés."""
     (xa, ya), (xb, yb) = BANC_ASSISE
     (xc, yc), (xd, yd) = BANC_DOSSIER
     large = BANC_Z[2] + BANC_DEMI
-    # Les coins arrière touchaient la coque.
-    P.boite(p, xa + 0.05, xb - 0.06, PLANCHER, ya - EPAISSEUR, -large + 0.10, large - 0.10)
-    tube(p, [(xa + 0.03, ya - EPAISSEUR - 0.012, -large), (xa + 0.03, ya - EPAISSEUR - 0.012, large)],
-         0.012)
+    if en_toile:
+        armature(p, large)
+    else:
+        # Les coins arrière touchaient la coque.
+        P.boite(p, xa + 0.05, xb - 0.06, PLANCHER, ya - EPAISSEUR, -large + 0.10, large - 0.10)
+        tube(p, [(xa + 0.03, ya - EPAISSEUR - 0.012, -large),
+                 (xa + 0.03, ya - EPAISSEUR - 0.012, large)], 0.012)
+    # Hauteur des sangles : sur le coussin bombé, ou au creux de la toile.
+    creux = 0.022 if en_toile else 0.0
+    pose = lambda t, h: h - 0.012 - creux * 4.0 * t * (1.0 - t) if en_toile and 0.0 < t < 1.0 else h
     for z in BANC_Z:
-        coussin(p, *BANC_ASSISE, z, BANC_DEMI, "assise")
-        milieu, n = coussin(p, *BANC_DOSSIER, z, BANC_DEMI, "dossier")
+        if en_toile:
+            n = V((yc - yd, xd - xc, 0.0)).normalized()
+            toile(p, (xa, ya), (xb, yb), z, BANC_DEMI + 0.002, V((0.0, 1.0, 0.0)), creux)
+            toile(p, (xb, yb), (xd, yd), z, BANC_DEMI + 0.002, n, creux)
+        else:
+            coussin(p, *BANC_ASSISE, z, BANC_DEMI, "assise")
+            milieu, n = coussin(p, *BANC_DOSSIER, z, BANC_DEMI, "dossier")
         # Bretelles contre le dossier, ventrale posée sur l'assise.
-        dos = lambda t, h: (xc + (xd - xc) * t + n.x * h, yc + (yd - yc) * t + n.y * h)
+        dos = lambda t, h: (xc + (xd - xc) * t + n.x * pose(t, h), yc + (yd - yc) * t + n.y * pose(t, h))
         for dz in (-0.085, 0.085):
             sangle_plate(p, [(*dos(1.06, -0.050), z + dz), (*dos(1.02, 0.004), z + dz),
                              (*dos(0.90, 0.015), z + dz), (*dos(0.35, 0.016), z + 0.8 * dz),
                              (*dos(0.12, 0.016), z + 0.5 * dz)], dessus=n)
-        dessus = lambda t: ya + (yb - ya) * t + 0.016
+        dessus = lambda t: ya + (yb - ya) * t + pose(t, 0.016)
         x = lambda t: xa + (xb - xa) * t
         for signe in (-1.0, 1.0):
             sangle_plate(p, [(x(0.93), dessus(0.93) - 0.004, z + signe * (BANC_DEMI - 0.012)),
@@ -251,7 +290,7 @@ def texture():
         # Coutures : quatre côtes sur l'assise, trois bandes sur le dossier.
         for c in ((0.2, 0.4, 0.6, 0.8) if nom == "assise" else (0.27, 0.73)):
             clair *= 1.0 - 0.45 * np.exp(-((x - c) / 0.007) ** 2) - 0.10 * np.exp(-((x - c) / 0.03) ** 2)
-        carre = np.array(TEINTES["tissu"], np.float32) * clair[..., None]
+        carre = np.array(TEINTES.get(nom, TEINTES["tissu"]), np.float32) * clair[..., None]
         carre += (trame + alea.normal(0.0, 2.5, (m, m)))[..., None]
         ax, ay = round(x0 * TAILLE), round(y0 * TAILLE)
         img[ay:ay + m, ax:ax + m] = carre
@@ -267,14 +306,18 @@ def texture():
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
-    if len(args) != 1:
+    armee = args[1:] == ["armeedeterre"]
+    if len(args) != 1 and not armee:
         sys.exit(__doc__)
+    if armee:
+        TEINTES.update(ARMEE)
+        NOMS[:] = TEINTES
     for ob in list(bpy.data.objects):
         bpy.data.objects.remove(ob)
     sieges = P.Pieces()
     siege(sieges, -SIEGE_Z)
     siege(sieges, SIEGE_Z)
-    banquette(sieges)
+    banquette(sieges, armee)
     P.objet("sieges", sieges, P.materiau(texture()))
     bpy.ops.export_scene.gltf(filepath=os.path.abspath(args[0]), export_format="GLB",
                               export_yup=True, export_image_format="JPEG", export_jpeg_quality=90)

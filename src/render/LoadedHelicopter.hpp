@@ -174,6 +174,9 @@ private:
     const Texture*     m_tailGuardLivery   = nullptr;  /* arceau de queue Gendarmerie (jaune uni) */
     const Texture*     m_tailBladeVerte    = nullptr;  /* armée de terre, modèle libre */
     const Texture*     m_tailGuardVert     = nullptr;
+    const Texture*     m_mainBladeArmee    = nullptr;  /* pales olive à bout rouge */
+    const Texture*     m_mainBlurArmee     = nullptr;  /* même chose, rotor lancé */
+    const Texture*     m_mainDiscArmee     = nullptr;
     const Texture*     m_tailGuardOrigine  = nullptr;  /* arceau de queue livrée d'origine (gris métal) */
     Model              m_interior;
     /* Équipage du modèle libre, partagé par les deux sièges. */
@@ -202,6 +205,7 @@ private:
     Model              m_facesPlanche;  /* ses faces de cadrans, éclairées la nuit */
     Model              m_freinRotor;    /* sa poignée de frein rotor, mobile */
     Model              m_sieges;        /* sièges, banquette et ceintures du modèle libre */
+    Model              m_siegesArmee;   /* skaï marine et banquette en toile */
 
     /* Altimètre : cadran seul, ses deux aiguilles sont m_aiguille. */
     Model              m_altStatic;
@@ -243,7 +247,7 @@ private:
     Model              m_turbine;            /* turbine et boîte de transmission du modèle libre */
     Model              m_tuyereCourbe;
     Model              m_tuyereManchon;      /* armée de terre, années 1980 */
-    bool               m_manchon = false;
+    bool               m_versionArmee = false;  /* tuyère à manchon et sièges de l'armée de terre */
     float              m_matitePeinture = 0.0f; /* selon la livrée, voir setLivery */
     std::filesystem::path m_dossier;         /* dossier du modèle, pour les textures des feux */
 };

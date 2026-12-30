@@ -241,6 +241,9 @@ blender -b --factory-startup -P tools/modele/sieges_se3130.py -- \
 ```
 
 Le dossier `assets/models/Alouette-II/` est ignoré par git : les .glb
+L'armée de terre a les siens, `sieges-se3130-armeedeterre.glb` : même commande
+avec ce nom de fichier, suivie de `armeedeterre`.
+
 s'ajoutent avec `git add -f`.
 
 ## Cellule de rechange en glTF (modèle 3dexport, hors dépôt)

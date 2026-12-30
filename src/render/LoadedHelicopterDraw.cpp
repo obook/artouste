@@ -73,7 +73,7 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
         drawModel(shader, m_tailGuard, root, Pass::Opaque);
         drawModel(shader, m_ouies, root, Pass::Opaque);
         drawModel(shader, m_turbine, root, Pass::Opaque);
-        drawModel(shader, m_manchon ? m_tuyereManchon : m_tuyereCourbe, root, Pass::Opaque);
+        drawModel(shader, m_versionArmee ? m_tuyereManchon : m_tuyereCourbe, root, Pass::Opaque);
         /* Repère de la cellule glTF, où model.vert fait plier l'antenne. Le pied
            est décalé au croisement du montant central et de la ceinture. */
         constexpr vec3 ANTENNE_CROISEMENT{0.0f, -0.169f, 0.163f};
@@ -162,7 +162,7 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
         shader.setFloat("u_mat", 0.0f);
         return;
     }
-    drawModel(shader, m_sieges, root, Pass::Opaque);
+    drawModel(shader, m_versionArmee ? m_siegesArmee : m_sieges, root, Pass::Opaque);
     /* Inclinaison du manche cyclique (issue de yoke.xml) : tangage autour de l'axe
        latéral (notre Z), roulis autour de l'axe avant-arrière (notre X). */
     /* Débattement visuel réduit (15 et 10 degrés chez FlightGear) : au-delà, la main du

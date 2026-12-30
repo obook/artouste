@@ -78,6 +78,11 @@ void traiterEntrees(GLFWwindow* fenetre, Etat& etat) {
     const bool          frontBas    = clavierBas || manette.bas;
     const bool          frontRetour = clavierRetour || manette.retour;
 
+    /* "Annuler" est surligné à la manette : un premier Entrée efface le surlignage
+       sans confirmer, sinon il ferait le contraire de ce qui est affiché. */
+    const bool confirmation   = etat.aFabriquer >= 0 || etat.aSupprimer >= 0;
+    const bool entreeAmbigue = frontValider && confirmation && etat.manette.surligne;
+
     /* Clavier ou souris : le surlignage de la manette s'efface. */
     if (clavierHaut || clavierBas || frontValider || frontSupprimer || frontRelief ||
         glfwGetMouseButton(fenetre, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS) {
@@ -105,8 +110,11 @@ void traiterEntrees(GLFWwindow* fenetre, Etat& etat) {
         return;
     }
 
-    if (etat.aFabriquer >= 0 || etat.aSupprimer >= 0) {
+    if (confirmation) {
         /* Une confirmation attend : Entrée confirme, Échap renonce. */
+        if (entreeAmbigue) {
+            return;
+        }
         if (frontValider && etat.aFabriquer >= 0) {
             /* Rien à lancer sur une estimation invalide : le bouton de l'écran
                reste caché dans ce cas, la touche doit faire de même. */

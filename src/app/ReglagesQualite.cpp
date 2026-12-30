@@ -21,11 +21,10 @@ struct Choix {
     const char* libelle; /* nul : le nombre lui-même */
 };
 
-/* Du plus léger au plus coûteux. Sans limite d'arbres, Arcachon en sème 5,4
-   millions et une image y prend 31 ms : "max" s'arrête avant. */
+/* Du plus léger au plus coûteux. */
 constexpr int   ARBRES_NORMAL = 1'600'000;
-constexpr Choix ARBRES[]  = {{0, "non"}, {200'000, "min"}, {ARBRES_NORMAL, "normal"},
-                             {3'200'000, "max"}};
+constexpr Choix ARBRES[]  = {{0, "non"}, {200'000, "min"}, {600'000, "moyen"},
+                             {ARBRES_NORMAL, "normal"}};
 constexpr Choix MSAA[]    = {{0, "aucun"}, {2, "2x"}, {4, "4x"}, {8, "8x"}};
 constexpr Choix SOMMETS[] = {{300'000, "simplifié"}, {1'200'000, "normal"}, {0, "complet"}};
 constexpr Choix TUILES[]  = {{0, "éteintes"}, {4096, "réduites"}, {8192, "normales"},

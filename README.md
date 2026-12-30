@@ -443,9 +443,8 @@ corrige à part :
 | Maillage du sol | simplifié | normal | normal |
 | Tuiles fines | réduites | normales | larges |
 
-Les arbres ont quatre valeurs : non, min (200 000 au plus), normal (1 600 000) et
-max (3 200 000). `max` ne change que les grandes cartes boisées, comme cote-landes
-et Arcachon.
+Les arbres ont quatre valeurs : non, min (200 000 au plus), moyen (600 000) et
+normal (1 600 000).
 
 `Normale` est le niveau d'une installation neuve. Les choix s'appliquent au vol
 suivant, sauf l'anticrénelage, qui attend le prochain lancement du jeu. Ils sont

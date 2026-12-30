@@ -104,12 +104,12 @@ TEST_CASE("qualité : une valeur hors liste s'affiche et se décale", "[reglages
 
     ReglagesQualite moins = r;
     decaler(moins, LigneReglage::Arbres, -1);
-    REQUIRE(moins.arbres == 200'000);
+    REQUIRE(moins.arbres == 600'000);
     decaler(r, LigneReglage::Arbres, +1);
     REQUIRE(r.arbres == 1'600'000);
 }
 
-TEST_CASE("qualité : arbres non, min, normal, max", "[reglages]") {
+TEST_CASE("qualité : arbres non, min, moyen, normal", "[reglages]") {
     ReglagesQualite r = reglagesDe(Qualite::Legere);
     REQUIRE(libelleValeur(r, LigneReglage::Arbres) == "min");
     decaler(r, LigneReglage::Arbres, -1);
@@ -118,9 +118,11 @@ TEST_CASE("qualité : arbres non, min, normal, max", "[reglages]") {
     REQUIRE(r.arbres == 0);
     decaler(r, LigneReglage::Arbres, +1);
     decaler(r, LigneReglage::Arbres, +1);
+    REQUIRE(libelleValeur(r, LigneReglage::Arbres) == "moyen");
+    decaler(r, LigneReglage::Arbres, +1);
     REQUIRE(libelleValeur(r, LigneReglage::Arbres) == "normal");
     decaler(r, LigneReglage::Arbres, +1);
-    REQUIRE(libelleValeur(r, LigneReglage::Arbres) == "max");
+    REQUIRE(r.arbres == 1'600'000);
 }
 
 /* "non" passe par la clé arbres : arbres_max 0 veut dire "valeur par défaut". */

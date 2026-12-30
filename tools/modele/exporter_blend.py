@@ -53,6 +53,8 @@ FABRIQUES = {
     "antenne": "antenne.py",
     "sieges": "sieges_se3130.py",
     "planche": "planche_se3130.py",
+    "turbine": "turbine.py",
+    "rotor": "rotor.py",
 }
 
 # Passage du repère de Blender (z en haut) à celui du .ac (y en haut).

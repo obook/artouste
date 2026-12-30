@@ -22,6 +22,10 @@ uniform mat4 u_proj;
 uniform vec2 u_uvDecalage; /* défilement de texture (rose du compas), 0 sinon */
 uniform vec2 u_antenne;    /* flèche au bout de l'antenne avant (m) : côté, long ; 0 sinon */
 
+uniform float u_flechePale; /* pale au repos : descente du bout sous son poids (m), 0 sinon */
+const float PALE_PIED = 0.9; /* la pale plie à partir d'ici (m) */
+const float PALE_BOUT = 5.1;
+
 /* Antenne avant du modèle 3dexport : la boîte, en mètres dans le repère du
    maillage, ne contient qu'elle (ANTENNE dans convertir_3dexport.py). */
 const vec3 ANTENNE_MIN = vec3(-0.012, 0.0525, 4.535);
@@ -41,6 +45,8 @@ void main() {
         float h = (a_pos.y - ANTENNE_MIN.y) / (ANTENNE_MAX.y - ANTENNE_MIN.y);
         pos.xz += u_antenne * h * h;
     }
+    float part = max((a_pos.x - PALE_PIED) / (PALE_BOUT - PALE_PIED), 0.0);
+    pos.y -= u_flechePale * part * part;
     vec4 world  = u_model * vec4(pos, 1.0);
     v_worldPos  = world.xyz;
     v_pos       = a_pos;

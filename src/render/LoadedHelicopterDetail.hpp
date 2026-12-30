@@ -34,7 +34,8 @@ inline constexpr float Y_OFFSET = 1.387f;
 /* Position des rotors (dans le repère du modèle, avant correction). Ces valeurs
    proviennent des fichiers d'assemblage de FlightGear. Une coordonnée
    FlightGear (x, y, z) correspond chez nous à (x, z, y). */
-inline const vec3      MAIN_HUB{-2.142f, 0.177f, 0.000f};
+/* Hauteur lue sur le plan trois vues : pales à 2,59 m du sol. */
+inline const vec3      MAIN_HUB{-2.142f, 0.377f, 0.000f};
 inline constexpr float MAIN_BLADE_RISE = 0.826f;
 inline constexpr int   MAIN_BLADES     = 3;
 
@@ -119,6 +120,8 @@ inline const CadranPoste CADRAN_ALTIMETRE_SE3130{{-4.3021f, -0.2994f, 0.0f}, 0.0
 inline constexpr float PILOTE_RELEVE = 0.12f;
 /* Uniforme u_mat pendant le dessin de l'équipage : tenues et peau sans éclat. */
 inline constexpr float MATITE_TISSU = 0.95f;
+/* Tête et pales du rotor : peinture terne. */
+inline constexpr float MATITE_ROTOR = 0.6f;
 inline const vec3 PILOT_OFFSET = fgToAssimp(vec3{-3.97159f, -0.35000f, -0.54200f + PILOTE_RELEVE});
 
 /* Copilote sur le siège gauche : même position que le pilote mais côté latéral

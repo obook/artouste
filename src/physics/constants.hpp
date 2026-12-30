@@ -60,7 +60,7 @@ inline constexpr float PATIN_ENFONCEMENT_MAX = 0.3f;  /* m, au-delà on remonte 
 inline constexpr float CELLULE_NEZ_X      = 4.90f;  /* bout de la verrière */
 inline constexpr float CELLULE_CABINE_X   = 3.7f;
 inline constexpr float CELLULE_FLANC_Z    = 0.71f;
-inline constexpr float CELLULE_MOYEU_Y    = 2.4f;   /* tête du rotor principal */
+inline constexpr float CELLULE_MOYEU_Y    = 2.6f;  /* tête du rotor principal */
 inline constexpr float CELLULE_QUEUE_X    = -3.96f; /* moyeu du rotor de queue */
 
 /* --- Pas collectif réel (graduation en degrés) -------------------------------- */

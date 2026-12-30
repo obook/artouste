@@ -65,15 +65,22 @@ void LoadedHelicopter::drawRotors(Shader& shader, const mat4& root, float rotorA
                glm::translate(mat4(1.0f), vec3{0.0f, TAIL_BLADE_RISE, 0.0f});
     };
 
+    shader.setFloat("u_mat", MATITE_ROTOR);
     drawModel(shader, m_mainHub, mainBase, Pass::Opaque);
+    shader.setFloat("u_mat", 0.0f);
     drawModel(shader, m_tailHub, tailBase, Pass::Opaque);
 
     /* Rotor lent ou arrêté : les pales nettes, opaques. */
     const float blur = blurFade(rotorFraction);
     if (blur <= 0.0f) {
+        shader.setFloat("u_flechePale", flechePale(rotorFraction));
+        shader.setFloat("u_mat", MATITE_ROTOR);
         for (int k = 0; k < MAIN_BLADES; ++k) {
+            drawModel(shader, m_mainArm, mainBladeMat(k), Pass::Opaque);
             drawModel(shader, m_mainBlade, mainBladeMat(k), Pass::Opaque);
         }
+        shader.setFloat("u_mat", 0.0f);
+        shader.setFloat("u_flechePale", 0.0f);
         for (int k = 0; k < TAIL_BLADES; ++k) {
             drawModel(shader, m_tailBlade, tailBladeMat(k), Pass::Opaque);
         }
@@ -88,12 +95,16 @@ void LoadedHelicopter::drawRotors(Shader& shader, const mat4& root, float rotorA
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDepthMask(GL_FALSE);
+    shader.setFloat("u_mat", MATITE_ROTOR);
     for (int k = 0; k < MAIN_BLADES; ++k) {
+        /* Les bras restent visibles, plus légers. */
+        drawModel(shader, m_mainArm, mainBladeMat(k), Pass::Opaque, 1.0f - 0.6f * blur);
         if (sharp > 0.0f) {
             drawModel(shader, m_mainBlade, mainBladeMat(k), Pass::Opaque, sharp);
         }
         drawModel(shader, m_mainBlur, mainBladeMat(k), Pass::Opaque, opacity);
     }
+    shader.setFloat("u_mat", 0.0f);
     for (int k = 0; k < TAIL_BLADES; ++k) {
         if (sharp > 0.0f) {
             drawModel(shader, m_tailBlade, tailBladeMat(k), Pass::Opaque, sharp);

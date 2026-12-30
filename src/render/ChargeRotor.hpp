@@ -30,4 +30,12 @@ inline constexpr float CONICITE_MAX_DEG       = 3.5f;
     return PALES_AFFAISSEMENT_DEG + (cone - PALES_AFFAISSEMENT_DEG) * centrifuge;
 }
 
+/* Courbure des pales arrêtées : descente du bout, en mètres. Avec l'affaissement,
+   le bout tombe d'environ 45 cm (photos). La rotation les redresse. */
+inline constexpr float FLECHE_PALE_M = 0.35f;
+[[nodiscard]] inline float flechePale(float regimeRotor) noexcept {
+    const float reste = 1.0f - std::clamp(regimeRotor / 0.6f, 0.0f, 1.0f);
+    return FLECHE_PALE_M * reste * reste;
+}
+
 } /* namespace artouste::render */

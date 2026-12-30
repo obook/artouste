@@ -117,8 +117,9 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
 
     /* Pièces des rotors : moyeu et pale, principaux et de queue. Une seule pale
        est chargée par rotor, puis recopiée et tournée à l'affichage. */
-    m_mainHub   = loadPart(dir / "Externals/MainRotor/mainrotor.ac", skipRotor);
-    m_mainBlade = loadPart(dir / "Externals/MainRotor/blade.ac", skipRotor);
+    m_mainHub   = loadPart(dir / "Externals/MainRotor/rotor-tete.glb", {});
+    m_mainArm   = loadPart(dir / "Externals/MainRotor/rotor-bras.glb", {});
+    m_mainBlade = loadPart(dir / "Externals/MainRotor/rotor-pale.glb", {});
     m_tailHub   = loadPart(dir / "Externals/TailRotor/tailrotor.ac", skipRotor);
     m_tailBlade = loadPart(dir / "Externals/TailRotor/blade.ac", skipRotor);
     /* Plans flous du modèle : ils sont dans blade.ac, à côté de la pale nette. On

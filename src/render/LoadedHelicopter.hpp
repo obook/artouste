@@ -227,6 +227,7 @@ private:
     mat4               m_asiPlace{1.0f};  /* pose du cadran dans le repère racine */
     bool               m_hasAsi = false;
     Model              m_mainHub;
+    Model              m_mainArm;            /* bras, du moyeu à la pale */
     Model              m_mainBlade;
     Model              m_mainBlur;           /* propblur : pale élargie, une par pale */
     Model              m_mainDisc;           /* propdisc : secteur répété autour du mât */

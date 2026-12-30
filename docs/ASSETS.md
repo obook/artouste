@@ -174,9 +174,37 @@ lueurs, à recopier dans `ApplicationRenderEffects.cpp` :
 python3 tools/modele/feux_avant.py $M
 ```
 
+La turbine et la boîte de transmission, sur le modèle libre seulement. Deux
+tuyères : le manchon droit pour l'armée de terre, la recourbée pour les autres
+livrées. Le script
+affiche la position de la tuyère, à recopier dans `ApplicationRenderEffects.cpp`
+(`NOZZLE_POS`) :
+
+```bash
+python3 tools/modele/turbine.py $M
+```
+
+Cotes et couleurs estimées d'après :
+
+- Malcros, ALAT vol. 18 : plan (page 6) et photo du BIZ (page 113) ;
+- heli-archive.ch : dessin de l'Artouste II ;
+- Wikimedia Commons : photos de Kakoula10 et d'Alf van Beem ;
+- photo du 9A-HAT par Boran Pivcic.
+
+La tête, les bras et les pales du rotor principal, sur les deux modèles :
+
+```bash
+python3 tools/modele/rotor.py $M/Externals/MainRotor
+```
+
+Cotes d'après le plan trois vues (sommet à 2,75 m, pales à 2,59 m, corde de 28 cm).
+Formes d'après des photos de Wikimedia Commons : `RMM Aérospatiale Alouette II 01.JPG`
+et `Hermeskeil Sud Aviation Alouette II SE 3130.jpg`. `blade.ac` ne sert plus
+qu'aux plans flous du rotor lancé.
+
 Si les cotes changent, relancer ces scripts et mettre à jour :
 
-- les feux dans `ApplicationRenderEffects.cpp` ;
+- les feux et la tuyère dans `ApplicationRenderEffects.cpp` ;
 - le pied de l'antenne du nez (`ANTENNE_CROISEMENT`) dans `LoadedHelicopterDraw.cpp` ;
 - le montant du compas dans `planche_se3130_donnees.py` ;
 - les pilotes dans `LoadedHelicopterDetail.hpp` et les sièges dans `sieges_se3130.py` ;

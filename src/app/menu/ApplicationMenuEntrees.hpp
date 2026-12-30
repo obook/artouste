@@ -24,10 +24,10 @@ struct EntreesMenu {
     bool turbine = false;
     bool demo    = false;
     bool quitter = false;
-    bool boutonA = false; /* A de la manette seul, sans la touche Entrée */
-    bool boutonB = false; /* B seul, sans la touche Échap */
 };
 
+/* La manette seule, puis la manette et le clavier réunis. */
+[[nodiscard]] EntreesMenu lireManetteMenu();
 [[nodiscard]] EntreesMenu lireEntreesMenu(GLFWwindow* fenetre);
 
 /* Vrai à l'image où l'entrée vient de s'enfoncer. Met "precedent" à jour. */

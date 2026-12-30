@@ -89,6 +89,7 @@ add_executable(artouste
     app/menu/cartes/EcranCartesClavier.cpp
     app/menu/cartes/EcranCartesDetail.cpp
     app/menu/cartes/EcranCartesMesures.cpp
+    app/menu/cartes/EcranCartesManette.cpp
     app/menu/cartes/EcranCartesRegles.cpp
     app/menu/cartes/EcranCartesTableau.cpp
     app/cartes/FabriqueTuiles.cpp

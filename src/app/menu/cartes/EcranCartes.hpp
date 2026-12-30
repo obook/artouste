@@ -15,6 +15,7 @@
 
 #include "app/cartes/EtatCarte.hpp"
 #include "app/cartes/FabriqueTuiles.hpp"
+#include "app/menu/ApplicationMenuEntrees.hpp"
 
 #include <cstddef>
 #include <filesystem>
@@ -37,6 +38,20 @@ struct Fronts {
     bool tuiles    = false;
     bool rendre    = false;
     bool relief    = false;
+};
+
+/* Bloc de boutons affiché : le surlignage repart de zéro quand il change. */
+enum class Bloc { Carte, Annonce, Suppression, EnCours, CompteRendu };
+
+/* Choix d'un bouton à la manette. Le surlignage ne s'affiche que si elle a servi
+   en dernier : au clavier, Entrée confirme quel que soit le bouton surligné. */
+struct Manette {
+    EntreesMenu       precedentes;
+    bool              surligne = false;
+    bool              activer  = false; /* A vient d'être appuyé */
+    int               bouton   = 0;
+    Bloc              bloc     = Bloc::Carte;
+    std::vector<bool> actifs;           /* boutons dessinés, grisés à faux */
 };
 
 /* Tout ce que l'écran garde d'une image à l'autre. */
@@ -73,6 +88,8 @@ struct Etat {
 
     Fronts fronts;
 
+    Manette manette;
+
     /* Carte sur laquelle portent les touches et les boutons. */
     [[nodiscard]] cartes::EtatCarte&       courante() { return cartes[selection]; }
     [[nodiscard]] const cartes::EtatCarte& courante() const { return cartes[selection]; }
@@ -85,8 +102,22 @@ void lancerFabrication(Etat& etat);
 void supprimerTuiles(Etat& etat);
 
 /* Touches de l'écran : déplacement dans la liste, réglages de la carte,
-   confirmations, sortie. Défini dans EcranCartesClavier.cpp. */
-void traiterClavier(GLFWwindow* fenetre, Etat& etat);
+   confirmations, sortie. La manette y ajoute haut, bas et retour, et choisit les
+   boutons. Défini dans EcranCartesClavier.cpp. */
+void traiterEntrees(GLFWwindow* fenetre, Etat& etat);
+
+/* Entrées de la manette à cette image. Défini dans EcranCartesManette.cpp. */
+struct AppuisManette {
+    bool haut   = false;
+    bool bas    = false;
+    bool retour = false;
+};
+[[nodiscard]] AppuisManette traiterManette(Etat& etat);
+void                        amorcerManette(Etat& etat);
+
+/* Prend l'état des touches sans agir : à appeler à l'ouverture, l'Entrée ou le A
+   qui a ouvert l'écran étant encore tenu. */
+void amorcerEntrees(GLFWwindow* fenetre, Etat& etat);
 
 /* Total installé et espace libre. Défini dans EcranCartesTableau.cpp. */
 void dessinerEntete(const Etat& etat);

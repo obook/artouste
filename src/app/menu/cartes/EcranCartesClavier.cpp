@@ -1,6 +1,7 @@
 /*
  * EcranCartesClavier.cpp
- * Touches du gestionnaire de cartes (voir EcranCartes.hpp).
+ * Touches du gestionnaire de cartes (voir EcranCartes.hpp). La manette est lue
+ * dans EcranCartesManette.cpp.
  *
  * Le curseur est masqué en plein écran : tout doit être atteignable au
  * clavier. Entrée lance puis confirme, Échap annule puis ferme. Pas de F pour
@@ -28,42 +29,61 @@ namespace artouste::app::ecran_cartes {
 
 namespace {
 
-/* Vrai à l'image où la touche vient d'être enfoncée, et à celle-là seulement. */
-[[nodiscard]] bool front(bool actuel, bool& precedent) {
-    const bool debut = actuel && !precedent;
-    precedent        = actuel;
-    return debut;
+[[nodiscard]] Fronts lireTouches(GLFWwindow* fenetre) {
+    const auto touche = [&](int code) { return glfwGetKey(fenetre, code) == GLFW_PRESS; };
+    /* GLFW_KEY_A désigne une POSITION, celle qui écrit "q" en AZERTY. */
+    const auto lettre = [&](char c) { return touche(input::toucheImprimant(c)); };
+
+    Fronts t;
+    t.haut      = touche(GLFW_KEY_UP);
+    t.bas       = touche(GLFW_KEY_DOWN);
+    t.retour    = touche(GLFW_KEY_ESCAPE);
+    t.valider   = touche(GLFW_KEY_ENTER) || touche(GLFW_KEY_KP_ENTER);
+    t.supprimer = touche(GLFW_KEY_DELETE);
+    t.arbres    = lettre('a');
+    t.batiments = lettre('b');
+    t.tuiles    = lettre('t');
+    t.rendre    = lettre('r');
+    t.relief    = lettre('l');
+    return t;
 }
 
 } /* namespace */
 
-void traiterClavier(GLFWwindow* fenetre, Etat& etat) {
-    const bool haut    = glfwGetKey(fenetre, GLFW_KEY_UP) == GLFW_PRESS;
-    const bool bas     = glfwGetKey(fenetre, GLFW_KEY_DOWN) == GLFW_PRESS;
-    const bool retour  = glfwGetKey(fenetre, GLFW_KEY_ESCAPE) == GLFW_PRESS;
-    const bool valider = glfwGetKey(fenetre, GLFW_KEY_ENTER) == GLFW_PRESS ||
-                         glfwGetKey(fenetre, GLFW_KEY_KP_ENTER) == GLFW_PRESS;
-    const bool supprimer = glfwGetKey(fenetre, GLFW_KEY_DELETE) == GLFW_PRESS;
+void amorcerEntrees(GLFWwindow* fenetre, Etat& etat) {
+    glfwPollEvents();
+    etat.fronts = lireTouches(fenetre);
+    amorcerManette(etat);
+}
+
+void traiterEntrees(GLFWwindow* fenetre, Etat& etat) {
+    const Fronts t = lireTouches(fenetre);
     /* Maj enfoncée : la suppression porte sur le relief, pas sur l'image. */
     const bool maj = glfwGetKey(fenetre, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS ||
                      glfwGetKey(fenetre, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS;
-    /* GLFW_KEY_A désigne une POSITION, celle qui écrit "q" en AZERTY. */
-    const bool bascArbres    = glfwGetKey(fenetre, input::toucheImprimant('a')) == GLFW_PRESS;
-    const bool bascBatiments = glfwGetKey(fenetre, input::toucheImprimant('b')) == GLFW_PRESS;
-    const bool bascTuiles    = glfwGetKey(fenetre, input::toucheImprimant('t')) == GLFW_PRESS;
-    const bool rendre        = glfwGetKey(fenetre, input::toucheImprimant('r')) == GLFW_PRESS;
-    const bool bascRelief    = glfwGetKey(fenetre, input::toucheImprimant('l')) == GLFW_PRESS;
 
-    const bool frontRetour    = front(retour, etat.fronts.retour);
-    const bool frontValider   = front(valider, etat.fronts.valider);
-    const bool frontSupprimer = front(supprimer, etat.fronts.supprimer);
-    const bool frontArbres    = front(bascArbres, etat.fronts.arbres);
-    const bool frontBatiments = front(bascBatiments, etat.fronts.batiments);
-    const bool frontTuiles    = front(bascTuiles, etat.fronts.tuiles);
-    const bool frontRendre    = front(rendre, etat.fronts.rendre);
-    const bool frontRelief    = front(bascRelief, etat.fronts.relief);
-    const bool frontHaut      = front(haut, etat.fronts.haut);
-    const bool frontBas       = front(bas, etat.fronts.bas);
+    const bool clavierHaut    = frontMenu(t.haut, etat.fronts.haut);
+    const bool clavierBas     = frontMenu(t.bas, etat.fronts.bas);
+    const bool clavierRetour  = frontMenu(t.retour, etat.fronts.retour);
+    const bool frontValider   = frontMenu(t.valider, etat.fronts.valider);
+    const bool frontSupprimer = frontMenu(t.supprimer, etat.fronts.supprimer);
+    const bool frontArbres    = frontMenu(t.arbres, etat.fronts.arbres);
+    const bool frontBatiments = frontMenu(t.batiments, etat.fronts.batiments);
+    const bool frontTuiles    = frontMenu(t.tuiles, etat.fronts.tuiles);
+    const bool frontRendre    = frontMenu(t.rendre, etat.fronts.rendre);
+    const bool frontRelief    = frontMenu(t.relief, etat.fronts.relief);
+
+    const AppuisManette manette = traiterManette(etat);
+    const bool          frontHaut   = clavierHaut || manette.haut;
+    const bool          frontBas    = clavierBas || manette.bas;
+    const bool          frontRetour = clavierRetour || manette.retour;
+
+    /* Clavier ou souris : le surlignage de la manette s'efface. */
+    if (clavierHaut || clavierBas || frontValider || frontSupprimer || frontRelief ||
+        glfwGetMouseButton(fenetre, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS) {
+        etat.manette.surligne = false;
+        etat.manette.activer  = false;
+    }
 
     cartes::EtatCarte& courante = etat.courante();
 

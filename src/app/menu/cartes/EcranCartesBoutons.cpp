@@ -23,14 +23,13 @@ namespace artouste::app::ecran_cartes {
 void dessinerReglages(Etat& etat) {
     cartes::EtatCarte& choisie = etat.courante();
 
-    if (ImGui::Button(choisie.arbres ? "Arbres : oui" : "Arbres : non", bouton(150.0f))) {
+    if (boutonCarte(etat, choisie.arbres ? "Arbres : oui" : "Arbres : non", 150.0f)) {
         choisie.arbres       = !choisie.arbres;
         choisie.arbresDefini = true;
         ecrireOptions(choisie);
     }
     ImGui::SameLine();
-    if (ImGui::Button(choisie.batiments ? "Bâtiments : oui" : "Bâtiments : non",
-                      bouton(170.0f))) {
+    if (boutonCarte(etat, choisie.batiments ? "Bâtiments : oui" : "Bâtiments : non", 170.0f)) {
         choisie.batiments       = !choisie.batiments;
         choisie.batimentsDefini = true;
         ecrireOptions(choisie);
@@ -39,24 +38,20 @@ void dessinerReglages(Etat& etat) {
 
     /* Sans tuiles sur le disque, le bouton ne dit pas "oui" : ce réglage
        n'allume rien. */
-    ImGui::BeginDisabled(choisie.octetsTuiles == 0);
     const char* etiquetteTuiles = (choisie.octetsTuiles == 0) ? "Tuiles : aucune"
                                   : choisie.tuiles            ? "Tuiles : oui"
                                                               : "Tuiles : non";
-    if (ImGui::Button(etiquetteTuiles, bouton(150.0f))) {
+    if (boutonCarte(etat, etiquetteTuiles, 150.0f, choisie.octetsTuiles > 0)) {
         choisie.tuiles        = !choisie.tuiles;
         choisie.tuilesDefinie = true;
         ecrireOptions(choisie);
     }
-    ImGui::EndDisabled();
     ImGui::SameLine();
 
-    ImGui::BeginDisabled(!choisie.arbresDefini && !choisie.batimentsDefini &&
-                         !choisie.tuilesDefinie);
-    if (ImGui::Button("Réglages par défaut", bouton(200.0f))) {
+    if (boutonCarte(etat, "Réglages par défaut", 200.0f,
+                    choisie.arbresDefini || choisie.batimentsDefini || choisie.tuilesDefinie)) {
         rendreAuDefaut(choisie, etat.arbresGeneral);
     }
-    ImGui::EndDisabled();
 }
 
 void dessinerBoutonsDisque(Etat& etat) {
@@ -64,49 +59,42 @@ void dessinerBoutonsDisque(Etat& etat) {
 
     /* Un jeu entamé se reprend, même sur une carte qui n'aurait rien à gagner à
        en recevoir un neuf : le laisser à moitié écrit serait le pire des états. */
-    ImGui::BeginDisabled(!cartes::reseauDisponible() ||
-                         (!choisie.interet.vaut && !choisie.tuilesInachevees));
-    if (ImGui::Button(choisie.tuilesInachevees ? "Reprendre la fabrication"
-                                               : "Fabriquer les tuiles",
-                      bouton(200.0f))) {
+    if (boutonCarte(etat,
+                    choisie.tuilesInachevees ? "Reprendre la fabrication" : "Fabriquer les tuiles",
+                    200.0f,
+                    cartes::reseauDisponible() &&
+                        (choisie.interet.vaut || choisie.tuilesInachevees))) {
         etat.surRelief  = false;
         etat.estimation = cartes::estimer(choisie.dossier, finesseAFabriquer(choisie));
         etat.aFabriquer = static_cast<int>(etat.selection);
     }
-    ImGui::EndDisabled();
     ImGui::SameLine();
 
-    ImGui::BeginDisabled(choisie.octetsTuiles == 0);
-    if (ImGui::Button("Supprimer les tuiles", bouton(200.0f))) {
+    if (boutonCarte(etat, "Supprimer les tuiles", 200.0f, choisie.octetsTuiles > 0)) {
         etat.surRelief  = false;
         etat.aSupprimer = static_cast<int>(etat.selection);
     }
-    ImGui::EndDisabled();
     ImGui::SameLine();
 
-    if (ImGui::Button("Retour", bouton(150.0f))) {
+    if (boutonCarte(etat, "Retour", 150.0f)) {
         etat.fini = true;
     }
 
     /* Le relief sur sa propre ligne : toute carte peut en recevoir, il n'y a pas
        d'intérêt à mesurer comme pour l'image. */
-    ImGui::BeginDisabled(!cartes::reseauDisponible());
-    if (ImGui::Button(choisie.reliefInacheve ? "Reprendre relief 3D (L)"
-                                             : "Fabriquer relief 3D (L)",
-                      bouton(200.0f))) {
+    if (boutonCarte(etat,
+                    choisie.reliefInacheve ? "Reprendre relief 3D (L)" : "Fabriquer relief 3D (L)",
+                    200.0f, cartes::reseauDisponible())) {
         etat.surRelief  = true;
         etat.estimation = cartes::estimerRelief(choisie.dossier);
         etat.aFabriquer = static_cast<int>(etat.selection);
     }
-    ImGui::EndDisabled();
     ImGui::SameLine();
 
-    ImGui::BeginDisabled(choisie.octetsRelief == 0);
-    if (ImGui::Button("Supprimer relief 3D (Maj+Suppr)", bouton(260.0f))) {
+    if (boutonCarte(etat, "Supprimer relief 3D (Maj+Suppr)", 260.0f, choisie.octetsRelief > 0)) {
         etat.surRelief  = true;
         etat.aSupprimer = static_cast<int>(etat.selection);
     }
-    ImGui::EndDisabled();
 
     if (!cartes::reseauDisponible()) {
         ImGui::TextDisabled("Compilé sans libcurl : la fabrication est indisponible.");

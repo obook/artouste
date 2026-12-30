@@ -17,6 +17,7 @@
 
 #include "app/Application.hpp"
 
+#include "app/menu/BoutonMenu.hpp"
 #include "app/menu/cartes/EcranCartes.hpp"
 #include "ui/HudWidgets.hpp"
 
@@ -26,12 +27,10 @@
 
 #include <backends/imgui_impl_glfw.h>
 #include <backends/imgui_impl_opengl3.h>
-#include <stb_image_write.h>
 
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
-#include <vector>
 
 namespace artouste::app {
 
@@ -61,9 +60,10 @@ void Application::runGestionnaireCartes() {
 
     int images = 0;
 
+    ecran_cartes::amorcerEntrees(m_window, etat);
     while (!etat.fini && glfwWindowShouldClose(m_window) == 0) {
         glfwPollEvents();
-        ecran_cartes::traiterClavier(m_window, etat);
+        ecran_cartes::traiterEntrees(m_window, etat);
 
         /* Les actions posent leurs demandes, la boucle les exécute : elle seule
            sait refaire l'inventaire et prévenir le reste du programme. */
@@ -148,6 +148,8 @@ void Application::runGestionnaireCartes() {
         ImGui::TextDisabled("L : fabriquer relief 3D   Maj+Suppr : le supprimer");
         ImGui::TextDisabled("A : arbres   B : bâtiments   T : allumer ou éteindre les tuiles   "
                             "R : réglages par défaut   Échap : retour");
+        ImGui::TextDisabled("Manette : haut/bas pour la carte, gauche/droite pour le bouton, "
+                            "A valider, B retour");
         ImGui::TextDisabled("Les arbres n'occupent aucun disque : ils coûtent des images par "
                             "seconde, pas des mégaoctets.");
         ImGui::End();
@@ -155,19 +157,7 @@ void Application::runGestionnaireCartes() {
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
-        /* Capture de diagnostic, comme ARTOUSTE_SCREENSHOT pour le vol. Lit le
-           tampon arrière avant l'échange, quand il porte encore l'image. */
-        if (const char* shot = std::getenv("ARTOUSTE_SHOT_CARTES");
-            shot != nullptr && shot[0] != '\0' && ++images >= 3) {
-            glFinish();
-            std::vector<unsigned char> px(static_cast<std::size_t>(fbw) *
-                                          static_cast<std::size_t>(fbh) * 3u);
-            glPixelStorei(GL_PACK_ALIGNMENT, 1);
-            glReadBuffer(GL_BACK);
-            glReadPixels(0, 0, fbw, fbh, GL_RGB, GL_UNSIGNED_BYTE, px.data());
-            stbi_flip_vertically_on_write(1);
-            stbi_write_png(shot, fbw, fbh, 3, px.data(), fbw * 3);
-            std::printf("[cartes] capture %s\n", shot);
+        if (capturerEcranMenu("ARTOUSTE_SHOT_CARTES", fbw, fbh, images)) {
             etat.fini = true;
         }
 

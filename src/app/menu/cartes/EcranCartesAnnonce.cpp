@@ -97,12 +97,12 @@ void dessinerAnnonce(Etat& etat) {
         ImGui::TextUnformatted("Place insuffisante sur le disque de destination.");
     }
     if (tientSurLeDisque && etat.estimation.valide &&
-        ImGui::Button("Lancer (Entrée)", bouton(160.0f))) {
+        boutonCarte(etat, "Lancer (Entrée)", 160.0f)) {
         lancerFabrication(etat);
         etat.aFabriquer = -1;
     }
     ImGui::SameLine();
-    if (ImGui::Button("Renoncer", bouton(120.0f))) {
+    if (boutonCarte(etat, "Renoncer", 120.0f)) {
         etat.aFabriquer = -1;
     }
 }

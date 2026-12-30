@@ -55,12 +55,12 @@ void dessinerFabrication(Etat& etat, const cartes::Avancement& av) {
             ImGui::TextDisabled("%c Débit IGN : pas encore mesuré, premier bloc en cours.",
                                 rouet);
         }
-        if (ImGui::Button("Arrêter (Échap)", bouton(160.0f))) {
+        if (boutonCarte(etat, "Arrêter (Échap)", 160.0f)) {
             etat.fabrique.annuler();
         }
         return;
     }
-    if (ImGui::Button("Fermer (Entrée)", bouton(160.0f))) {
+    if (boutonCarte(etat, "Fermer (Entrée)", 160.0f)) {
         etat.fabrique.oublier();
         etat.refaireInventaire    = true;
         etat.inventaireCarteSeule = true;
@@ -71,12 +71,12 @@ void dessinerConfirmationSuppression(Etat& etat) {
     ImGui::TextUnformatted(etat.surRelief ? "Supprimer le relief 3D de cette carte ?"
                                           : "Supprimer les tuiles de cette carte ?");
     ImGui::SameLine();
-    if (ImGui::Button("Confirmer (Entrée)", bouton(160.0f))) {
+    if (boutonCarte(etat, "Confirmer (Entrée)", 160.0f)) {
         supprimerTuiles(etat);
         etat.aSupprimer = -1;
     }
     ImGui::SameLine();
-    if (ImGui::Button("Annuler", bouton(120.0f))) {
+    if (boutonCarte(etat, "Annuler", 120.0f)) {
         etat.aSupprimer = -1;
     }
 }
@@ -84,16 +84,23 @@ void dessinerConfirmationSuppression(Etat& etat) {
 } /* namespace */
 
 void dessinerActions(Etat& etat, const cartes::Avancement& av) {
-    if (etat.fabrique.enCours() || av.termine) {
-        dessinerFabrication(etat, av);
-    } else if (etat.aFabriquer == static_cast<int>(etat.selection)) {
-        dessinerAnnonce(etat);
-    } else if (etat.aSupprimer == static_cast<int>(etat.selection)) {
-        dessinerConfirmationSuppression(etat);
-    } else {
-        dessinerReglages(etat);
-        dessinerBoutonsDisque(etat);
+    const Bloc bloc = etat.fabrique.enCours() ? Bloc::EnCours
+                      : av.termine            ? Bloc::CompteRendu
+                      : etat.aFabriquer == static_cast<int>(etat.selection) ? Bloc::Annonce
+                      : etat.aSupprimer == static_cast<int>(etat.selection) ? Bloc::Suppression
+                                                                            : Bloc::Carte;
+    const bool nouveau = ouvrirBloc(etat, bloc);
+    switch (bloc) {
+        case Bloc::EnCours:
+        case Bloc::CompteRendu: dessinerFabrication(etat, av); break;
+        case Bloc::Annonce: dessinerAnnonce(etat); break;
+        case Bloc::Suppression: dessinerConfirmationSuppression(etat); break;
+        case Bloc::Carte:
+            dessinerReglages(etat);
+            dessinerBoutonsDisque(etat);
+            break;
     }
+    fermerBloc(etat, nouveau);
 }
 
 } /* namespace artouste::app::ecran_cartes */

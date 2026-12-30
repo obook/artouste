@@ -23,6 +23,7 @@ import numpy as np
 
 import pieces_moteur
 from cadres import NOIR, aplatir_cadres, groupes, noircir_interieur
+from nez import trappes
 
 FICHIERS = {"alouette.ac": "alouette.ac", "tailguard.ac": "tailguard.ac",
             "interior.ac": "Interior/interior.ac"}
@@ -44,6 +45,7 @@ PATIN_VOIE = 0.992          # axe d'un patin, pour 2,08 m hors tout
 FINESSE_ARBRE = 0.45        # arbre de queue, trop gros dans l'original
 FINESSE_TUBES = 0.65        # treillis
 GROSSEUR_MAT = 1.4          # tubes qui tiennent le mât, trop fins dans l'original
+SOMBRE_CABINE = "0.009766 0.980469"     # point gris sombre d'interior.png
 TUBES_MAT = ("structure.001", "structure.002", "structure.003", "structure.004")
 
 # Carter arrière : part coupée à l'avant (12 cm), sommets avant et leur suivant.
@@ -220,6 +222,11 @@ def traiter(source, cible):
                     uv = np.array([[float(v) for v in l.split()[1:]] for l in lignes[k:k + len(f)]])
                     for s, (u, v) in enumerate(replacer_uv(entier[f], q[f], uv)):
                         lignes[k + s] = f"{f[s]} {u:.6f} {v:.6f}"
+            if nom == "interieur":                     # fond de cabine, trop clair
+                for f, k in zip(faces, refs):
+                    if float(lignes[k].split()[1]) > 0.4:
+                        for j, s in enumerate(f):
+                            lignes[k + j] = f"{s} {SOMBRE_CABINE}"
             if nom in TUBES_MAT:                       # couleur de la livrée
                 for f, k in zip(faces, refs):
                     for j, s in enumerate(f):
@@ -233,7 +240,8 @@ def traiter(source, cible):
     if "moteur" in extremes:
         joints = pieces_moteur.objet("joints", aplatir_cadres(lignes), [NOIR] * 4)
         noircir_interieur(lignes)
-        pieces = [*pieces_moteur.objets(), joints]
+        nez = pieces_moteur.objet("trappes", trappes(lignes), pieces_moteur.CLAIR)
+        pieces = [*pieces_moteur.objets(), joints, nez]
         racine = next(k for k, l in enumerate(lignes) if l.startswith("kids"))
         lignes[racine] = f"kids {int(lignes[racine].split()[1]) + len(pieces)}"
         while not lignes[-1]:

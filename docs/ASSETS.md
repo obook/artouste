@@ -136,7 +136,7 @@ le modèle 3dexport. Il remonte aussi le toit et la poutre. Il allonge le
 réservoir, recule l'avant du carter arrière, retire l'ancienne turbine et ajoute
 des pièces autour de la nouvelle (`pieces_moteur.py`) : berceau, caisson, conduit
 vers le toit, tuyaux. Il aplatit aussi les tubes des portes en deux cadres
-(`cadres.py`). Il part des fichiers d'origine (commit f984cd8) :
+(`cadres.py`) et pose les deux trappes du nez (`nez.py`). Il part des fichiers d'origine (commit f984cd8) :
 
 ```bash
 M=assets/models/Alouette-II/Models

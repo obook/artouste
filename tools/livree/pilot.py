@@ -14,13 +14,15 @@ Licence : GPL v2
 """
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 # Rectangles de l'atlas (x0:x1, y0:y1, origine en haut à gauche) occupés par la
 # chemise (combinaison) et le casque, mesurés sur general_pilot.png.
 SHIRT_RECT = (139, 352, 286, 486)
 HELMET_RECT = (400, 512, 0, 175)
 TROUSERS_RECT = (227, 351, 130, 286)
+BOOTS_RECT = (140, 227, 181, 231)
+BOOTS_RGB = (34, 32, 31)
 
 
 def region_mask(mx, rect):
@@ -53,6 +55,16 @@ def tint(out, lum, mask, target_hex, floor):
     return out
 
 
+def boots(out, lum):
+    """Peint des bottes noires sur les baskets d'origine. Le flou efface leurs bandes."""
+    x0, x1, y0, y1 = BOOTS_RECT
+    zone = Image.fromarray((lum[y0:y1, x0:x1] * 255).astype("uint8"))
+    flou = np.asarray(zone.filter(ImageFilter.GaussianBlur(6))).astype(np.float32) / 255.0
+    ombre = 0.55 + 0.65 * flou
+    out[y0:y1, x0:x1] = np.array(BOOTS_RGB, dtype=np.float32) / 255.0 * ombre[..., None]
+    return out
+
+
 def make_pilot_outfit(src, dst, shirt_hex, helmet_hex, trousers_hex=None, shirt_floor=0.30):
     """Repeint la tenue (chemise + casque, pantalon si demandé) de src vers dst.
        shirt_floor : plus haut pour une tenue claire, sinon ses plis sont gris."""
@@ -70,6 +82,6 @@ def make_pilot_outfit(src, dst, shirt_hex, helmet_hex, trousers_hex=None, shirt_
     if trousers_hex is not None:
         out = tint(out, lum, region_mask(mx, TROUSERS_RECT), trousers_hex, floor=shirt_floor)
 
-    out = np.clip(out, 0.0, 1.0)
+    out = np.clip(boots(out, lum), 0.0, 1.0)
     Image.fromarray((out * 255).astype("uint8")).save(dst)
     print(f"tenue pilote écrite -> {dst}  (chemise {shirt.sum()} px, casque {helmet.sum()} px)")

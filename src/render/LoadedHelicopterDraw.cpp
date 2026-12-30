@@ -163,9 +163,6 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
         return;
     }
     drawModel(shader, m_sieges, root, Pass::Opaque);
-    if (fullPilot) {
-        drawModel(shader, m_harnais, root, Pass::Opaque);  /* boucherait la vue arrière du cockpit */
-    }
     /* Inclinaison du manche cyclique (issue de yoke.xml) : tangage autour de l'axe
        latéral (notre Z), roulis autour de l'axe avant-arrière (notre X). */
     /* Débattement visuel réduit (15 et 10 degrés chez FlightGear) : au-delà, la main du

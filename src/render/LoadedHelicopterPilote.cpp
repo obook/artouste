@@ -4,7 +4,7 @@
  * et tenue selon la livrée.
  *
  * Les deux occupants partagent les mêmes segments. En vue cockpit, on ne dessine
- * pas le buste ni la tête du pilote, qui masqueraient la planche de bord.
+ * pas la tête du pilote : la caméra est dedans.
  *
  * Auteur : O. Booklage
  * Date : août 2026
@@ -89,7 +89,8 @@ const vec3 COLLECTIF_TALON{-0.243f, 0.0800f, 0.0f};
 
 void LoadedHelicopter::chargerPilote(const std::filesystem::path& dir) {
     const std::filesystem::path pilote = dir / "Pilot/general_pilot.ac";
-    m_buste      = segment(pilote, {"tete", "corps"});
+    m_buste      = segment(pilote, {"corps"});
+    m_tete       = segment(pilote, {"tete"});
     m_casque     = segment(pilote, {"casque"});
     m_mainDroite = segment(pilote, {"manche"});
     m_mainGauche = segment(pilote, {"maing"});
@@ -111,7 +112,7 @@ void LoadedHelicopter::chargerPilote(const std::filesystem::path& dir) {
     relever(m_jambes[1], articulation(m_jambes[1].bas, m_pieds[1]));
 
     /* Un segment ne partage pas ses textures avec les autres : à chacun ses tenues. */
-    for (Model* m : {&m_buste, &m_casque, &m_mainDroite, &m_mainGauche, &m_mainDroitePosee,
+    for (Model* m : {&m_buste, &m_tete, &m_casque, &m_mainDroite, &m_mainGauche, &m_mainDroitePosee,
                      &m_mainGauchePosee, &m_brasDroit.haut, &m_brasDroit.bas, &m_brasGauche.haut,
                      &m_brasGauche.bas, &m_jambes[0].haut, &m_jambes[0].bas, &m_jambes[1].haut,
                      &m_jambes[1].bas, &m_pieds[0], &m_pieds[1]}) {
@@ -134,7 +135,7 @@ void LoadedHelicopter::dessinerEquipage(Shader& shader, const mat4& root, bool f
         vec3 cyclique;
         vec3 palonnier;
         vec3 collectif;
-        bool buste;
+        bool tete;
         bool auxCommandes;  /* sinon mains sur les cuisses */
     };
     const Place places[] = {
@@ -145,15 +146,16 @@ void LoadedHelicopter::dessinerEquipage(Shader& shader, const mat4& root, bool f
     };
     /* Casques d'abord, brillants. Le reste est du tissu et de la peau, sans éclat. */
     for (const Place& p : places) {
-        if (p.buste) {
+        if (p.tete) {
             drawModel(shader, m_casque, root * translation(p.pilote), Pass::Opaque);
         }
     }
     shader.setFloat("u_mat", MATITE_TISSU);
     for (const Place& p : places) {
         const mat4 base = translation(p.pilote);
-        if (p.buste) {
-            drawModel(shader, m_buste, root * base, Pass::Opaque);
+        drawModel(shader, m_buste, root * base, Pass::Opaque);
+        if (p.tete) {
+            drawModel(shader, m_tete, root * base, Pass::Opaque);
         }
         /* Pose un membre pour que son bout arrive en 'cible' (repère de la cellule).
            Rend la pose de son premier os. */

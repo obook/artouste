@@ -182,7 +182,8 @@ private:
         Model  bas;   /* avant-bras ou jambe */
         OsBras os{};  /* articulations au repos : épaule, coude, poignet (ou hanche, genou, cheville) */
     };
-    Model                 m_buste;       /* torse et tête */
+    Model                 m_buste;       /* torse, sans la tête */
+    Model                 m_tete;        /* cachée au poste pour le pilote */
     Model                 m_casque;
     Model                 m_mainDroite;  /* moulée sur la poignée du cyclique */
     Model                 m_mainGauche;  /* moulée sur la poignée du collectif */
@@ -201,7 +202,6 @@ private:
     Model              m_facesPlanche;  /* ses faces de cadrans, éclairées la nuit */
     Model              m_freinRotor;    /* sa poignée de frein rotor, mobile */
     Model              m_sieges;        /* sièges, banquette et ceintures du modèle libre */
-    Model              m_harnais;       /* dossier et bretelles du pilote, cachés en vue cockpit */
 
     /* Altimètre : cadran seul, ses deux aiguilles sont m_aiguille. */
     Model              m_altStatic;

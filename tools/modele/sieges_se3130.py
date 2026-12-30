@@ -7,9 +7,6 @@ et les ceintures. D'après des photos d'appareils réels ; les cotes suivent les
 pilotes et la cabine du modèle FlightGear, dans son repère : x vers la queue,
 y vers le haut, droite du pilote vers -z.
 
-Deux objets : "sieges", et "harnais" (dossier et bretelles du pilote, que le
-moteur cache en vue cockpit parce que la caméra est juste devant).
-
 Usage (depuis la racine du dépôt) :
     blender -b --factory-startup -P tools/modele/sieges_se3130.py -- \\
         assets/models/Alouette-II/Models/Interior/sieges-se3130.glb
@@ -37,7 +34,7 @@ V = Vector
 TAILLE = 1024
 TEINTES = {"tissu": (112, 108, 98), "lisere": (112, 28, 26), "sangle": (66, 62, 66),
            "metal": (150, 150, 150), "lunette": (18, 18, 19), "noir": (6, 6, 6),
-           "peinture": (66, 69, 52)}
+           "peinture": (66, 69, 52), "harnais": (40, 40, 40)}  # noir des sangles du pilote
 NOMS = list(TEINTES)
 REGIONS = {"assise": (0.0, 0.5), "dossier": (0.5, 0.5)}  # coin bas gauche, côté 0,5
 
@@ -62,19 +59,20 @@ BANC_Z, BANC_DEMI = (-0.390, 0.0, 0.390), 0.190
 BANC_ASSISE = ((-3.290, -0.540), (-2.900, -0.565))
 BANC_DOSSIER = ((-2.945, -0.560), (-2.800, -0.050))
 
-# Passage de la sangle ventrale, relevé sur general_pilot.ac : z, puis avance
-# des deux bords depuis HANCHE. Repère du pilote, posé à PILOTE.
+# Le pilote porte déjà ventrale et bretelles (general_pilot.ac). Celles du siège
+# les prolongent : leurs bouts, relevés dans le repère du pilote, posé à PILOTE.
 PILOTE = (-3.97159, -0.42200)  # PILOT_OFFSET dans LoadedHelicopterDetail.hpp
 PILOTE_Z = 0.3500
 HANCHE = (0.33, -0.10)
 VERS_AVANT = V((-0.64, 0.77, 0.0)).normalized()
 VERS_HAUT = V((0.77, 0.64, 0.0)).normalized()
-VENTRALE = [(-0.167, 0.199, 0.133), (-0.133, 0.237, 0.190), (-0.100, 0.252, 0.235),
-            (-0.067, 0.257, 0.274), (-0.033, 0.258, 0.274), (0.0, 0.260, 0.278),
-            (0.033, 0.256, 0.278), (0.067, 0.252, 0.240), (0.100, 0.240, 0.211),
-            (0.133, 0.211, 0.199), (0.167, 0.188, 0.151)]
-SANGLE = 0.044  # largeur
-BRETELLES_Z = (-0.082, 0.082)
+# Côté : deux sections de la ventrale, bords avant et arrière.
+VENTRALE = {-1.0: [((0.2327, -0.0876, -0.2026), (0.2645, -0.0672, -0.2041)),
+                   ((0.2155, -0.0581, -0.1976), (0.2480, -0.0392, -0.2004))],
+            1.0: [((0.2248, -0.0780, 0.1705), (0.2561, -0.0572, 0.1717)),
+                  ((0.2103, -0.0554, 0.1671), (0.2421, -0.0352, 0.1693))]}
+SANGLE = 0.038  # largeur
+BRETELLES_Z = ((-0.120, -0.095), (0.090, 0.075))  # à l'épaule, puis sur le dossier
 
 
 def plan(a, b, z):
@@ -145,7 +143,8 @@ def ruban(p, bords, teinte="sangle", epaisseur=0.0025):
             p.face([a + h, b + h, e + k, d + k], [c] * 4, (n + m) * signe)
 
 
-def sangle_plate(p, points, largeur=SANGLE, axe=(0.0, 0.0, 1.0), dessus=(0.0, 1.0, 0.0)):
+def sangle_plate(p, points, largeur=SANGLE, axe=(0.0, 0.0, 1.0), dessus=(0.0, 1.0, 0.0),
+                 teinte="sangle"):
     """Sangle le long de 'points', sa largeur selon 'axe'."""
     points, axe = [V(q) for q in points], V(axe)
     bords = []
@@ -155,7 +154,7 @@ def sangle_plate(p, points, largeur=SANGLE, axe=(0.0, 0.0, 1.0), dessus=(0.0, 1.
         if n.dot(V(dessus)) < 0.0:
             n = -n
         bords.append((q - axe * largeur / 2, q + axe * largeur / 2, n))
-    ruban(p, bords)
+    ruban(p, bords, teinte)
 
 
 def boucle(p, centre, n, eu, a=0.026, b=0.030):
@@ -167,10 +166,10 @@ def boucle(p, centre, n, eu, a=0.026, b=0.030):
                      teinte="lunette")
 
 
-def siege(p, harnais, z):
+def siege(p, z):
     """Un siège avant, sa ceinture ventrale et ses bretelles."""
     coussin(p, *ASSISE, z, SIEGE_DEMI, "assise")
-    coussin(harnais, *DOSSIER, z, SIEGE_DEMI, "dossier", r=0.070)
+    coussin(p, *DOSSIER, z, SIEGE_DEMI, "dossier", r=0.070)
     r = 0.011
     sol = PLANCHER + r
     (xa, ya), (xb, yb) = ASSISE
@@ -188,28 +187,24 @@ def siege(p, harnais, z):
         tube(p, [(x, y, g), (x, y, d)], r if y != sol else 0.009)
 
     zp = math.copysign(PILOTE_Z, z)
-    # Ventrale : du longeron au corps, d'un côté à l'autre.
-    base = V((PILOTE[0] + HANCHE[0], PILOTE[1] + HANCHE[1], zp))
+    # Ventrale : du longeron au bout de la ceinture du pilote, de chaque côté.
+    corps = V((*PILOTE, zp))
     ancrage = V((xb + 0.02, yb + 0.02, 0.0))
-    bords = []
-    for q, bas, haut in VENTRALE:
-        c = base + V((0.0, 0.0, q))
-        bords.append((c - VERS_HAUT * SANGLE / 2 + VERS_AVANT * (bas + 0.006),
-                      c + VERS_HAUT * SANGLE / 2 + VERS_AVANT * (haut + 0.006),
-                      (VERS_AVANT + V((0.0, 0.0, 3.0 * q))).normalized()))
-    for bout, signe in ((0, -1.0), (-1, 1.0)):
+    for signe, sections in VENTRALE.items():
+        n = V((0.0, 0.0, signe))
         a = V((ancrage.x, ancrage.y, z + signe * (SIEGE_DEMI + 0.004)))
-        section = (a - VERS_HAUT * SANGLE / 2, a + VERS_HAUT * SANGLE / 2, V((0.0, 0.0, signe)))
-        bords.insert(0, section) if bout == 0 else bords.append(section)
-    ruban(p, bords)
-    boucle(p, base + VERS_AVANT * 0.272, VERS_AVANT, (0.0, 0.0, 1.0))
-    # Bretelles : de l'épaule, par-dessus le dossier, jusqu'à la barre du dos.
-    for dz in BRETELLES_Z:
-        sangle_plate(harnais, [(-3.560, 0.008, zp + dz), (-3.520, 0.024, zp + dz),
-                               (xd - 0.005, yd + 0.016, z + dz), (xd + 0.045, yd + 0.012, z + dz),
-                               (xd2 + 0.012, yd - 0.05, z + dz),
-                               ((xc2 + xd2) / 2 + 0.012, (yc + yd) / 2, z + dz)],
-                     dessus=(0.6, 1.0, 0.0))
+        bords = [(a - VERS_HAUT * SANGLE / 2, a + VERS_HAUT * SANGLE / 2, n)]
+        for avant, arriere in sections:
+            bords.append((corps + V(avant) + n * 0.002, corps + V(arriere) + n * 0.002, n))
+        ruban(p, bords, teinte="harnais")
+    boucle(p, corps + V((*HANCHE, 0.0)) + VERS_AVANT * 0.272, VERS_AVANT, (0.0, 0.0, 1.0))
+    # Bretelles : du bout de celles du pilote, par-dessus le dossier, à la barre du dos.
+    for epaule, dz in BRETELLES_Z:
+        sangle_plate(p, [(-3.542, 0.018, zp + epaule), (-3.518, 0.008, zp + epaule),
+                         (xd - 0.005, yd + 0.016, z + dz), (xd + 0.045, yd + 0.012, z + dz),
+                         (xd2 + 0.012, yd - 0.05, z + dz),
+                         ((xc2 + xd2) / 2 + 0.012, (yc + yd) / 2, z + dz)],
+                     dessus=(0.6, 1.0, 0.0), teinte="harnais")
 
 
 def banquette(p):
@@ -276,13 +271,11 @@ def main():
         sys.exit(__doc__)
     for ob in list(bpy.data.objects):
         bpy.data.objects.remove(ob)
-    sieges, harnais = P.Pieces(), P.Pieces()
-    siege(sieges, harnais, -SIEGE_Z)
-    siege(sieges, sieges, SIEGE_Z)
+    sieges = P.Pieces()
+    siege(sieges, -SIEGE_Z)
+    siege(sieges, SIEGE_Z)
     banquette(sieges)
-    m = P.materiau(texture())
-    P.objet("sieges", sieges, m)
-    P.objet("harnais", harnais, m)
+    P.objet("sieges", sieges, P.materiau(texture()))
     bpy.ops.export_scene.gltf(filepath=os.path.abspath(args[0]), export_format="GLB",
                               export_yup=True, export_image_format="JPEG", export_jpeg_quality=90)
     print("sieges_se3130 : écrit", args[0], sum(len(o.data.polygons) for o in bpy.data.objects), "faces")

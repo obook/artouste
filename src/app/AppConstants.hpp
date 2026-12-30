@@ -20,9 +20,8 @@ namespace artouste::app {
 /*
  * Position de l'oeil du pilote (siège droit) dans le repère corps : avant (X),
  * haut (Y), droite (Z). Réglée pour cadrer la planche de bord et la verrière, et
- * pour laisser voir les avant-bras du pilote sur le manche en partie basse (le
- * torse et le haut des bras, eux, sont retirés du modèle en vue cockpit, voir
- * LoadedHelicopter). À la hauteur des yeux du pilote, 20 cm au-dessus de la
+ * pour laisser voir les avant-bras du pilote sur le manche en partie basse (seule
+ * sa tête est retirée en vue cockpit, voir LoadedHelicopter). À la hauteur des yeux du pilote, 20 cm au-dessus de la
  * ceinture. Plus haut, la casquette cacherait le haut des cadrans.
  */
 inline const vec3 COCKPIT_EYE{3.62f, 1.45f, 0.38f};

@@ -443,7 +443,7 @@ corrige à part :
 | Maillage du sol | simplifié | normal | normal |
 | Tuiles fines | réduites | normales | larges |
 
-Le bouton `Estimer` (Espace, ou X à la manette) choisit le niveau pour votre PC.
+Le bouton `Estimer` choisit le niveau pour votre PC.
 Il dessine Ossau pendant quelques secondes, à la taille de la fenêtre, et mesure
 le temps d'une image : moins de 8 ms donne `Élevée`, jusqu'à 13 ms `Normale`,
 au-delà `Légère`. Rien n'est écrit avant `Enregistrer`.
@@ -458,9 +458,9 @@ les tuiles de relief sont installées.
 
 ### Le menu à la manette
 
-Haut et bas choisissent la carte ou la ligne. Gauche et droite choisissent un
-bouton, ou changent la valeur dans `Réglages`. A valide, B revient en arrière et
-quitte le jeu depuis le menu principal.
+Les deux joysticks et A suffisent. Haut et bas choisissent la carte ou la ligne.
+Gauche et droite choisissent un bouton, ou changent la valeur dans `Réglages`. A
+valide. B revient en arrière et quitte le jeu depuis le menu principal.
 
 ### Gestionnaire de cartes
 

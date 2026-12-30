@@ -13,6 +13,8 @@
 
 #include <GLFW/glfw3.h>
 
+#include <cmath>
+
 namespace artouste::app {
 
 EntreesMenu lireManetteMenu() {
@@ -31,12 +33,25 @@ EntreesMenu lireManetteMenu() {
         return e;
     }
     const auto  appuye = [&](int bouton) { return gp.buttons[bouton] == GLFW_PRESS; };
-    const float x      = gp.axes[GLFW_GAMEPAD_AXIS_LEFT_X];
-    const float y      = gp.axes[GLFW_GAMEPAD_AXIS_LEFT_Y];
-    e.haut    = appuye(GLFW_GAMEPAD_BUTTON_DPAD_UP) || y < -0.5f;
-    e.bas     = appuye(GLFW_GAMEPAD_BUTTON_DPAD_DOWN) || y > 0.5f;
-    e.gauche  = appuye(GLFW_GAMEPAD_BUTTON_DPAD_LEFT) || x < -0.5f;
-    e.droite  = appuye(GLFW_GAMEPAD_BUTTON_DPAD_RIGHT) || x > 0.5f;
+    e.haut    = appuye(GLFW_GAMEPAD_BUTTON_DPAD_UP);
+    e.bas     = appuye(GLFW_GAMEPAD_BUTTON_DPAD_DOWN);
+    e.gauche  = appuye(GLFW_GAMEPAD_BUTTON_DPAD_LEFT);
+    e.droite  = appuye(GLFW_GAMEPAD_BUTTON_DPAD_RIGHT);
+    /* Les deux joysticks se valent. Seul l'axe dominant compte : en diagonale, on
+       changerait de ligne et de valeur à la fois. */
+    const auto joystick = [&](int axeX, int axeY) {
+        const float x = gp.axes[axeX];
+        const float y = gp.axes[axeY];
+        if (std::fabs(y) >= std::fabs(x)) {
+            e.haut = e.haut || y < -0.5f;
+            e.bas  = e.bas || y > 0.5f;
+        } else {
+            e.gauche = e.gauche || x < -0.5f;
+            e.droite = e.droite || x > 0.5f;
+        }
+    };
+    joystick(GLFW_GAMEPAD_AXIS_LEFT_X, GLFW_GAMEPAD_AXIS_LEFT_Y);
+    joystick(GLFW_GAMEPAD_AXIS_RIGHT_X, GLFW_GAMEPAD_AXIS_RIGHT_Y);
     e.valider = appuye(GLFW_GAMEPAD_BUTTON_A);
     e.turbine = appuye(GLFW_GAMEPAD_BUTTON_X);
     e.demo    = appuye(GLFW_GAMEPAD_BUTTON_Y);

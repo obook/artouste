@@ -15,6 +15,7 @@
 #include "app/ReglagesQualite.hpp"
 #include "app/menu/ApplicationMenuEntrees.hpp"
 #include "app/menu/BoutonMenu.hpp"
+#include "app/menu/NavigationMenu.hpp"
 #include "ui/HudWidgets.hpp"
 
 #include <glad/glad.h>
@@ -37,6 +38,13 @@ namespace {
 constexpr std::array<const char*, NB_LIGNES_REGLAGE> LIBELLES = {
     "Qualité", "  Relief fin", "  Arbres", "  Anticrénelage", "  Maillage du sol",
     "  Tuiles fines"};
+
+constexpr int LIGNE_BOUTONS = NB_LIGNES_REGLAGE;
+
+/* Boutons du bas, de gauche à droite. */
+constexpr int ENREGISTRER = 0;
+constexpr int ESTIMER     = 1;
+constexpr int ANNULER     = 2;
 
 /* Une ligne : libellé, flèche, valeur, flèche. Rend le sens cliqué, 0 sinon. */
 int dessinerLigne(const ReglagesQualite& r, int i, bool visee) {
@@ -81,7 +89,8 @@ void Application::runReglages() {
     const ReglagesQualite avant = lireDepuis(m_config);
     ReglagesQualite       voulu = avant;
 
-    int  visee  = 0;
+    int  visee  = 0; /* ligne visée, les boutons venant après les réglages */
+    int  bouton = ENREGISTRER;
     int  images = 0;
     bool fini   = false;
     bool echec  = false; /* config.txt refusé : on le dit avant de fermer */
@@ -124,11 +133,11 @@ void Application::runReglages() {
     while (!fini && glfwWindowShouldClose(m_window) == GLFW_FALSE) {
         glfwPollEvents();
         const EntreesMenu e = lireEntreesMenu(m_window);
-        if (frontMenu(e.haut, precedentes.haut)) {
-            visee = (visee + NB_LIGNES_REGLAGE - 1) % NB_LIGNES_REGLAGE;
-        }
-        if (frontMenu(e.bas, precedentes.bas)) {
-            visee = (visee + 1) % NB_LIGNES_REGLAGE;
+        /* Les fronts se lisent toujours. Après un échec, il ne reste que Fermer. */
+        const int haut = frontMenu(e.haut, precedentes.haut) ? 1 : 0;
+        const int bas  = frontMenu(e.bas, precedentes.bas) ? 1 : 0;
+        if (!echec) {
+            visee = (visee + bas - haut + LIGNE_BOUTONS + 1) % (LIGNE_BOUTONS + 1);
         }
         const int  gauche  = frontMenu(e.gauche, precedentes.gauche) ? 1 : 0;
         const int  droite  = frontMenu(e.droite, precedentes.droite) ? 1 : 0;
@@ -174,22 +183,21 @@ void Application::runReglages() {
         } else if (!estimation.empty()) {
             ImGui::TextColored(ImVec4(1.0f, 0.82f, 0.30f, 1.0f), "%s", estimation.c_str());
         }
-        /* Enregistrer reste surligné : c'est toujours ce que fait A. */
         const ImVec2 taille(ui::hud_widgets::sc(150.0f), 0.0f);
+        const auto   vise = [&](int b) { return visee == LIGNE_BOUTONS && bouton == b; };
         const bool   clicValider =
-            boutonSurligne(echec ? "Fermer" : "Enregistrer", taille, true);
+            boutonSurligne(echec ? "Fermer" : "Enregistrer", taille, vise(ENREGISTRER));
         bool clicAnnuler = false;
         bool clicEstimer = false;
         if (!echec) {
             ImGui::SameLine();
-            clicEstimer = boutonSurligne("Estimer", taille, false);
+            clicEstimer = boutonSurligne("Estimer", taille, vise(ESTIMER));
             ImGui::SameLine();
-            clicAnnuler = boutonSurligne("Annuler", taille, false);
+            clicAnnuler = boutonSurligne("Annuler", taille, vise(ANNULER));
         }
         ImGui::Separator();
-        ImGui::TextDisabled("Haut/bas : choisir   Gauche/droite : changer   "
-                            "Entrée/A : enregistrer   Échap/B : annuler");
-        ImGui::TextDisabled("Espace/X : estimer la qualité pour ce PC, en une dizaine de secondes");
+        ImGui::TextDisabled("Flèches ou joysticks : choisir et changer   Entrée/A : valider");
+        ImGui::TextDisabled("Estimer cherche la qualité adaptée à ce PC, en une dizaine de secondes.");
         ImGui::TextDisabled("L'écran Cartes règle les arbres et les tuiles carte par carte.");
         ImGui::End();
 
@@ -200,16 +208,29 @@ void Application::runReglages() {
         }
         glfwSwapBuffers(m_window);
 
-        if (sens != 0 && !echec) {
+        if (sens != 0 && !echec && visee == LIGNE_BOUTONS) {
+            bouton = boutonVoisin(bouton, sens, {true, true, true});
+        } else if (sens != 0 && !echec) {
             decaler(voulu, static_cast<LigneReglage>(visee), sens);
         }
-        if (annuler || clicAnnuler) {
+        /* A sur une ligne mène à Enregistrer, un second A enregistre. */
+        const bool surBoutons = visee == LIGNE_BOUTONS;
+        if (valider && !surBoutons) {
+            visee  = LIGNE_BOUTONS;
+            bouton = ENREGISTRER;
+        }
+        const auto active = [&](int b) { return valider && surBoutons && bouton == b; };
+        if (annuler || clicAnnuler || active(ANNULER)) {
             fini = true;
-        } else if (valider || clicValider) {
+        } else if (clicValider || active(ENREGISTRER)) {
             enregistrer();
-        } else if ((mesurer || clicEstimer) && !echec) {
+            visee  = LIGNE_BOUTONS; /* en cas d'échec, seul Fermer reste */
+            bouton = ENREGISTRER;
+        } else if ((mesurer || clicEstimer || active(ESTIMER)) && !echec) {
             estimer();
             precedentes = rearmerEntreesMenu(m_window);
+            visee       = LIGNE_BOUTONS;
+            bouton      = ENREGISTRER;
         }
     }
 }

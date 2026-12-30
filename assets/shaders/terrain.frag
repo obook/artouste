@@ -70,6 +70,7 @@ uniform vec2      u_originXZ;   /* origine de rendu : reconstitue le monde absol
 /* Emprise de la carte et passe en cours, pour borner la fenêtre de relief (voir
    le début de main). Mêmes uniformes que terrain.vert, qui les pose déjà. */
 uniform bool      u_reliefActif;
+uniform bool      u_profondeurSeule; /* passe de profondeur du relief : aucune couleur à calculer */
 uniform vec2      u_carteCoin;    /* coin nord-ouest de l'emprise, monde */
 uniform vec2      u_carteTailleM; /* emprise au sol (largeur, hauteur) */
 uniform float     u_orthoMPP;   /* finesse de l'orthophoto (m au sol par pixel) */
@@ -104,7 +105,8 @@ bool surLeContour(vec2 ecart, vec2 demis, float demi) {
 float poserTuiles(sampler2D tuiles, sampler2D masque, vec2 monde, vec2 dmx, vec2 dmy,
                   vec2 ancre, float tailleM, float plein, float fondu, float dist,
                   inout vec3 couleur) {
-    if (tailleM <= 0.0) {
+    /* Au-delà du fondu la part est nulle : inutile de lire les textures. */
+    if (tailleM <= 0.0 || dist >= fondu) {
         return 0.0;
     }
     vec2  uv   = (monde - ancre) / tailleM;
@@ -447,6 +449,11 @@ void main() {
         if (any(lessThan(dedans, vec2(0.0))) || any(greaterThan(dedans, vec2(1.0)))) {
             discard;
         }
+    }
+
+    if (u_profondeurSeule) {
+        frag_color = vec4(0.0);
+        return;
     }
 
     if (u_sonde == 3 || u_sonde == 4) {

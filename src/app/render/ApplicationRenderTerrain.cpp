@@ -243,17 +243,36 @@ void Application::renderTerrainAndBuildings(const RenderContext& ctx) {
                c'est la raison d'être du pochoir (décision du 16/08/2026) ; en
                revanche, à égalité, le dernier tiré gagne, ce qui donne un
                vainqueur déterministe sans rien décaler. */
-            glEnable(GL_STENCIL_TEST);
-            glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
-            glStencilFunc(GL_ALWAYS, 1, 0xFF);
-            for (int niveau = relief->niveaux() - 1; niveau >= 0; --niveau) {
-                glDepthFunc(niveau == 0 ? GL_LEQUAL : GL_LESS);
+            const auto dessinerGrille = [&](int niveau) {
                 m_terrainShader->setInt("u_reliefCote", relief->coteGrille(niveau));
                 m_terrainShader->setVec2("u_reliefPas",
                                          vec2{relief->pasGrille(niveau),
                                               relief->pasGrilleZ(niveau)});
                 relief->dessiner(niveau);
+            };
+            glEnable(GL_STENCIL_TEST);
+            glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+            glStencilFunc(GL_ALWAYS, 1, 0xFF);
+
+            /* Profondeur seule d'abord : le shader du sol est lourd et les grilles
+               se recouvrent, chaque pixel y passait deux fois ou plus. */
+            m_terrainShader->setInt("u_profondeurSeule", 1);
+            glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+            for (int niveau = relief->niveaux() - 1; niveau >= 0; --niveau) {
+                glDepthFunc(niveau == 0 ? GL_LEQUAL : GL_LESS);
+                dessinerGrille(niveau);
             }
+
+            /* Puis la couleur, sur les seuls pixels restés visibles. */
+            m_terrainShader->setInt("u_profondeurSeule", 0);
+            glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+            glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+            glDepthMask(GL_FALSE);
+            glDepthFunc(GL_EQUAL);
+            for (int niveau = relief->niveaux() - 1; niveau >= 0; --niveau) {
+                dessinerGrille(niveau);
+            }
+            glDepthMask(GL_TRUE);
             glDepthFunc(GL_LESS);
 
             /* Le maillage d'ensemble ne dessine que là où la fenêtre n'a rien

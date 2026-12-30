@@ -194,28 +194,57 @@ def rectangle(a, b, rayon, pas=3):
 
 def transmission(t):
     """Boîte de transmission, disque de frein et arbre."""
-    t.mat([(0.07, 0.172), (0.10, 0.172), (0.105, 0.160), (0.30, 0.158), (0.305, 0.164), (0.325, 0.164),
-           (0.33, 0.158), (0.60, 0.160)], "boite", bouts=(False, False))
-    t.mat([(0.60, 0.160), (0.6001, 0.184), (0.628, 0.184), (0.6281, 0.158), (0.67, 0.140), (0.715, 0.118),
-           (0.7151, 0.124), (0.77, 0.124), (0.7701, 0.097)], "boite", bouts=(False, False))
-    for a in 2.0 * np.pi * np.arange(20) / 20:
-        r = np.array([np.cos(a), 0.0, np.sin(a)])
-        t.boulon(MAT + 0.172 * r + (0, 0.628, 0), np.array([0.0, 1.0, 0.0]), 0.007, 0.011)
-    # Nervures et couvercles.
-    for a in np.radians(np.arange(15, 375, 45)):
-        r = np.array([np.cos(a), 0.0, np.sin(a)])
-        t.bloc(MAT + 0.160 * r + (0, 0.53, 0), np.array([-r[2], 0, r[0]]), np.array([0, 1.0, 0]), r,
-               (0.007, 0.068, 0.012), "boite", 0.004, 0.003)
-    for a, y, rayon in ((60, 0.21, 0.045), (-60, 0.21, 0.045), (130, 0.24, 0.036), (-130, 0.18, 0.040)):
-        a = np.radians(a)
-        r, c = np.array([np.cos(a), 0.0, np.sin(a)]), np.array([-np.sin(a), 0.0, np.cos(a)])
-        for d0, d1, k, zone in ((0.13, 0.176, 1.0, "boite"), (0.176, 0.183, 0.8, "gris")):
-            b = np.linspace(0, 2 * np.pi, 16, endpoint=False)
-            t.peau([[MAT + d * r + (0, y, 0) + k * rayon * (np.cos(q) * c + np.sin(q) * np.array([0, 1.0, 0]))
-                     for q in b] for d in (d0, d1)], zone, bouts=(False, True))
+    monte = np.array([0.0, 1.0, 0.0])
+
+    def tourne(degres):
+        """Directions vers le dehors et le long du mât rond."""
+        a = np.radians(degres)
+        return np.array([np.cos(a), 0.0, np.sin(a)]), np.array([-np.sin(a), 0.0, np.cos(a)])
+
+    # Corps resserré vers le bas, puis trois gorges.
+    corps_bas = [(0.07, 0.150), (0.095, 0.150), (0.0951, 0.128), (0.25, 0.140), (0.40, 0.160), (0.455, 0.165)]
+    for y in (0.4551, 0.4701, 0.4851):
+        corps_bas += [(y, 0.176), (y + 0.008, 0.176), (y + 0.0081, 0.162)]
+    t.mat(corps_bas, "boite", bouts=(False, False))
+    # Couronne à alvéoles.
+    t.mat([(0.50, 0.162), (0.5001, 0.185), (0.510, 0.185), (0.5101, 0.168)], "boite", bouts=(False, False))
+    t.mat([(0.510, 0.168), (0.570, 0.168)], "carter", bouts=(False, False))
+    for degres in np.arange(15, 375, 30):
+        r, c = tourne(degres)
+        centre = MAT + 0.540 * monte
+        contours = ((0.150, 0.048, 0.030, 0.002), (0.180, 0.048, 0.030, 0.002),
+                    (0.180, 0.032, 0.020, 0.019), (0.166, 0.030, 0.018, 0.017))
+        t.peau([[centre + d * r + p * c + q * monte for p, q in rectangle(a, b, arrondi)]
+                for d, a, b, arrondi in contours], "boite", bouts=(False, False))
+    # Cône et col.
+    t.mat([(0.570, 0.168), (0.5701, 0.187), (0.582, 0.187), (0.5821, 0.158), (0.60, 0.150), (0.70, 0.092),
+           (0.7001, 0.088), (0.7151, 0.094), (0.755, 0.094), (0.7551, 0.078), (0.775, 0.076)],
+          "boite", bouts=(False, True))
+    for degres in np.arange(0, 360, 15):
+        t.boulon(MAT + 0.174 * tourne(degres)[0] + 0.582 * monte, monte, 0.006, 0.014, "boite")
+    # Pattes des tubes qui tiennent le mât.
+    for cote in (1.0, -1.0):
+        t.bloc(MAT + 0.196 * cote * GAUCHE + 0.545 * monte, AXE, monte, cote * GAUCHE, (0.045, 0.030, 0.020),
+               "boite", 0.010)
+    # Couvercles, trappe et plaque.
+    for degres, y, rayon in ((60, 0.21, 0.042), (-60, 0.21, 0.042), (130, 0.24, 0.036), (-130, 0.18, 0.038)):
+        r, c = tourne(degres)
+        b = np.linspace(0, 2 * np.pi, 16, endpoint=False)
+        for d0, d1, k in ((0.10, 0.156, 1.0), (0.156, 0.163, 0.62)):
+            t.peau([[MAT + d * r + y * monte + k * rayon * (np.cos(q) * c + np.sin(q) * monte) for q in b]
+                    for d in (d0, d1)], "boite", bouts=(False, True))
+        for q in b[::3]:
+            t.boulon(MAT + 0.156 * r + y * monte + 0.82 * rayon * (np.cos(q) * c + np.sin(q) * monte), r,
+                     0.004, 0.004)
+    r, c = tourne(100)
+    t.bloc(MAT + 0.146 * r + 0.29 * monte, c, monte, r, (0.026, 0.055, 0.010), "boite", 0.008, 0.003)
+    for p, q in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        t.boulon(MAT + 0.156 * r + 0.018 * p * c + (0.29 + 0.046 * q) * monte, r, 0.004, 0.004)
+    r, c = tourne(-100)
+    t.bloc(MAT + 0.161 * r + 0.42 * monte, c, monte, r, (0.028, 0.011, 0.003), "laiton", 0.003, 0.001)
     # Plateau cyclique fixe et ses trois tiges de commande.
     t.mat([(0.79, 0.075), (0.805, 0.100), (0.845, 0.100), (0.86, 0.080)], "boite", 24)
-    for a in np.radians((30, 150, 270)):
+    for a in np.radians((60, 180, 300)):
         r, c = np.array([np.cos(a), 0.0, np.sin(a)]), np.array([-np.sin(a), 0.0, np.cos(a)])
         t.peau([[MAT + d * r + p * c + (0, 0.825 + q, 0) for p, q in rectangle(w, 0.014, 0.006)]
                 for d, w in ((0.08, 0.035), (0.235, 0.014))], "boite")
@@ -226,7 +255,7 @@ def transmission(t):
                "boite")
     # Disque de frein et arbre.
     s0 = MAT[0] - ORIGINE[0]
-    t.tour([(s0 + 0.13, 0.062), (s0 + 0.185, 0.055), (s0 + 0.186, 0.045), (s0 + 0.215, 0.045)], "boite", 20)
+    t.tour([(s0 + 0.10, 0.088), (s0 + 0.155, 0.078), (s0 + 0.185, 0.058), (s0 + 0.186, 0.045), (s0 + 0.215, 0.045)], "boite", 20)
     t.tour([(s0 + 0.215, 0.080), (s0 + 0.216, 0.084), (s0 + 0.226, 0.084), (s0 + 0.227, 0.080)], "frein", 28)
     t.tour([(s0 + 0.227, 0.046), (s0 + 0.245, 0.046), (s0 + 0.246, 0.024), (s0 + 0.32, 0.024),
             (s0 + 0.321, 0.033), (s0 + 0.44, 0.033), (s0 + 0.441, 0.025), (-0.06, 0.025),
@@ -405,7 +434,7 @@ def texture(chemin):
     image = np.zeros((TAILLE, TAILLE, 3), np.float32)
 
     teintes = {"bronze": (142, 116, 76), "tuyere": (122, 108, 94), "carter": (58, 62, 64),
-               "boite": (64, 70, 69), "collier": (92, 70, 58), "alu": (176, 180, 180),
+               "boite": (72, 79, 84), "collier": (92, 70, 58), "alu": (176, 180, 180),
                "grille": (60, 60, 56), "gris": (134, 138, 136), "noir": (34, 34, 35),
                "acier": (102, 104, 104), "fond": (14, 12, 11), "frein": (92, 80, 70),
                "laiton": (128, 112, 70), "manchon": (56, 55, 53), "fente": (60, 58, 54)}
@@ -476,7 +505,7 @@ def main():
     for nom, dessiner in (("tuyere-courbe", tuyere), ("tuyere-manchon", manchon)):
         piece = Turbine()
         dessiner(piece)
-        assert n + piece.ecrire(dossier / f"{nom}.glb", "turbine.png") < 17000
+        assert n + piece.ecrire(dossier / f"{nom}.glb", "turbine.png") < 20000
     # À recopier dans ApplicationRenderEffects.cpp (NOZZLE_POS).
     x, y, _ = coude(1.0)
     print(f"turbine : {n} triangles, bout de la tuyère : {{{-x:.3f}, {y + 1.387:.3f}, 0}}")

@@ -163,7 +163,9 @@ def recaler(nom, p):
         p = affiner_tubes(p, GROSSEUR_MAT if nom in TUBES_MAT else FINESSE_TUBES)
     q = deformer(p)
     if nom in TUBES_MAT:
-        q[:, 1] = np.interp(q[:, 1], [0.10, 0.51], [0.10, 0.66])
+        # Le haut va aux pattes de la couronne (turbine.py), de chaque côté.
+        haut = np.clip((q[:, 1:2] - 0.10) / 0.41, 0.0, 1.0)
+        q += haut * np.array([-0.095, 0.035, 0.155 * np.sign(q[:, 2].mean())])
     if nom == "interieur":
         # Le bord arrière du plancher traversait la coque.
         q[:, 2] *= np.where((q[:, 0] > -3.1) & (q[:, 1] < -0.8), 0.92, 1.0)

@@ -132,9 +132,9 @@ inline const vec3 PEDALS_COPILOT_OFFSET = fgToAssimp(vec3{-4.46341f, 0.33800f, -
 /* Manche cyclique complet (modèle yokes/yoke.ac, colonne depuis le plancher) : une
    colonne par siège, devant le pilote (issus de all-yokes.xml). La poignée incluse
    dans le modèle pilote n'en est qu'un bout ; c'est ce yoke qui fait la vraie tige.
-   Tige allongée de CYCLIC_ALLONGE dans yoke.ac et avancée de CYCLIC_AVANCE : la
-   main est à hauteur de la ceinture, comme sur les photos. */
-inline constexpr float CYCLIC_ALLONGE = 0.178f;
+   Tige allongée de CYCLIC_ALLONGE dans yoke.ac et avancée de CYCLIC_AVANCE : le
+   haut de la poignée est 31 cm sous l'oeil du pilote (32 sur le commercial). */
+inline constexpr float CYCLIC_ALLONGE = 0.078f;
 inline constexpr float CYCLIC_AVANCE  = 0.07f;
 inline const vec3 CYCLIC_PILOT_OFFSET =
     fgToAssimp(vec3{-4.18685f - CYCLIC_AVANCE, -0.33800f, -0.80400f});

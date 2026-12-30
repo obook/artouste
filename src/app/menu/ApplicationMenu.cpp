@@ -15,6 +15,8 @@
 
 #include "app/Application.hpp"
 #include "app/menu/ApplicationMenuEntrees.hpp"
+#include "app/menu/BoutonMenu.hpp"
+#include "app/menu/NavigationMenu.hpp"
 #include "input/Keyboard.hpp"
 #include "render/LoadedHelicopter.hpp"
 #include "render/Terrain.hpp"
@@ -28,10 +30,31 @@
 #include <backends/imgui_impl_glfw.h>
 #include <backends/imgui_impl_opengl3.h>
 
+#include <array>
 #include <string>
 #include <vector>
 
 namespace artouste::app {
+
+namespace {
+
+enum class Action { Aucune, Demarrer, Demo, Cartes, Quitter, Telecharger };
+
+struct Bouton {
+    const char* libelle;
+    float       largeur;
+    Action      action;
+};
+
+/* Télécharger reste en dernier : il s'affiche à part, sous l'annonce. */
+constexpr std::array BOUTONS = {Bouton{"Démarrer", 160.0f, Action::Demarrer},
+                                Bouton{"Démo", 120.0f, Action::Demo},
+                                Bouton{"Cartes", 120.0f, Action::Cartes},
+                                Bouton{"Quitter", 120.0f, Action::Quitter},
+                                Bouton{"Télécharger", 140.0f, Action::Telecharger}};
+constexpr int NB_BOUTONS_FIXES = static_cast<int>(BOUTONS.size()) - 1;
+
+} /* namespace */
 
 bool Application::runStartupMenu() {
     /* Le curseur n'est visible QUE pendant un menu : partout ailleurs, y compris
@@ -81,93 +104,91 @@ bool Application::runStartupMenu() {
        pour le menu doit couper la radio, comme si on l'éteignait. */
     m_audio.stopRadio();
 
-    /* Lecture des entrées, clavier et manette 1 fusionnés en six intentions :
-       up/down (choisir), turb (bascule turbine), valid (démarrer), demo (lancer la
-       démo), quit (quitter). Le curseur souris étant masqué en plein écran, TOUT
-       doit rester accessible au clavier/à la manette -- les boutons ImGui ne sont
+    /* Bouton surligné : Démarrer sur une carte, aucun sur une case à cocher. */
+    int bouton = 0;
+    int images = 0; /* pour la capture ARTOUSTE_SHOT_MENU */
+
+    /* TOUT doit rester accessible au clavier et à la manette : les clics ne sont
        qu'un raccourci pour qui a la souris, jamais le seul chemin. */
-    auto edge = [](bool now, bool& prev) {
-        const bool front = now && !prev;
-        prev = now;
-        return front;
+    const auto touche = [&](char lettre) {
+        return glfwGetKey(m_window, input::toucheImprimant(lettre)) == GLFW_PRESS;
     };
 
-    /* États précédents amorcés avec l'état courant : une touche déjà tenue à l'ouverture
-       du menu -- typiquement l'Échap qui vient de faire sortir du vol -- ne doit pas
-       compter comme un nouvel appui, sinon le menu se refermerait aussitôt (quitter). */
-    glfwPollEvents();
-    EntreesMenu precedentes = lireEntreesMenu(m_window);
-    bool pvCartes = glfwGetKey(m_window, input::toucheImprimant('c')) == GLFW_PRESS;
-    bool pvMaj    = glfwGetKey(m_window, input::toucheImprimant('m')) == GLFW_PRESS;
+    /* États précédents amorcés avec l'état courant, ici et au retour d'un autre
+       écran : l'Échap qui a fait sortir du vol, encore tenu, quitterait le jeu. */
+    EntreesMenu precedentes;
+    bool        pvCartes = false;
+    bool        pvMaj    = false;
+    const auto  rearmer  = [&] {
+        precedentes = rearmerEntreesMenu(m_window);
+        pvCartes    = touche('c');
+        pvMaj       = touche('m');
+    };
+    rearmer();
 
     while (glfwWindowShouldClose(m_window) == GLFW_FALSE && !lancer) {
         glfwPollEvents();
 
-        const EntreesMenu e = lireEntreesMenu(m_window);
+        const EntreesMenu e      = lireEntreesMenu(m_window);
+        Action            action = Action::Aucune;
 
         /* Déplacement cyclique : les cartes, la case turbine, la case fin
            d'après-midi, puis retour à la première carte. Sur une case, la carte
            choisie reste celle d'avant. */
         const std::size_t positions = cartes.size() + 2;
-        if (edge(e.haut, precedentes.haut)) {
+        const std::size_t avant     = curseur;
+        if (frontMenu(e.haut, precedentes.haut)) {
             curseur = (curseur + positions - 1) % positions;
         }
-        if (edge(e.bas, precedentes.bas)) {
+        if (frontMenu(e.bas, precedentes.bas)) {
             curseur = (curseur + 1) % positions;
         }
         if (curseur < cartes.size()) {
             selection = curseur;
         }
+        if (curseur != avant) {
+            bouton = (curseur < cartes.size()) ? 0 : AUCUN_BOUTON;
+        }
+        /* Gauche et droite : les boutons. Télécharger n'existe que s'il y a une
+           mise à jour. */
+        std::vector<bool> actifs(BOUTONS.size(), true);
+        actifs.back() = m_maj.disponible();
+        if (frontMenu(e.gauche, precedentes.gauche)) {
+            bouton = boutonVoisin(bouton, -1, actifs);
+        }
+        if (frontMenu(e.droite, precedentes.droite)) {
+            bouton = boutonVoisin(bouton, +1, actifs);
+        }
         /* Espace/X : coche la case sous le curseur, la turbine depuis une carte. */
-        if (edge(e.turbine, precedentes.turbine)) {
+        if (frontMenu(e.turbine, precedentes.turbine)) {
             if (curseur == cartes.size() + 1) {
                 finApresMidi = !finApresMidi;
             } else {
                 turbine = !turbine;
             }
         }
-        if (edge(e.valider, precedentes.valider)) {
-            /* Entrée/A coche la case sous le curseur, et ne démarre que sur une carte. */
-            if (curseur == cartes.size()) {
+        if (frontMenu(e.valider, precedentes.valider)) {
+            /* Entrée/A : le bouton surligné, ou la case sous le curseur. */
+            if (bouton != AUCUN_BOUTON) {
+                action = BOUTONS[static_cast<std::size_t>(bouton)].action;
+            } else if (curseur == cartes.size()) {
                 turbine = !turbine;
-            } else if (curseur == cartes.size() + 1) {
-                finApresMidi = !finApresMidi;
             } else {
-                lancer = true;
+                finApresMidi = !finApresMidi;
             }
         }
-        if (edge(e.demo, precedentes.demo)) { /* touche D / bouton Y : lancer la démonstration */
-            demoChoisi = true;
-            lancer = true;
+        if (frontMenu(e.demo, precedentes.demo)) {
+            action = Action::Demo;
         }
-        if (edge(e.quitter, precedentes.quitter)) {
-            glfwSetWindowShouldClose(m_window, GLFW_TRUE); /* Échap dans le menu = quitter */
+        if (frontMenu(e.quitter, precedentes.quitter)) {
+            action = Action::Quitter;
         }
-        /* Touche C : gestionnaire de cartes. Au clavier seulement, sans raccourci
-           manette : l'écran qu'elle ouvre se pilote lui aussi au clavier, et lui
-           donner une entrée manette laisserait l'utilisateur devant un tableau
-           qu'il ne pourrait plus parcourir. */
-        const bool cartesDemandees =
-            glfwGetKey(m_window, input::toucheImprimant('c')) == GLFW_PRESS;
-        if (edge(cartesDemandees, pvCartes)) {
-            runGestionnaireCartes();
-            /* Le gestionnaire a tenu la fenêtre pendant tout ce temps, et on en
-               sort par Échap : cette touche est donc encore enfoncée au retour
-               ici, où elle n'a pas été vue s'abaisser. Sans réarmer les états
-               précédents, le menu la prendrait pour un nouvel appui et quitterait
-               le jeu. Même précaution qu'à l'ouverture du menu. */
-            glfwPollEvents();
-            precedentes = lireEntreesMenu(m_window);
-            pvCartes = glfwGetKey(m_window, input::toucheImprimant('c')) == GLFW_PRESS;
-            pvMaj    = glfwGetKey(m_window, input::toucheImprimant('m')) == GLFW_PRESS;
+        if (frontMenu(touche('c'), pvCartes)) {
+            action = Action::Cartes;
         }
-        /* Touche M : ouvrir la page du projet dans le navigateur, seulement quand
-           une version plus récente y attend le pilote (voir MiseAJour.hpp). Au
-           clavier et à la souris seulement : lire une page web n'est pas une
-           manoeuvre qu'on demande à la manette. */
-        const bool majDemandee = glfwGetKey(m_window, input::toucheImprimant('m')) == GLFW_PRESS;
-        if (edge(majDemandee, pvMaj) && m_maj.disponible()) {
-            MiseAJour::ouvrirPage();
+        /* Page du projet, seulement si une version plus récente y attend. */
+        if (frontMenu(touche('m'), pvMaj) && m_maj.disponible()) {
+            action = Action::Telecharger;
         }
 
         int fbw = 0;
@@ -199,6 +220,7 @@ bool Application::runStartupMenu() {
             if (ImGui::RadioButton(libelleCarte(cartes[i]).c_str(), selection == i)) {
                 selection = i;
                 curseur = i;
+                bouton = 0;
             }
         }
         ImGui::Separator();
@@ -217,28 +239,21 @@ bool Application::runStartupMenu() {
         caseACocher("Turbine et rotor déjà démarrés (décollage immédiat)", &turbine, cartes.size());
         caseACocher("Après-midi", &finApresMidi, cartes.size() + 1);
         ImGui::Separator();
-        if (ImGui::Button("Démarrer", ImVec2(ui::hud_widgets::sc(160.0f), 0.0f))) {
-            lancer = true;
-        }
-        ImGui::SameLine();
-        if (ImGui::Button("Démo", ImVec2(ui::hud_widgets::sc(120.0f), 0.0f))) {
-            demoChoisi = true;
-            lancer = true;
-        }
-        ImGui::SameLine();
-        /* Gestionnaire de cartes : place occupée, arbres et bâtiments par carte,
-           suppression des tuiles (voir ApplicationMenuCartes.cpp). Il prend la
-           fenêtre le temps qu'il faut, puis rend la main ici ; on relit ensuite
-           les cartes, l'utilisateur ayant pu en effacer les tuiles. */
-        if (ImGui::Button("Cartes", ImVec2(ui::hud_widgets::sc(120.0f), 0.0f))) {
-            runGestionnaireCartes();
-        }
-        ImGui::SameLine();
-        if (ImGui::Button("Quitter", ImVec2(ui::hud_widgets::sc(120.0f), 0.0f))) {
-            glfwSetWindowShouldClose(m_window, GLFW_TRUE);
+        const auto dessinerBouton = [&](int i) {
+            const Bouton& b = BOUTONS[static_cast<std::size_t>(i)];
+            if (boutonSurligne(b.libelle, ImVec2(ui::hud_widgets::sc(b.largeur), 0.0f),
+                               bouton == i)) {
+                action = b.action;
+            }
+        };
+        for (int i = 0; i < NB_BOUTONS_FIXES; ++i) {
+            if (i > 0) {
+                ImGui::SameLine();
+            }
+            dessinerBouton(i);
         }
         ImGui::Separator();
-        ImGui::TextDisabled("Flèches/stick : choisir   Espace : turbine   Entrée/A : démarrer ou cocher   "
+        ImGui::TextDisabled("Flèches/stick : choisir   Entrée/A : valider   Espace/X : turbine   "
                             "D/Y : démo   C : cartes   Échap/B : quitter");
         ImGui::TextDisabled("%s", ARTOUSTE_VERSION_STRING);
         /* Version plus récente publiée : on la signale sans rien imposer -- le vol
@@ -251,9 +266,7 @@ bool Application::runStartupMenu() {
                                "Version %s disponible (vous avez %s).",
                                m_maj.versionPubliee().c_str(),
                                ARTOUSTE_VERSION_SEMVER);
-            if (ImGui::Button("Télécharger", ImVec2(ui::hud_widgets::sc(140.0f), 0.0f))) {
-                MiseAJour::ouvrirPage();
-            }
+            dessinerBouton(NB_BOUTONS_FIXES);
             ImGui::SameLine();
             ImGui::TextDisabled("M : ouvrir %s", PAGE_PROJET);
         }
@@ -261,7 +274,24 @@ bool Application::runStartupMenu() {
 
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+        if (capturerEcranMenu("ARTOUSTE_SHOT_MENU", fbw, fbh, images)) {
+            break;
+        }
         glfwSwapBuffers(m_window);
+
+        /* L'action part une fois l'image finie : un autre écran ouvre ses propres
+           images ImGui et ne peut pas le faire au milieu de celle-ci. */
+        switch (action) {
+            case Action::Demo: demoChoisi = true; [[fallthrough]];
+            case Action::Demarrer: lancer = true; break;
+            case Action::Cartes:
+                runGestionnaireCartes();
+                rearmer();
+                break;
+            case Action::Quitter: glfwSetWindowShouldClose(m_window, GLFW_TRUE); break;
+            case Action::Telecharger: MiseAJour::ouvrirPage(); break;
+            case Action::Aucune: break;
+        }
     }
 
     m_inMenu = false; /* le callback clavier de vol reprend son rôle */

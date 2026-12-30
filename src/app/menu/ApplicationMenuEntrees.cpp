@@ -19,6 +19,8 @@ EntreesMenu lireEntreesMenu(GLFWwindow* fenetre) {
     EntreesMenu e;
     e.haut    = glfwGetKey(fenetre, GLFW_KEY_UP) == GLFW_PRESS;
     e.bas     = glfwGetKey(fenetre, GLFW_KEY_DOWN) == GLFW_PRESS;
+    e.gauche  = glfwGetKey(fenetre, GLFW_KEY_LEFT) == GLFW_PRESS;
+    e.droite  = glfwGetKey(fenetre, GLFW_KEY_RIGHT) == GLFW_PRESS;
     e.valider = glfwGetKey(fenetre, GLFW_KEY_ENTER) == GLFW_PRESS ||
                 glfwGetKey(fenetre, GLFW_KEY_KP_ENTER) == GLFW_PRESS;
     e.turbine = glfwGetKey(fenetre, GLFW_KEY_SPACE) == GLFW_PRESS;
@@ -42,12 +44,23 @@ EntreesMenu lireEntreesMenu(GLFWwindow* fenetre) {
                  gp.axes[GLFW_GAMEPAD_AXIS_LEFT_Y] < -0.5f;
         e.bas = e.bas || gp.buttons[GLFW_GAMEPAD_BUTTON_DPAD_DOWN] == GLFW_PRESS ||
                 gp.axes[GLFW_GAMEPAD_AXIS_LEFT_Y] > 0.5f;
-        e.valider = e.valider || gp.buttons[GLFW_GAMEPAD_BUTTON_A] == GLFW_PRESS;
+        e.gauche = e.gauche || gp.buttons[GLFW_GAMEPAD_BUTTON_DPAD_LEFT] == GLFW_PRESS ||
+                   gp.axes[GLFW_GAMEPAD_AXIS_LEFT_X] < -0.5f;
+        e.droite = e.droite || gp.buttons[GLFW_GAMEPAD_BUTTON_DPAD_RIGHT] == GLFW_PRESS ||
+                   gp.axes[GLFW_GAMEPAD_AXIS_LEFT_X] > 0.5f;
+        e.boutonA = gp.buttons[GLFW_GAMEPAD_BUTTON_A] == GLFW_PRESS;
+        e.boutonB = gp.buttons[GLFW_GAMEPAD_BUTTON_B] == GLFW_PRESS;
+        e.valider = e.valider || e.boutonA;
         e.turbine = e.turbine || gp.buttons[GLFW_GAMEPAD_BUTTON_X] == GLFW_PRESS;
         e.demo    = e.demo || gp.buttons[GLFW_GAMEPAD_BUTTON_Y] == GLFW_PRESS;
-        e.quitter = e.quitter || gp.buttons[GLFW_GAMEPAD_BUTTON_B] == GLFW_PRESS;
+        e.quitter = e.quitter || e.boutonB;
     }
     return e;
+}
+
+EntreesMenu rearmerEntreesMenu(GLFWwindow* fenetre) {
+    glfwPollEvents();
+    return lireEntreesMenu(fenetre);
 }
 
 } /* namespace artouste::app */

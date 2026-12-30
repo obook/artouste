@@ -76,6 +76,7 @@ add_executable(artouste
     app/ApplicationCaptureHud.cpp
     app/menu/ApplicationMenu.cpp
     app/menu/ApplicationMenuEntrees.cpp
+    app/menu/BoutonMenu.cpp
     app/menu/NavigationMenu.cpp
     app/ReglagesQualite.cpp
     app/menu/ApplicationMenuSession.cpp

@@ -22,6 +22,8 @@ add_executable(artouste_tests
     config/config_renommage_tests.cpp
     cycle_jour_nuit_tests.cpp
     mise_a_jour_tests.cpp
+    navigation_menu_tests.cpp
+    reglages_qualite_tests.cpp
     ring_buffer_tests.cpp
     landing/landing_autopilot_tests.cpp
     raycast_tests.cpp
@@ -67,6 +69,8 @@ add_executable(artouste_tests
     ${CMAKE_SOURCE_DIR}/src/app/config/ConfigEcriture.cpp
     ${CMAKE_SOURCE_DIR}/src/app/config/ConfigRenommage.cpp
     ${CMAKE_SOURCE_DIR}/src/app/config/ConfigTexte.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/ReglagesQualite.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/menu/NavigationMenu.cpp
     ${CMAKE_SOURCE_DIR}/src/app/CycleJourNuit.cpp
     # Compilé sans ARTOUSTE_HAS_CURL : seules les fonctions d'analyse (tag et
     # numéros de version) entrent dans les tests, pas la requête réseau.

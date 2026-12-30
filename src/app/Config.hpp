@@ -23,6 +23,10 @@
 namespace artouste::app {
 
 struct Config {
+    /* config.txt vient d'être créé : le menu propose d'estimer la qualité. Ce n'est
+       pas une clé du fichier. */
+    bool premierLancement = false;
+
     /* Nom du sous-dossier de assets/terrain/ à charger au lancement (par exemple
        "ossau" ou "cote-landes"). Chaque sous-dossier contient son propre
        terrain.txt, heightmap.png, ortho.jpg et landmarks.txt. */

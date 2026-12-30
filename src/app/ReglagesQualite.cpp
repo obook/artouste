@@ -96,6 +96,26 @@ Qualite qualiteDe(const ReglagesQualite& r) {
     return Qualite::Personnalisee;
 }
 
+Qualite qualiteConseillee(double ms) {
+    /* 60 images par seconde laissent 16,7 ms. La marge couvre la neige et les
+       cartes plus lourdes que la référence. */
+    if (ms < 8.0) {
+        return Qualite::Elevee;
+    }
+    return (ms <= 13.0) ? Qualite::Normale : Qualite::Legere;
+}
+
+double tempsEnMsaa4(double ms, int msaa) {
+    /* Rapports mesurés sur ossau (Quadro P2000), sauf 8x, supposé. */
+    if (msaa < 2) {
+        return ms * 1.17;
+    }
+    if (msaa < 4) {
+        return ms * 1.09;
+    }
+    return (msaa > 4) ? ms * 0.8 : ms;
+}
+
 ReglagesQualite lireDepuis(const Config& config) {
     /* arbres_max 0 veut dire "valeur par défaut" : c'est la clé arbres qui coupe. */
     const int arbres = !config.trees          ? 0

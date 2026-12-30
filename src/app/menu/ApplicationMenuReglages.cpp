@@ -25,6 +25,8 @@
 #include <backends/imgui_impl_opengl3.h>
 
 #include <array>
+#include <cstdio>
+#include <optional>
 #include <string>
 
 namespace artouste::app {
@@ -83,6 +85,23 @@ void Application::runReglages() {
     int  images = 0;
     bool fini   = false;
     bool echec  = false; /* config.txt refusé : on le dit avant de fermer */
+    std::string estimation; /* résultat du bouton Estimer */
+
+    m_config.premierLancement = false; /* le conseil du menu a servi */
+
+    /* Remplit les lignes sans rien écrire : à l'utilisateur d'enregistrer. */
+    const auto estimer = [&] {
+        const std::optional<double> ms = estimerTempsImage();
+        if (!ms) {
+            estimation = "Estimation impossible.";
+            return;
+        }
+        voulu = reglagesDe(qualiteConseillee(*ms));
+        char texte[128];
+        std::snprintf(texte, sizeof(texte), "%.0f ms par image. Qualité conseillée : %s.", *ms,
+                      libelleValeur(voulu, LigneReglage::Qualite).c_str());
+        estimation = texte;
+    };
 
     const auto enregistrer = [&] {
         if (echec) {
@@ -116,6 +135,7 @@ void Application::runReglages() {
         int        sens    = droite - gauche;
         const bool valider = frontMenu(e.valider, precedentes.valider);
         const bool annuler = frontMenu(e.quitter, precedentes.quitter);
+        const bool mesurer = frontMenu(e.turbine, precedentes.turbine); /* Espace/X */
 
         int fbw = 0;
         int fbh = 0;
@@ -151,19 +171,25 @@ void Application::runReglages() {
             ImGui::TextColored(ImVec4(1.0f, 0.82f, 0.30f, 1.0f),
                                "config.txt n'est pas modifiable. "
                                "Les réglages valent pour cette partie, sauf l'anticrénelage.");
+        } else if (!estimation.empty()) {
+            ImGui::TextColored(ImVec4(1.0f, 0.82f, 0.30f, 1.0f), "%s", estimation.c_str());
         }
         /* Enregistrer reste surligné : c'est toujours ce que fait A. */
         const ImVec2 taille(ui::hud_widgets::sc(150.0f), 0.0f);
         const bool   clicValider =
             boutonSurligne(echec ? "Fermer" : "Enregistrer", taille, true);
         bool clicAnnuler = false;
+        bool clicEstimer = false;
         if (!echec) {
+            ImGui::SameLine();
+            clicEstimer = boutonSurligne("Estimer", taille, false);
             ImGui::SameLine();
             clicAnnuler = boutonSurligne("Annuler", taille, false);
         }
         ImGui::Separator();
         ImGui::TextDisabled("Haut/bas : choisir   Gauche/droite : changer   "
                             "Entrée/A : enregistrer   Échap/B : annuler");
+        ImGui::TextDisabled("Espace/X : estimer la qualité pour ce PC, en une dizaine de secondes");
         ImGui::TextDisabled("L'écran Cartes règle les arbres et les tuiles carte par carte.");
         ImGui::End();
 
@@ -181,6 +207,9 @@ void Application::runReglages() {
             fini = true;
         } else if (valider || clicValider) {
             enregistrer();
+        } else if ((mesurer || clicEstimer) && !echec) {
+            estimer();
+            precedentes = rearmerEntreesMenu(m_window);
         }
     }
 }

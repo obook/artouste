@@ -265,6 +265,12 @@ bool Application::runStartupMenu() {
                             "D/Y : démo");
         ImGui::TextDisabled("C : cartes   R : réglages   Échap/B : quitter");
         ImGui::TextDisabled("%s", ARTOUSTE_VERSION_STRING);
+        if (m_config.premierLancement) {
+            ImGui::Separator();
+            ImGui::TextColored(ImVec4(1.0f, 0.82f, 0.30f, 1.0f),
+                               "Premier lancement : dans Réglages, Estimer choisit la qualité "
+                               "adaptée à ce PC.");
+        }
         /* Version plus récente publiée : on la signale sans rien imposer -- le vol
            part comme d'habitude, la proposition attend en bas du menu (voir
            MiseAJour.hpp). Le bouton ouvre le navigateur ; l'adresse reste écrite

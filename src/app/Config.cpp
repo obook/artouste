@@ -47,6 +47,7 @@ Config loadConfig(const std::filesystem::path& path) {
                 std::printf("[Config] %s absent : créé depuis %s\n",
                             path.filename().string().c_str(),
                             modele.filename().string().c_str());
+                cfg.premierLancement = true;
                 in.clear();
                 in.open(path);
             } else {

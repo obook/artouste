@@ -108,8 +108,8 @@ radio_url https://ais-sa5.cdnstream1.com/b68000_128mp3
 
 # ==============================================================================
 #  AFFICHAGE ET PERFORMANCES
-#  Si le jeu manque de fluidité, choisissez la qualité Légère dans le panneau
-#  Réglages du menu (touche R). Il écrit ici msaa, arbres, arbres_max,
+#  Le panneau Réglages du menu (touche R) choisit la qualité, et son bouton
+#  Estimer trouve celle qui convient à ce PC. Il écrit ici msaa, arbres, arbres_max,
 #  relief_sommets_max, relief_fenetre et tuiles_fenetre_px.
 # ==============================================================================
 

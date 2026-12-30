@@ -38,6 +38,14 @@ inline constexpr int NB_LIGNES_REGLAGE = 6;
 [[nodiscard]] ReglagesQualite reglagesDe(Qualite niveau);
 [[nodiscard]] Qualite         qualiteDe(const ReglagesQualite& r);
 
+/* Niveau conseillé d'après le temps d'une image de référence, en ms (voir
+   Application::estimerTempsImage). Premiers seuils, posés sur un seul PC. */
+[[nodiscard]] Qualite qualiteConseillee(double ms);
+
+/* Temps ramené à l'anticrénelage 4x du niveau Normale, la mesure se faisant avec
+   celui de la fenêtre ouverte. */
+[[nodiscard]] double tempsEnMsaa4(double ms, int msaa);
+
 [[nodiscard]] ReglagesQualite lireDepuis(const Config& config);
 void                          poserDans(Config& config, const ReglagesQualite& r);
 

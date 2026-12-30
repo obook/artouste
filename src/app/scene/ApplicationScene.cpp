@@ -119,6 +119,7 @@ void Application::initScene() {
 
     initSceneShaders();
     initSceneConfig();
+    m_scenePrete = true;
 }
 
 std::filesystem::path Application::racineTuiles() const {

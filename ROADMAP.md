@@ -1217,6 +1217,9 @@ Trois points à contrôler sur chacun :
 - [x] Menu entièrement pilotable à la manette, gestionnaire de cartes compris.
 - [ ] Calculer l'image en taille réduite (75 % par exemple) puis l'agrandir, pour
   le plein écran sur un PC peu puissant.
+- [x] Bouton Estimer : mesure une image de référence et conseille un niveau
+  (`src/app/menu/ApplicationMenuEstimation.cpp`).
+- [ ] Régler les seuils d'Estimer (8 et 13 ms) d'après d'autres PC.
 - [ ] Mesurer les trois niveaux sur un PC peu puissant. Sur un Quadro P2000, au
   poste en 1280x720 : ossau 5,7 / 11,2 / 14,2 ms, Paris 13,3 / 18,3 / 26,1 ms.
 

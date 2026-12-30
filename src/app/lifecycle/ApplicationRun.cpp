@@ -95,7 +95,11 @@ int Application::run() {
     }
 
     try {
-        initScene();
+        if (m_scenePrete) {
+            applyMenuSession(); /* déjà chargée par l'estimation du menu */
+        } else {
+            initScene();
+        }
         /*
          * Mode capture : si ARTOUSTE_SCREENSHOT indique un chemin, on rend une
          * image, on l'enregistre, puis on quitte (pratique pour vérifier le

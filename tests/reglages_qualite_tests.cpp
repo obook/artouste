@@ -74,6 +74,34 @@ TEST_CASE("qualité : enregistrement sans aucun fichier", "[reglages]") {
     essais_config::effacerTemp(config);
 }
 
+TEST_CASE("qualité : niveau conseillé d'après le temps d'une image", "[reglages]") {
+    REQUIRE(qualiteConseillee(3.0) == Qualite::Elevee);
+    REQUIRE(qualiteConseillee(7.9) == Qualite::Elevee);
+    REQUIRE(qualiteConseillee(8.0) == Qualite::Normale);
+    REQUIRE(qualiteConseillee(13.0) == Qualite::Normale);
+    REQUIRE(qualiteConseillee(13.1) == Qualite::Legere);
+    REQUIRE(qualiteConseillee(200.0) == Qualite::Legere);
+}
+
+/* La mesure se fait avec l'anticrénelage de la fenêtre ouverte, pas toujours 4x. */
+TEST_CASE("qualité : temps ramené à l'anticrénelage 4x", "[reglages]") {
+    REQUIRE(tempsEnMsaa4(10.0, 4) == 10.0);
+    REQUIRE(tempsEnMsaa4(10.0, 0) > 11.0);
+    REQUIRE(tempsEnMsaa4(10.0, 2) > 10.0);
+    REQUIRE(tempsEnMsaa4(10.0, 2) < tempsEnMsaa4(10.0, 0));
+    REQUIRE(tempsEnMsaa4(10.0, 8) < 10.0);
+}
+
+TEST_CASE("configuration : premier lancement signalé une seule fois", "[reglages]") {
+    const auto config = essais_config::writeTemp("artouste_nouvelle", "");
+    std::filesystem::remove(config);
+    std::filesystem::copy_file(ARTOUSTE_CONFIG_MODELE,
+                               config.parent_path() / "config.default.txt");
+    REQUIRE(loadConfig(config).premierLancement);
+    REQUIRE_FALSE(loadConfig(config).premierLancement);
+    essais_config::effacerTemp(config);
+}
+
 /* Un échec ne doit pas faire croire, à l'essai suivant, que tout est déjà écrit. */
 TEST_CASE("qualité : enregistrer de nouveau après un échec", "[reglages]") {
     const auto dossier =

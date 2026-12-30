@@ -42,6 +42,7 @@
 #include <cstddef>
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -173,6 +174,11 @@ private:
     /* Panneau des réglages graphiques, écrits dans config.txt. Rend la main au
        menu de démarrage. Défini dans ApplicationMenuReglages.cpp. */
     void runReglages();
+
+    /* Temps d'une image de référence sur ce PC, en ms, à la taille actuelle de la
+       fenêtre. Charge la scène si elle ne l'est pas encore. Vide en cas d'échec.
+       Défini dans ApplicationMenuEstimation.cpp. */
+    [[nodiscard]] std::optional<double> estimerTempsImage();
 
     /* Menu de démarrage affiché dans la fenêtre (ImGui) : choix de la carte et du
        démarrage immédiat de la turbine, à la place de l'ancien launch.bat (bloqué par
@@ -794,6 +800,9 @@ private:
        terrain : sans ce drapeau, des tuiles fraîchement téléchargées ne
        s'affichaient qu'au redémarrage du jeu. */
     bool m_cartesRemaniees = false;
+
+    /* initScene a abouti. L'estimation du menu peut la charger avant le vol. */
+    bool m_scenePrete = false;
 
     /* Date de dernière écriture du monuments.txt de la carte chargée, relevée au
        chargement. Comparée au retour du menu pour recharger la carte si le

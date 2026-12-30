@@ -81,6 +81,7 @@ add_executable(artouste
     app/ReglagesQualite.cpp
     app/menu/ApplicationMenuSession.cpp
     app/menu/ApplicationMenuMaps.cpp
+    app/menu/ApplicationMenuEstimation.cpp
     app/menu/ApplicationMenuReglages.cpp
     app/menu/ApplicationMenuCartes.cpp
     app/menu/ApplicationMenuCartesInventaire.cpp

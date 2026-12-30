@@ -68,17 +68,21 @@ render::EtatPlanche Application::etatPlanche(const mat4& base, float turbineFrac
     e.billeG     = m_billeG;
     e.airC       = render::temperatureAir(base[3].y);
     /* Voyants : démarreur et son relais pendant la mise en route ;
-       micropompe tant que la turbine ne tourne pas (pas de pression
-       carburant) ; génératrice hors ligne sous mi-régime, comme les volts ;
+       micropompe d'allumage à partir de 4000 tr/min (essai en vol du magazine
+       Pilot), jusqu'à la fin de la mise en route (hypothèse) ; génératrice hors ligne sous mi-régime, comme les volts ;
        huile de la boîte de transmission tant que le rotor tourne trop lentement
        pour sa pompe ; pression carburant tant que rien ne pousse le carburant
-       (turbine arrêtée) ou qu'il n'y en a plus. Aucune autre panne n'est
+       (turbine arrêtée) ou qu'il n'y en a plus ; bas niveau à 60 litres ;
+       débit maximal au-delà de la butée élastique du pas (hypothèse, le débit
+       suit le pas dans ce modèle). Aucune autre panne n'est
        simulée. */
     using Etat = physics::Turbine::State;
     const Etat etat = m_flight.turbine().state();
     e.voyantDemarreur   = etat == Etat::Demarrage;
     e.voyantRelais      = etat == Etat::Demarrage;
-    e.voyantMicropompe  = etat == Etat::Arret || etat == Etat::Extinction;
+    e.voyantMicropompe  = etat == Etat::Demarrage && e.turbineTpm >= 4000.0f;
+    e.voyantDebitMaxi    = turbineFraction > 0.5f && e.pasDeg > physics::PAS_BUTEE_HAUTE_DEG;
+    e.voyantBasCarburant =e.carburantL <= physics::FUEL_CAUTION_L;
     e.voyantGeneratrice = turbineFraction <= 0.5f;
     e.voyantHuileBtp    = rotorFraction < 0.3f;
     e.voyantPressionCarb =

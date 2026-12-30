@@ -127,8 +127,8 @@ inline GaugeLed alarmeVario(const HudData& d) noexcept {
     return d.sinkRateAlert ? GaugeLed::Red : GaugeLed::Green;
 }
 
-/* Carburant : jaune sous la réserve (~10 % du réservoir), rouge sous le seuil du
- * voyant bas carburant. */
+/* Carburant : jaune dès que la lampe de la jauge s'allume, rouge sous le repère
+ * de carburant inutilisable. */
 inline GaugeLed alarmeCarb(const HudData& d) noexcept {
     /* Réservoir vide : rouge en toutes circonstances, turbine arrêtée comprise.
      * C'est la seule alarme qui survit à l'extinction, et pour cause : la panne

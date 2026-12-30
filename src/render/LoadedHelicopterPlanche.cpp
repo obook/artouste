@@ -58,8 +58,14 @@ constexpr float VOYANT_Y       = -0.4495f;
 constexpr float VOYANT_RAYON   = 0.0086f;
 constexpr float VOYANT_DEVANT  = 0.0006f;  /* lentille bombée de 0,6 mm */
 constexpr float VOYANT_HAUTEUR = 0.6f;     /* hauteur de la coupole, en rayons */
+/* Lampe de bas niveau dans la jauge de carburant, en rayons de cadran : place et
+   taille de la lentille peinte par planche_se3130_texture.py. */
+constexpr float LAMPE_JAUGE_HAUT  = 0.32f;
+constexpr float LAMPE_JAUGE_RAYON = 0.13f;
 /* Bandes de voyants.png, dans l'ordre du générateur. */
 enum Bande { ROUGE_ALLUME, VERT_ALLUME, AMBRE_ALLUME, ROUGE_ETEINT, VERT_ETEINT, AMBRE_ETEINT, NB_BANDES };
+/* Le manuel (figure 2-5a) met le relais en troisième. On garde l'ordre du
+   modèle : les flancs des lampes sont peints dans son atlas. */
 constexpr float VOYANT_RELAIS_Z      = 0.0942f;
 constexpr float VOYANT_DEMARREUR_Z   = 0.0594f;
 constexpr float VOYANT_MICROPOMPE_Z  = 0.0348f;
@@ -110,26 +116,26 @@ const CadranDessine AIR{{-4.3826f, -0.2481f, 0.3535f}, {0.945f, 0.326f, -0.003f}
    planche, dans sa lunette en relief), normale et rayon, écrits par
    tools/modele/planche_se3130.py. Faces à plat : pas de décalage. */
 const CadranDessine TACHYMETRE_SE3130{
-    {-4.3355f, -0.2436f, 0.1130f}, NORMALE_CAPOT_SE3130, 0.0360f, 0.0f, 0.0f};
+    {-4.3355f, -0.1936f, 0.1130f}, NORMALE_CAPOT_SE3130, 0.0360f, 0.0f, 0.0f};
 const CadranDessine ANEMOMETRE_SE3130{
-    {-4.3355f, -0.2436f, -0.1130f}, NORMALE_CAPOT_SE3130, 0.0360f, 0.0f, 0.0f};
+    {-4.3355f, -0.1936f, -0.1130f}, NORMALE_CAPOT_SE3130, 0.0360f, 0.0f, 0.0f};
 const CadranDessine TRIPLE_SE3130{
-    {-4.3012f, -0.3491f, 0.1130f}, NORMALE_CAPOT_SE3130, 0.0390f, 0.0f, 0.0f};
+    {-4.3012f, -0.2991f, 0.1130f}, NORMALE_CAPOT_SE3130, 0.0390f, 0.0f, 0.0f};
 const CadranDessine PAS_SE3130{
-    {-4.3012f, -0.3491f, -0.1130f}, NORMALE_CAPOT_SE3130, 0.0360f, 0.0f, 0.0f};
+    {-4.3012f, -0.2991f, -0.1130f}, NORMALE_CAPOT_SE3130, 0.0360f, 0.0f, 0.0f};
 const CadranDessine VOLTS_SE3130{
-    {-4.2455f, -0.5028f, 0.0780f}, NORMALE_COL_SE3130, 0.0280f, 0.0f, 0.0f};
+    {-4.2455f, -0.4528f, 0.0780f}, NORMALE_COL_SE3130, 0.0280f, 0.0f, 0.0f};
 const CadranDessine MONTRE_SE3130{
-    {-4.2470f, -0.4991f, 0.0f}, NORMALE_COL_SE3130, 0.0290f, 0.0f, 0.0f};
+    {-4.2470f, -0.4491f, 0.0f}, NORMALE_COL_SE3130, 0.0290f, 0.0f, 0.0f};
 const CadranDessine CARBURANT_SE3130{
-    {-4.2455f, -0.5028f, -0.0780f}, NORMALE_COL_SE3130, 0.0280f, 0.0f, 0.0f};
+    {-4.2455f, -0.4528f, -0.0780f}, NORMALE_COL_SE3130, 0.0280f, 0.0f, 0.0f};
 const CadranDessine SERVO_SE3130{
-    {-4.2266f, -0.4908f, 0.1580f}, NORMALE_COL_SE3130, 0.0210f, 0.0f, 0.0f};
+    {-4.2266f, -0.4408f, 0.1580f}, NORMALE_COL_SE3130, 0.0210f, 0.0f, 0.0f};
 /* Boîtier de complément, à droite du capot. */
 const CadranDessine VIRAGE_SE3130{
-    {-4.3181f, -0.2842f, -0.2380f}, NORMALE_CAPOT_SE3130, 0.0320f, 0.0f, 0.0f};
+    {-4.3181f, -0.2342f, -0.2380f}, NORMALE_CAPOT_SE3130, 0.0320f, 0.0f, 0.0f};
 const CadranDessine AIR_SE3130{
-    {-4.2897f, -0.3717f, -0.2380f}, NORMALE_CAPOT_SE3130, 0.0320f, 0.0f, 0.0f};
+    {-4.2897f, -0.3217f, -0.2380f}, NORMALE_CAPOT_SE3130, 0.0320f, 0.0f, 0.0f};
 
 /* Bille de l'indicateur de virage : elle roule dans un tube courbe, arc de
    rayon BILLE_ARC centré BILLE_CENTRE au-dessus du centre du cadran (en
@@ -261,11 +267,16 @@ Model disque(const char* nom, const unsigned char* png, std::size_t taille) {
 /* Pièces animées d'une planche. Voyants dans l'ordre : relais démarreur (17),
    démarreur (19), micropompe (20), génératrice (48), huile de boîte (6). */
 struct Voyant {
-    vec3 centre;
-    vec3 normale;
+    vec3  centre;
+    vec3  normale;
+    float rayon = VOYANT_RAYON;
 };
-/* Voyant de pression carburant du modèle libre, en haut du capot. */
-const Voyant PRESSION_CARBURANT_SE3130{{-4.3587f, -0.1754f, -0.0600f}, NORMALE_CAPOT_SE3130};
+/* Voyants du capot propres au modèle libre : pression carburant (9), filtre
+   colmaté (36), débit maximal (39). */
+const std::array<Voyant, 3> VOYANTS_CAPOT_SE3130{{
+    {{-4.3193f, -0.2467f, 0.0565f}, NORMALE_CAPOT_SE3130},
+    {{-4.3193f, -0.2467f, -0.0565f}, NORMALE_CAPOT_SE3130},
+    {{-4.3587f, -0.1254f, -0.0600f}, NORMALE_CAPOT_SE3130, 0.0115f}}};
 
 struct Disposition {
     const CadranDessine* tachymetre;
@@ -279,9 +290,9 @@ struct Disposition {
     const CadranDessine* air;
     const CadranDessine* anemometre = nullptr;  /* nullptr : instrument FlightGear */
     std::array<Voyant, 5> voyants;
-    const Voyant*         pressionCarburant = nullptr;  /* repère 9, modèle libre seulement */
-    vec3                  compasCentre;
-    vec3                  compasNormale;
+    const std::array<Voyant, 3>* voyantsCapot = nullptr;  /* modèle libre seulement */
+    vec3                         compasCentre;
+    vec3                         compasNormale;
 };
 
 const Disposition POSTE_3DEXPORT{
@@ -315,12 +326,12 @@ const Disposition PLANCHE_SE3130{
     .virage         = &VIRAGE_SE3130,
     .air            = &AIR_SE3130,
     .anemometre     = &ANEMOMETRE_SE3130,
-    .voyants        = {{{{-4.2142f, -0.5829f, 0.0800f}, NORMALE_COL_SE3130},
-                        {{-4.2142f, -0.5829f, 0.0500f}, NORMALE_COL_SE3130},
-                        {{-4.2142f, -0.5829f, 0.0200f}, NORMALE_COL_SE3130},
-                        {{-4.2142f, -0.5829f, -0.0500f}, NORMALE_COL_SE3130},
-                        {{-4.3587f, -0.1754f, 0.0600f}, NORMALE_CAPOT_SE3130}}},
-    .pressionCarburant = &PRESSION_CARBURANT_SE3130,
+    .voyants        = {{{{-4.2142f, -0.5329f, 0.0100f}, NORMALE_COL_SE3130},
+                        {{-4.2142f, -0.5329f, 0.0720f}, NORMALE_COL_SE3130},
+                        {{-4.2142f, -0.5329f, 0.0410f}, NORMALE_COL_SE3130},
+                        {{-4.2142f, -0.5329f, -0.0495f}, NORMALE_COL_SE3130},
+                        {{-4.3587f, -0.1254f, 0.0600f}, NORMALE_CAPOT_SE3130}}},
+    .voyantsCapot   = &VOYANTS_CAPOT_SE3130,
     .compasCentre   = {-4.2811f, 0.0331f, 0.0f},
     .compasNormale  = {0.9848f, -0.1736f, 0.0f}};
 
@@ -447,7 +458,7 @@ void LoadedHelicopter::dessinerPlanche(Shader& shader, const mat4& root, float v
         const auto voyant = [&](bool allume, int allumee, int eteinte, const Voyant& v) {
             shader.setFloat("u_emissif", allume ? 0.85f : 0.0f);
             drawModel(shader, m_voyants[static_cast<std::size_t>(allume ? allumee : eteinte)],
-                      root * placementCadran(v.centre, v.normale, VOYANT_RAYON, VOYANT_DEVANT),
+                      root * placementCadran(v.centre, v.normale, v.rayon, VOYANT_DEVANT),
                       Pass::Opaque);
         };
         voyant(e.voyantRelais, ROUGE_ALLUME, ROUGE_ETEINT, d.voyants[0]);
@@ -455,8 +466,21 @@ void LoadedHelicopter::dessinerPlanche(Shader& shader, const mat4& root, float v
         voyant(e.voyantMicropompe, AMBRE_ALLUME, AMBRE_ETEINT, d.voyants[2]);
         voyant(e.voyantGeneratrice, ROUGE_ALLUME, ROUGE_ETEINT, d.voyants[3]);
         voyant(e.voyantHuileBtp, ROUGE_ALLUME, ROUGE_ETEINT, d.voyants[4]);
-        if (d.pressionCarburant != nullptr) {
-            voyant(e.voyantPressionCarb, ROUGE_ALLUME, ROUGE_ETEINT, *d.pressionCarburant);
+        if (d.voyantsCapot != nullptr) {
+            const auto& [pression, filtre, debit] = *d.voyantsCapot;
+            voyant(e.voyantPressionCarb, AMBRE_ALLUME, AMBRE_ETEINT, pression);
+            voyant(false, ROUGE_ALLUME, ROUGE_ETEINT, filtre);  /* colmatage non simulé */
+            voyant(e.voyantDebitMaxi, ROUGE_ALLUME, ROUGE_ETEINT, debit);
+        }
+        /* Bas niveau : lentille dans le haut de la jauge, peinte éteinte sur la face. */
+        if (e.voyantBasCarburant) {
+            const float r = d.carburant->rayon;
+            shader.setFloat("u_emissif", 0.85f);
+            drawModel(shader, m_voyants[ROUGE_ALLUME],
+                      root * repere(*d.carburant) *
+                          glm::translate(mat4(1.0f), vec3{0.0f, LAMPE_JAUGE_HAUT * r, 0.0f}) *
+                          glm::scale(mat4(1.0f), vec3{LAMPE_JAUGE_RAYON * r}),
+                      Pass::Opaque);
         }
         shader.setFloat("u_emissif", 0.0f);
     }

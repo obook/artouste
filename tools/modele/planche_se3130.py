@@ -146,7 +146,7 @@ def casquette(p, n_bord=8):
     du contour. L'avance grandit le long des flancs, puis reste constante."""
     bord = contour_capot()
     dehors = dehors_contour(bord, False)
-    vers_pilote = V((1.0, -0.06, 0.0)).normalized()
+    vers_pilote = V(D.normale(D.S_CAPOT))
     s_plein = max(s for u, s in bord if u > D.CAPOT[1] - 1e-6)  # haut du flanc droit
     rayon = (D.CASQUETTE_DEHORS + D.CASQUETTE_DEDANS) / 2
     milieu = (D.CASQUETTE_DEHORS - D.CASQUETTE_DEDANS) / 2
@@ -155,7 +155,7 @@ def casquette(p, n_bord=8):
     for (u, s), (du, ds) in zip(bord, dehors):
         t = min(1.0, (s - D.S_CAPOT) / (s_plein - D.S_CAPOT))
         avance = D.CASQUETTE_BAS + (D.CASQUETTE_HAUT - D.CASQUETTE_BAS) * t
-        profil = [None, (D.CASQUETTE_DEHORS, 0.0)]  # le dos, calculé plus bas
+        profil = [(D.CASQUETTE_DEHORS, -D.CAPOT_PROFONDEUR), (D.CASQUETTE_DEHORS, 0.0)]
         profil += [(milieu + rayon * math.cos(math.pi * k / n_bord),
                     avance - rayon + rayon * math.sin(math.pi * k / n_bord))
                    for k in range(n_bord + 1)]
@@ -167,7 +167,6 @@ def casquette(p, n_bord=8):
         # creuserait une encoche dans les coins.
         evase = (eu * D.CASQUETTE_EVASEMENT[0] * u / D.CAPOT[1]
                  + es * D.CASQUETTE_EVASEMENT[1] * (s - D.S_CAPOT) / (D.S_HAUT - D.S_CAPOT))
-        profil[0] = (D.CASQUETTE_DEHORS, (D.CAPOT_FOND - q.x) / vers_pilote.x)
         # Vers l'arrière, la tôle se resserre moitié moins.
         sections.append((cote, profil,
                          [q + cote * w + (vers_pilote + evase * (1.0 if a > 0.0 else 0.5)) * a
@@ -220,17 +219,27 @@ def pastille(p, u, s, r, h, teinte, base=0.0, dessin=False):
 
 def commandes(p):
     """Interrupteurs, disjoncteurs, boutons et leviers du bandeau et du pupitre."""
-    for u, s, _ in D.INTERRUPTEURS:
-        n, _, es = axes(s)
-        base = D.MODULE_RELIEF if s < D.MODULES[0][3] else 0.0
-        pastille(p, u, s, 0.0045, 0.0025, "metal", base=base)
-        tige(p, D.point(u, s, base + 0.0020), n * 0.85 - es * 0.5, 0.013,
-             [(0.0, 0.0011), (0.75, 0.0017), (0.92, 0.0019), (1.0, 0.0012)], "metal", n_seg=12)
+    # Ceux du bord sont sur marche, levier vers le haut.
+    for commutateurs, base, sens in ((D.INTERRUPTEURS_BORD, 0.0, 0.5),
+                                     (D.INTERRUPTEURS, D.MODULE_RELIEF, 0.5),
+                                     (D.INTERRUPTEURS_COTES, 0.0, -0.5)):
+        for u, s, _ in commutateurs:
+            n, _, es = axes(s)
+            pastille(p, u, s, 0.0045, 0.0025, "metal", base=base)
+            tige(p, D.point(u, s, base + 0.0020), n * 0.85 + es * sens, 0.013,
+                 [(0.0, 0.0011), (0.75, 0.0017), (0.92, 0.0019), (1.0, 0.0012)], "metal", n_seg=12)
     for u, s, _ in D.DISJONCTEURS:
         pastille(p, u, s, 0.0042, 0.0050, "lunette")
-    for u, s, r, _ in D.BOUTONS:
-        pastille(p, u, s, 1.25 * r, 0.0030, "lunette", base=D.MODULE_RELIEF)
-        pastille(p, u, s, r, 0.0140, "noir", base=D.MODULE_RELIEF, dessin=True)
+    for boutons, base in ((D.BOUTONS, D.MODULE_RELIEF), (D.RHEOSTATS, 0.0)):
+        for u, s, r, _ in boutons:
+            pastille(p, u, s, 1.25 * r, 0.0030, "lunette", base=base)
+            pastille(p, u, s, r, 0.0140, "noir", base=base, dessin=True)
+    pastille(p, *D.TEST_CARBURANT, 0.0050, "lunette")
+    # Capot de protection du sélecteur de démarrage.
+    u, s, demi_u, demi_s = D.SELECTEUR
+    n, eu, es = axes(s)
+    boite_arrondie(p, D.point(u, s), n, eu, es, demi_u, demi_s, 0.002, 0.0015, 0.011, 0.0,
+                   teinte="lunette")
 
 
 def nez(y):
@@ -270,7 +279,7 @@ def pied(p):
     f = D.PIED
     x0, y0 = D.PROFIL[0]
     x1 = x0 + f["avance"]
-    x_col = D.point(0.0, f["haut"] / D.normale(0.0)[0])[0] - 0.005  # noyé dans la colonne
+    x_col = D.point(0.0, D.S_BAS + f["haut"] / D.normale(0.0)[0])[0] - 0.005  # noyé dans la colonne
     profil = [(x_col, y0), (x1, y0), (x1, y0 + f["bout"]), (x_col, y0 + f["haut"])]
     gris = aplat("peinture")
     cotes = [[V((x, y, z)) for x, y in profil] for z in (-f["demi"], f["demi"])]
@@ -282,16 +291,27 @@ def pied(p):
     x = (x_col + x1) / 2
     y = y0 + (f["haut"] + f["bout"]) / 2
     vers_avant = V((-pente.y, pente.x, 0.0))
-    for u, teinte in D.LEVIERS:
+    for u, forme, teinte in D.LEVIERS:
         # Fente noire, tige et pommeau.
         c = V((x, y, -u)) + pente * 0.0006
         lo, la = vers_avant * 0.055, V((0.0, 0.0, 0.004))
         p.face([c - lo - la, c + lo - la, c + lo + la, c - lo + la], [aplat("noir")] * 4, pente)
+        if forme is None:
+            continue
         axe = (pente + vers_avant * 0.35).normalized()
         h = D.LEVIER_HAUTEUR
         tige(p, c, axe, h, [(0.0, 0.0035), (1.0, 0.0030)], "metal", n_seg=12)
-        tige(p, c + axe * h, axe, 0.020,
-             [(0.0, 0.005), (0.25, 0.009), (0.7, 0.009), (1.0, 0.005)], teinte, n_seg=16)
+        if forme == "boule":
+            # Butée réglable, au bas de la fente du régulateur.
+            tige(p, c - vers_avant * 0.042, pente, 0.010, [(0.0, 0.008), (0.8, 0.008), (1.0, 0.006)],
+                 "metal", n_seg=16)
+            tige(p, c + axe * (h - 0.002), axe, 0.024,
+                 [(0.5 - 0.5 * math.cos(a), max(0.0125 * math.sin(a), 0.001))
+                  for a in (math.pi * k / 10 for k in range(11))], teinte, n_seg=20)
+        else:
+            travers = V((0.0, 0.0, -1.0))
+            boite_arrondie(p, c + axe * h, axe, travers, axe.cross(travers), 0.0095, 0.0055, 0.002,
+                           0.0015, 0.030, -0.002, teinte=teinte)
 
 
 def anneau(p, u, s, base, r_in, r_out, h, n_seg=48):
@@ -427,7 +447,7 @@ def poignee_frein(p, n_tour=24, n_haut=12):
 
 def construire():
     caisse, faces, frein = Pieces(), Pieces(), Pieces()
-    for u0, u1, s0, s1, _ in (D.PUPITRE, D.BANDEAU, D.COL):
+    for u0, u1, s0, s1, _ in (D.SOCLE, D.PUPITRE, D.BANDEAU, D.COL):
         prisme(caisse, rectangle(u0, u1, s0, s1), D.CAPOT_FOND)
     caisson(caisse)
     pied(caisse)
@@ -435,12 +455,12 @@ def construire():
     prisme(caisse, contour_capot())
     casquette(caisse)
     # Lampes de planche : pied rond, tête inclinée vers les cadrans.
-    for u, s in D.LAMPES:
+    for (u, s), vitre in zip(D.LAMPES, (D.VITRE_DESSIN, D.VITRE_UV_DESSIN)):
         n, eu, es = axes(s)
         tige(caisse, D.point(u, s), n, 0.012, [(0.0, 0.0065), (1.0, 0.0065)], "lunette")
         boite_arrondie(caisse, D.point(u, s, 0.010), (n - es * 0.45).normalized(), eu,
                        (es + n * 0.45).normalized(), 0.014, 0.009, 0.004, 0.003, 0.018, 0.0,
-                       uv=lambda x, y: D.uv(*D.VITRE_DESSIN[:2]), teinte="lunette")
+                       uv=lambda x, y, v=vitre: D.uv(*v[:2]), teinte="lunette")
     u, s = D.SUPPORT
     n, eu, es = axes(s)
     boite_arrondie(caisse, D.point(u, s), n, eu, es, 0.011, 0.020, 0.002, 0.0015, 0.006, 0.0,
@@ -465,9 +485,13 @@ def construire():
             for du, ds in ((e, e), (-e, e), (-e, -e), (e, -e)):
                 pastille(caisse, u + du, s + ds, D.VIS_RAYON, D.VIS_HAUTEUR, "lunette")
     for nom, u, s in D.VOYANTS:
-        anneau(caisse, u, s, 0.0, D.VOYANT_RAYON, D.VOYANT_LUNETTE, 0.004, 32)
+        anneau(caisse, u, s, 0.0, *D.rayons_voyant(nom), 0.004, 32)
 
     compas(caisse)
+    # Conformes au manuel, mais gênants pour la vue : le thermomètre est dans le
+    # boîtier de droite.
+    # plaque_vne(caisse)
+    # thermometre(caisse, faces)
     # Boîtier de complément, contre le flanc droit du capot.
     u0, u1, s0, s1 = D.BOITIER_DROIT
     uc, sc = (u0 + u1) / 2, (s0 + s1) / 2
@@ -513,7 +537,7 @@ def compas(p):
 
 
 def modules(p):
-    """Interphone et radio en saillie, afficheurs encadrés, étoile du robinet."""
+    """Radio et sélecteurs d'interphone en saillie, vumètre, lampe UV."""
     for u0, u1, s0, s1 in D.MODULES:
         uc, sc = (u0 + u1) / 2, (s0 + s1) / 2
         n, eu, es = axes(sc)
@@ -522,25 +546,52 @@ def modules(p):
         for u in (u0 + 0.006, u1 - 0.006):
             for s in (s0 + 0.006, s1 - 0.006):
                 pastille(p, u, s, 0.0025, 0.0015, "metal", base=D.MODULE_RELIEF)
-    e = 0.0025
-    for u0, u1, s0, s1 in D.AFFICHEURS:
-        for a0, a1, b0, b1 in ((u0 - e, u1 + e, s1, s1 + e), (u0 - e, u1 + e, s0 - e, s0),
-                               (u0 - e, u0, s0, s1), (u1, u1 + e, s0, s1)):
-            uc, sc = (a0 + a1) / 2, (b0 + b1) / 2
-            n, eu, es = axes(sc)
-            boite_arrondie(p, D.point(uc, sc), n, eu, es, (a1 - a0) / 2, (b1 - b0) / 2, 0.0008,
-                           0.0005, D.MODULE_RELIEF + 0.003, 0.0, teinte="lunette")
-    # Étoile à cinq branches.
-    u, s, r1, r2 = D.ETOILE
+    u, s, r = D.RADIO_VUMETRE
+    anneau(p, u, s, D.MODULE_RELIEF, r, r + 0.0025, 0.003)
+    # Lampe UV du pupitre : capuchon et vitre presque noire, vers le bas.
+    u, s, a, b = D.LAMPE_UV_PUPITRE
     n, eu, es = axes(s)
-    c = V(D.point(u, s, D.MODULE_RELIEF))
-    bord = [(eu * math.sin(k * math.pi / 5) + es * math.cos(k * math.pi / 5)) * (r1 if k % 2 == 0 else r2)
-            for k in range(10)]
-    noir, h = aplat("noir"), 0.012
-    for k in range(10):
-        a, b = bord[k], bord[(k + 1) % 10]
-        p.face([c + a, c + b, c + b + n * h, c + a + n * h], [noir] * 4, a + b)
-        p.face([c + a + n * h, c + b + n * h, c + n * (h + 0.002)], [noir] * 3, n)
+    boite_arrondie(p, D.point(u, s), n, eu, es, a, b, 0.011, 0.004, 0.016, 0.0, teinte="lunette")
+    boite_arrondie(p, D.point(u, s - 0.3 * b, 0.0145), n, eu, es, 0.6 * a, 0.35 * b, 0.003, 0.001,
+                   0.002, 0.0, lambda x, y: D.uv(*D.VITRE_UV_DESSIN[:2]))
+
+
+def plaque_vne(p):
+    """Plaque des vitesses limites et sa patte sous le montant."""
+    f = D.PLAQUE_VNE
+    n = V((math.cos(f["pente"]), -math.sin(f["pente"]), 0.0))
+    eu = V((0.0, 0.0, -1.0))
+    es = V((math.sin(f["pente"]), math.cos(f["pente"]), 0.0))
+    c = V((*f["centre"], 0.0))
+    (u, s), k = f["dessin"], f["echelle"]
+    boite_arrondie(p, c, n, eu, es, f["largeur"] / 2, f["hauteur"] / 2, 0.004, 0.0005, 0.001, -0.002,
+                   lambda x, y: D.uv(u - k * y, s + k * x))
+    boite_arrondie(p, c - n * 0.002 + es * (f["hauteur"] / 2 + 0.004), n, eu, es, 0.012, 0.012,
+                   0.002, 0.0005, 0.0, -0.003, teinte="lunette")
+
+
+def thermometre(p, faces):
+    """Thermomètre d'air extérieur : boîtier, face et sondes à travers la verrière."""
+    t = D.THERMOMETRE
+    centre, n = (V(v) for v in D.thermometre())
+    es = (V((0.0, 1.0, 0.0)) - n * n.y).normalized()
+    eu = es.cross(n)
+    gris = aplat("lunette")
+    tours = [2.0 * math.pi * k / 48 for k in range(48)]
+    rayon = [eu * math.cos(a) + es * math.sin(a) for a in tours]
+    u, s = t["dessin"]
+    faces.face([centre + d * t["face"] for d in rayon],
+               [D.uv(u + t["face"] * math.cos(a), s + t["face"] * math.sin(a)) for a in tours], n)
+    profil = [(t["face"], 0.0), (t["face"], 0.003), (t["lunette"], 0.003), (t["lunette"], -t["fond"])]
+    for (ra, ha), (rb, hb) in zip(profil, profil[1:]):
+        for k, d0 in enumerate(rayon):
+            d1 = rayon[(k + 1) % 48]
+            p.face([centre + d0 * ra + n * ha, centre + d1 * ra + n * ha, centre + d1 * rb + n * hb,
+                    centre + d0 * rb + n * hb], [gris] * 4, (d0 + d1) * (ha - hb) + n * (rb - ra))
+    p.face([centre + d * t["lunette"] - n * t["fond"] for d in rayon], [gris] * 48, -n)
+    for signe in (-1.0, 1.0):
+        tige(p, centre + eu * 0.007 * signe - n * t["fond"], -n, t["sondes"],
+             [(0.0, 0.0022), (1.0, 0.0022)], "metal", n_seg=10)
 
 
 def objet(nom, pieces, materiau):
@@ -587,7 +638,7 @@ def main():
     objet("faces", faces, m)
     objet("frein-rotor", frein, m)
     bpy.ops.export_scene.gltf(filepath=sortie, export_format="GLB", export_yup=True,
-                              export_image_format="JPEG", export_jpeg_quality=90)
+                              export_image_format="JPEG", export_image_quality=90)
     print("planche_se3130 : écrit", sortie)
     D.verifier()
     D.constantes_cpp()

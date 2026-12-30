@@ -107,8 +107,8 @@ inline const vec3        NORMALE_COL_SE3130{0.9272f, 0.3746f, 0.0f};  /* colonne
 /* Poignée de frein rotor : tirée de cette course le long du col, frein serré
    (FREIN_ROTOR_COURSE dans planche_se3130_donnees.py). */
 inline constexpr float   FREIN_ROTOR_COURSE_SE3130 = 0.025f;
-inline const CadranPoste CADRAN_VARIO_SE3130{{-4.3364f, -0.2439f, 0.0f}, 0.080f};
-inline const CadranPoste CADRAN_ALTIMETRE_SE3130{{-4.3021f, -0.3494f, 0.0f}, 0.080f};
+inline const CadranPoste CADRAN_VARIO_SE3130{{-4.3364f, -0.1939f, 0.0f}, 0.080f};
+inline const CadranPoste CADRAN_ALTIMETRE_SE3130{{-4.3021f, -0.2994f, 0.0f}, 0.080f};
 
 /* Position du pilote sur son siège (issue de Pilot/all-pilots.xml). Sur l'Alouette
    II le pilote est à droite : on prend donc le côté latéral négatif (la place

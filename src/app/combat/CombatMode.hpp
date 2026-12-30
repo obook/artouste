@@ -324,8 +324,8 @@ public:
        sans qu'aucun zombie y soit pour rien. Un réservoir déjà sous la réserve
        ne perd plus rien : il n'y a plus rien à prendre. */
     [[nodiscard]] float applyGroundImpact(float speedMs, float fuelLiters);
-    /* Kérosène qu'un choc laisse toujours dans le réservoir. Calé sur le seuil
-       du voyant bas carburant (physics::FUEL_LOW_L) : le pilote se relève avec
+    /* Kérosène qu'un choc laisse toujours dans le réservoir. Calé sur le repère
+       rouge de la jauge (physics::FUEL_LOW_L) : le pilote se relève avec
        l'alarme allumée et cinq à huit minutes de vol (112 à 194 L/h) pour
        trouver une sphère bleue. C'est une chance, pas un pardon. */
     static constexpr float IMPACT_RESERVE_L = physics::FUEL_LOW_L;

@@ -128,7 +128,8 @@ seuil_alerte_tuyere : 500    # degrés C
 ### 2.2 Indicateur de carburant (item 47 - "Fuel contents gauge" / Jauge de carburant)
 
 - Graduation : 0 à 15 (US gallons x 10), soit 0 à 150 gallons = 580 litres environ.
-- Voyant d'alerte bas carburant : allumage à 4 US gallons (environ 15 litres).
+- Repère rouge à 4 US gallons (environ 15 litres) : carburant inutilisable.
+- Lampe rouge de bas niveau dans la jauge : allumage à 60 litres (48 kg), d'après le bulletin AAIB 7/2017 (SE-313B HA-PPC).
 - Consommation indicative : 110 kg/h à vitesse économique, 155 kg/h à puissance maxi.
 - Autonomie approximative : 4 h à vitesse économique.
 
@@ -152,10 +153,10 @@ Tous les voyants suivants sont référencés dans la légende officielle (image 
 |---|---|---|---|---|
 | 5 | Red light | Voyant rouge général | Rouge | Anomalie critique non spécifique |
 | 6 | Transmission oil pressure warning light | Voyant pression huile transmission | Rouge | Chute pression huile transmission |
-| 9 | Fuel pressure warning light | Voyant pression carburant | Rouge | Chute pression carburant |
+| 9 | Fuel pressure warning light | Voyant pression carburant | Non précisée (orange sur une photo du F-ZLAS) | Chute pression carburant |
 | 17 | Starter relay warning light | Voyant relais démarreur | Rouge | Anomalie relais démarreur |
 | 19 | Starter warning light | Voyant démarreur en marche | Vert | Démarreur en cours d'utilisation |
-| 20 | Micropump warning light | Voyant micropompe | Orange | Pompe micropression en défaut |
+| 20 | Micropump warning light | Voyant micropompe | Orange | Micropompe d'allumage en marche, au démarrage à partir de 4 000 tr/min (essai en vol, magazine Pilot) |
 | 36 | Fuel filter clogging warning light | Voyant filtre carburant colmaté | Variable | Filtre carburant obstrué |
 | 39 | Maximum fuel flow warning light | Voyant débit carburant maxi | Rouge | Débit carburant maximum atteint |
 | 48 | Generator warning light | Voyant générateur | Rouge | Générateur hors service |
@@ -297,7 +298,7 @@ Tout le reste (radio, éclairage, optionnels) est hors périmètre de la version
 |---|---|---|---|
 | Température tuyère | `temperature_tuyere` | 0 à 550°C | Voyant rouge > 500°C |
 | Pression huile moteur | `pression_huile` | 0 à 0,8 bar | Voyant rouge < 0,3 bar |
-| Carburant | `carburant_litres` | 0 à 580 L | Voyant orange < 15 L |
+| Carburant | `carburant_litres` | 0 à 580 L | Lampe de la jauge < 60 L |
 
 #### Priorité 3 : information complémentaire
 
@@ -318,7 +319,7 @@ Tout le reste (radio, éclairage, optionnels) est hors périmètre de la version
 | PRESSION HUILE | `pression_huile` | Rouge | < 0,3 bar |
 | TEMPÉRATURE | `temperature_tuyere` | Orange | > 480°C |
 | TEMPÉRATURE MAXI | `temperature_tuyere` | Rouge | > 500°C |
-| CARBURANT BAS | `carburant_litres` | Orange | < 15 L |
+| CARBURANT BAS | `carburant_litres` | Jaune | < 60 L |
 | CARBURANT VIDE | `carburant_litres` | Rouge | < 4 L |
 
 ### A3. Commandes de vol à implémenter (commandes réelles du simulateur)

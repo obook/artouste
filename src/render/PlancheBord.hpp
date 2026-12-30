@@ -42,7 +42,9 @@ struct EtatPlanche {
     bool voyantMicropompe  = false;  /* micropompe carburant (20), ambre */
     bool voyantGeneratrice = false;  /* génératrice hors ligne (48), rouge */
     bool voyantHuileBtp    = false;  /* pression huile boîte de transmission (6), rouge */
-    bool voyantPressionCarb = false;  /* pression carburant (9), rouge */
+    bool voyantPressionCarb = false;  /* pression carburant (9), ambre */
+    bool voyantDebitMaxi    = false;  /* débit carburant maximal (39), rouge */
+    bool voyantBasCarburant = false;  /* bas niveau, dans la jauge (47), rouge */
     /* Poignée de frein rotor (12) : 1 tirée (frein serré), 0 rentrée. */
     float freinRotor = 1.0f;
     /* Antenne avant : flèche de sa pointe, en mètres (x de côté, y vers le nez). */

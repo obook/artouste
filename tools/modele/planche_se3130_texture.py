@@ -2,7 +2,7 @@
 """
 planche_se3130_texture.py
 Dessine la texture de la planche SE 3130 du modèle libre : la face avant
-dépliée (voir planche_se3130_donnees.py), peinte en noir satiné (les tôles autour sont olive), avec ses
+dépliée (voir planche_se3130_donnees.py), peinte en noir satiné, avec ses
 plaques vissées, les faces des cadrans sans aiguilles (même dessin que le
 poste 3dexport, interieur_4096.py), les disjoncteurs, interrupteurs, boutons,
 la radio et les étiquettes du pupitre. En haut, des aplats de couleur pour
@@ -29,8 +29,7 @@ import planche_se3130_donnees as D  # noqa: E402
 
 SURECH = 2  # dessin à 2x puis réduit, pour des traits lisses
 POLICE = "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf"
-PEINTURE = (27, 28, 29)  # façade noir satiné
-CAISSON = (66, 69, 52)   # tôles olive autour de la façade
+PEINTURE = (27, 28, 29)  # noir satiné, façade et tôles (photos d'appareils réels)
 JOINT = (50, 51, 52)
 OMBRE_LARGEUR, OMBRE_FORCE = 0.090, 0.70  # sous la casquette : portée en m, part de lumière perdue
 BLANC = (225, 225, 218)
@@ -81,8 +80,9 @@ def interrupteur(d, u, s, nom=None):
 
 def disjoncteur(d, u, s, nom=None):
     disque(d, u, s, 0.0054, (200, 200, 195))
-    if nom:
-        texte(d, u, s + 0.010, nom, 0.0034)
+    lignes = (nom or "").split("\n")
+    for k, ligne in enumerate(reversed(lignes)):
+        texte(d, u, s + 0.0105 + 0.0048 * k, ligne, 0.0034)
 
 
 def bouton(d, u, s, r, nom=None):
@@ -127,13 +127,34 @@ def fond(img_l, img_h):
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB")
 
 
+def plaque_vne(img):
+    """Table des vitesses limites, tournée d'un quart de tour dans la texture."""
+    p = D.PLAQUE_VNE
+    L, H = (int(mm(p[c] * p["echelle"])) for c in ("largeur", "hauteur"))
+    t = Image.new("RGB", (L, H), (14, 14, 14))
+    d = ImageDraw.Draw(t)
+    d.rectangle([4, 4, L - 5, H - 5], outline=BLANC, width=3)
+    lignes = [["kg \\ m", *D.VNE_ALTITUDES_M]] + [[m, *v] for m, v in D.VNE_KMH.items()]
+    haut = H / (len(lignes) + 1.6)
+    f = ImageFont.truetype(POLICE, int(haut * 0.68))
+    d.text((L / 2, haut * 0.75), "VITESSES À NE JAMAIS DÉPASSER (km/h)", font=f, fill=BLANC, anchor="mm")
+    for i, ligne in enumerate(lignes):
+        y = haut * (i + 1.75)
+        d.line([10, y - haut / 2, L - 11, y - haut / 2], fill=GRIS, width=1)
+        for j, valeur in enumerate(ligne):
+            d.text((L * (j + 0.5) / 7, y), str(valeur), font=f, fill=BLANC, anchor="mm")
+    t = t.rotate(90, expand=True)
+    x, y = px(*p["dessin"])
+    img.paste(t, (int(x - t.width / 2), int(y - t.height / 2)))
+
+
 def dessiner():
     L, H = D.LARGEUR * SURECH, D.HAUTEUR * SURECH
     img = fond(L, H)
     d = ImageDraw.Draw(img)
 
     # Aplats des pièces sans dessin.
-    couleurs = {"peinture": CAISSON, "lunette": (16, 16, 17), "rouge": (165, 20, 20),
+    couleurs = {"peinture": PEINTURE, "lunette": (16, 16, 17), "rouge": (165, 20, 20),
                 "noir": (6, 6, 6), "metal": (140, 140, 140)}
     for nom, (u, s) in D.APLATS.items():
         a = px(u - D.APLAT_DEMI, s + D.APLAT_DEMI)
@@ -152,11 +173,12 @@ def dessiner():
     for s0, s1 in D.PLAQUES_PUPITRE:
         plaque(d, D.PUPITRE[0], D.PUPITRE[1], s0, s1)
 
-    # Capot : étiquettes des deux voyants du haut, sous eux (la casquette
-    # couvrirait celles du dessus).
-    for nom, texte_voyant in (("huile_btp", "HUILE BTP"), ("pression_carburant", "PRESS. CARB.")):
+    # Capot : étiquettes des voyants, sous eux (la casquette couvrirait celles
+    # du haut).
+    for nom, texte_voyant in (("huile_btp", "PRESS. HUILE BTP"), ("debit_maxi", "DÉBIT"),
+                              ("pression_carburant", "PRESS. CARB."), ("filtre", "COLM. FILT.")):
         u, s = next((v[1], v[2]) for v in D.VOYANTS if v[0] == nom)
-        etiquette(d, u, s - 0.018, texte_voyant)
+        etiquette(d, u, s - D.rayons_voyant(nom)[1] - 0.006, texte_voyant, 0.0036)
 
     # Col : étiquettes du frein rotor (12) et volet de contrôle puissance (49).
     u0, u1, s0, s1 = D.FREIN_ROTOR
@@ -166,31 +188,71 @@ def dessiner():
     texte(d, 0.0775, (s0 + s1) / 2 + 0.003, "CONTRÔLE", 0.0030, (30, 30, 30))
     texte(d, 0.0775, (s0 + s1) / 2 - 0.003, "PUISSANCE", 0.0030, (30, 30, 30))
 
-    # Bandeau, rangée haute : étiquettes des voyants, sélecteur moteur (18),
-    # génératrice (50) et batterie (51).
+    # Bandeau, rangée haute : sélecteur de démarrage entre ses deux étiquettes
+    # rouges, voyants, puis interrupteurs marche (M) et arrêt (A).
     r = D.RANG_VOYANTS
-    for nom, texte_voyant in (("relais", "RELAIS"), ("demarreur", "DÉMAR."),
-                              ("micropompe", "MICROP."), ("generatrice", "GÉNÉ.")):
+    u, s, demi_u, demi_s = D.SELECTEUR
+    for signe, nom in ((1.0, "DÉMAR."), (-1.0, "VENT.")):
+        c = s + signe * (demi_s + 0.0040)
+        d.rectangle([px(u - demi_u, c + 0.0028), px(u + demi_u, c - 0.0028)], fill=(165, 25, 25))
+        texte(d, u, c, nom, 0.0034)
+    for nom, texte_voyant in (("demarreur", "DÉMAR."), ("micropompe", "ROBIN."),
+                              ("relais", "BLOC."), ("generatrice", "GÉNÉ.")):
         u = next(v[1] for v in D.VOYANTS if v[0] == nom)
-        texte(d, u, r - 0.016, texte_voyant, 0.0036)
+        texte(d, u, r + 0.0152, texte_voyant, 0.0034)
+    for u, s, nom in D.INTERRUPTEURS_BORD:
+        interrupteur(d, u, s)
+        texte(d, u, s + 0.0152, nom, 0.0034)
+        texte(d, u, s + 0.0098, "M", 0.0034)
+        etiquette(d, u, s - 0.0120, "A", 0.0030)
     for u, s, nom in D.INTERRUPTEURS:
         interrupteur(d, u, s, nom)
     for u, s, nom in D.DISJONCTEURS:
         disjoncteur(d, u, s, nom)
+    for u, s, r, nom in D.RHEOSTATS:
+        bouton(d, u, s, r)
+        texte(d, u, s + 0.0158, nom, 0.0034)
+    u, s, r = D.TEST_CARBURANT
+    texte(d, u, s + r + 0.004, "TEST", 0.0030)
 
-    # Pupitre : boîte d'interphone, radio VHF, leviers de carburant.
-    texte(d, 0.0, 0.183, "INTERPHONE", 0.0040)
+    # Pupitre : radio à vumètre et fréquence sur rouleaux, sélecteurs d'interphone.
+    for u, s, nom in D.INTERRUPTEURS_COTES:
+        interrupteur(d, u, s)
+        texte(d, u, s + 0.0098, nom, 0.0030)
     for u, s, r, nom in D.BOUTONS:
         bouton(d, u, s, r, nom)
-    texte(d, D.ETOILE[0], 0.137, "COMPENS.", 0.0030)
+    u, s, r, _ = D.BOUTONS[1]
+    for a in np.radians(np.arange(-150, 151, 25)):  # graduations du sélecteur de canal
+        d.line([px(u + 1.32 * r * np.sin(a), s + 1.32 * r * np.cos(a)),
+                px(u + 1.48 * r * np.sin(a), s + 1.48 * r * np.cos(a))], fill=BLANC,
+               width=int(mm(0.0006)))
+    u, s, r = D.RADIO_VUMETRE
+    disque(d, u, s, r, (12, 12, 12))
+    haut, bas = px(u - 0.75 * r, s + 0.60 * r), px(u + 0.75 * r, s - 0.90 * r)
+    d.arc([haut, bas], 215, 325, fill=BLANC, width=int(mm(0.0007)))
+    d.line([px(u, s - 0.40 * r), px(u - 0.42 * r, s + 0.30 * r)], fill=BLANC, width=int(mm(0.0006)))
+    u0, u1, s0, s1 = D.RADIO_FENETRE
+    d.rectangle([px(u0, s1), px(u1, s0)], fill=(5, 5, 5), outline=GRIS, width=int(mm(0.0006)))
+    texte(d, (u0 + u1) / 2, (s0 + s1) / 2, "118,5", 0.0062)
+    for u, s in ((-0.045, 0.0833), (0.045, 0.0162)):
+        texte(d, u, s, "INTERPH.", 0.0026)
 
-    texte(d, 0.0, 0.118, "VHF", 0.0045)
-    for u0, u1, s0, s1 in D.AFFICHEURS:
-        d.rectangle([px(u0, s1), px(u1, s0)], fill=(5, 5, 5))
-    texte(d, -0.046, 0.100, "118.50", 0.011, (255, 150, 40))
-    texte(d, 0.046, 0.100, "122.80", 0.011, (255, 150, 40))
+    # Plaque de température d'huile (11) : textes de board.jpg, noms d'huile du manuel.
+    u, s = -0.113, D.S_CAPOT + 0.021
+    d.rectangle([px(u - 0.046, s + 0.0115), px(u + 0.046, s - 0.0115)], outline=BLANC,
+                width=int(mm(0.0007)))
+    for k, ligne in enumerate(("TEMPÉRATURE D'HUILE", "DE 20 °C À 80 °C POUR HUILE AIR 3512",
+                               "DE 0 °C À 35 °C POUR HUILE AIR 3515 A")):
+        texte(d, u, s + 0.0065 - 0.0065 * k, ligne, 0.0036)
+    # plaque_vne(img)  # plaque retirée de la planche, voir construire()
+    u, s, c = D.VITRE_UV_DESSIN
+    d.rectangle([px(u - c, s + c), px(u + c, s - c)], fill=(13, 9, 20))
 
     img = img.resize((D.LARGEUR, D.HAUTEUR), Image.LANCZOS).convert("RGBA")
+    # Thermomètre sur la verrière, commenté dans construire().
+    # motif = I.face_cadran(D.metres_en_px(D.THERMOMETRE["face"]), "air")
+    # x, y = D.pixel(*D.THERMOMETRE["dessin"])
+    # img.alpha_composite(motif, (int(round(x - motif.width / 2)), int(round(y - motif.height / 2))))
 
     # Faces des cadrans dessinés (les autres reçoivent un instrument FlightGear).
     for nom, u, s, _, r_face, _ in D.CADRANS:

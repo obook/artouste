@@ -116,6 +116,10 @@ void Application::captureScreenshot(const std::filesystem::path& path) {
                                          vec3{0.0f, 1.0f, 0.0f});
     const mat4  base       = glm::translate(mat4(1.0f), shotPos) * rotation;
 
+    /* ARTOUSTE_SHOT_CARBURANT : litres restants, pour voir la lampe de la jauge. */
+    m_flight.drainFuel(m_flight.fuelLiters() -
+                       shotFloat("ARTOUSTE_SHOT_CARBURANT", m_flight.fuelLiters()));
+
     if (shotFlag("ARTOUSTE_SHOT_COCKPIT")) {
         m_viewMode = 1;  /* vue cockpit : pilote allégé, jambes animées */
         /* Zoom sur la planche : ARTOUSTE_SHOT_FOV (degrés) et la visée

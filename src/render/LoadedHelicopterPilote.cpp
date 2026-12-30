@@ -35,7 +35,7 @@ Model segment(const std::filesystem::path& fichier, const std::vector<std::strin
     std::vector<std::string> sauter;
     for (const char* nom : {"tete", "casque", "corps", "manche", "brasd", "brasg", "avantbrasd",
                             "avantbrasg", "cuissed", "cuisseg", "jambed", "jambeg", "piedd",
-                            "piedg"}) {
+                            "piedg", "maing", "maindposee", "maingposee"}) {
         if (std::find(garder.begin(), garder.end(), nom) == garder.end()) {
             /* '=' : nom exact, "brasg" est aussi dans "avantbrasg". */
             sauter.push_back(std::string("=") + nom);
@@ -61,23 +61,31 @@ vec3 articulation(const Model& a, const Model& b) {
     return nombre > 0 ? somme / static_cast<float>(nombre) : vec3{0.0f};
 }
 
-/* Sommet de 'm' le plus loin de 'p' : le bout de la main vu du coude. */
-vec3 plusLoin(const Model& m, const vec3& p) {
-    vec3 bout = p;
-    for (const vec3& q : m.positions()) {
-        if (glm::length(q - p) > glm::length(bout - p)) {
-            bout = q;
-        }
-    }
-    return bout;
-}
+/* Bout des avant-bras au repos (2,5 cm après la manche à gauche, sinon elle couvre
+   le dos de la main), puis poignet sur chaque main. Les mains sont moulées
+   sur leur poignée dans general_pilot.ac : la droite ("manche") dans le repère du
+   pilote, la gauche ("mainG") dans celui du levier de collectif. */
+const vec3 MANCHE_DROITE_BOUT{0.0577f, 0.1147f, -0.0765f};
+const vec3 MANCHE_GAUCHE_BOUT{0.163f, -0.030f, 0.289f};
+const vec3 POIGNET_DROIT{0.0596f, 0.0936f, -0.0615f};
+const vec3 POIGNET_GAUCHE{0.091f, 0.077f, 0.013f};
+/* Mains ouvertes du copilote ("mainDposee", "mainGposee") : repère du pilote, elles
+   reposent sur ses cuisses. */
+const vec3 POIGNET_DROIT_POSE{0.0755f, 0.0736f, -0.1201f};
+const vec3 POIGNET_GAUCHE_POSE{0.0755f, 0.0799f, 0.1121f};
+/* Axe de la poignée ivoire du collectif, dans collective.ac : son bout et son talon. */
+const vec3 COLLECTIF_BOUT{-0.345f, 0.0905f, 0.0f};
+const vec3 COLLECTIF_TALON{-0.243f, 0.0800f, 0.0f};
 
 }  /* namespace */
 
 void LoadedHelicopter::chargerPilote(const std::filesystem::path& dir) {
     const std::filesystem::path pilote = dir / "Pilot/general_pilot.ac";
     m_buste      = segment(pilote, {"tete", "casque", "corps"});
-    m_poignee    = segment(pilote, {"manche"});
+    m_mainDroite = segment(pilote, {"manche"});
+    m_mainGauche = segment(pilote, {"maing"});
+    m_mainDroitePosee = segment(pilote, {"maindposee"});
+    m_mainGauchePosee = segment(pilote, {"maingposee"});
     m_brasDroit  = {segment(pilote, {"brasd"}), segment(pilote, {"avantbrasd"})};
     m_brasGauche = {segment(pilote, {"brasg"}), segment(pilote, {"avantbrasg"})};
     m_jambes[0]  = {segment(pilote, {"cuisseg"}), segment(pilote, {"jambeg"})};
@@ -85,18 +93,17 @@ void LoadedHelicopter::chargerPilote(const std::filesystem::path& dir) {
     m_pieds[0]   = segment(pilote, {"piedg"});
     m_pieds[1]   = segment(pilote, {"piedd"});
 
-    const auto relever = [&](Membre& m, const Model& bout) {
-        m.os = OsBras{articulation(m.haut, m_buste), articulation(m.haut, m.bas),
-                      articulation(m.bas, bout)};
+    const auto relever = [&](Membre& m, const vec3& bout) {
+        m.os = OsBras{articulation(m.haut, m_buste), articulation(m.haut, m.bas), bout};
     };
-    relever(m_brasDroit, m_poignee);
-    relever(m_brasGauche, m_poignee);
-    m_brasGauche.os.main = plusLoin(m_brasGauche.bas, m_brasGauche.os.coude);
-    relever(m_jambes[0], m_pieds[0]);
-    relever(m_jambes[1], m_pieds[1]);
+    relever(m_brasDroit, MANCHE_DROITE_BOUT);
+    relever(m_brasGauche, MANCHE_GAUCHE_BOUT);
+    relever(m_jambes[0], articulation(m_jambes[0].bas, m_pieds[0]));
+    relever(m_jambes[1], articulation(m_jambes[1].bas, m_pieds[1]));
 
     /* Un segment ne partage pas ses textures avec les autres : à chacun ses tenues. */
-    for (Model* m : {&m_buste, &m_poignee, &m_brasDroit.haut, &m_brasDroit.bas, &m_brasGauche.haut,
+    for (Model* m : {&m_buste, &m_mainDroite, &m_mainGauche, &m_mainDroitePosee,
+                     &m_mainGauchePosee, &m_brasDroit.haut, &m_brasDroit.bas, &m_brasGauche.haut,
                      &m_brasGauche.bas, &m_jambes[0].haut, &m_jambes[0].bas, &m_jambes[1].haut,
                      &m_jambes[1].bas, &m_pieds[0], &m_pieds[1]}) {
         loadPilotSkin(dir / "Pilot", *m);
@@ -119,54 +126,73 @@ void LoadedHelicopter::dessinerEquipage(Shader& shader, const mat4& root, bool f
         vec3 palonnier;
         vec3 collectif;
         bool buste;
+        bool auxCommandes;  /* sinon mains sur les cuisses */
     };
     const Place places[] = {
         {PILOT_OFFSET, CYCLIC_PILOT_OFFSET, PEDALS_PILOT_OFFSET, COLLECTIVE_PILOT_OFFSET,
-         fullPilot},
+         fullPilot, true},
         {COPILOT_OFFSET, CYCLIC_COPILOT_OFFSET, PEDALS_COPILOT_OFFSET, COLLECTIVE_COPILOT_OFFSET,
-         true},
+         true, false},
     };
     for (const Place& p : places) {
         const mat4 base = translation(p.pilote);
         if (p.buste) {
             drawModel(shader, m_buste, root * base, Pass::Opaque);
         }
-        /* Pose un membre pour que son bout arrive en 'cible' (repère de la cellule). */
+        /* Pose un membre pour que son bout arrive en 'cible' (repère de la cellule).
+           Rend la pose de son premier os. */
         const auto membre = [&](const Membre& m, const vec3& cible, float tension, float avance) {
             const PoseBras pose = poseBras(m.os, cible - p.pilote, tension, avance);
             drawModel(shader, m.haut, root * base * pose.bras, Pass::Opaque);
             drawModel(shader, m.bas, root * base * pose.avantBras, Pass::Opaque);
+            return base * pose.bras;
         };
         /* Le mannequin a ses mains et ses pieds sur les commandes quand il est
            assis PILOTE_RELEVE plus bas. */
         const vec3 commandes = p.pilote - vec3{0.0f, PILOTE_RELEVE, 0.0f};
 
-        /* Main droite (objet "manche" du pilote) : elle reste sur la poignée de
-           yoke.ac, le poignet la suit. */
-        const mat4 poignee =
-            autour(p.cyclique, cyclicR) *
-            translation(commandes + vec3{-CYCLIC_AVANCE, CYCLIC_ALLONGE, 0.0f});
-        drawModel(shader, m_poignee, root * poignee, Pass::Opaque);
-        membre(m_brasDroit, appliquer(poignee, m_brasDroit.os.main), TENSION_MAX,
-               EPAULE_AVANCE_MAX);
-
-        /* Main gauche : sur la tige du collectif, juste sous le pommeau. */
-        constexpr float SOUS_POMMEAU = 0.05f; /* m */
-        const mat4      levier       = translation(p.collectif) * leverLocal;
-        const vec3      tige = glm::normalize(mat3(levier) * vec3{1.0f, 0.0f, 0.0f});
-        membre(m_brasGauche, appliquer(levier, m_collectiveGripLocal) + tige * SOUS_POMMEAU,
-               TENSION_MAX, EPAULE_AVANCE_MAX);
-
         /* Pieds : chacun bascule avec sa pédale, la jambe suit la cheville. */
+        std::array<mat4, 2> cuisses; /* gauche, droite */
         for (std::size_t cote = 0; cote < 2; ++cote) {
             const float angle = glm::radians(rudder * (cote == 0 ? -PEDALS_DEG : PEDALS_DEG));
             const mat4  pied =
                 autour(p.palonnier, glm::rotate(mat4(1.0f), angle, vec3{0.0f, 0.0f, 1.0f})) *
                 translation(commandes);
             drawModel(shader, m_pieds[cote], root * pied, Pass::Opaque);
-            membre(m_jambes[cote], appliquer(pied, m_jambes[cote].os.main), TENSION_JAMBE_LIBRE,
-                   0.0f);
+            cuisses[cote] = membre(m_jambes[cote], appliquer(pied, m_jambes[cote].os.main),
+                                   TENSION_JAMBE_LIBRE, 0.0f);
         }
+
+        /* Mains libres : posées sur les cuisses, qu'elles suivent. */
+        if (!p.auxCommandes) {
+            drawModel(shader, m_mainDroitePosee, root * cuisses[1], Pass::Opaque);
+            drawModel(shader, m_mainGauchePosee, root * cuisses[0], Pass::Opaque);
+            membre(m_brasDroit, appliquer(cuisses[1], POIGNET_DROIT_POSE), TENSION_MAX,
+                   EPAULE_AVANCE_MAX);
+            membre(m_brasGauche, appliquer(cuisses[0], POIGNET_GAUCHE_POSE), TENSION_MAX,
+                   EPAULE_AVANCE_MAX);
+            continue;
+        }
+
+        /* Main droite : elle reste sur la poignée de yoke.ac, l'avant-bras la suit. */
+        const mat4 droite =
+            autour(p.cyclique, cyclicR) *
+            translation(commandes + vec3{-CYCLIC_AVANCE, CYCLIC_ALLONGE, 0.0f});
+        drawModel(shader, m_mainDroite, root * droite, Pass::Opaque);
+        membre(m_brasDroit, appliquer(droite, POIGNET_DROIT), TENSION_MAX, EPAULE_AVANCE_MAX);
+
+        /* Main gauche : sur la poignée du collectif. Son repère part du bout du levier,
+           sans son allonge ni son grossissement, qui déformeraient la main. */
+        const mat4 levier = translation(p.collectif) * leverLocal;
+        const vec3 bout   = appliquer(levier, COLLECTIF_BOUT);
+        const vec3 x      = glm::normalize(appliquer(levier, COLLECTIF_TALON) - bout);
+        const vec3 z{0.0f, 0.0f, 1.0f};
+        mat4       gauche(1.0f);
+        gauche[0] = vec4(x, 0.0f);
+        gauche[1] = vec4(glm::cross(z, x), 0.0f);
+        gauche[3] = vec4(bout, 1.0f);
+        drawModel(shader, m_mainGauche, root * gauche, Pass::Opaque);
+        membre(m_brasGauche, appliquer(gauche, POIGNET_GAUCHE), TENSION_MAX, EPAULE_AVANCE_MAX);
     }
 }
 

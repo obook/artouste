@@ -177,16 +177,18 @@ private:
     /* Équipage du modèle libre, partagé par les deux sièges. */
     struct Membre {
         Model  haut;  /* bras ou cuisse */
-        Model  bas;   /* avant-bras avec la main, ou jambe */
+        Model  bas;   /* avant-bras ou jambe */
         OsBras os{};  /* articulations au repos : épaule, coude, poignet (ou hanche, genou, cheville) */
     };
     Model                 m_buste;       /* torse, tête et casque */
-    Model                 m_poignee;     /* poignée du manche, dans la main droite */
+    Model                 m_mainDroite;  /* moulée sur la poignée du cyclique */
+    Model                 m_mainGauche;  /* moulée sur la poignée du collectif */
+    Model                 m_mainDroitePosee;  /* mains ouvertes du copilote, sur ses cuisses */
+    Model                 m_mainGauchePosee;
     Membre                m_brasDroit;
     Membre                m_brasGauche;
     std::array<Membre, 2> m_jambes;      /* gauche, droite */
     std::array<Model, 2>  m_pieds;       /* gauche, droit */
-    vec3               m_collectiveGripLocal{0.0f};  /* poignée au bout du levier (repère du levier) */
     Model              m_pedalLeft;     /* pédale gauche (paloG, animée au palonnier) */
     Model              m_pedalRight;    /* pédale droite (paloD, animée au palonnier) */
     Model              m_cyclic;        /* manche cyclique (recopié devant chaque siège) */

@@ -162,8 +162,10 @@ void LoadedHelicopter::drawAirframe(Shader& shader, const mat4& root, bool fullP
     }
     /* Inclinaison du manche cyclique (issue de yoke.xml) : tangage autour de l'axe
        latéral (notre Z), roulis autour de l'axe avant-arrière (notre X). */
-    const float cyclicPitch = glm::radians(cyclicLong * 15.0f);
-    const float cyclicRoll  = glm::radians(cyclicLat * -10.0f);
+    /* Débattement visuel réduit (15 et 10 degrés chez FlightGear) : au-delà, la main du
+       pilote entre dans sa cuisse. Sans effet sur le pilotage. */
+    const float cyclicPitch = glm::radians(cyclicLong * 9.0f);
+    const float cyclicRoll  = glm::radians(cyclicLat * -6.0f);
     const mat4  cyclicR = glm::rotate(mat4(1.0f), cyclicPitch, vec3{0.0f, 0.0f, 1.0f}) *
                           glm::rotate(mat4(1.0f), cyclicRoll, vec3{1.0f, 0.0f, 0.0f});
     /* Manches cycliques devant chaque siège, conjugués. */

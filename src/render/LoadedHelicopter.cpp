@@ -94,17 +94,6 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
         dir / "Interior/Panel/Instruments/collective/collective.ac";
     m_collectiveBase  = loadPart(collectivePath, {"collective"});  /* ne garde que l'embase */
     m_collectiveLever = loadPart(collectivePath, {"base"});        /* ne garde que le levier */
-    /* Poignée = bout du levier le plus en avant (x le plus négatif dans son repère),
-       là où la main gauche vient se poser (voir dessinerEquipage). */
-    {
-        float minX = 1e30f;
-        for (const vec3& p : m_collectiveLever.positions()) {
-            if (p.x < minX) {
-                minX = p.x;
-                m_collectiveGripLocal = p;
-            }
-        }
-    }
 
     /* Planche de bord SE 3130 du modèle libre, d'après le manuel de vol
        (tools/modele/planche_se3130.py) : la caisse, et à part les faces des

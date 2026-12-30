@@ -72,6 +72,12 @@ int Application::run() {
         runGestionnaireCartes();
         return EXIT_SUCCESS;
     }
+    /* ARTOUSTE_REGLAGES : même chose pour le panneau des réglages. */
+    if (std::getenv("ARTOUSTE_REGLAGES") != nullptr) {
+        m_hud.init(m_window);
+        runReglages();
+        return EXIT_SUCCESS;
+    }
 
     const bool menuDemande = std::getenv("ARTOUSTE_SCREENSHOT") == nullptr &&
                              std::getenv("ARTOUSTE_TERRAIN") == nullptr &&

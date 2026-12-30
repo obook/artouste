@@ -7,9 +7,15 @@
  * Licence : GPL v2
  */
 
+#include "config/aide_config.hpp"
+
 #include "app/ReglagesQualite.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+
+#include <algorithm>
+#include <filesystem>
+#include <string>
 
 using namespace artouste::app;
 
@@ -32,6 +38,40 @@ TEST_CASE("qualité : aller et retour par la configuration", "[reglages]") {
     REQUIRE(config.reliefVertexBudget == 300'000);
     REQUIRE(config.detailWindowPx == 4096);
     REQUIRE_FALSE(config.reliefWindow);
+}
+
+/* Premier lancement : config.txt n'existe pas, loadConfig le crée depuis le
+   modèle livré, où ces clés sont en commentaire. */
+TEST_CASE("qualité : premier lancement puis changement de niveau", "[reglages]") {
+    const auto config = essais_config::writeTemp("artouste_premier_lancement", "");
+    std::filesystem::remove(config);
+    std::filesystem::copy_file(ARTOUSTE_CONFIG_MODELE,
+                               config.parent_path() / "config.default.txt");
+
+    const ReglagesQualite depart = lireDepuis(loadConfig(config));
+    REQUIRE(std::filesystem::exists(config));
+    REQUIRE(qualiteDe(depart) == Qualite::Normale);
+
+    for (const Qualite q : {Qualite::Legere, Qualite::Elevee, Qualite::Normale}) {
+        const std::string avant = essais_config::lireTout(config);
+        const auto lignes = changements(lireDepuis(loadConfig(config)), reglagesDe(q));
+        REQUIRE(ecrireReglages(config, lignes));
+        REQUIRE(qualiteDe(lireDepuis(loadConfig(config))) == q);
+        /* Aucune ligne ajoutée : les exemples en commentaire sont activés sur place. */
+        const std::string apres = essais_config::lireTout(config);
+        REQUIRE(std::count(apres.begin(), apres.end(), '\n') ==
+                std::count(avant.begin(), avant.end(), '\n'));
+    }
+    essais_config::effacerTemp(config);
+}
+
+/* Ni config.txt ni modèle : le fichier est créé avec les seuls réglages changés. */
+TEST_CASE("qualité : enregistrement sans aucun fichier", "[reglages]") {
+    const auto config = essais_config::writeTemp("artouste_sans_fichier", "");
+    std::filesystem::remove(config);
+    REQUIRE(ecrireReglages(config, changements(ReglagesQualite{}, reglagesDe(Qualite::Legere))));
+    REQUIRE(qualiteDe(lireDepuis(loadConfig(config))) == Qualite::Legere);
+    essais_config::effacerTemp(config);
 }
 
 TEST_CASE("qualité : une valeur hors liste s'affiche et se décale", "[reglages]") {

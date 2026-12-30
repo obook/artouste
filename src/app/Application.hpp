@@ -121,6 +121,11 @@ private:
        la démo/le combat demandés. Appelée par initScene. Définie dans
        ApplicationSceneConfig.cpp. */
     void initSceneConfig();
+
+    /* Relief fin, arbres, tuiles et maillage, d'après m_config et les variables
+       d'environnement. Pris en compte au prochain loadTerrain. */
+    void appliquerReglagesQualite();
+
     /* Boucle de vol. Renvoie true si l'utilisateur a demandé le retour au menu (touche
        Échap), false s'il a fermé la fenêtre (on quitte alors l'application). */
     bool mainLoop();
@@ -164,6 +169,10 @@ private:
        ses arbres et ses bâtiments, et libère la place prise par ses tuiles. Rend
        la main au menu de démarrage. Défini dans ApplicationMenuCartes.cpp. */
     void runGestionnaireCartes();
+
+    /* Panneau des réglages graphiques, écrits dans config.txt. Rend la main au
+       menu de démarrage. Défini dans ApplicationMenuReglages.cpp. */
+    void runReglages();
 
     /* Menu de démarrage affiché dans la fenêtre (ImGui) : choix de la carte et du
        démarrage immédiat de la turbine, à la place de l'ancien launch.bat (bloqué par

@@ -38,7 +38,7 @@ namespace artouste::app {
 
 namespace {
 
-enum class Action { Aucune, Demarrer, Demo, Cartes, Quitter, Telecharger };
+enum class Action { Aucune, Demarrer, Demo, Cartes, Reglages, Quitter, Telecharger };
 
 struct Bouton {
     const char* libelle;
@@ -50,6 +50,7 @@ struct Bouton {
 constexpr std::array BOUTONS = {Bouton{"Démarrer", 160.0f, Action::Demarrer},
                                 Bouton{"Démo", 120.0f, Action::Demo},
                                 Bouton{"Cartes", 120.0f, Action::Cartes},
+                                Bouton{"Réglages", 120.0f, Action::Reglages},
                                 Bouton{"Quitter", 120.0f, Action::Quitter},
                                 Bouton{"Télécharger", 140.0f, Action::Telecharger}};
 constexpr int NB_BOUTONS_FIXES = static_cast<int>(BOUTONS.size()) - 1;
@@ -118,10 +119,14 @@ bool Application::runStartupMenu() {
        écran : l'Échap qui a fait sortir du vol, encore tenu, quitterait le jeu. */
     EntreesMenu precedentes;
     bool        pvCartes = false;
+    bool        pvReglages = false;
     bool        pvMaj    = false;
     const auto  rearmer  = [&] {
+        /* L'écran Cartes masque le curseur en sortant. */
+        glfwSetInputMode(m_window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
         precedentes = rearmerEntreesMenu(m_window);
         pvCartes    = touche('c');
+        pvReglages  = touche('r');
         pvMaj       = touche('m');
     };
     rearmer();
@@ -185,6 +190,9 @@ bool Application::runStartupMenu() {
         }
         if (frontMenu(touche('c'), pvCartes)) {
             action = Action::Cartes;
+        }
+        if (frontMenu(touche('r'), pvReglages)) {
+            action = Action::Reglages;
         }
         /* Page du projet, seulement si une version plus récente y attend. */
         if (frontMenu(touche('m'), pvMaj) && m_maj.disponible()) {
@@ -254,7 +262,8 @@ bool Application::runStartupMenu() {
         }
         ImGui::Separator();
         ImGui::TextDisabled("Flèches/stick : choisir   Entrée/A : valider   Espace/X : turbine   "
-                            "D/Y : démo   C : cartes   Échap/B : quitter");
+                            "D/Y : démo");
+        ImGui::TextDisabled("C : cartes   R : réglages   Échap/B : quitter");
         ImGui::TextDisabled("%s", ARTOUSTE_VERSION_STRING);
         /* Version plus récente publiée : on la signale sans rien imposer -- le vol
            part comme d'habitude, la proposition attend en bas du menu (voir
@@ -286,6 +295,10 @@ bool Application::runStartupMenu() {
             case Action::Demarrer: lancer = true; break;
             case Action::Cartes:
                 runGestionnaireCartes();
+                rearmer();
+                break;
+            case Action::Reglages:
+                runReglages();
                 rearmer();
                 break;
             case Action::Quitter: glfwSetWindowShouldClose(m_window, GLFW_TRUE); break;

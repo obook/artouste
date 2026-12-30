@@ -29,6 +29,52 @@
 
 namespace artouste::app {
 
+void Application::appliquerReglagesQualite() {
+    /* Fenêtre de relief fin : clé "relief_fenetre", éteinte par défaut.
+       ARTOUSTE_RELIEF l'allume le temps d'un essai, ARTOUSTE_NO_RELIEF l'éteint
+       et l'emporte sur tout le reste. */
+    m_reliefWindow = m_config.reliefWindow;
+    if (std::getenv("ARTOUSTE_RELIEF") != nullptr) {
+        m_reliefWindow = true;
+    }
+    if (std::getenv("ARTOUSTE_NO_RELIEF") != nullptr) {
+        m_reliefWindow = false;
+    }
+
+    /* Budget d'arbres : clé "arbres_max" de la config, surchargée par la variable
+       d'environnement ARTOUSTE_TREE_MAX (prioritaire). Passé à Vegetation par
+       loadTerrain. C'est le principal levier de performance (poste de rendu le plus
+       coûteux sur GPU intégré). */
+    m_treeBudget = static_cast<std::size_t>(std::max(0, m_config.treeBudget));
+    if (const char* env = std::getenv("ARTOUSTE_TREE_MAX"); env != nullptr && env[0] != '\0') {
+        const long v = std::strtol(env, nullptr, 10);
+        if (v > 0) {
+            m_treeBudget = static_cast<std::size_t>(v);
+        }
+    }
+
+    /* Fenêtre de tuiles fines : clé "tuiles_fenetre_px", surchargée par
+       ARTOUSTE_TUILES_FENETRE. Passée à Terrain par loadTerrain. C'est le second
+       levier de mémoire vidéo après les arbres, et le seul qui plafonne le coût
+       d'une carte fine quelle que soit son emprise. */
+    m_detailWindowPx = std::max(0, m_config.detailWindowPx);
+    if (const char* env = std::getenv("ARTOUSTE_TUILES_FENETRE");
+        env != nullptr && env[0] != '\0') {
+        const long v = std::strtol(env, nullptr, 10);
+        if (v >= 0) {
+            m_detailWindowPx = static_cast<int>(v);
+        }
+    }
+
+    /* Budget de sommets du relief : clé "relief_sommets_max", surchargée par
+       ARTOUSTE_RELIEF_SOMMETS. Passé à Terrain par loadTerrain. */
+    m_reliefVertexBudget = std::max(0, m_config.reliefVertexBudget);
+    if (const char* env = std::getenv("ARTOUSTE_RELIEF_SOMMETS");
+        env != nullptr && env[0] != '\0') {
+        m_reliefVertexBudget = static_cast<int>(std::max(0L, std::strtol(env, nullptr, 10)));
+    }
+}
+
 void Application::initSceneConfig() {
     const std::filesystem::path& assets = m_assetsDir;
 
@@ -66,49 +112,7 @@ void Application::initSceneConfig() {
         m_treesEnabled = false;
     }
 
-    /* Fenêtre de relief fin : clé "relief_fenetre", éteinte par défaut.
-       ARTOUSTE_RELIEF l'allume le temps d'un essai, ARTOUSTE_NO_RELIEF l'éteint
-       et l'emporte sur tout le reste. */
-    m_reliefWindow = config.reliefWindow;
-    if (std::getenv("ARTOUSTE_RELIEF") != nullptr) {
-        m_reliefWindow = true;
-    }
-    if (std::getenv("ARTOUSTE_NO_RELIEF") != nullptr) {
-        m_reliefWindow = false;
-    }
-
-    /* Budget d'arbres : clé "arbres_max" de la config, surchargée par la variable
-       d'environnement ARTOUSTE_TREE_MAX (prioritaire). Passé à Vegetation par
-       loadTerrain. C'est le principal levier de performance (poste de rendu le plus
-       coûteux sur GPU intégré). */
-    m_treeBudget = static_cast<std::size_t>(std::max(0, config.treeBudget));
-    if (const char* env = std::getenv("ARTOUSTE_TREE_MAX"); env != nullptr && env[0] != '\0') {
-        const long v = std::strtol(env, nullptr, 10);
-        if (v > 0) {
-            m_treeBudget = static_cast<std::size_t>(v);
-        }
-    }
-
-    /* Fenêtre de tuiles fines : clé "tuiles_fenetre_px", surchargée par
-       ARTOUSTE_TUILES_FENETRE. Passée à Terrain par loadTerrain. C'est le second
-       levier de mémoire vidéo après les arbres, et le seul qui plafonne le coût
-       d'une carte fine quelle que soit son emprise. */
-    m_detailWindowPx = std::max(0, config.detailWindowPx);
-    if (const char* env = std::getenv("ARTOUSTE_TUILES_FENETRE");
-        env != nullptr && env[0] != '\0') {
-        const long v = std::strtol(env, nullptr, 10);
-        if (v >= 0) {
-            m_detailWindowPx = static_cast<int>(v);
-        }
-    }
-
-    /* Budget de sommets du relief : clé "relief_sommets_max", surchargée par
-       ARTOUSTE_RELIEF_SOMMETS. Passé à Terrain par loadTerrain. */
-    m_reliefVertexBudget = std::max(0, config.reliefVertexBudget);
-    if (const char* env = std::getenv("ARTOUSTE_RELIEF_SOMMETS");
-        env != nullptr && env[0] != '\0') {
-        m_reliefVertexBudget = static_cast<int>(std::max(0L, std::strtol(env, nullptr, 10)));
-    }
+    appliquerReglagesQualite();
 
     std::string terrainName = config.terrain;
     if (!m_menu.terrain.empty()) { /* choix du menu de démarrage, au-dessus de la config */

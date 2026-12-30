@@ -1,3 +1,31 @@
+## v0.59.0 - 30 décembre 2026
+
+### Nouvelles fonctionnalités
+
+- **Modèle libre.** L'Alouette II des archives est maintenant le modèle libre, basé sur celui d'Emmanuel Baranger et refait d'après des photos et le manuel de vol. Elle remplace le modèle commercial. Les quatre livrées sont toujours là.
+- **Turbine et rotor.** La turbine, la tête de rotor et les pales sont refaites. Les pales tombent un peu à l'arrêt.
+- **Fil de laine.** Un brin rouge devant la verrière montre le dérapage. En vol droit, il est parallèle au montant central. S'il s'en écarte, on corrige au palonnier.
+- **Planche de bord.** Cadrans, voyants et pupitre sont à la place indiquée par le manuel. La lampe de la jauge s'allume à 60 litres.
+- **Armée de terre.** Marquages de 1985, queue verte, pales à bout rouge, sièges bleu marine et banquette en toile, d'après deux appareils du musée de l'ALAT à Dax.
+
+### Changements
+
+- Le pilote est assis plus haut et voit mieux dehors.
+- En vue du poste, on voit le torse du pilote, sa ceinture et son siège.
+- Les poignées du cyclique et du collectif sont refaites. Le manche ne cache plus les cadrans.
+- L'intérieur de la cabine est noir avec toutes les livrées.
+- Les portes ont des cadres plats et des ouïes d'aération. Le nez a ses trappes.
+- Les feux de position avant sont refaits. Le feu rouge du toit est à sa place.
+- Les pilotes portent une combinaison et des chaussures brunes.
+- La peinture brille moins.
+
+### Corrections
+
+- Le collectif du copilote est à gauche de son siège.
+- Les mains et les pieds des pilotes sont sur les commandes.
+- Plus de traînées verticales sur les tôles.
+- La procédure de vol mentionne l'embrayage entre la turbine et le rotor.
+
 ## v0.58.0 - 28 décembre 2026
 
 ### Nouvelles fonctionnalités

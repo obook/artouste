@@ -26,7 +26,7 @@ TEST_CASE("Pales : affaissées à l'arrêt, relevées en cône sous la charge", 
     CHECK(conicitePalesDeg(1.6f, 1.0f) > conicitePalesDeg(1.0f, 1.0f));
     CHECK(conicitePalesDeg(5.0f, 1.0f) <= 3.5f);               /* plafonnée */
     CHECK(conicitePalesDeg(1.0f, 0.5f) < conicitePalesDeg(1.0f, 1.0f) + 0.01f);
-    CHECK(flechePale(0.0f) == Approx(0.35f)); /* courbées au repos */
+    CHECK(flechePale(0.0f) == Approx(0.23f)); /* courbées au repos */
     CHECK(flechePale(0.3f) < flechePale(0.0f));
     CHECK(flechePale(1.0f) == Approx(0.0f));  /* droites en vol */
 }

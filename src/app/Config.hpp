@@ -17,6 +17,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace artouste::app {
@@ -198,5 +199,12 @@ std::size_t renommerAnciennesCles(const std::filesystem::path& config,
    fichier, commentaires compris, avec la valeur d'une installation neuve. Les
    réglages existants ne sont jamais réécrits. */
 Config loadConfig(const std::filesystem::path& path);
+
+using ReglagesTexte = std::vector<std::pair<std::string, std::string>>; /* clé, valeur */
+
+/* Écrit des réglages dans le fichier donné sans toucher au reste. Rend vrai si le
+   fichier les porte en sortant. Une clé inconnue fait tout refuser. */
+[[nodiscard]] bool ecrireReglages(const std::filesystem::path& config,
+                                  const ReglagesTexte& reglages);
 
 } /* namespace artouste::app */

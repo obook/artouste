@@ -16,6 +16,7 @@
 #include <filesystem>
 #include <set>
 #include <string>
+#include <vector>
 
 namespace artouste::app {
 
@@ -29,6 +30,20 @@ namespace artouste::app {
 /* Clé d'une option proposée en commentaire ("#msaa 2", sans espace après le #),
    vide si la ligne n'est qu'un commentaire. */
 [[nodiscard]] std::string cleCommentee(const std::string& ligneNettoyee);
+
+/* Lignes du fichier, fins de ligne comprises : ce qu'on ne modifie pas ressort
+   octet pour octet. Vide si le fichier est illisible, "lisible" le dit. */
+[[nodiscard]] std::vector<std::string> lireLignes(const std::filesystem::path& config,
+                                                  bool& lisible);
+
+/* Fin de ligne du fichier : "\r\n" s'il en porte une, "\n" sinon. */
+[[nodiscard]] const char* finDeLigne(const std::vector<std::string>& lignes);
+
+/* Réécrit tout le fichier par un fichier intermédiaire : une coupure au mauvais
+   moment ne doit pas laisser une configuration tronquée. Rend faux, fichier
+   d'origine gardé, si l'écriture échoue. */
+[[nodiscard]] bool remplacerFichier(const std::filesystem::path& config,
+                                    const std::vector<std::string>& lignes);
 
 /* Options qui ont existé puis ont été retirées. On les passe en silence : les
    signaler comme inconnues ferait croire à un défaut de l'utilisateur. */

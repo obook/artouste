@@ -101,6 +101,7 @@ add_executable(artouste
     app/Config.cpp
     app/config/ConfigCles.cpp
     app/config/ConfigCompletion.cpp
+    app/config/ConfigEcriture.cpp
     app/config/ConfigRenommage.cpp
     app/config/ConfigTexte.cpp
     app/CycleJourNuit.cpp

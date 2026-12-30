@@ -17,6 +17,7 @@ add_executable(artouste_tests
     flight_model/flight_model_rejeu_tests.cpp
     flight_assist_tests.cpp
     config/config_completion_tests.cpp
+    config/config_ecriture_tests.cpp
     config/config_lecture_tests.cpp
     config/config_renommage_tests.cpp
     cycle_jour_nuit_tests.cpp
@@ -63,6 +64,7 @@ add_executable(artouste_tests
     ${CMAKE_SOURCE_DIR}/src/app/Config.cpp
     ${CMAKE_SOURCE_DIR}/src/app/config/ConfigCles.cpp
     ${CMAKE_SOURCE_DIR}/src/app/config/ConfigCompletion.cpp
+    ${CMAKE_SOURCE_DIR}/src/app/config/ConfigEcriture.cpp
     ${CMAKE_SOURCE_DIR}/src/app/config/ConfigRenommage.cpp
     ${CMAKE_SOURCE_DIR}/src/app/config/ConfigTexte.cpp
     ${CMAKE_SOURCE_DIR}/src/app/CycleJourNuit.cpp

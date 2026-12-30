@@ -360,17 +360,15 @@ python3 tools/modele/atlas_glb.py remplacer cellule.glb neuf.jpg sortie.glb sa_3
 l'atlas à côté du FBX (commande complète de `interieur_4096.py`), sinon la
 prochaine conversion remet les anciennes faces.
 
-Livraison aux joueurs : la licence Basic de 3dexport autorise un jeu gratuit,
-mais pas de fournir le modèle lui-même, ni sous une forme où l'utilisateur
-final peut le récupérer. Le .glb n'entre donc ni dans ce dépôt public ni en
-fichier dans les archives (exclu par `install(DIRECTORY assets/ ...)`). Il est
-fondu dans l'exécutable, octets mélangés à une clé : l'option CMake
+Livraison aux joueurs : depuis le 30/12/2026, les releases ne contiennent que
+le modèle libre. La licence Basic de 3dexport interdit de fournir le modèle
+lui-même : le .glb n'entre ni dans ce dépôt public ni dans les archives (exclu
+par `install(DIRECTORY assets/ ...)`).
+
+Pour le fondre dans un exécutable, octets mélangés à une clé : l'option CMake
 `ARTOUSTE_CELLULE_EMBARQUEE` désigne le .glb, `tools/modele/embarquer_cellule.py`
 en fait un source C++, `src/render/CelluleEmbarquee.cpp` le restitue à Assimp.
-La clé n'est pas dans le dépôt : `release.yml` la donne par la variable
-d'environnement `ARTOUSTE_CELLULE_CLE` (secret du même nom) ; sans elle, le
-script en tire une au hasard à chaque compilation.
-Un .glb présent sur le disque garde la priorité. `release.yml` lit le fichier
-dans le dépôt privé `obook/artouste-assets` avec le secret
-`ARTOUSTE_ASSETS_TOKEN` (jeton en lecture seule sur ce seul dépôt).
+La clé vient de la variable d'environnement `ARTOUSTE_CELLULE_CLE` ; sans elle,
+le script en tire une au hasard à chaque compilation. Un .glb présent sur le
+disque garde la priorité.
 

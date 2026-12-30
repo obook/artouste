@@ -89,18 +89,21 @@ Les livrées sont en 2048 : chaque make_* part d'un fond fabriqué par
 `make_fond.py` (atlas d'origine agrandi, lignes de tôle redessinées depuis la
 carte de relief cuite), puis `retint.py` repeint, applique l'occlusion, assombrit
 la turbine et pose la salissure. Ces cartes de travail sont cherchées A COTE du
-fond : on travaille dans un dossier à part (ici `~/.cache/cc/livree`, le Blender
-flatpak ne voit pas /tmp). Chaîne complète, depuis la racine du dépôt :
+fond : on travaille dans un dossier à part (ici `~/.cache/cc/livree`). La cellule
+vient du commit 894aa8a, avant les cadres de porte plats : avec l'actuelle, un
+pointillé noir apparaît le long des portes. Chaîne complète, depuis la racine du
+dépôt :
 
 ```bash
 W=~/.cache/cc/livree; M=assets/models/Alouette-II/Models; mkdir -p $W
-./build/bin/model_probe $M/alouette.ac $W/alouette.obj "hdr,blur,disc,flotteur,barre,roue"
-./build/bin/model_probe $M/alouette.ac $W/tubes.obj "fuselage,cache,hdr,blur,disc"
+git show 894aa8a:$M/alouette.ac > $W/cellule.ac
+./build/bin/model_probe $W/cellule.ac $W/alouette.obj "hdr,blur,disc,flotteur,barre,roue"
+./build/bin/model_probe $W/cellule.ac $W/tubes.obj "fuselage,cache,hdr,blur,disc"
 cp $W/tubes.obj $W/texture-ao-epargne.obj
 cp $M/cuisson/texture-ao.png $M/cuisson/texture-turbine.obj $W/
 PYTHONPATH=tools/livree tools/.venv/bin/python tools/livree/make_fond.py \
     $M/texture.png $M/cuisson/texture-relief.png $W/texture-fond.png $W/tubes.obj
-flatpak run org.blender.Blender -b --factory-startup \
+blender -b --factory-startup \
     -P $PWD/tools/livree/cuire_geometrie.py -- $W/alouette.obj $W/geo 2048
 tools/.venv/bin/python tools/livree/usure.py $W/geo $W/texture-usure.png
 for l in blanche armeedeterre protectioncivile; do
@@ -111,7 +114,10 @@ done
 
 `marquages.py` peint les textes dans l'atlas ("armée de TERRE", BBN,
 "PROTECTION CIVILE", F-AYEM, F-BRHP) et efface les cocardes de la Protection
-civile et de la blanche. Il noircit aussi les patins de ces trois livrées. La
+civile et de la blanche. Il redessine celles de l'armée de terre, avec les marquages de
+l'ALAT au 1er novembre 1985 (Malcros, ALAT vol. 18, page 16). Il noircit les
+patins de ces trois livrées et peint en jaune les jambes de l'arceau, sauf pour
+l'armée de terre, dont la queue est verte. La
 blanche a le dessus et le dessous du réservoir en noir. Ses décors, `cuisson/panneau-chat.png` et
 `cuisson/panneau-arriere.png`, vont sur les flancs du réservoir et du carter
 arrière. Les dessins d'origine sont les `.svg` du même dossier.
@@ -120,18 +126,17 @@ arrière. Les dessins d'origine sont les `.svg` du même dossier.
 "moteur" assombries à 0,10 de luminance) : il est versionné de force, `*.obj`
 étant ignoré par git, parce que le fichier d'origine a été perdu une fois avec
 /tmp. `cuire_geometrie.py` cuit position et normale sur l'atlas, `usure.py` en
-tire la salissure en mètres (suie derrière l'échappement, coulures sur les
-flancs, crasse en bas) : ses réglages sont des constantes en tête de fichier.
+tire la salissure en mètres (suie derrière la tuyère, crasse en bas) : ses réglages sont des constantes en tête de fichier.
 
 ## Proportions du modèle libre (recaler la cellule)
 
 Le modèle FlightGear était trop large. `tools/modele/recaler_cellule.py` ramène
 les patins à 2,08 m (fiche EASA R.124) et la cabine de 1,78 à 1,46 m, comme sur
-le modèle 3dexport. Il remonte aussi le toit, la turbine et la poutre. Il allonge
-le réservoir, recule l'avant du carter arrière et ajoute des pièces autour du
-moteur (`pieces_moteur.py`) : berceau, conduit vers le toit, tuyaux. Il aplatit
-aussi les tubes des portes en deux cadres (`cadres.py`). Il part des
-fichiers d'origine (commit f984cd8) :
+le modèle 3dexport. Il remonte aussi le toit et la poutre. Il allonge le
+réservoir, recule l'avant du carter arrière, retire l'ancienne turbine et ajoute
+des pièces autour de la nouvelle (`pieces_moteur.py`) : berceau, caisson, conduit
+vers le toit, tuyaux. Il aplatit aussi les tubes des portes en deux cadres
+(`cadres.py`). Il part des fichiers d'origine (commit f984cd8) :
 
 ```bash
 M=assets/models/Alouette-II/Models

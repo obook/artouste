@@ -22,7 +22,7 @@ Licence : GPL v2
 import sys
 
 from marquages import (COCARDES_ARRIERE, COCARDES_PORTE, DROITE, PATINS, SOMBRE, SOUS_PORTE,
-                       coller, ecrire, effacer_cocardes, noircir)
+                       coller, ecrire, effacer_cocardes, jaunir_jambes, noircir)
 from retint import retint
 
 SRC_DEFAUT = "assets/models/Alouette-II/Models/texture-fond.png"
@@ -49,6 +49,7 @@ def marquer(dst):
     for image, coin, axe in DECORS:
         coller(dst, image, coin, axe)
     noircir(dst, RESERVOIR_NOIR + PATINS)
+    jaunir_jambes(dst)
 
 
 def main():

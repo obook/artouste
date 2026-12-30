@@ -20,7 +20,7 @@ Licence : GPL v2
 import sys
 
 from marquages import (ARRIERE, COCARDES_ARRIERE, COCARDES_PORTE, DROITE, PATINS, PENCHEE,
-                       SOUS_PORTE, ecrire, effacer_cocardes, noircir)
+                       SOUS_PORTE, ecrire, effacer_cocardes, jaunir_jambes, noircir)
 from retint import retint
 
 SRC_DEFAUT = "assets/models/Alouette-II/Models/texture-fond.png"
@@ -37,6 +37,7 @@ def main():
     ecrire(dst, "PROTECTION CIVILE", SOUS_PORTE, 0.165, PENCHEE)
     ecrire(dst, "F-AYEM", ARRIERE, 0.070, DROITE)
     noircir(dst, PATINS)
+    jaunir_jambes(dst)
 
 
 if __name__ == "__main__":

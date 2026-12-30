@@ -21,6 +21,7 @@
 
 ### Corrections
 
+- Linux : l'archive démarre de nouveau sur Ubuntu 24.04. Celle de la v0.58.0 demandait un système plus récent.
 - Le collectif du copilote est à gauche de son siège.
 - Les mains et les pieds des pilotes sont sur les commandes.
 - Plus de traînées verticales sur les tôles.

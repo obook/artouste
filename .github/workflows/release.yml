@@ -15,7 +15,9 @@ permissions:
 jobs:
   build-linux:
     name: Build Linux
-    runs-on: ubuntu-latest
+    # Pas ubuntu-latest : compilée sur Ubuntu 26, l'archive réclame la glibc 2.43
+    # et ne démarre pas sur les distributions plus anciennes.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 

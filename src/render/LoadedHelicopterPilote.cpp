@@ -73,6 +73,14 @@ const vec3 POIGNET_GAUCHE{0.091f, 0.077f, 0.013f};
    reposent sur ses cuisses. */
 const vec3 POIGNET_DROIT_POSE{0.0755f, 0.0736f, -0.1201f};
 const vec3 POIGNET_GAUCHE_POSE{0.0755f, 0.0799f, 0.1121f};
+/* Pieds du pilote : reculés pour que la semelle s'appuie sur les barres des pédales
+   au lieu de les traverser. */
+const vec3 PIED_SUR_PEDALE{0.023f, 0.0f, 0.0f};
+/* Pieds du copilote : à plat sur le plancher, en retrait des pédales. Ils basculent autour du
+   talon (repère du pilote), puis reculent. */
+const vec3      TALON{-0.464f, -0.314f, 0.0f};
+constexpr float PIED_A_PLAT_DEG = 57.0f;
+const vec3      PIED_AU_PLANCHER{0.215f, -0.014f, 0.0f};
 /* Axe de la poignée ivoire du collectif, dans collective.ac : son bout et son talon. */
 const vec3 COLLECTIF_BOUT{-0.345f, 0.0905f, 0.0f};
 const vec3 COLLECTIF_TALON{-0.243f, 0.0800f, 0.0f};
@@ -162,10 +170,14 @@ void LoadedHelicopter::dessinerEquipage(Shader& shader, const mat4& root, bool f
         /* Pieds : chacun bascule avec sa pédale, la jambe suit la cheville. */
         std::array<mat4, 2> cuisses; /* gauche, droite */
         for (std::size_t cote = 0; cote < 2; ++cote) {
-            const float angle = glm::radians(rudder * (cote == 0 ? -PEDALS_DEG : PEDALS_DEG));
-            const mat4  pied =
-                autour(p.palonnier, glm::rotate(mat4(1.0f), angle, vec3{0.0f, 0.0f, 1.0f})) *
-                translation(commandes);
+            const float angle =
+                glm::radians(p.auxCommandes ? rudder * (cote == 0 ? -PEDALS_DEG : PEDALS_DEG)
+                                            : PIED_A_PLAT_DEG);
+            const mat4 bascule = glm::rotate(mat4(1.0f), angle, vec3{0.0f, 0.0f, 1.0f});
+            const mat4 pied =
+                p.auxCommandes
+                    ? autour(p.palonnier, bascule) * translation(commandes + PIED_SUR_PEDALE)
+                    : translation(commandes + PIED_AU_PLANCHER) * autour(TALON, bascule);
             drawModel(shader, m_pieds[cote], root * pied, Pass::Opaque);
             cuisses[cote] = membre(m_jambes[cote], appliquer(pied, m_jambes[cote].os.main),
                                    TENSION_JAMBE_LIBRE, 0.0f);

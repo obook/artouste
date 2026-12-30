@@ -69,7 +69,8 @@ constexpr float NAV_BOOM_RADIUS = 0.05f;              /* rayon de son coeur (m) 
  * qui se traduit par une distorsion thermique localisée (léger halo bleuté qui ondule)
  * et un petit coeur tiède sur le métal de la tuyère.
  */
-const vec3      NOZZLE_BODY_POS{-0.03f, 1.92f, 0.0f};  /* bout du tube */
+const vec3      NOZZLE_POS{-0.143f, 1.916f, 0.0f};    /* affichée par turbine.py */
+const vec3      NOZZLE_POS_GLTF{-0.03f, 1.92f, 0.0f};  /* modèle 3dexport */
 constexpr float NOZZLE_RADIUS = 0.24f;
 
 }  /* namespace */
@@ -106,7 +107,7 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
         return vec3(base * vec4(bodyPos, 1.0f));
     };
     const bool  gltf      = m_loadedHeli != nullptr && m_loadedHeli->gltf();
-    const vec3& nozzlePos = NOZZLE_BODY_POS;
+    const vec3& nozzlePos = gltf ? NOZZLE_POS_GLTF : NOZZLE_POS;
     const vec3& navLeft   = gltf ? NAV_LEFT_POS_GLTF : NAV_LEFT_POS;
     const vec3& navRight  = gltf ? NAV_RIGHT_POS_GLTF : NAV_RIGHT_POS;
 

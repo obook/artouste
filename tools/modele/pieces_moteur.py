@@ -4,7 +4,7 @@ Pièces ajoutées au modèle libre autour du moteur, d'après des photos : berce
 de la turbine, plancher, caisson, amortisseurs, conduit vers le toit et tuyaux
 derrière la cabine. Appelé par recaler_cellule.py.
 
-Elles reprennent deux zones de l'atlas, donc la couleur de chaque livrée.
+Elles prennent la couleur de la livrée ou le noir de l'atlas.
 
 Auteur : O. Booklage
 Date : décembre 2026
@@ -13,25 +13,28 @@ Licence : GPL v2
 
 import numpy as np
 
+from cadres import NOIR
+
 # Quatre coins d'une facette déjà dépliée dans l'atlas.
 CLAIR = [(0.476246, 0.512295), (0.531323, 0.488365), (0.531426, 0.488681), (0.476349, 0.512610)]
-SOMBRE = [(0.499, 0.888), (0.503, 0.888), (0.503, 0.890), (0.499, 0.890)]
 
 # Berceau, côté gauche : coins du cadre, puis attaches de la turbine.
 COIN_AVANT, COIN_ARRIERE = (-1.42, 0.095, 0.445), (-0.55, -0.015, 0.30)
-ATTACHE_AVANT, ATTACHE_ARRIERE = (-1.25, 0.49, 0.395), (-0.66, 0.38, 0.10)
+# Attaches sur la turbine (turbine.py).
+ATTACHE_AVANT, ATTACHE_ARRIERE = (-1.25, 0.370, 0.185), (-0.43, 0.295, 0.03)
 MILIEU = (-0.92, 0.03, 0.36)
 TUBES = [(COIN_AVANT, ATTACHE_AVANT), (ATTACHE_AVANT, COIN_ARRIERE),
          (MILIEU, ATTACHE_ARRIERE), (ATTACHE_ARRIERE, COIN_ARRIERE)]
 RAYON_TUBE = 0.013
 
-CAISSON = ((-2.18, 0.13, 0.17), (-1.86, 0.40, 0.40))
-ARRONDI = 0.035
+# Caisson entre le mât et la turbine, vu de gauche (x, y).
+CAISSON = [(-1.90, 0.11), (-1.58, 0.11), (-1.58, 0.17), (-1.69, 0.335), (-1.71, 0.35), (-1.88, 0.35), (-1.90, 0.33)]
+CAISSON_Z = (-0.02, 0.175)
+BOUCHON = (-1.65, 0.165)
 
-# Conduit de la turbine au toit, à droite du mât : peint, avec deux manchons noirs.
-CONDUIT_BAS = [(-0.80, 0.44, -0.12), (-0.88, 0.40, -0.33), (-0.98, 0.29, -0.44), (-1.15, 0.17, -0.49),
-               (-1.40, 0.142, -0.497)]
-MANCHON_BAS = [(-1.38, 0.140, -0.499), (-1.53, 0.18, -0.46), (-1.70, 0.31, -0.39)]
+# Conduit de la turbine au toit, à droite : gaine noire, tube peint, gaine noire.
+MANCHON_BAS = [(-0.29, 0.38, -0.09), (-0.36, 0.27, -0.20), (-0.55, 0.185, -0.30), (-0.85, 0.155, -0.36),
+               (-1.12, 0.15, -0.43), (-1.38, 0.140, -0.499), (-1.53, 0.18, -0.46), (-1.70, 0.31, -0.39)]
 CONDUIT_MILIEU = [(-1.68, 0.294, -0.398), (-1.80, 0.38, -0.36), (-1.95, 0.435, -0.33),
                   (-2.15, 0.455, -0.30), (-2.40, 0.45, -0.27)]
 MANCHON_HAUT = [(-2.38, 0.452, -0.272), (-2.55, 0.435, -0.26), (-2.70, 0.40, -0.25), (-2.85, 0.35, -0.24)]
@@ -113,22 +116,24 @@ def plancher():
 
 
 def caisson():
-    """Boîte aux arêtes verticales arrondies."""
-    (x0, y0, z0), (x1, y1, z1) = CAISSON
-    contour = []
-    for cx, cz, debut in ((x1, z1, 0), (x0, z1, 90), (x0, z0, 180), (x1, z0, 270)):
-        for a in np.radians(np.arange(debut, debut + 91, 30)):
-            contour.append((cx - ARRONDI * np.sign(cx - (x0 + x1) / 2) + ARRONDI * np.cos(a),
-                            cz - ARRONDI * np.sign(cz - (z0 + z1) / 2) + ARRONDI * np.sin(a)))
-    c = np.array(contour)
+    """Boîte au profil CAISSON, avec un rebord."""
+    c, (z0, z1) = np.array(CAISSON), CAISSON_Z
     n, centre = len(c), c.mean(0)
-    etages = [(y0, 0.9), (y0 + 0.03, 1.0), (y1 - 0.03, 1.0), (y1, 0.9)]
-    p = np.concatenate([np.stack([*(centre + e * (c - centre)).T, np.full(n, y)], 1)[:, [0, 2, 1]]
-                        for y, e in etages])
-    faces = [(i * n + (k + 1) % n, i * n + k, (i + 1) * n + k, (i + 1) * n + (k + 1) % n)
-             for i in range(3) for k in range(n)]
-    faces += [tuple(range(4 * n - 1, 3 * n - 1, -1)), tuple(range(n))]
+    etages = [(z0, 0.94), (z0 + 0.01, 1.0), (z1 - 0.035, 1.0), (z1 - 0.034, 1.04), (z1 - 0.022, 1.04),
+              (z1 - 0.021, 1.0), (z1 - 0.01, 1.0), (z1, 0.94)]
+    p = np.concatenate([np.column_stack([centre + e * (c - centre), np.full(n, z)]) for z, e in etages])
+    faces = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k)
+             for i in range(len(etages) - 1) for k in range(n)]
+    fin = (len(etages) - 1) * n
+    faces += [tuple(range(n - 1, -1, -1)), tuple(range(fin, fin + n))]
     return p, faces
+
+
+def bouchon():
+    """Bouchon du caisson."""
+    z = CAISSON_Z[1]
+    return anneaux([(*BOUCHON, z + d) for d in (-0.01, 0.012, 0.013, 0.028)],
+                   [0.030, 0.030, 0.022, 0.022], bouts=True)
 
 
 def objet(nom, morceaux, uv, image="texture.png"):
@@ -146,11 +151,11 @@ def objet(nom, morceaux, uv, image="texture.png"):
 
 
 def objets():
-    claires = [*berceau(), caisson(), amortisseur(1.0), amortisseur(-1.0),
-               *(anneaux(courbe(c, 0.03), RAYON_CONDUIT) for c in (CONDUIT_BAS, CONDUIT_MILIEU))]
+    claires = [*berceau(), caisson(), bouchon(), amortisseur(1.0), amortisseur(-1.0),
+               anneaux(courbe(CONDUIT_MILIEU, 0.03), RAYON_CONDUIT)]
     sombres = [plancher(), souple(MANCHON_BAS), souple(MANCHON_HAUT),
                *(anneaux(courbe(t, 0.06), RAYON_TUYAU, cotes=8) for t in TUYAUX)]
-    return [objet("pieces-claires", claires, CLAIR), objet("pieces-sombres", sombres, SOMBRE)]
+    return [objet("pieces-claires", claires, CLAIR), objet("pieces-sombres", sombres, [NOIR] * 4)]
 
 
 def verifier():

@@ -146,8 +146,14 @@ LoadedHelicopter::LoadedHelicopter(const std::filesystem::path& modelFile) {
     /* Feux de position avant (tools/modele/feux_avant.py), un fichier par cellule. */
     m_feuxAvant = loadPart(dir / (m_gltf ? "feux-avant-3dexport.ac" : "feux-avant.ac"), {});
 
-    /* Antenne du nez et ouïes des portes (tools/modele) : la cellule glTF a déjà les siennes. */
+    /* Antenne, ouïes et turbine (tools/modele) : la cellule glTF a déjà les siennes. */
     if (!m_gltf) {
+        m_turbine       = loadPart(dir / "turbine.glb", {});
+        m_tuyereCourbe  = loadPart(dir / "tuyere-courbe.glb", {});
+        m_tuyereManchon = loadPart(dir / "tuyere-manchon.glb", {});
+        m_tailBladeVerte =
+            m_tailBlade.acquireTexture(dir / "Externals/TailRotor/tailrotor-armeedeterre.png");
+        m_tailGuardVert = m_tailGuard.acquireTexture(dir / "tailguard-armeedeterre.png");
         m_antenne = loadPart(dir / "antenne.ac", {});
         m_ouies   = loadPart(dir / "ouies.ac", {}, {"vitres"});
     }
@@ -226,15 +232,12 @@ void LoadedHelicopter::setLivery(Livery livery) {
         skin.model->setLivery(pilotTex);
     }
 
-    /* Pales de queue : zébrées jaune/rouge sur TOUTES les livrées. C'est un repère
-       de sécurité du rotor de queue (très visible), qu'on conserve quelle que soit
-       la livrée plutôt que de le réserver à la Gendarmerie. */
-    m_tailBlade.setLivery(m_tailBladeLivery);
-
-    /* Arceau de protection : jaune uni sur toutes les livrées, cohérent avec les
-       pales de queue zébrées. (Sa texture d'origine n'a pas de teinte satisfaisante,
-       UV chaudes ; on force donc la couleur unie.) */
-    m_tailGuard.setLivery(m_tailGuardLivery);
+    /* Queue : pales zébrées et arceau jaune, sauf l'armée de terre du modèle libre,
+       toute verte comme en 1985. */
+    const bool verte = livery == Livery::ArmeeDeTerre && !m_gltf;
+    m_tailBlade.setLivery(verte ? m_tailBladeVerte : m_tailBladeLivery);
+    m_tailGuard.setLivery(verte ? m_tailGuardVert : m_tailGuardLivery);
+    m_manchon = verte;
 }
 
 void LoadedHelicopter::drawModel(Shader& shader, const Model& model, const mat4& transform,

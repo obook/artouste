@@ -26,8 +26,7 @@ RAYON_TUBE = 0.0135
 # Endroit propre de l'atlas, à la teinte moyenne des tubes sur les quatre livrées.
 # La texture des tubes, salie et minuscule, ferait des taches sur les cadres.
 TEINTE_UV = "0.418100 0.788500"
-# Point de l'atlas noir sur les quatre livrées (pieces_moteur.SOMBRE y vire au
-# bordeaux ou au gris).
+# Point de l'atlas noir sur les quatre livrées.
 NOIR = (0.5061, 0.6458)
 NOIR_UV = "%.6f %.6f" % NOIR
 CENTRE_CABINE = np.array([-3.6, -0.2, 0.0])

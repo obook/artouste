@@ -217,7 +217,8 @@ def banquette(p):
     (xa, ya), (xb, yb) = BANC_ASSISE
     (xc, yc), (xd, yd) = BANC_DOSSIER
     large = BANC_Z[2] + BANC_DEMI
-    P.boite(p, xa + 0.05, xb - 0.02, PLANCHER, ya - EPAISSEUR, -large + 0.03, large - 0.03)
+    # Les coins arrière touchaient la coque.
+    P.boite(p, xa + 0.05, xb - 0.06, PLANCHER, ya - EPAISSEUR, -large + 0.10, large - 0.10)
     tube(p, [(xa + 0.03, ya - EPAISSEUR - 0.012, -large), (xa + 0.03, ya - EPAISSEUR - 0.012, large)],
          0.012)
     for z in BANC_Z:

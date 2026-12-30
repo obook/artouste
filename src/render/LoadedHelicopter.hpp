@@ -172,6 +172,8 @@ private:
     const Texture*     m_liveryProtectionCivile = nullptr;  /* livrée rouge (fuselage) */
     const Texture*     m_tailBladeLivery   = nullptr;  /* pales de queue Gendarmerie (jaune zébré rouge) */
     const Texture*     m_tailGuardLivery   = nullptr;  /* arceau de queue Gendarmerie (jaune uni) */
+    const Texture*     m_tailBladeVerte    = nullptr;  /* armée de terre, modèle libre */
+    const Texture*     m_tailGuardVert     = nullptr;
     const Texture*     m_tailGuardOrigine  = nullptr;  /* arceau de queue livrée d'origine (gris métal) */
     Model              m_interior;
     /* Équipage du modèle libre, partagé par les deux sièges. */
@@ -237,6 +239,10 @@ private:
     Model              m_feuxAvant;          /* feux de position avant, rouge et vert */
     Model              m_antenne;            /* antenne du nez du modèle libre */
     Model              m_ouies;              /* ouïes d'aération des portes du modèle libre */
+    Model              m_turbine;            /* turbine et boîte de transmission du modèle libre */
+    Model              m_tuyereCourbe;
+    Model              m_tuyereManchon;      /* armée de terre, années 1980 */
+    bool               m_manchon = false;
     std::filesystem::path m_dossier;         /* dossier du modèle, pour les textures des feux */
 };
 

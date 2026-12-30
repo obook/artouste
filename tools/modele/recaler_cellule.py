@@ -2,8 +2,9 @@
 """
 recaler_cellule.py
 Corrige les proportions du modèle libre, trop large et trop bas : patins de
-2,08 m (fiche EASA R.124), cabine, turbine, poutre et stabilisateur.
-Seuls les sommets bougent, les livrées restent valables.
+2,08 m (fiche EASA R.124), cabine, poutre et stabilisateur.
+Retire aussi l'ancienne turbine, remplacée par turbine.py.
+Les livrées restent valables.
 
 Repère du .ac : x vers la queue, y vers le haut, z latéral.
 
@@ -40,9 +41,10 @@ SEUIL = ([-2.9, -2.5], [-0.85, -1.10])
 GLISSEMENT = ([-4.87, -4.2, -0.53, 0.8, 2.8, 3.9], [-0.04, 0.0, 0.0, -0.04, -0.04, 0.0])
 
 PATIN_VOIE = 0.992          # axe d'un patin, pour 2,08 m hors tout
-TURBINE_MONTEE = 0.20
 FINESSE_ARBRE = 0.45        # arbre de queue, trop gros dans l'original
 FINESSE_TUBES = 0.65        # treillis
+GROSSEUR_MAT = 1.4          # tubes qui tiennent le mât, trop fins dans l'original
+TUBES_MAT = ("structure.001", "structure.002", "structure.003", "structure.004")
 
 # Carter arrière : part coupée à l'avant (12 cm), sommets avant et leur suivant.
 CARTER_COUPE = 0.126
@@ -83,31 +85,22 @@ def patins(p):
     # Les tubes gardent leur diamètre, seules les traverses raccourcissent.
     q[:, 2] = np.sign(p[:, 2]) * np.where(z > 1.15, z - 1.217 + PATIN_VOIE,
                                           np.interp(z, [0.0, 0.55, 1.15], [0.0, 0.55, 0.925]))
-    # Pointe avant ramenée de 4,71 à 4,43 m.
-    q[:, 0] = np.where(x < -3.4, -3.4 + (x + 3.4) * (1.03 / 1.31), x)
+    # Fin du plat et pointe avant d'après le plan trois vues.
+    q[:, 0] = np.where(x < -3.4, np.interp(x, [-4.71, -4.405, -3.4], [-4.72, -4.19, -3.4]), x)
     return q
 
 
-def moteur(p, faces):
+def arbre_de_queue(p, faces):
+    """Sommets de l'arbre du rotor de queue, seule pièce gardée."""
     aretes = np.concatenate([np.stack([f, np.roll(f, 1)], 1) for f in faces])
     # Certains sommets sont en double : on les regroupe par position.
     _, inv = np.unique(p.round(4), axis=0, return_inverse=True)
     lab = groupes(inv.max() + 1, inv.reshape(-1)[aretes])[inv.reshape(-1)]
-    q = p.copy()
+    garde = np.zeros(len(p), bool)
     for l in np.unique(lab):
-        a = lab == l
-        v = p[a]
-        if np.ptp(v[:, 0]) > 3.0:                      # arbre du rotor de queue
-            q[a] = deformer(affiner_tubes(v, FINESSE_ARBRE), lateral=False)
-        elif v[:, 0].max() < -1.46:                    # boîte sous le mât
-            q[a] = deformer(v, lateral=False)
-        else:                                          # turbine et ses appuis
-            pied = 0.07
-            t = np.clip((v[:, 1] - 0.04) / 0.2, 0.0, 1.0) if v[:, 1].min() < 0.07 else 1.0
-            q[a, 1] = v[:, 1] + pied + t * (TURBINE_MONTEE - pied)
-            # Tuyère raccourcie de 8 cm.
-            q[a, 0] = -1.445 + (v[:, 0] + 1.445) * (1.48 / 1.56)
-    return q
+        garde |= (lab == l) & (np.ptp(p[lab == l][:, 0]) > 3.0)
+    assert garde.any(), "arbre du rotor de queue introuvable"
+    return garde
 
 
 def arceau(p):
@@ -147,14 +140,14 @@ def stabilisateur(p):
                      np.sign(p[:, 2]) * np.interp(z, [0.0, 0.17, 0.86], [0.0, 0.13, 0.86])], 1)
 
 
-def recaler(nom, p, faces):
+def recaler(nom, p):
     nom = nom.lower()
     if nom.startswith(("flotteurs", "roue", "barres")):  # jamais dessinés
         return p
     if nom == "patins":
         return patins(p)
     if nom == "moteur":
-        return moteur(p, faces)
+        return deformer(affiner_tubes(p, FINESSE_ARBRE), lateral=False)
     if nom == "structure.070":
         return arceau(p)
     if nom in ("ailerons", "structure"):
@@ -167,8 +160,14 @@ def recaler(nom, p, faces):
         # Ancien feu du toit, trop petit : caché dans le cône de feux.py.
         p = np.where(((p[:, 0] > -3.5) & (p[:, 1] > 0.4))[:, None], p + (-0.675, 0.0, 0.0), p)
     if nom.startswith("structure"):
-        p = affiner_tubes(p, FINESSE_TUBES)
-    return deformer(p)
+        p = affiner_tubes(p, GROSSEUR_MAT if nom in TUBES_MAT else FINESSE_TUBES)
+    q = deformer(p)
+    if nom in TUBES_MAT:
+        q[:, 1] = np.interp(q[:, 1], [0.10, 0.51], [0.10, 0.66])
+    if nom == "interieur":
+        # Le bord arrière du plancher traversait la coque.
+        q[:, 2] *= np.where((q[:, 0] > -3.1) & (q[:, 1] < -0.8), 0.92, 1.0)
+    return q
 
 
 def traiter(source, cible):
@@ -199,13 +198,31 @@ def traiter(source, cible):
             p = np.array([[float(v) for v in l.split()[:3]] for l in lignes[debut:debut + n]]) + loc
             if nom == "patins" and np.abs(p[:, 2]).max() < 1.1:
                 sys.exit(f"{source} : cellule déjà recalée, partir de l'original")
-            q = recaler(nom, p, faces)
+            if nom == "moteur":
+                garde = arbre_de_queue(p, faces)
+                numero = np.cumsum(garde) - 1
+                blocs = []
+                for f, k in zip(faces, refs):
+                    if garde[f].all():
+                        blocs += lignes[k - 3:k]
+                        blocs += [f"{numero[s]} {lignes[k + j].split(None, 1)[1]}" for j, s in enumerate(f)]
+                p, n = p[garde], int(garde.sum())
+                nombre = sum(l.startswith("SURF") for l in blocs)
+                corps = [f"numvert {n}", *[""] * n, f"numsurf {nombre}", *blocs]
+                lignes[debut - 1:i] = corps
+                i = debut - 1 + len(corps)
+            q = recaler(nom, p)
             if nom == "cache":
                 entier, q = q, reculer_carter(q)
                 for f, k in zip(faces, refs):
                     uv = np.array([[float(v) for v in l.split()[1:]] for l in lignes[k:k + len(f)]])
                     for s, (u, v) in enumerate(replacer_uv(entier[f], q[f], uv)):
                         lignes[k + s] = f"{f[s]} {u:.6f} {v:.6f}"
+            if nom in TUBES_MAT:                       # couleur de la livrée
+                for f, k in zip(faces, refs):
+                    for j, s in enumerate(f):
+                        u, v = pieces_moteur.CLAIR[min(j, 3)]
+                        lignes[k + j] = f"{s} {u} {v}"
             assert np.isfinite(q).all() and q.shape == p.shape
             extremes[nom] = (q.min(0), q.max(0))
             for k, v in enumerate(q - loc):

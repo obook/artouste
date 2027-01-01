@@ -56,6 +56,16 @@ int Application::run() {
        (pratique en développement). La touche F bascule ensuite à volonté. */
     if (std::getenv("ARTOUSTE_SCREENSHOT") == nullptr &&
         std::getenv("ARTOUSTE_WINDOWED") == nullptr) {
+#if defined(__linux__)
+        /* KDE sous Wayland ne voit la souris sur la fenêtre qu'une fois celle-ci
+           affichée. Passer en plein écran avant laissait le curseur visible jusqu'au
+           premier mouvement. */
+        for (int i = 0; i < 5; ++i) {
+            glClear(GL_COLOR_BUFFER_BIT);
+            glfwSwapBuffers(m_window);
+            glfwPollEvents();
+        }
+#endif
         setFullscreen(true);
     }
 

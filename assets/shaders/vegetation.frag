@@ -65,10 +65,16 @@ void main() {
 
     /* La neige se pose sur les parties claires du feuillage, surtout vers la cime. */
     if (u_neige >= 0.0) {
-        float clair = smoothstep(0.08, 0.40, dot(texel.rgb, vec3(0.30, 0.59, 0.11)));
+        float gris  = dot(texel.rgb, vec3(0.30, 0.59, 0.11));
+        float clair = smoothstep(0.03, 0.17, gris);
+        /* Tout blancs 400 m au-dessus de la limite, sauf le dessous des branches. */
+        float haut  = smoothstep(0.0, 400.0, v_worldPos.y - u_neige);
         float part  = smoothstep(-120.0, 120.0, v_worldPos.y - u_neige)
-                    * (0.25 + 0.65 * clair) * mix(0.4, 1.0, v_vfrac);
-        texel.rgb   = mix(texel.rgb, vec3(0.80, 0.84, 0.90), part);
+                    * mix(0.15 + 0.45 * clair, 0.25 + 0.73 * clair, haut)
+                    * mix(mix(0.35, 0.70, haut), 1.0, v_vfrac);
+        /* Le feuillage garde son modelé sous la neige ; creux bleutés, dessus blanc chaud. */
+        vec3  blanc = mix(vec3(0.74, 0.77, 0.82), vec3(1.00, 0.99, 0.95), smoothstep(0.04, 0.20, gris));
+        texel.rgb   = mix(texel.rgb, blanc, part);
     }
 
     /* Luminosité selon la hauteur du soleil (plein jour clair, nuit sombre). */

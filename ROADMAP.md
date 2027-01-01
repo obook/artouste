@@ -895,6 +895,7 @@ Trois points à contrôler sur chacun :
 - [x] Un vol sur deux est enneigé au-dessus de 1300 m, sur Ossau, Cauterets et Bigorre.
   Le premier vol après le lancement est tiré au hasard. `ARTOUSTE_NEIGE` force l'altitude
   (`-1` pour ne pas en avoir).
+- [ ] Feuillus sans feuilles les jours de neige : il faut une image d'arbre nu.
 
 ### Ombres portées
 

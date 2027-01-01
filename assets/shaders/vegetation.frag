@@ -57,23 +57,32 @@ float projecteur(vec3 p, vec3 n) {
     return 1.0 - exp(-2.5 * e);
 }
 
+/* Tons sombres et clairs du feuillage, par colonne de trees_atlas.png. À mesurer de
+   nouveau si l'atlas change. */
+const vec2 TONS_FEUILLAGE[4] = vec2[4](vec2(0.094, 0.205), vec2(0.140, 0.267),
+                                       vec2(0.081, 0.235), vec2(0.173, 0.314));
+
 void main() {
     vec4 texel = texture(u_texture, v_uv);
     if (texel.a < 0.1) {
         discard;  /* pixel quasi transparent du sprite : pas de feuillage ici */
     }
 
-    /* La neige se pose sur les parties claires du feuillage, surtout vers la cime. */
+    /* Neige : la blancheur ne dépend que de l'altitude, pas de l'espèce. Elle se pose
+       sur les parties claires du feuillage, surtout vers la cime. */
     if (u_neige >= 0.0) {
         float gris  = dot(texel.rgb, vec3(0.30, 0.59, 0.11));
-        float clair = smoothstep(0.03, 0.17, gris);
-        /* Tout blancs 400 m au-dessus de la limite, sauf le dessous des branches. */
+        vec2  tons  = TONS_FEUILLAGE[clamp(int(v_uv.x * 4.0), 0, 3)];
+        float clair = smoothstep(tons.x, tons.y, gris);
+        /* Houppiers ronds (feuillu, pin) : ni cime chargée ni blanc vif, de loin ils
+           feraient des points blancs. */
+        float rond  = mod(floor(v_uv.x * 4.0), 2.0);
         float haut  = smoothstep(0.0, 400.0, v_worldPos.y - u_neige);
         float part  = smoothstep(-120.0, 120.0, v_worldPos.y - u_neige)
-                    * mix(0.15 + 0.45 * clair, 0.25 + 0.73 * clair, haut)
-                    * mix(mix(0.35, 0.70, haut), 1.0, v_vfrac);
-        /* Le feuillage garde son modelé sous la neige ; creux bleutés, dessus blanc chaud. */
-        vec3  blanc = mix(vec3(0.74, 0.77, 0.82), vec3(1.00, 0.99, 0.95), smoothstep(0.04, 0.20, gris));
+                    * mix(0.45, 0.92, haut) * mix(mix(0.5, 0.85, haut), 1.0, v_vfrac * (1.0 - rond));
+        /* Le vert se ternit en montant, sinon les feuillus se détachent. */
+        texel.rgb   = mix(texel.rgb, gris * vec3(1.02, 0.99, 0.94), 0.7 * haut);
+        vec3  blanc = mix(vec3(0.53, 0.56, 0.60), mix(vec3(1.00, 0.99, 0.95), vec3(0.76, 0.77, 0.77), rond), clair);
         texel.rgb   = mix(texel.rgb, blanc, part);
     }
 

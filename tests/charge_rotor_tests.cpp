@@ -50,7 +50,7 @@ TEST_CASE("Pales : le pas suit le collectif et le cyclique, même à l'arrêt", 
     CHECK(pasQueueDeg(-1.0f) < 0.0f); /* à fond à gauche, la poussée s'inverse */
     /* Le disque ne s'incline qu'en tournant. */
     CHECK(inclinaisonDisqueDeg(1.0f, 0.0f) == Approx(0.0f));
-    CHECK(inclinaisonDisqueDeg(1.0f, 1.0f) == Approx(6.0f));
+    CHECK(inclinaisonDisqueDeg(1.0f, 1.0f) == Approx(2.0f));
 }
 
 TEST_CASE("Claquement des pales : plus fort quand le rotor porte", "[charge]") {

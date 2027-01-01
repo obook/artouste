@@ -65,9 +65,11 @@ inline constexpr float PAS_QUEUE_DEBATTEMENT_DEG = 10.0f;
            PAS_QUEUE_DEBATTEMENT_DEG * std::clamp(pedales, -1.0f, 1.0f);
 }
 
-/* Inclinaison du disque en degrés, nulle rotor arrêté. */
+/* Inclinaison du disque en degrés, nulle rotor arrêté. Faible : vu du poste, le bord
+   du disque monte et descend devant le pilote. */
+inline constexpr float DISQUE_DEG = 2.0f;
 [[nodiscard]] inline float inclinaisonDisqueDeg(float cyclique, float regimeRotor) noexcept {
-    return CYCLIQUE_PALE_DEG * std::clamp(cyclique, -1.0f, 1.0f) *
+    return DISQUE_DEG * std::clamp(cyclique, -1.0f, 1.0f) *
            std::clamp(regimeRotor / 0.6f, 0.0f, 1.0f);
 }
 

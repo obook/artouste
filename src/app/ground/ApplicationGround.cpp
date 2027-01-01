@@ -18,6 +18,7 @@
 #include "render/Camera.hpp"
 #include "render/Mesh.hpp"
 #include "render/Model.hpp"
+#include "render/OmbreRelief.hpp"
 #include "render/Shader.hpp"
 #include "render/Terrain.hpp"
 #include "app/types/RenderContext.hpp"
@@ -95,7 +96,11 @@ void Application::drawHelipads(const mat4& view, const mat4& proj, const vec3& l
                                vec3{x - m_renderOrigin.x, padTop + 0.06f, z - m_renderOrigin.z}));
             /* Lumière verticale : la paroi ne reçoit que l'ambiante, égale sur tout le tour. */
             m_shader->setVec3("u_lightDir", vec3{0.0f, 1.0f, 0.0f});
+            if (m_ombreRelief) {
+                m_ombreRelief->regler(*m_shader, m_renderOrigin);
+            }
             m_padSkirt->draw();
+            m_shader->setFloat("u_ombreReliefForce", 0.0f); /* shader partagé */
             glEnable(GL_POLYGON_OFFSET_FILL);
             glDepthMask(GL_FALSE);
         }
@@ -129,6 +134,9 @@ void Application::drawHelipads(const mat4& view, const mat4& proj, const vec3& l
             m_modelShader->setMat4("u_ombreMat", m_ombreMat);
             m_modelShader->setFloat("u_ombreForce", m_ombreForce);
             m_modelShader->setFloat("u_ombreCentreZ", m_ombreCentreZ);
+            if (m_ombreRelief) {
+                m_ombreRelief->regler(*m_modelShader, m_renderOrigin);
+            }
             m_helipadModel->draw(*m_modelShader, render::Pass::Opaque);
             m_modelShader->setInt("u_nbFeux", 0);
             m_modelShader->setFloat("u_spotOn", 0.0f);

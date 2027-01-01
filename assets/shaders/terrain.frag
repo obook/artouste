@@ -351,6 +351,7 @@ float ombreHelico(vec3 p) {
     return max(1.0 - clair / 16.0, min(voile, 1.0)) * u_ombreForce;
 }
 
+#include "ombre_relief.glsl"
 #include "eau.glsl"
 
 /* Part d'eau de la carte autour d'un point, moyennée sur 2^niveau texels du
@@ -424,8 +425,9 @@ float partLac(vec3 ortho) {
 }
 
 /* Couleur éclairée de la neige : bleue à l'ombre, blanc chaud au soleil. */
-vec3 couleurNeige(vec3 n, vec3 ortho, float ombre) {
-    float soleil = pow(max(dot(n, normalize(u_lightDir)), 0.0), 0.8);
+vec3 couleurNeige(vec3 n, vec3 ortho, float ombre, float montagne) {
+    /* À l'ombre d'une montagne, la neige garde le bleu du ciel. */
+    float soleil = pow(max(dot(n, normalize(u_lightDir)), 0.0), 0.8) * (1.0 - montagne);
     /* Le plein soleil reste sous 0,9 : plus haut, les pentes claires se confondent. */
     vec3  jour   = mix(vec3(0.40, 0.47, 0.56), vec3(0.88, 0.87, 0.83), soleil);
     /* Un peu du clair-obscur de la photo, pour les détails que le relief n'a pas. */
@@ -555,8 +557,16 @@ void main() {
     /* Demi-Lambert : la lumière sculpte le relief sans plonger les versants à
        l'ombre dans le noir total. */
     float diffuse = dot(n, normalize(u_lightDir)) * 0.5 + 0.5;
-    /* Dans l'ombre de l'appareil, le sol perd la part directe du soleil. */
-    float ombre   = ombreHelico(v_worldPos);
+    /* À l'ombre d'une montagne ou de l'appareil, le sol perd la part directe du soleil. */
+    float helico      = ombreHelico(v_worldPos);
+    float montagne    = ombreRelief(v_worldPos);
+    float ombreNeige  = montagne;
+    /* La photo a ses propres ombres, déjà deux fois plus sombres que le sol au soleil :
+       on n'y ajoute presque rien, sinon on voit deux ombres. Clarté lue sur la photo
+       floue (30 m), pour garder les détails du sol. */
+    float clartePhoto = dot(textureLod(u_texture, v_uv, 3.0).rgb, vec3(0.30, 0.59, 0.11));
+    montagne         *= mix(0.05, 1.0, smoothstep(0.12, 0.32, clartePhoto));
+    float ombre       = max(montagne, helico);
     float light   = (0.55 + 0.55 * diffuse * (1.0 - ombre))
                   * mix(NUIT, 1.0, u_isDay);
     /* La nuit, les lampadaires éclairent la chaussée sous eux : halo orangé
@@ -572,7 +582,7 @@ void main() {
 
     float neige = partNeige(n, monde) * (1.0 - partLac(ortho));
     if (neige > 0.0) {
-        vec3 blanc = couleurNeige(n, ortho, ombre) + SODIUM * 0.8 * rue
+        vec3 blanc = couleurNeige(n, ortho, helico, ombreNeige) + SODIUM * 0.8 * rue
                    + vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, n);
         color = mix(color, blanc, neige);
     }
@@ -624,7 +634,8 @@ void main() {
         Eau  e     = surfaceEau(monde, dmx, dmy, normalize(u_camPos - v_worldPos),
                                 normalize(u_lightDir), dist, u_time, houle, rivage);
         /* L'écume blanche de la photo ne prend pas l'ombre des vagues. */
-        vec3 onde  = mix(color * mix(1.0, e.ton, redLow), u_fogColor, e.ciel) + COULEUR_SOLEIL * e.soleil;
+        vec3 onde  = mix(color * mix(1.0, e.ton, redLow), u_fogColor, e.ciel)
+                   + COULEUR_SOLEIL * e.soleil * (1.0 - ombre);
         vec3 ecume = COULEUR_ECUME * (min(light, 1.3)
                    + vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, vec3(0.0, 1.0, 0.0)));
         color = mix(color, mix(onde, ecume, e.ecume), eau);

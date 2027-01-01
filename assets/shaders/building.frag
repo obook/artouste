@@ -123,6 +123,8 @@ float projecteur(vec3 p, vec3 n) {
     return 1.0 - exp(-2.5 * e);
 }
 
+#include "ombre_relief.glsl"
+
 void main() {
     vec3  n       = normalize(v_normal);
 
@@ -145,7 +147,7 @@ void main() {
                    * smoothstep(-120.0, 120.0, v_worldPos.y - u_neige);
     albedo         = mix(albedo, vec3(0.86, 0.88, 0.90), 0.92 * neige);
 
-    float diffuse = max(dot(n, normalize(u_lightDir)), 0.0);
+    float diffuse = max(dot(n, normalize(u_lightDir)), 0.0) * (1.0 - ombreRelief(v_worldPos));
     /* De jour, même part d'ombre que monument.frag. */
     float ambient = mix(0.40, 0.55, u_isDay);
     float light  = (ambient + (1.0 - ambient) * diffuse) * mix(NUIT, 1.0, u_isDay);

@@ -35,7 +35,7 @@ uniform int       u_nbFeux;    /* feux posés sur la pièce (hélipad la nuit), 
 uniform vec3      u_feux[6];   /* leur position, repère de rendu */
 const vec3        FEU_VERT  = vec3(0.25, 1.00, 0.40); /* même teinte que lampadaires.vert */
 const float       FEU_RAYON = 1.2;                    /* portée du halo au sol, en mètres */
-uniform float     u_nuitPlanche; /* 0 le jour, 1 la nuit : lampes de planche allumées */
+uniform float     u_nuitPlanche; /* force des lampes de planche, 1 la nuit */
 uniform float     u_planche;     /* 1 pendant le dessin des cadrans, 0 sinon */
 uniform int       u_nbFaces;     /* faces de cadrans peintes dans la texture (poste 3dexport), 0 sinon */
 uniform vec4      u_faces[9];    /* centre (repère modèle) et rayon de chacune */
@@ -328,7 +328,7 @@ float poussiere(vec2 p, float pas) {
 
 /* Plexiglas de la verrière : teinte plus dense le long des montants, éclat du
    soleil sur la courbure. Rend la couleur et son opacité. */
-vec4 plexiglas(vec3 viewDir, vec3 n, vec3 lightDir, float nuit) {
+vec4 plexiglas(vec3 viewDir, vec3 n, vec3 lightDir, float nuit, float ombre) {
     /* Joint sombre au ras du montant, puis teinte qui se dilue vers le centre. */
     float joint  = 1.0 - smoothstep(0.004, 0.014, v_bord);
     float teinte = 0.06 + 0.26 * exp(-v_bord / 0.06) + 0.25 * joint;
@@ -368,10 +368,12 @@ vec4 plexiglas(vec3 viewDir, vec3 n, vec3 lightDir, float nuit) {
     float miroir = max(dot(reflect(-viewDir, nn), lightDir), 0.0);
     float eclat  = 0.75 * pow(miroir, 700.0) + 0.16 * pow(miroir, 40.0);
 
-    float lumiere = clamp(0.30 * trait + voile + eclat, 0.0, 0.9) * u_isDay;
+    float lumiere = clamp(0.30 * trait + voile + eclat, 0.0, 0.9) * u_isDay * (1.0 - ombre);
     float a = mix(teinte, 1.0, lumiere);
     return vec4(mix(couleur, vec3(1.0, 0.97, 0.90), lumiere / max(a, 1e-3)), a);
 }
+
+#include "ombre_relief.glsl"
 
 void main() {
     vec4 albedo = texture(u_texture, v_uv);
@@ -399,9 +401,14 @@ void main() {
     float pres  = 1.0 - smoothstep(3.0, 6.0, distance(u_camPos, v_worldPos));
     float phare = mix(0.18, 0.45, max(u_isDay, pres));
     float light = (0.40 + 0.45 * diffuse) * nuit + phare * headlight;
-    /* Ombre de l'appareil sur un hélipad : même assombrissement que le sol. */
-    float ombre = ombreHelico(v_worldPos);
-    light      *= 1.0 - 0.45 * ombre;
+    /* Ombre d'une montagne, ou de l'appareil sur un hélipad. */
+    float ombre = max(ombreHelico(v_worldPos), ombreRelief(v_worldPos));
+    /* Cadrans et leurs lampes : moins assombris, pour rester lisibles. */
+    float planche = u_planche;
+    for (int i = 0; i < u_nbFaces; ++i) {
+        planche = max(planche, step(distance(v_pos, u_faces[i].xyz), u_faces[i].w));
+    }
+    light      *= 1.0 - mix(0.50, 0.20, planche) * ombre;
 
     /* Reflets : la tôle peinte renvoie le soleil en un éclat serré (Blinn-Phong) et
        le ciel et le sol sur ses bords, là où le regard rase la surface. Sans ces deux termes,
@@ -435,10 +442,6 @@ void main() {
     color += albedo.rgb * vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, n);
     /* Lampes de planche : lumière rouge tombant du haut sur les cadrans. Multipliée
        par l'albédo, elle fait ressortir chiffres et aiguilles et laisse le fond noir. */
-    float planche = u_planche;
-    for (int i = 0; i < u_nbFaces; ++i) {
-        planche = max(planche, step(distance(v_pos, u_faces[i].xyz), u_faces[i].w));
-    }
     color += albedo.rgb * PLANCHE * u_nuitPlanche * planche * (0.6 + 0.4 * max(n.y, 0.0));
     /* Voyant allumé : sa couleur propre, quel que soit l'éclairage. */
     color = mix(color, albedo.rgb, u_emissif);
@@ -456,13 +459,15 @@ void main() {
         /* Seul le ciel se reflète : le disque flou du rotor passe aussi par
            ici (opacité < 1) et, vu de côté, renverrait le sol en taches
            sombres. Vers le bas on garde la teinte pâle d'avant. */
-        vec3 teinte = mix(vec3(0.85, 0.90, 0.95) * nuit, ciel(r, lightDir, 1.0) * 1.1,
+        vec3 teinte = mix(vec3(0.85, 0.90, 0.95) * nuit, ciel(r, lightDir, 1.0 - ombre) * 1.1,
                           smoothstep(0.0, 0.25, r.y));
+        teinte *= 1.0 - 0.5 * ombre;
         color = mix(color, teinte, fresnel * 0.6);
         alpha = clamp(alpha + fresnel * 0.5, 0.0, 1.0);
 
         if (u_vitrage != 0) {
-            vec4 verre = plexiglas(viewDir, n, lightDir, nuit);
+            /* Le bord teinté s'assombrit aussi à l'ombre, sinon il luit comme un néon. */
+            vec4 verre = plexiglas(viewDir, n, lightDir, nuit * (1.0 - 0.6 * ombre), ombre);
             alpha = mix(alpha, 1.0, verre.a);
             color = mix(color, verre.rgb, verre.a / max(alpha, 1e-3));
         }

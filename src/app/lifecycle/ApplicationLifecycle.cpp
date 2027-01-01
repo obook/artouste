@@ -33,6 +33,7 @@
 #include "render/Mesh.hpp"
 #include "render/Model.hpp"
 #include "render/OmbreHelico.hpp"
+#include "render/OmbreRelief.hpp"
 #include "render/Shader.hpp"
 #include "render/Skybox.hpp"
 #include "render/SouffleFx.hpp"
@@ -129,6 +130,7 @@ Application::~Application() {
     m_shadowShader.reset();
     m_ombreShader.reset();
     m_ombreHelico.reset();
+    m_ombreRelief.reset();
     m_buildingShader.reset();
     m_lampadairesShader.reset();
     m_monumentShader.reset();

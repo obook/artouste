@@ -8,6 +8,7 @@ find_package(Threads REQUIRED)
 
 add_executable(artouste_tests
     arcade_flight_tests.cpp
+    balayage_ombre_tests.cpp
     flight_model/flight_model_pilotage_tests.cpp
     flight_model/flight_model_regimes_tests.cpp
     flight_model/flight_model_sustentation_tests.cpp

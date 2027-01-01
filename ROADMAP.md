@@ -901,7 +901,7 @@ Trois points à contrôler sur chacun :
 
 - [x] Ombre des montagnes sur le sol, la neige, les arbres, l'appareil et les bâtiments.
   Elle suit le soleil. `ARTOUSTE_NO_OMBRE_RELIEF=1` la coupe.
-- [ ] L'essayer sur les autres cartes que Ossau.
+- [x] Essayée sur les onze cartes : pas de fausse ombre en plaine ni sur la mer.
 - [ ] L'ajouter au panneau Réglages.
 - [ ] Ombre des arbres et des bâtiments.
 

@@ -357,8 +357,11 @@ void FlightModel::update(const Controls& controls, float dt) noexcept {
         m_realFlyPhysicsEnabled ? coupleGirouette(vitesseAvant, velocityBody.z) : 0.0f;
 
     const vec3&     w = m_body.angularVelocity;
+    /* Comme la poussée, l'effet des commandes suit le régime : nul rotor arrêté. */
+    const float cycliqueLat  = m_cyclicLateralLagged * rotorFraction;
+    const float cycliqueLong = m_cyclicLongitudinalLagged * rotorFraction;
     vec3 torque;
-    torque.x = m_cyclicLateralLagged * ROLL_CTRL           /* roulis (autour de X) */
+    torque.x = cycliqueLat * ROLL_CTRL                     /* roulis (autour de X) */
                - TRANSVERSE_ROLL * fluxTransversal         /* flux transversal : à gauche */
                + RBS_ROLL * m_retreatingStall              /* pale reculante : à droite */
                + rappelHorizon * m_facteurRappelRoulis * levelBody.x - DAMP_ROLL * amortissementAero * w.x;
@@ -373,12 +376,12 @@ void FlightModel::update(const Controls& controls, float dt) noexcept {
      * positif = virer à droite = torque.y négatif, comme le palonnier droit
      * ci-dessus). translationalLiftFactor coupe ce terme au stationnaire, où
      * l'appareil doit seulement partir en crabe. */
-    torque.y = -controls.pedals * YAW_CTRL * facteurAnticouple
+    torque.y = -controls.pedals * YAW_CTRL * facteurAnticouple * rotorFraction
                + REACTIVE_TORQUE * (collective - COLL_HOVER) * rotorFraction
-               - TURN_COORD_GAIN * m_cyclicLateralLagged * translationalLiftFactor
+               - TURN_COORD_GAIN * cycliqueLat * translationalLiftFactor
                + girouette                                  /* dérive : nez vers le vent relatif */
                - DAMP_YAW * w.y;
-    torque.z = -m_cyclicLongitudinalLagged * PITCH_CTRL    /* tangage (autour de Z) */
+    torque.z = -cycliqueLong * PITCH_CTRL                  /* tangage (autour de Z) */
                + RBS_PITCH_UP * m_retreatingStall          /* pale reculante : cabrage */
                + rappelHorizon * levelBody.z - DAMP_PITCH * amortissementAero * w.z;
 

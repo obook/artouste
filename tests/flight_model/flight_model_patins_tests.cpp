@@ -14,6 +14,7 @@
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 
 #include <cmath>
 
@@ -104,6 +105,30 @@ TEST_CASE("Posé immobile, rien ne bouge en 10 s", "[vol][patins]") {
     REQUIRE(glm::degrees(glm::angle(m.body().orientation * glm::inverse(ori))) < 0.05f);
     REQUIRE(m.body().position.y > -0.05f); /* ne s'enfonce pas */
     REQUIRE(m.auSol());
+}
+
+TEST_CASE("Rotor arrêté, les commandes ne bougent pas l'appareil posé", "[vol][patins]") {
+    const bool patins = GENERATE(true, false);
+    const bool reel   = GENERATE(true, false);
+    FlightModel m = appareilAuxPatins(vec3{0.0f, 0.0f, 0.0f}, 0.0f);
+    m.setContactPatins(patins);
+    m.setRealFlyPhysicsEnabled(reel);
+    advance(m, Controls{}, 1.0f);
+    const vec3 pos = m.body().position;
+    const quat ori = m.body().orientation;
+
+    Controls butee;
+    butee.cyclicLongitudinal = 1.0f;
+    butee.cyclicLateral      = 1.0f;
+    butee.pedals             = 1.0f;
+    butee.collective         = 1.0f;
+    float ecart = 0.0f;
+    for (int i = 0; i < 5 * 240; ++i) {
+        m.update(butee, PAS);
+        ecart = std::max(ecart, glm::degrees(glm::angle(m.body().orientation * glm::inverse(ori))));
+    }
+    REQUIRE(ecart < 0.1f);
+    REQUIRE(glm::length(m.body().position - pos) < 0.005f);
 }
 
 TEST_CASE("Un choc dur sur les patins reste mesuré", "[vol][patins]") {

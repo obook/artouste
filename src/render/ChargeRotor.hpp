@@ -1,9 +1,10 @@
 /*
  * ChargeRotor.hpp
  * Ce qui montre que le rotor porte la masse de l'appareil : les pales se
- * relèvent en cône sous la charge et pendent à l'arrêt. Affichage seul, le
- * modèle de vol n'en dépend pas. L'écrasement des patins, lui, vient des
- * ressorts du contact au sol (FlightModelContact.cpp).
+ * relèvent en cône sous la charge et pendent à l'arrêt. Leur pas et le disque
+ * suivent aussi les commandes. Affichage seul, le modèle de vol n'en dépend pas.
+ * L'écrasement des patins, lui, vient des ressorts du contact au sol
+ * (FlightModelContact.cpp).
  *
  * Auteur : O. Booklage
  * Date : décembre 2026
@@ -12,7 +13,10 @@
 
 #pragma once
 
+#include "physics/constants.hpp"
+
 #include <algorithm>
+#include <cmath>
 
 namespace artouste::render {
 
@@ -36,6 +40,35 @@ inline constexpr float FLECHE_PALE_M = 0.23f;
 [[nodiscard]] inline float flechePale(float regimeRotor) noexcept {
     const float reste = 1.0f - std::clamp(regimeRotor / 0.6f, 0.0f, 1.0f);
     return FLECHE_PALE_M * reste * reste;
+}
+
+/* Débattement du cyclique, manche à fond. Valeur estimée. */
+inline constexpr float CYCLIQUE_PALE_DEG = 6.0f;
+
+/* Pas d'une pale en degrés. 'angle' est sa direction : 0 vers le nez, PI/2 à gauche.
+   La pale monte un quart de tour après avoir pris du pas : manche en avant, le pas
+   le plus fort est donc à droite. */
+[[nodiscard]] inline float pasPaleDeg(float collective, float cyclicLong, float cyclicLat,
+                                      float angle) noexcept {
+    return physics::PAS_MIN_DEG +
+           (physics::PAS_MAX_DEG - physics::PAS_MIN_DEG) * std::clamp(collective, 0.0f, 1.0f) -
+           CYCLIQUE_PALE_DEG * (std::clamp(cyclicLong, -1.0f, 1.0f) * std::sin(angle) +
+                                std::clamp(cyclicLat, -1.0f, 1.0f) * std::cos(angle));
+}
+
+/* Pas des pales de queue en degrés, valeurs estimées. Pédale droite en avant : plus
+   de pas et le nez part à droite. */
+inline constexpr float PAS_QUEUE_NEUTRE_DEG      = 6.0f;
+inline constexpr float PAS_QUEUE_DEBATTEMENT_DEG = 10.0f;
+[[nodiscard]] inline float pasQueueDeg(float pedales) noexcept {
+    return PAS_QUEUE_NEUTRE_DEG +
+           PAS_QUEUE_DEBATTEMENT_DEG * std::clamp(pedales, -1.0f, 1.0f);
+}
+
+/* Inclinaison du disque en degrés, nulle rotor arrêté. */
+[[nodiscard]] inline float inclinaisonDisqueDeg(float cyclique, float regimeRotor) noexcept {
+    return CYCLIQUE_PALE_DEG * std::clamp(cyclique, -1.0f, 1.0f) *
+           std::clamp(regimeRotor / 0.6f, 0.0f, 1.0f);
 }
 
 } /* namespace artouste::render */

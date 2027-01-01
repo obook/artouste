@@ -119,9 +119,10 @@ private:
                          float vitesseKmh) const;
 
     /* Dessine les rotors (moyeux et pales, principaux et de queue), animés à partir
-       de l'angle du rotor principal. Le régime commande le fondu vers le flou. */
-    void drawRotors(Shader& shader, const mat4& root, float rotorAngle,
-                    float rotorFraction) const;
+       de l'angle du rotor principal. Le régime commande le fondu vers le flou. Les
+       pales suivent les commandes : collectif et cyclique devant, palonnier derrière. */
+    void drawRotors(Shader& shader, const mat4& root, float rotorAngle, float rotorFraction,
+                    float rudder, float cyclicLong, float cyclicLat, float collective) const;
 
     /* Passe transparente : vitrages. Rayures et poussière seulement vues du poste. */
     void drawVitrages(Shader& shader, const mat4& root, bool vuePoste) const;

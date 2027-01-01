@@ -22,7 +22,7 @@ uniform mat4 u_proj;
 uniform vec2 u_uvDecalage; /* défilement de texture (rose du compas), 0 sinon */
 uniform vec2 u_antenne;    /* flèche au bout de l'antenne avant (m) : côté, long ; 0 sinon */
 
-uniform float u_flechePale; /* pale au repos : descente du bout sous son poids (m), 0 sinon */
+uniform vec2 u_flechePale; /* pale au repos : descente du bout sous son poids (m), sur y et z ; 0 sinon */
 const float PALE_PIED = 0.9; /* la pale plie à partir d'ici (m) */
 const float PALE_BOUT = 5.1;
 
@@ -46,7 +46,7 @@ void main() {
         pos.xz += u_antenne * h * h;
     }
     float part = max((a_pos.x - PALE_PIED) / (PALE_BOUT - PALE_PIED), 0.0);
-    pos.y -= u_flechePale * part * part;
+    pos.yz -= u_flechePale * part * part;
     vec4 world  = u_model * vec4(pos, 1.0);
     v_worldPos  = world.xyz;
     v_pos       = a_pos;

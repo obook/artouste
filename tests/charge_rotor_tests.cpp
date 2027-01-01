@@ -18,6 +18,9 @@ using Catch::Approx;
 using artouste::audio::gainClaquementPales;
 using artouste::render::conicitePalesDeg;
 using artouste::render::flechePale;
+using artouste::render::inclinaisonDisqueDeg;
+using artouste::render::pasPaleDeg;
+using artouste::render::pasQueueDeg;
 
 TEST_CASE("Pales : affaissées à l'arrêt, relevées en cône sous la charge", "[charge]") {
     CHECK(conicitePalesDeg(0.0f, 0.0f) == Approx(-1.2f));      /* au repos, elles pendent */
@@ -29,6 +32,25 @@ TEST_CASE("Pales : affaissées à l'arrêt, relevées en cône sous la charge", 
     CHECK(flechePale(0.0f) == Approx(0.23f)); /* courbées au repos */
     CHECK(flechePale(0.3f) < flechePale(0.0f));
     CHECK(flechePale(1.0f) == Approx(0.0f));  /* droites en vol */
+}
+
+TEST_CASE("Pales : le pas suit le collectif et le cyclique, même à l'arrêt", "[charge]") {
+    constexpr float NEZ = 0.0f, GAUCHE = 1.5707963f, QUEUE = 2.0f * GAUCHE, DROITE = -GAUCHE;
+    /* Collectif : toutes les pales ensemble, sur la graduation du levier. */
+    CHECK(pasPaleDeg(0.0f, 0.0f, 0.0f, DROITE) == Approx(6.0f));
+    CHECK(pasPaleDeg(1.0f, 0.0f, 0.0f, GAUCHE) == Approx(15.0f));
+    /* Manche en avant : plus de pas à droite, moins à gauche, rien devant. */
+    CHECK(pasPaleDeg(0.0f, 1.0f, 0.0f, DROITE) == Approx(12.0f));
+    CHECK(pasPaleDeg(0.0f, 1.0f, 0.0f, GAUCHE) == Approx(0.0f).margin(1e-4f));
+    CHECK(pasPaleDeg(0.0f, 1.0f, 0.0f, NEZ) == Approx(6.0f));
+    /* Manche à droite : plus de pas derrière, le disque se lève à gauche. */
+    CHECK(pasPaleDeg(0.0f, 0.0f, 1.0f, QUEUE) == Approx(12.0f));
+    /* Palonnier : pédale droite en avant, plus de pas derrière. */
+    CHECK(pasQueueDeg(1.0f) > pasQueueDeg(0.0f));
+    CHECK(pasQueueDeg(-1.0f) < 0.0f); /* à fond à gauche, la poussée s'inverse */
+    /* Le disque ne s'incline qu'en tournant. */
+    CHECK(inclinaisonDisqueDeg(1.0f, 0.0f) == Approx(0.0f));
+    CHECK(inclinaisonDisqueDeg(1.0f, 1.0f) == Approx(6.0f));
 }
 
 TEST_CASE("Claquement des pales : plus fort quand le rotor porte", "[charge]") {

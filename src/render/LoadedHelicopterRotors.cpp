@@ -23,7 +23,8 @@ namespace artouste::render {
 using namespace heli_detail;
 
 void LoadedHelicopter::drawRotors(Shader& shader, const mat4& root, float rotorAngle,
-                                  float rotorFraction) const {
+                                  float rotorFraction, float rudder, float cyclicLong,
+                                  float cyclicLat, float collective) const {
     /* L'angle du rotor principal est fourni par l'application (sens horaire vu de
        dessus, comme sur l'Alouette II ; à l'arrêt, une pale est alignée sur l'axe de
        l'appareil). La correction de nez appliquée à 'root' (demi-tour autour de Y)
@@ -48,13 +49,36 @@ void LoadedHelicopter::drawRotors(Shader& shader, const mat4& root, float rotorA
     const float cone = glm::radians(conicitePalesDeg(m_chargeRotor, rotorFraction));
     const mat4  coneMat = glm::rotate(mat4(1.0f), cone, vec3{0.0f, 0.0f, 1.0f});
 
+    /* Plan des pales, incliné dans le sens du manche. Le moyeu reste droit, avec le
+       mât. Dans le repère de 'root', le nez est vers -X et la droite vers -Z. */
+    const mat4 disque =
+        root * glm::translate(mat4(1.0f), MAIN_HUB + vec3{0.0f, MAIN_BLADE_RISE, 0.0f}) *
+        glm::rotate(mat4(1.0f), glm::radians(inclinaisonDisqueDeg(cyclicLong, rotorFraction)),
+                    vec3{0.0f, 0.0f, 1.0f}) *
+        glm::rotate(mat4(1.0f), -glm::radians(inclinaisonDisqueDeg(cyclicLat, rotorFraction)),
+                    vec3{1.0f, 0.0f, 0.0f}) *
+        glm::rotate(mat4(1.0f), mainAngle, vec3{0.0f, 1.0f, 0.0f});
+
     /* Position d'une pale du rotor principal, répartie autour de l'axe (une pale
        unique recopiée et tournée), au niveau du plan rotor. */
+    const auto capPale = [](int k) {
+        return static_cast<float>(k) * (TWO_PI / static_cast<float>(MAIN_BLADES));
+    };
     const auto mainBladeMat = [&](int k) {
-        const float heading =
-            static_cast<float>(k) * (TWO_PI / static_cast<float>(MAIN_BLADES));
-        return mainBase * glm::rotate(mat4(1.0f), heading, vec3{0.0f, 1.0f, 0.0f}) *
-               glm::translate(mat4(1.0f), vec3{0.0f, MAIN_BLADE_RISE, 0.0f}) * coneMat;
+        return disque * glm::rotate(mat4(1.0f), capPale(k), vec3{0.0f, 1.0f, 0.0f}) * coneMat;
+    };
+
+    /* Pale seule : elle pivote dans son bras, autour de son axe de pas (X, bord
+       d'attaque en +Z). La flèche au repos reste verticale malgré ce pivot. */
+    const auto dessinerPale = [&](int k, float opacite) {
+        const float pas =
+            glm::radians(pasPaleDeg(collective, cyclicLong, cyclicLat, rotorAngle + capPale(k)));
+        shader.setVec2("u_flechePale",
+                       flechePale(rotorFraction) * vec2{std::cos(pas), std::sin(pas)});
+        drawModel(shader, m_mainBlade,
+                  mainBladeMat(k) * glm::rotate(mat4(1.0f), -pas, vec3{1.0f, 0.0f, 0.0f}),
+                  Pass::Opaque, opacite);
+        shader.setVec2("u_flechePale", vec2{0.0f});
     };
 
     /* Position d'une pale du rotor de queue, même principe. */
@@ -64,6 +88,10 @@ void LoadedHelicopter::drawRotors(Shader& shader, const mat4& root, float rotorA
         return tailBase * glm::rotate(mat4(1.0f), heading, vec3{0.0f, 1.0f, 0.0f}) *
                glm::translate(mat4(1.0f), vec3{0.0f, TAIL_BLADE_RISE, 0.0f});
     };
+    /* Pas donné par le palonnier, autour de l'axe de la pale (X, bord d'attaque en
+       -Z). Il tourne vers -Y, le côté gauche de l'appareil. */
+    const mat4 pasQueue =
+        glm::rotate(mat4(1.0f), -glm::radians(pasQueueDeg(rudder)), vec3{1.0f, 0.0f, 0.0f});
 
     shader.setFloat("u_mat", MATITE_ROTOR);
     drawModel(shader, m_mainHub, mainBase, Pass::Opaque);
@@ -73,16 +101,14 @@ void LoadedHelicopter::drawRotors(Shader& shader, const mat4& root, float rotorA
     /* Rotor lent ou arrêté : les pales nettes, opaques. */
     const float blur = blurFade(rotorFraction);
     if (blur <= 0.0f) {
-        shader.setFloat("u_flechePale", flechePale(rotorFraction));
         shader.setFloat("u_mat", MATITE_ROTOR);
         for (int k = 0; k < MAIN_BLADES; ++k) {
             drawModel(shader, m_mainArm, mainBladeMat(k), Pass::Opaque);
-            drawModel(shader, m_mainBlade, mainBladeMat(k), Pass::Opaque);
+            dessinerPale(k, 1.0f);
         }
         shader.setFloat("u_mat", 0.0f);
-        shader.setFloat("u_flechePale", 0.0f);
         for (int k = 0; k < TAIL_BLADES; ++k) {
-            drawModel(shader, m_tailBlade, tailBladeMat(k), Pass::Opaque);
+            drawModel(shader, m_tailBlade, tailBladeMat(k) * pasQueue, Pass::Opaque);
         }
         return;
     }
@@ -100,14 +126,14 @@ void LoadedHelicopter::drawRotors(Shader& shader, const mat4& root, float rotorA
         /* Les bras restent visibles, plus légers. */
         drawModel(shader, m_mainArm, mainBladeMat(k), Pass::Opaque, 1.0f - 0.6f * blur);
         if (sharp > 0.0f) {
-            drawModel(shader, m_mainBlade, mainBladeMat(k), Pass::Opaque, sharp);
+            dessinerPale(k, sharp);
         }
         drawModel(shader, m_mainBlur, mainBladeMat(k), Pass::Opaque, opacity);
     }
     shader.setFloat("u_mat", 0.0f);
     for (int k = 0; k < TAIL_BLADES; ++k) {
         if (sharp > 0.0f) {
-            drawModel(shader, m_tailBlade, tailBladeMat(k), Pass::Opaque, sharp);
+            drawModel(shader, m_tailBlade, tailBladeMat(k) * pasQueue, Pass::Opaque, sharp);
         }
         drawModel(shader, m_tailBlur, tailBladeMat(k), Pass::Opaque, opacity);
     }
@@ -116,8 +142,7 @@ void LoadedHelicopter::drawRotors(Shader& shader, const mat4& root, float rotorA
         const float heading =
             static_cast<float>(k) * (TWO_PI / static_cast<float>(DISC_COPIES));
         drawModel(shader, m_mainDisc,
-                  mainBase * glm::rotate(mat4(1.0f), heading, vec3{0.0f, 1.0f, 0.0f}) *
-                      glm::translate(mat4(1.0f), vec3{0.0f, MAIN_BLADE_RISE, 0.0f}) * coneMat,
+                  disque * glm::rotate(mat4(1.0f), heading, vec3{0.0f, 1.0f, 0.0f}) * coneMat,
                   Pass::Opaque, opacity);
         drawModel(shader, m_tailDisc,
                   tailBase * glm::rotate(mat4(1.0f), heading, vec3{0.0f, 1.0f, 0.0f}) *

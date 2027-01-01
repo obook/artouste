@@ -25,6 +25,7 @@
 
 #include "render/Model.hpp"
 #include "render/ModelLoader.hpp"
+#include "render/OmbreRelief.hpp"
 #include "render/Shader.hpp"
 #include "render/Terrain.hpp"
 #include "util/Math.hpp"
@@ -179,6 +180,9 @@ void Application::renderMonuments(const RenderContext& ctx, float timeSeconds) {
     m_monumentShader->setMat4("u_view", ctx.view);
     m_monumentShader->setMat4("u_proj", ctx.proj);
     m_monumentShader->setVec3("u_lightDir", ctx.lightDir);
+    if (m_ombreRelief) {
+        m_ombreRelief->regler(*m_monumentShader, m_renderOrigin);
+    }
     m_monumentShader->setVec3("u_spotPos", m_projecteurPos);
     m_monumentShader->setVec3("u_spotDir", m_projecteurDir);
     m_monumentShader->setFloat("u_spotOn", m_projecteurOn);

@@ -172,6 +172,8 @@ public:
     [[nodiscard]] unsigned int carteReliefTexId() const noexcept { return m_carteRelief; }
     [[nodiscard]] int gridCols() const noexcept { return m_cols; }
     [[nodiscard]] int gridRows() const noexcept { return m_rows; }
+    /* Altitudes de la grille, rangée 0 au nord. */
+    [[nodiscard]] const std::vector<float>& hauteurs() const noexcept { return m_heights; }
 
     /* Recentre la fenêtre de détail sur un point du monde (en pratique la
        caméra) et fait avancer ses chargements. Sans effet si la carte n'a pas

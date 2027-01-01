@@ -14,6 +14,7 @@
 #include "render/Buildings.hpp"
 #include "render/Lampadaires.hpp"
 #include "render/Clouds.hpp"
+#include "render/OmbreRelief.hpp"
 #include "render/Shader.hpp"
 #include "render/Terrain.hpp"
 #include "render/Vegetation.hpp"
@@ -72,6 +73,10 @@ void Application::renderTerrainAndBuildings(const RenderContext& ctx) {
         m_terrainShader->setMat4("u_ombreMat", m_ombreMat);
         m_terrainShader->setFloat("u_ombreForce", m_ombreForce);
         m_terrainShader->setFloat("u_ombreCentreZ", m_ombreCentreZ);
+        if (m_ombreRelief) {
+            m_ombreRelief->suivre(ctx.lightDir);
+            m_ombreRelief->regler(*m_terrainShader, m_renderOrigin);
+        }
         m_terrainShader->setFloat("u_isDay", ctx.isDay);
         m_terrainShader->setVec3("u_seaColor", SEA_COLOR);
         m_terrainShader->setVec3("u_camPos", ctx.camPosRel);
@@ -328,6 +333,9 @@ void Application::renderTerrainAndBuildings(const RenderContext& ctx) {
         m_buildingShader->setInt("u_facade", 0);
         m_buildingShader->setInt("u_couverture", 1);
         poserLueurRues(*m_buildingShader, ctx);
+        if (m_ombreRelief) {
+            m_ombreRelief->regler(*m_buildingShader, m_renderOrigin);
+        }
         if (m_buildingFacade) {
             m_buildingFacade->bind(0);
         }
@@ -396,6 +404,9 @@ void Application::renderVegetationAndClouds(const RenderContext& ctx) {
         m_vegetationShader->setFloat("u_fogStart", m_fogStart);
         m_vegetationShader->setFloat("u_fogEnd", m_fogEnd);
         m_vegetationShader->setInt("u_texture", 0);
+        if (m_ombreRelief) {
+            m_ombreRelief->regler(*m_vegetationShader, m_renderOrigin);
+        }
         poserLueurRues(*m_vegetationShader, ctx);
         /* Alpha-to-coverage : le bord du feuillage est tramé sur les sous-échantillons
            (MSAA déjà actif), pour des contours doux plutôt qu'un seuil net. Sans

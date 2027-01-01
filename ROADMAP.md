@@ -892,10 +892,17 @@ Trois points à contrôler sur chacun :
 
 ### Neige en montagne
 
-- [~] Un vol sur deux est enneigé au-dessus de 1300 m, sur Ossau, Cauterets et Bigorre.
+- [x] Un vol sur deux est enneigé au-dessus de 1300 m, sur Ossau, Cauterets et Bigorre.
   Le premier vol après le lancement est tiré au hasard. `ARTOUSTE_NEIGE` force l'altitude
   (`-1` pour ne pas en avoir).
-  Reste à ajouter les ombres des montagnes sur les versants voisins.
+
+### Ombres portées
+
+- [x] Ombre des montagnes sur le sol, la neige, les arbres, l'appareil et les bâtiments.
+  Elle suit le soleil. `ARTOUSTE_NO_OMBRE_RELIEF=1` la coupe.
+- [ ] L'essayer sur les autres cartes que Ossau.
+- [ ] L'ajouter au panneau Réglages.
+- [ ] Ombre des arbres et des bâtiments.
 
 ### Observatoire du Pic du Midi
 

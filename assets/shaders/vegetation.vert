@@ -47,6 +47,9 @@ const float MIN_KEEP    = 0.18;
 out vec2  v_uv;
 out vec3  v_worldPos;
 out float v_vfrac;   /* hauteur relative (0 base, 1 cime) : ombrage du pied */
+out float v_ombre;   /* part d'ombre des montagnes */
+
+#include "ombre_relief.glsl"
 
 void main() {
     vec3 center = (u_model * vec4(a_center, 1.0)).xyz;
@@ -80,5 +83,6 @@ void main() {
     v_uv        = vec2((a_uv.x + float(sp)) / ATLAS_COUNT, a_uv.y);
     v_vfrac     = a_corner.y;
     v_worldPos  = pos;
+    v_ombre     = ombreRelief(pos);
     gl_Position = u_proj * u_view * vec4(pos, 1.0);
 }

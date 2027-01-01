@@ -15,6 +15,7 @@
 #include "render/Lampadaires.hpp"
 #include "render/Clouds.hpp"
 #include "render/LoadedHelicopter.hpp"
+#include "render/OmbreRelief.hpp"
 #include "render/Terrain.hpp"
 #include "render/Vegetation.hpp"
 
@@ -97,6 +98,12 @@ void Application::loadTerrain(const std::string& name) {
        événements et un bouton relâché pendant le chargement reste vu comme enfoncé
        (voir Gamepad::viderFile). */
     input::Gamepad::viderFile();
+
+    /* Ombre des montagnes. ARTOUSTE_NO_OMBRE_RELIEF la coupe, pour comparer. */
+    m_ombreRelief.reset();
+    if (m_terrain->textured() && std::getenv("ARTOUSTE_NO_OMBRE_RELIEF") == nullptr) {
+        m_ombreRelief = std::make_unique<render::OmbreRelief>(*m_terrain);
+    }
 
     /* Masque d'eau de la carte (eau.png, tools/fetch_eau.py) : terrain.frag y
        pose le reflet du soleil. Absent : repli sur la couleur de l'orthophoto. */

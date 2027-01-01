@@ -125,6 +125,8 @@ float bande(float y, float bas, float haut) {
     return smoothstep(bas - 0.5, bas + 0.5, y) * (1.0 - smoothstep(haut - 0.5, haut + 0.5, y));
 }
 
+#include "ombre_relief.glsl"
+
 void main() {
     vec4 albedo = texture(u_texture, v_uv);
     if (albedo.a < u_alphaCutoff) {
@@ -145,11 +147,13 @@ void main() {
         ambient = 0.725;
         diffuse = abs(dot(n, normalize(u_lightDir)));
     }
+    float auSoleil = 1.0 - ombreRelief(v_worldPos);
+    diffuse       *= auSoleil;
     float light = ambient + (1.0 - ambient) * diffuse;
     /* Pièce découpée dans le relief : même éclairage que terrain.frag, sinon son sol
        tranche sur celui de la carte. */
     if (u_piece > 0.5) {
-        light = 0.55 + 0.55 * (dot(n, normalize(u_lightDir)) * 0.5 + 0.5);
+        light = 0.55 + 0.55 * (dot(n, normalize(u_lightDir)) * 0.5 + 0.5) * auSoleil;
     }
     vec3  color   = albedo.rgb * light * mix(NUIT, 1.0, u_isDay)
                   + albedo.rgb * vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, n);

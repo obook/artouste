@@ -21,6 +21,7 @@ uniform mat4 u_proj;
 out vec3 v_normal;
 out vec3 v_color;
 out vec2 v_uv;
+out vec3 v_worldPos;
 
 void main() {
     /* On suppose des transformations sans cisaillement ni mise à l'échelle non
@@ -28,5 +29,6 @@ void main() {
     v_normal    = mat3(u_model) * a_normal;
     v_color     = a_color;
     v_uv        = a_uv;
+    v_worldPos  = vec3(u_model * vec4(a_pos, 1.0));
     gl_Position = u_proj * u_view * u_model * vec4(a_pos, 1.0);
 }

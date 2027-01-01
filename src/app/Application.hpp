@@ -68,6 +68,7 @@ class Projectiles;
 class ZombieEyes;
 class SouffleFx;
 class OmbreHelico;
+class OmbreRelief;
 } /* namespace artouste::render */
 
 namespace artouste::input {
@@ -587,6 +588,7 @@ private:
     std::unique_ptr<render::Shader> m_shadowShader;   /* décalque sombre au dégradé doux */
     std::unique_ptr<render::Shader> m_ombreShader;    /* profondeur de l'appareil vue du soleil */
     std::unique_ptr<render::OmbreHelico> m_ombreHelico; /* carte d'ombre de l'appareil */
+    std::unique_ptr<render::OmbreRelief> m_ombreRelief; /* ombre des montagnes, propre à la carte */
     mat4  m_ombreMat{1.0f};    /* repère de rendu -> carte d'ombre, pour l'image en cours */
     float m_ombreForce = 0.0f; /* force de l'ombre de l'appareil, 0 sans astre levé */
     float m_ombreCentreZ = 0.0f; /* profondeur où commence le voile dans la carte */

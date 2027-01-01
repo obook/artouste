@@ -19,6 +19,7 @@
 in vec2  v_uv;
 in vec3  v_worldPos;
 in float v_vfrac;
+in float v_ombre;
 
 out vec4 frag_color;
 
@@ -73,6 +74,8 @@ void main() {
     /* Luminosité selon la hauteur du soleil (plein jour clair, nuit sombre). */
     /* Même chute nocturne que le terrain (NUIT dans terrain.frag). */
     float day = clamp(u_lightDir.y * 0.5 + 0.5, 0.25, 1.0) * mix(0.18, 1.0, u_isDay);
+    /* Même perte que le sol à l'ombre (0,55 sur 1,08, voir terrain.frag). */
+    day      *= mix(1.0, 0.51, v_ombre);
     /* Très léger assombrissement du pied (occlusion ambiante) : le sprite photo est
        déjà ombré, on se contente d'accentuer un peu. */
     float ao    = mix(0.85, 1.0, clamp(v_vfrac * 1.6, 0.0, 1.0));

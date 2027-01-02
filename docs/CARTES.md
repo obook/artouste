@@ -427,7 +427,17 @@ modulée par le relief de `assets/textures/couverture.png` (rangs de tuiles sur
 les pans, gravier sur les terrasses, `tools/facade/generer_couverture.py`) ;
 les immeubles reçoivent un édicule et des climatiseurs. Ils sont produits à
 part par `tools/fetch_buildings.py`, qui interroge le service WFS et écrit
-`assets/terrain/<zone>/buildings.bin` :
+`assets/terrain/<zone>/buildings.bin` (commande plus bas).
+
+L'atlas compte 18 façades : 1 à 11 pour les maisons, 12 à 18 pour les immeubles
+(gouttière à 15 m et plus). La clé facultative `facades` de `terrain.txt` donne
+les numéros permis sur la carte, et chaque bâtiment en tire un au sort. Les
+listes par région sont dans `FACADES_PAR_ZONE` (`tools/terrain/config.py`).
+
+Après un changement de façade ou de liste, lancer
+`tools/.venv/bin/python tools/test_generer_facade.py`.
+
+Production des bâtiments :
 
 ```bash
 tools/.venv/bin/python tools/fetch_buildings.py cote-landes

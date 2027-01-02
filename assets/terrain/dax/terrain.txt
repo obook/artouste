@@ -19,3 +19,4 @@ start_z 3549.2
 start_heading 0
 origin_x 148.64
 origin_z 1218.75
+facades 1 2 4 5 6 7 12 13 14

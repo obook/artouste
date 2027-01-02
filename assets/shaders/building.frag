@@ -67,18 +67,23 @@ const float MONTEE_RUE_M  = 7.0;  /* hauteur où la lumière de la rue s'épuise
 /* Découpe de l'atlas et des carreaux, recopiée de generer_facade.py : BAYS
    cellules par case, un étage par case, la fenêtre occupant win_w/win_h au
    centre de chaque cellule (son centre à 0,55 de la hauteur). */
-const vec2  ATLAS_CASES    = vec2(5.0, 3.0);  /* colonnes x rangées de l'atlas */
+const vec2  ATLAS_CASES    = vec2(18.0, 3.0); /* colonnes x rangées de l'atlas */
 const float RANG_PLEIN     = 0.0;
 const float RANG_RDC       = 1.0;
 const float RANG_ETAGE     = 2.0;
 const float FACADE_PAS_UV  = 100.0;           /* même valeur que BuildingsGeometrie.cpp */
 const vec2  FACADE_GRILLE  = vec2(3.0, 1.0);  /* travées x étages par case */
-/* Demi-carreau et centre par colonne de l'atlas : moitié de la largeur et de
-   la hauteur de VARIANTES dans generer_facade.py. */
-const vec2  FENETRE_DEMI[5]   = vec2[5](vec2(0.18, 0.30), vec2(0.22, 0.23), vec2(0.14, 0.32),
-                                        vec2(0.28, 0.26), vec2(0.30, 0.24));
-const vec2  FENETRE_CENTRE[5] = vec2[5](vec2(0.5, 0.55), vec2(0.5, 0.52), vec2(0.5, 0.56),
-                                        vec2(0.5, 0.55), vec2(0.5, 0.55));
+/* Fenêtre par colonne de l'atlas : demi-largeur, demi-hauteur, centre vertical.
+   Tirés de VARIANTES dans generer_facade.py (vérifié par
+   tools/test_generer_facade.py). */
+const vec3  FENETRES[18] = vec3[18](
+    vec3(0.18, 0.30, 0.55), vec3(0.22, 0.23, 0.52), vec3(0.14, 0.32, 0.56),
+    vec3(0.17, 0.25, 0.55), vec3(0.20, 0.26, 0.54), vec3(0.21, 0.25, 0.54),
+    vec3(0.27, 0.23, 0.52), vec3(0.15, 0.25, 0.54), vec3(0.17, 0.30, 0.56),
+    vec3(0.16, 0.30, 0.55), vec3(0.16, 0.33, 0.55),
+    vec3(0.28, 0.26, 0.55), vec3(0.30, 0.24, 0.55), vec3(0.32, 0.28, 0.56),
+    vec3(0.16, 0.36, 0.57), vec3(0.15, 0.34, 0.56), vec3(0.17, 0.34, 0.56),
+    vec3(0.17, 0.32, 0.56));
 const float TRAVEE_M       = 4.0;             /* largeur d'une travée (12 m / 3 travées) */
 const float ETAGE_M        = 3.0;             /* hauteur d'une case */
 
@@ -178,8 +183,9 @@ void main() {
            cellule à l'autre et ferait une ligne blanche à chaque bord. */
         vec2 flou   = fwidth(cellule) * 0.5 + 1e-4;
         int  col    = int(colonne);
-        vec2 d      = abs(fract(cellule) - FENETRE_CENTRE[col]);
-        vec2 dedans = 1.0 - smoothstep(FENETRE_DEMI[col] - flou, FENETRE_DEMI[col] + flou, d);
+        vec3 f      = FENETRES[col];
+        vec2 d      = abs(fract(cellule) - vec2(0.5, f.z));
+        vec2 dedans = 1.0 - smoothstep(f.xy - flou, f.xy + flou, d);
 
         /* Identité de la fenêtre : le centre de sa cellule, en repère modèle.
            L'UV repart de zéro sur chaque mur (voir BuildingsGeometrie.cpp), donc

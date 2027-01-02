@@ -15,6 +15,7 @@
 #include "util/Math.hpp"
 
 #include <cstddef>
+#include <cstdint>
 #include <vector>
 
 namespace artouste::render {
@@ -48,9 +49,27 @@ float extruderBatiment(std::vector<Vertex>&       verts,
                        const vec3&                toit);
 
 /* Colonnes de l'atlas de façades : les maisons d'abord, puis les immeubles.
-   MÊMES valeurs que VARIANTES dans tools/facade/generer_facade.py. */
-inline constexpr int FACADES_MAISON   = 3;
-inline constexpr int FACADES_IMMEUBLE = 2;
+   MÊMES longueurs que MAISONS et IMMEUBLES dans tools/facade/generer_facade.py
+   (vérifié par tools/test_generer_facade.py). */
+inline constexpr int FACADES_MAISON   = 11;
+inline constexpr int FACADES_IMMEUBLE = 7;
+/* Les colonnes à colombages et en bois. */
+inline constexpr int FACADE_COLOMBAGE = 3;
+inline constexpr int FACADE_BARDAGE   = 5;
+
+/* Colonnes de l'atlas permises sur une carte, jamais vides. */
+struct Facades {
+    std::vector<int> maisons;
+    std::vector<int> maisonsHautes; /* plus de deux niveaux : ni bois ni colombages */
+    std::vector<int> immeubles;
+
+    /* Colonne d'un bâtiment de cette hauteur de gouttière. */
+    [[nodiscard]] int tirer(float hauteur, std::uint32_t tirage) const;
+};
+
+/* Trie les numéros de la clé facades de terrain.txt (comptés à partir de 1, hors
+   bornes ignorés). Une catégorie absente reçoit des façades ordinaires. */
+[[nodiscard]] Facades choisirFacades(const std::vector<int>& numeros);
 
 /* À partir de cette hauteur de gouttière (5 étages environ), c'est un immeuble
    à toit-terrasse : ses antennes et machineries font croire à la BD TOPO à un

@@ -46,6 +46,11 @@ constexpr int   CLIM_MAX         = 2;
 /* Au-delà de 45 degrés, la face ne regarde plus dans l'axe de référence. */
 constexpr float COS_45 = 0.70710678f;
 
+/* Sous un toit plat, un côté au moins aussi long a des fenêtres même hors de l'axe
+   de référence : c'est une façade sur rue. Une maison à deux pans garde ses
+   pignons pleins, quelle que soit leur largeur. */
+constexpr float FACADE_MIN_M = 8.0f;
+
 void pushTriangle(std::vector<Vertex>&       verts,
                   std::vector<unsigned int>& idx,
                   const vec3&                a,
@@ -98,9 +103,9 @@ void pushWallQuad(std::vector<Vertex>&       verts,
     idx.push_back(base + 3);
 }
 
-/* Normale du côté le plus long de l'emprise. Elle sert d'axe de référence pour
-   décider quelles faces sont fenêtrées : un bâtiment réel montre ses fenêtres
-   sur ses deux longues faces et garde ses pignons pleins. */
+/* Normale du côté le plus long de l'emprise : l'axe de référence des toits plats,
+   pour décider quelles faces courtes sont fenêtrées (voir FACADE_MIN_M). Une
+   maison à deux pans prend l'axe de son toit. */
 [[nodiscard]] vec3 normaleDeReference(const std::vector<float>& px,
                                       const std::vector<float>& pz) {
     const std::size_t n       = px.size();
@@ -376,6 +381,38 @@ bool poserBoite(std::vector<Vertex>&       verts,
 
 } /* namespace */
 
+Facades choisirFacades(const std::vector<int>& numeros) {
+    Facades f;
+    for (const int n : numeros) {
+        if (n >= 1 && n <= FACADES_MAISON + FACADES_IMMEUBLE) {
+            (n <= FACADES_MAISON ? f.maisons : f.immeubles).push_back(n - 1);
+        }
+    }
+    const std::vector<int> ordinaires{0, 1, 2};
+    if (f.maisons.empty()) {
+        f.maisons = ordinaires;
+    }
+    for (const int c : f.maisons) {
+        if (c != FACADE_COLOMBAGE && c != FACADE_BARDAGE) {
+            f.maisonsHautes.push_back(c);
+        }
+    }
+    if (f.maisonsHautes.empty()) {
+        f.maisonsHautes = ordinaires;
+    }
+    if (f.immeubles.empty()) {
+        f.immeubles = {FACADES_MAISON, FACADES_MAISON + 1};
+    }
+    return f;
+}
+
+int Facades::tirer(float hauteur, std::uint32_t tirage) const {
+    const std::vector<int>& choix = hauteur >= HAUTEUR_IMMEUBLE_M       ? immeubles
+                                    : hauteur >= 2.5f * FACADE_TILE_H_M ? maisonsHautes
+                                                                        : maisons;
+    return choix[tirage % choix.size()];
+}
+
 float extruderBatiment(std::vector<Vertex>&       verts,
                        std::vector<unsigned int>& idx,
                        const std::vector<float>&  px,
@@ -424,7 +461,7 @@ float extruderBatiment(std::vector<Vertex>&       verts,
        la structure Vertex est partagée avec le terrain et son million de
        sommets, lui ajouter un attribut coûterait 4 Mo par carte. Voir
        building.frag. */
-    const vec3 ref = normaleDeReference(px, pz);
+    const vec3 ref = deuxPans ? vec3{r.vx, 0.0f, r.vz} : normaleDeReference(px, pz);
 
     for (std::size_t i = 0; i < n; ++i) {
         const std::size_t j  = (i + 1) % n;
@@ -439,7 +476,9 @@ float extruderBatiment(std::vector<Vertex>&       verts,
         const vec3  normal = glm::normalize(vec3{sens * ez, 0.0f, -sens * ex});
 
         const float sideLen  = std::sqrt(ex * ex + ez * ez);
-        const float signe    = std::fabs(normal.x * ref.x + normal.z * ref.z) >= COS_45 ? 1.0f : -1.0f;
+        const bool  perce    = (!deuxPans && sideLen >= FACADE_MIN_M) ||
+                              std::fabs(normal.x * ref.x + normal.z * ref.z) >= COS_45;
+        const float signe    = perce ? 1.0f : -1.0f;
 
         /* Le mur monte jusque sous le toit. Un côté qui passe sous le faîtage
            (un pignon) est coupé là, pour que son sommet suive les deux pans. */

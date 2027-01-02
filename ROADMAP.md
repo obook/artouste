@@ -375,16 +375,12 @@ basque et les Landes. Sur Paris, cela donne une ville aux toits de tuile rouge,
 ce que trois secondes de survol suffisent à démentir. Deux chantiers distincts,
 qui peuvent se mener séparément.
 
-- [ ] **Façades haussmanniennes.** `assets/textures/facade.png`, produite par
-  `tools/facade/generer_facade.py`, est un atlas de cases génériques de 12 x 3 m
-  (trois travées de 4 m sur un étage) : cinq variantes d'enduit ou de béton,
-  chacune en étage courant, rez-de-chaussée (porte ou vitrine) et pignon
-  aveugle, fenêtres rectangulaires à croisillon, bandeau de plancher, balcon
-  filant sur les immeubles. La variante est tirée par bâtiment, le mur reçoit
-  un nombre entier d'étages ; mais c'est toujours le même motif sur toutes les
-  cartes.
+- [x] **Façades par région.** Fait le 02/01/2027 : atlas de 18 façades (11 de
+  maison, 7 d'immeuble), liste par carte (clé `facades` de `terrain.txt`).
+- [ ] **Composition haussmannienne.** La pierre et les garde-corps sont là, mais
+  tous les étages se ressemblent.
 
-    Le vrai obstacle n'est pas le dessin mais la structure. Une façade
+    L'obstacle est la structure. Une façade
   haussmannienne n'est pas un motif répétable, c'est une composition sur toute la
   hauteur : rez-de-chaussée commerçant, entresol, deuxième étage noble à balcon
   filant, troisième et quatrième plus sobres, cinquième à nouveau à balcon
@@ -392,24 +388,9 @@ qui peuvent se mener séparément.
   étages ignore où elle se trouve dans la hauteur de l'immeuble et ne peut donc
   pas rendre ce rythme.
 
-    Deux voies, par ordre de coût :
-
-    1. Ne changer que le dessin, sans toucher au moteur. Pierre de taille beige
-       à joints horizontaux marqués, fenêtres plus hautes et mieux
-       proportionnées, garde-corps en fonte à chaque étage. On n'aura pas les
-       balcons filants aux bons niveaux, mais le grain parisien plutôt que le
-       grain de pavillon, pour le prix d'un script réécrit.
-    2. Atlas en trois bandes verticales (socle, étage courant répétable,
-       couronnement) et sélection de la bande dans `building.frag` selon la
-       hauteur du fragment dans le mur. L'information nécessaire est déjà là :
-       `BuildingsMesh` calcule les UV verticaux en mètres réels depuis le sol du
-       bâtiment (`vTop = height / FACADE_TILE_H_M`). Il manque la logique de
-       choix et une texture en trois parties. C'est la seule voie qui rende
-       vraiment l'immeuble parisien.
-
-    Dans les deux cas, prévoir un jeu de textures PAR RÉGION plutôt qu'une seule
-  pour tout le dépôt, sur le principe des options par carte : une carte des
-  Landes ne doit pas hériter des façades de Paris.
+    Piste : des rangées de plus dans l'atlas (étage noble, couronnement), choisies
+  dans `building.frag` selon l'étage. Il manque au shader le nombre d'étages du
+  mur.
 
 - [x] **Toits de zinc.** Réglé le 08/08/2026, mais pas comme prévu ci-dessous :
   plutôt que des palettes par région, la couleur est LUE dans l'orthophoto, au

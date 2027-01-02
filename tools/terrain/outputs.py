@@ -43,6 +43,9 @@ def write_metadata(elev_min, elev_max, width_m, height_m, ortho_w, start_x, star
         if config.WALL_COLOR:
             # Teinte des façades, de 0 à 1 et au-delà.
             out.write("wall_color %.2f %.2f %.2f\n" % config.WALL_COLOR)
+        if config.FACADES:
+            # Numéros des façades de la région, voir tools/facade/generer_facade.py.
+            out.write("facades " + " ".join(map(str, config.FACADES)) + "\n")
     print(f"[meta] {path} écrit")
 
 

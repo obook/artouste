@@ -146,6 +146,56 @@ TEST_CASE("Façade : un nombre entier d'étages, la colonne de l'atlas dans l'UV
     REQUIRE_THAT(vMax, WithinAbs(202.0f, 1e-3));
 }
 
+TEST_CASE("Façades d'une carte : chaque bâtiment tire dans sa liste", "[facade]") {
+    /* Numéros comptés à partir de 1, hors bornes ignorés. */
+    const Facades f = choisirFacades({1, 4, 12, 14, 0, 99});
+    REQUIRE(f.maisons == std::vector<int>{0, 3});
+    REQUIRE(f.immeubles == std::vector<int>{11, 13});
+    REQUIRE(f.tirer(6.0f, 5u) == 3);
+    REQUIRE(f.tirer(20.0f, 4u) == 11);
+
+    /* Carte muette, ou liste sans immeuble : les façades ordinaires. */
+    REQUIRE(choisirFacades({}).maisons == std::vector<int>{0, 1, 2});
+    REQUIRE(choisirFacades({8}).immeubles == std::vector<int>{11, 12});
+
+    /* Bois et colombages (4 et 6) : deux niveaux au plus. */
+    const Facades landes = choisirFacades({4, 5, 6});
+    for (std::uint32_t t = 0; t < 6u; ++t) {
+        REQUIRE(landes.tirer(9.0f, t) == 4);
+    }
+    REQUIRE(landes.tirer(6.0f, 0u) == 3);
+    REQUIRE(choisirFacades({4, 6}).tirer(9.0f, 0u) == 0);
+}
+
+TEST_CASE("Mur aveugle : seulement un petit côté", "[facade]") {
+    /* Compte les sommets de mur aveugle (UV horizontal négatif), sous le toit. */
+    const auto aveugles = [](float longueur, float largeur, float toit) {
+        const std::vector<float> px{0.0f, longueur, longueur, 0.0f};
+        const std::vector<float> pz{0.0f, 0.0f, largeur, largeur};
+        const Batiment           b(px, pz, toit, false, 6.0f);
+        int                      n = 0;
+        for (const Vertex& s : b.v) {
+            n += std::fabs(s.normal.y) < 0.01f && s.uv.x < 0.0f ? 1 : 0;
+        }
+        return n;
+    };
+    REQUIRE(aveugles(30.0f, 12.0f, 0.2f) == 0); /* toit plat, façade sur rue : percée */
+    REQUIRE(aveugles(12.0f, 6.0f, 0.2f) > 0);   /* toit plat, petit côté : nu */
+    REQUIRE(aveugles(14.0f, 10.0f, 3.0f) > 0);  /* maison à deux pans : pignons nus, même larges */
+
+    /* Longues faces coupées en deux par un point du contour : le plus long
+       segment est alors le pignon, qui doit rester nu quand même. */
+    const Batiment b({0.0f, 7.0f, 14.0f, 14.0f, 7.0f, 0.0f}, {0.0f, 0.0f, 0.0f, 10.0f, 10.0f, 10.0f},
+                     3.0f, false, 6.0f);
+    for (const Vertex& s : b.v) {
+        if (std::fabs(s.normal.x) > 0.9f) {
+            REQUIRE(s.uv.x <= 0.0f);
+        } else if (std::fabs(s.normal.z) > 0.9f) {
+            REQUIRE(s.uv.x >= 0.0f);
+        }
+    }
+}
+
 TEST_CASE("Terrasse d'immeuble : édicule et climatiseurs dans l'emprise", "[facade]") {
     /* Immeuble de 30 x 12 m, 20 m de haut : des boîtes au-dessus du toit. */
     const std::vector<float> px{0.0f, 30.0f, 30.0f, 0.0f};

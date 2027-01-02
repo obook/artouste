@@ -128,6 +128,8 @@ public:
     [[nodiscard]] float startHeadingDeg() const noexcept { return m_startHeadingDeg; }
     /* Teinte appliquée aux façades des immeubles (clé wall_color de terrain.txt). */
     [[nodiscard]] const vec3& wallColor() const noexcept { return m_wallColor; }
+    /* Numéros des façades de la carte (clé facades de terrain.txt), vide si absente. */
+    [[nodiscard]] const std::vector<int>& facades() const noexcept { return m_facades; }
 
     /* Le calage fournit-il les bornes géographiques (longitude / latitude) ? */
     [[nodiscard]] bool hasGeo() const noexcept { return m_hasGeo; }
@@ -303,6 +305,7 @@ private:
     float m_startZ = 0.0f;           /* point de départ : sud (m) */
     float m_startHeadingDeg = 90.0f; /* cap initial (boussole) ; 90 = est (identité) */
     vec3  m_wallColor{0.86f, 0.84f, 0.80f}; /* enduit clair, façon côte basque et Landes */
+    std::vector<int> m_facades;
     bool m_hasGeo = false;           /* le calage fournit les bornes lon/lat */
     float m_lonMin = 0.0f;
     float m_lonMax = 0.0f;

@@ -86,6 +86,24 @@ ORTHO_JPEG_QUALITY = 93
 # Racine des terrains : chaque zone est rangée dans un sous-dossier portant son nom.
 TERRAIN_ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "terrain")
 
+# Façades de chaque carte, par région : numéros de VARIANTES dans
+# tools/facade/generer_facade.py, comptés à partir de 1 (1 à 11 : maisons,
+# 12 à 18 : immeubles).
+LANDES   = [1, 2, 4, 5, 6, 7, 12, 13, 14]
+MONTAGNE = [1, 3, 8, 9, 12, 13]
+FACADES_PAR_ZONE = {
+    "arcachon":    LANDES,
+    "cote-landes": LANDES,
+    "dax":         LANDES,
+    "ossau":       MONTAGNE,
+    "cauterets":   MONTAGNE,
+    "bigorre":     MONTAGNE,
+    "pau":         [1, 2, 3, 7, 9, 12, 13, 16],
+    "bordeaux":    [1, 2, 7, 11, 12, 13, 17],
+    "toulouse":    [1, 2, 7, 10, 12, 13, 18],
+    "paris":       [1, 3, 7, 11, 12, 15, 16],
+}
+
 # --- Réglages de la zone choisie (fixés par select_zone) ---------------------
 # Emprise géographique (WGS84), recoloration de la mer, point de départ du vol,
 # libellé, lieux remarquables et dossier de sortie. Valeurs renseignées au
@@ -96,6 +114,7 @@ RECOLOR_SEA = False
 START_LON, START_LAT = 0.0, 0.0
 START_HEADING = 90.0  # cap initial (deg boussole) ; 90 = est, l'orientation identité
 WALL_COLOR = None     # teinte des façades (r, v, b) ; None = celle du moteur
+FACADES = []          # façades de la carte ; vide = celles du moteur
 ZONE_TITLE = ""
 ZONE_LANDMARKS = []
 ZONE_HELIPADS = []
@@ -126,7 +145,7 @@ def select_cropped_map(name, meta):
 def select_zone(name):
     """Fixe les réglages globaux (emprise, mer, départ, sortie) pour la zone donnée."""
     global LON_MIN, LON_MAX, LAT_MIN, LAT_MAX, RECOLOR_SEA, START_LON, START_LAT
-    global START_HEADING, WALL_COLOR
+    global START_HEADING, WALL_COLOR, FACADES
     global ZONE_TITLE, ZONE_LANDMARKS, ZONE_HELIPADS, ZONE_EXCLUSIONS, ZONE_HAPI, OUT_DIR
     global COLS, ROWS, ORTHO_HEIGHT
     if name not in ZONES:
@@ -138,6 +157,7 @@ def select_zone(name):
     START_LON, START_LAT = zone["start"]
     START_HEADING = float(zone.get("start_heading", 90.0))
     WALL_COLOR = zone.get("wall_color")
+    FACADES = FACADES_PAR_ZONE.get(name, [])
     ZONE_TITLE = zone["title"]
     ZONE_LANDMARKS = zone["landmarks"]
     ZONE_HELIPADS = zone.get("helipads", [])

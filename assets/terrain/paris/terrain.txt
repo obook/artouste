@@ -19,3 +19,4 @@ start_z 2830.2
 start_heading 90
 # Teinte des façades, de 0 à 1 et au-delà : ici la pierre de taille
 wall_color 1.18 1.12 1.03
+facades 1 3 7 11 12 15 16

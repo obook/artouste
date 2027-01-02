@@ -13,6 +13,7 @@
 #include "util/Math.hpp"
 
 #include <filesystem>
+#include <vector>
 
 namespace artouste::render {
 
@@ -37,6 +38,7 @@ bool readMetadata(const std::filesystem::path& path,
                   float&                       latMax,
                   float&                       originX,
                   float&                       originZ,
-                  vec3&                        wallColor);
+                  vec3&                        wallColor,
+                  std::vector<int>&            facades);
 
 } /* namespace artouste::render */

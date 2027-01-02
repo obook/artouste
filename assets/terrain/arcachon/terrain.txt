@@ -17,3 +17,4 @@ sea 1
 start_x -3888.9
 start_z -1364.6
 start_heading 330
+facades 1 2 4 5 6 7 12 13 14

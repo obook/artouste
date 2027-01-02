@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 phare_ferret.py
-Fabrique le phare du Cap Ferret et les deux balises d'entrée du port d'Arcachon.
+Fabrique le phare du Cap Ferret et les feux des ports d'Arcachon et de La Vigne.
 
   phare         tour blanche tronconique de 1947, haut rouge à 12 pans, galerie,
                 lanterne rouge, dôme bronze, porche de pierre au nord. 51,5 m du
@@ -9,6 +9,10 @@ Fabrique le phare du Cap Ferret et les deux balises d'entrée du port d'Arcachon
                 sur photos.
   balise-verte, poteaux de 3 m (OpenStreetMap, d'après les avis aux navigateurs).
   balise-rouge  Aucune photo : leur forme est supposée.
+  bouee-arc1..4 bouées du chenal d'accès, d'après la photo d'ARC 4 (SHOM, 2025),
+                mises à l'échelle du feu à 3 m (OpenStreetMap).
+  bouee-per     cardinale ouest, au large de La Salie.
+  feu-vigne     pylône du port de La Vigne, forme supposée.
 
 Outils et teintes communs avec les feux de Capbreton (feux_capbreton.py).
 
@@ -104,11 +108,75 @@ def balise(teinte):
     return s, f
 
 
+def bouee(teinte):
+    """Bouée de chenal : flotteur, tourelle à quatre pans, lanterne dans sa cage,
+       voyant (cône à tribord, cylindre à bâbord). L'eau est à y = 0."""
+    s, f = [], []
+    vert = teinte == "vert-phare"
+    cylindre(s, f, 0, 0, 0.0, 0.14, 0.88, 0.88, "noir", ferme_haut=False)     # ligne d'eau
+    cylindre(s, f, 0, 0, 0.14, 0.62, 0.90, 0.90, teinte, ferme_haut=False)
+    cylindre(s, f, 0, 0, 0.62, 0.72, 0.90, 0.78, teinte)
+    cylindre(s, f, 0, 0, 0.72, 0.80, 0.50, 0.46, "noir")                      # embase
+    cylindre(s, f, 0, 0, 0.80, 2.90, 0.46, 0.24, teinte, segments=4)
+    for y in (1.75, 2.75):                                                    # échelons
+        pave(s, f, -0.60, -0.15, y, y + 0.06, -0.10, 0.10, teinte)
+    cylindre(s, f, 0, 0, 2.90, 3.20, 0.11, 0.11, "verre-vert" if vert else "optique")
+    for x, z in ((-0.17, 0.0), (0.17, 0.0), (0.0, -0.17), (0.0, 0.17)):       # cage
+        cylindre(s, f, x, z, 2.88, 3.42, 0.02, 0.02, teinte, segments=4)
+    if vert:
+        cone(s, f, 0, 0, 3.40, 4.15, 0.32, teinte)
+        cylindre(s, f, 0, 0, 3.38, 3.40, 0.32, 0.32, teinte)
+    else:
+        cylindre(s, f, 0, 0, 3.40, 4.15, 0.24, 0.24, teinte)
+    return s, f
+
+
+def bouee_per():
+    """Cardinale ouest au large : jaune, noir, jaune, deux cônes pointe à pointe.
+       Couleurs et voyant d'OpenStreetMap, taille supposée égale aux bouées ARC."""
+    s, f = [], []
+    cylindre(s, f, 0, 0, 0.0, 0.14, 0.88, 0.88, "noir", ferme_haut=False)
+    cylindre(s, f, 0, 0, 0.14, 0.62, 0.90, 0.90, "jaune", ferme_haut=False)
+    cylindre(s, f, 0, 0, 0.62, 0.72, 0.90, 0.78, "jaune")
+    cylindre(s, f, 0, 0, 0.72, 1.40, 0.47, 0.40, "jaune", segments=4)
+    cylindre(s, f, 0, 0, 1.40, 2.20, 0.40, 0.31, "noir", segments=4)
+    cylindre(s, f, 0, 0, 2.20, 2.90, 0.31, 0.24, "jaune", segments=4)
+    cylindre(s, f, 0, 0, 2.90, 3.20, 0.11, 0.11, "blanc", ferme_haut=False)
+    for x, z in ((-0.17, 0.0), (0.17, 0.0), (0.0, -0.17), (0.0, 0.17)):
+        cylindre(s, f, x, z, 2.88, 3.42, 0.02, 0.02, "noir", segments=4)
+    cylindre(s, f, 0, 0, 3.38, 3.40, 0.30, 0.30, "noir")
+    cone(s, f, 0, 0, 3.40, 3.90, 0.30, "noir")
+    cylindre(s, f, 0, 0, 3.90, 4.40, 0.02, 0.30, "noir")
+    return s, f
+
+
+def pylone_vigne():
+    """Feu du port de La Vigne, sur la pointe sud de l'entrée. Forme supposée, reprise
+       du pylône de Capbreton à la hauteur du feu (4 m)."""
+    s, f = [], []
+    cylindre(s, f, 0, 0, 0.0, 0.25, 0.55, 0.55, "porche")                     # massif
+    cylindre(s, f, 0, 0, 0.25, 2.6, 0.24, 0.24, "blanc", ferme_haut=False)
+    cylindre(s, f, 0, 0, 2.55, 2.85, 0.24, 0.60, "noir")                      # nacelle
+    for y in (3.15, 3.45):
+        cylindre(s, f, 0, 0, y, y + 0.05, 0.60, 0.60, "noir", ferme_haut=False)
+    for i in range(10):
+        fenetre(s, f, 2.0 * math.pi * i / 10, 0.60, 2.85, 0.05, 0.65, "noir")
+    cylindre(s, f, 0, 0, 2.85, 3.80, 0.25, 0.20, "rouge")
+    cylindre(s, f, 0, 0, 3.80, 4.15, 0.17, 0.17, "optique", ferme_haut=False)
+    cylindre(s, f, 0, 0, 4.15, 4.22, 0.24, 0.24, "rouge")
+    cone(s, f, 0, 0, 4.22, 4.45, 0.20, "rouge")
+    return s, f
+
+
 def main():
     SORTIE.mkdir(parents=True, exist_ok=True)
     ecrire_atlas(SORTIE / ATLAS)
     for nom, (sommets, faces) in (("phare-ferret", phare()), ("balise-verte", balise("vert-phare")),
-                                  ("balise-rouge", balise("rouge"))):
+                                  ("balise-rouge", balise("rouge")),
+                                  # Une ligne "feu" vise un fichier : un par rythme et par couleur.
+                                  ("bouee-arc1", bouee("vert-phare")), ("bouee-arc2", bouee("rouge")),
+                                  ("bouee-arc3", bouee("vert-phare")), ("bouee-arc4", bouee("rouge")),
+                                  ("bouee-per", bouee_per()), ("feu-vigne", pylone_vigne())):
         ecrire_ac(SORTIE / f"{nom}.ac", sommets, faces, nom)
         haut = max(y for _, y, _ in sommets)
         # Le moteur recentre le modèle sur sa boîte : le porche déporte le phare.

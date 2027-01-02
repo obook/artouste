@@ -535,6 +535,11 @@ dessinée dans le vitrage (`monument.frag`), qui flambe quand un panneau vise la
 caméra. Au-delà de 600 m, l'éclat est un point. Aucun faisceau : il ne se voit pas
 par temps clair. Le sens de rotation et la forme des balises sont supposés.
 
+Le même script fabrique les quatre bouées lumineuses du chenal d'Arcachon (ARC 1 à
+4, d'après une photo du SHOM), la bouée cardinale PER au large et le feu du port de La Vigne (forme supposée). Une
+ligne `feu` vise un fichier de modèle : deux bouées de rythmes différents ont donc
+chacune le leur.
+
 `tools/monuments/wharf_salie.py` fabrique le wharf de La Salie : 790 m, 22 palées,
 tablier de 15 m d'altitude au large à 11 m côté dune (LiDAR). La section vient d'une
 photo des années 1970 du rapport R4 de la commune de La Teste-de-Buch, les teintes et

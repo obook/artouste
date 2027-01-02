@@ -17,6 +17,21 @@ feu blanc 1.5,1.5,1.5,1.5,4.5,1.5 37.6 45-135 arcachon/phare-ferret.ac
 # Port d'Arcachon, feux scintillants, un éclat par seconde (OpenStreetMap).
 feu vert 0.3,0.7 2.9 tous arcachon/balise-verte.ac
 feu rouge 0.3,0.7 2.9 tous arcachon/balise-rouge.ac
+# Bouées du chenal d'accès au port : positions et rythmes d'OpenStreetMap.
+-1.151962 44.665512 sol 0 1 1 0 arcachon/bouee-arc1.ac Bouée ARC 1
+-1.148259 44.664888 sol 0 1 1 0 arcachon/bouee-arc2.ac Bouée ARC 2
+-1.152144 44.664242 sol 0 1 1 0 arcachon/bouee-arc3.ac Bouée ARC 3
+-1.149567 44.663842 sol 0 1 1 0 arcachon/bouee-arc4.ac Bouée ARC 4
+feu vert 0.5,2 3.05 tous arcachon/bouee-arc1.ac
+feu rouge 0.5,2 3.05 tous arcachon/bouee-arc2.ac
+feu vert 0.5,1.5,0.5,3.5 3.05 tous arcachon/bouee-arc3.ac
+feu rouge 0.5,1.5,0.5,3.5 3.05 tous arcachon/bouee-arc4.ac
+# Bouée cardinale ouest PER : 9 éclats en 10 s (OpenStreetMap).
+-1.268833 44.496167 sol 0 1 1 0 arcachon/bouee-per.ac Bouée PER
+feu blanc 0.3,0.7,0.3,0.7,0.3,0.7,0.3,0.7,0.3,0.7,0.3,0.7,0.3,0.7,0.3,0.7,0.3,1.7 3.05 tous arcachon/bouee-per.ac
+# Port de La Vigne : isophase rouge de 4 s, à 4 m (fiche Meteoconsult).
+-1.239046 44.673790 sol 0 1 1 0 arcachon/feu-vigne.ac Feu du port de La Vigne
+feu rouge 2,2 4.0 tous arcachon/feu-vigne.ac
 #
 # Wharf de La Salie (tools/monuments/wharf_salie.py). Ses piles descendent à -2 m.
 -1.256301 44.515706 -2.0 0 1 1 0 arcachon/wharf-salie.ac Wharf de La Salie

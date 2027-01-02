@@ -33,7 +33,8 @@ namespace artouste::render {
    colonnes pour les maisons, les suivantes pour les immeubles, voir
    tools/facade/generer_facade.py) ; les murs sont habillés d'un nombre entier
    d'étages. Un immeuble à toit plat reçoit un édicule et des climatiseurs sur
-   sa terrasse.
+   sa terrasse. Un blockhaus a un toit plat et des murs nus : sans fenêtre, il
+   reste éteint la nuit.
    Les sommets et les indices sont ajoutés aux tampons donnés. Renvoie
    l'altitude du point le plus haut (faîtage, toit plat ou édicule). */
 float extruderBatiment(std::vector<Vertex>&       verts,
@@ -46,7 +47,8 @@ float extruderBatiment(std::vector<Vertex>&       verts,
                        bool                       ardoise,
                        int                        facade,
                        const vec3&                mur,
-                       const vec3&                toit);
+                       const vec3&                toit,
+                       bool                       blockhaus = false);
 
 /* Colonnes de l'atlas de façades : les maisons d'abord, puis les immeubles.
    MÊMES longueurs que MAISONS et IMMEUBLES dans tools/facade/generer_facade.py

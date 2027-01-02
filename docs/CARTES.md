@@ -444,6 +444,14 @@ tools/.venv/bin/python tools/fetch_buildings.py cote-landes
 tools/.venv/bin/python tools/fetch_buildings.py ossau
 ```
 
+Les blockhaus des plages sont marqués à part, d'après l'IGN et OpenStreetMap. Le
+moteur les dessine en béton, sans fenêtre ni lumière. À relancer après
+`fetch_buildings.py`, sur `cote-landes` et `arcachon` :
+
+```bash
+tools/.venv/bin/python tools/fetch_blockhaus.py cote-landes
+```
+
 ## Pièces de surface (LiDAR HD)
 
 Là où la maille de la carte est trop lâche pour un ouvrage, on pose un morceau

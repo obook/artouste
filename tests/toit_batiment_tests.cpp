@@ -177,6 +177,20 @@ TEST_CASE("Bois : maisons basses, et petites sous un toit plat", "[facade]") {
     REQUIRE_FALSE(permis(12.0f, 10.0f, 9.0f, 3.0f));  /* trois niveaux */
 }
 
+TEST_CASE("Blockhaus : toit plat et aucun mur percé", "[facade]") {
+    std::vector<Vertex>       v;
+    std::vector<unsigned int> i;
+    /* Mêmes dimensions qu'une maison à deux pans, hauteur de toit inconnue. */
+    const float sommet = extruderBatiment(v, i, {0.0f, 12.0f, 12.0f, 0.0f}, {0.0f, 0.0f, 9.0f, 9.0f}, 100.0f,
+                                          4.0f, -1.0f, false, 11, GRIS, GRIS, true);
+    REQUIRE_THAT(sommet, WithinAbs(104.0f, 1e-3));
+    for (const Vertex& s : v) {
+        if (std::fabs(s.normal.y) < 0.01f) {
+            REQUIRE(s.uv.x <= 0.0f);
+        }
+    }
+}
+
 TEST_CASE("Mur aveugle : seulement un petit côté", "[facade]") {
     /* Compte les sommets de mur aveugle (UV horizontal négatif), sous le toit. */
     const auto aveugles = [](float longueur, float largeur, float toit, float hauteur) {

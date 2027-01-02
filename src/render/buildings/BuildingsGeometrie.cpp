@@ -447,7 +447,8 @@ float extruderBatiment(std::vector<Vertex>&       verts,
                        bool                       ardoise,
                        int                        facade,
                        const vec3&                mur,
-                       const vec3&                toit) {
+                       const vec3&                toit,
+                       bool                       blockhaus) {
     const std::size_t n   = px.size();
     const float       top = base + hauteur;
 
@@ -462,7 +463,7 @@ float extruderBatiment(std::vector<Vertex>&       verts,
     const Rectangle r       = rectangleMinimal(px, pz);
     const float     signee  = surfaceSignee(px, pz);
     const float     surface = std::fabs(signee);
-    const bool      deuxPans = aDeuxPans(r, surface, hauteur, hauteurToit);
+    const bool      deuxPans = !blockhaus && aDeuxPans(r, surface, hauteur, hauteurToit);
     float tanPente = 0.0f;
     if (deuxPans) {
         const float tanMin = ardoise ? TAN_PENTE_ARDOISE : TAN_PENTE_AUTRE;
@@ -499,7 +500,8 @@ float extruderBatiment(std::vector<Vertex>&       verts,
 
         const float sideLen  = std::sqrt(ex * ex + ez * ez);
         const bool  rue      = !deuxPans && hauteur >= HAUTEUR_DEUX_NIVEAUX_M && sideLen >= FACADE_MIN_M;
-        const bool  perce    = rue || std::fabs(normal.x * ref.x + normal.z * ref.z) >= COS_45;
+        const bool  perce =
+            !blockhaus && (rue || std::fabs(normal.x * ref.x + normal.z * ref.z) >= COS_45);
         const float signe    = perce ? 1.0f : -1.0f;
 
         /* Le mur monte jusque sous le toit. Un côté qui passe sous le faîtage
@@ -532,7 +534,7 @@ float extruderBatiment(std::vector<Vertex>&       verts,
             pushTriangle(verts, idx, vec3{px[a], top, pz[a]}, vec3{px[b], top, pz[b]},
                          vec3{px[c], top, pz[c]}, up, toit);
         }
-        if (hauteur < HAUTEUR_IMMEUBLE_M) {
+        if (blockhaus || hauteur < HAUTEUR_IMMEUBLE_M) {
             return top;
         }
         /* Terrasse d'immeuble : l'édicule au centre du plus grand triangle (un

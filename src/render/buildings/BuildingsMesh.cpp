@@ -87,6 +87,8 @@ struct Grille {
 /* Matériau de toiture "ardoise" : premier chiffre du code BD TOPO, tel que
    tools/fetch_buildings.py l'écrit. */
 constexpr std::uint8_t MATERIAU_ARDOISE = 2;
+/* Posé par tools/fetch_blockhaus.py. */
+constexpr std::uint8_t MATERIAU_BLOCKHAUS = 10;
 
 /* Bâtiments de la carte (buildings.bin, voir tools/fetch_buildings.py).
    Renvoie le nombre de volumes extrudés. */
@@ -195,11 +197,15 @@ constexpr std::uint8_t MATERIAU_ARDOISE = 2;
         /* Colonne de l'atlas de façades, tirée au sort par bâtiment parmi celles
            de la carte. */
         const std::uint32_t tirage = (b * 2246822519u) >> 8;
-        const int           facade =
-            facades.tirer(hauteur, boisPermis(px, pz, hauteur, hauteurToit), tirage);
+        const bool          blockhaus = materiau == MATERIAU_BLOCKHAUS;
+        /* Un blockhaus est en béton clair, la première façade d'immeuble. */
+        const int facade = blockhaus ? FACADES_MAISON
+                                     : facades.tirer(hauteur, boisPermis(px, pz, hauteur, hauteurToit),
+                                                     tirage);
 
         const float sommet = extruderBatiment(tb->v, tb->i, px, pz, base, hauteur, hauteurToit,
-                                              materiau == MATERIAU_ARDOISE, facade, mur, toit);
+                                              materiau == MATERIAU_ARDOISE, facade, mur, toit,
+                                              blockhaus);
         tb->mx.y           = std::max(tb->mx.y, sommet);
         ++faits;
     }

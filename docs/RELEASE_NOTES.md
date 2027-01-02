@@ -11,6 +11,7 @@
 
 ### Changements
 
+- Le menu demande une confirmation avant de fermer le jeu.
 - Les pales pivotent avec les commandes et le disque s'incline avec le manche.
 - Les arbres sont blancs en altitude quand il neige.
 - Le relief demande moins de calcul. En vue pilote sur Ossau, chaque image est plus rapide de 4 à 5 ms.

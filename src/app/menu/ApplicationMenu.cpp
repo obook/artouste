@@ -158,7 +158,8 @@ bool Application::runStartupMenu() {
            mise à jour. */
         std::vector<bool> actifs(BOUTONS.size(), true);
         actifs.back() = m_maj.disponible();
-        if (frontMenu(e.gauche, precedentes.gauche)) {
+        /* Pas de tour par la gauche : Démarrer mènerait droit à Quitter. */
+        if (frontMenu(e.gauche, precedentes.gauche) && bouton > 0) {
             bouton = boutonVoisin(bouton, -1, actifs);
         }
         if (frontMenu(e.droite, precedentes.droite)) {
@@ -307,7 +308,14 @@ bool Application::runStartupMenu() {
                 runReglages();
                 rearmer();
                 break;
-            case Action::Quitter: glfwSetWindowShouldClose(m_window, GLFW_TRUE); break;
+            case Action::Quitter:
+                /* B change le HUD en vol : un appui de trop fermait le jeu. */
+                if (confirmerQuitter()) {
+                    glfwSetWindowShouldClose(m_window, GLFW_TRUE);
+                }
+                bouton = (curseur < cartes.size()) ? 0 : AUCUN_BOUTON;
+                rearmer();
+                break;
             case Action::Telecharger: MiseAJour::ouvrirPage(); break;
             case Action::Aucune: break;
         }

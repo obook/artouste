@@ -83,6 +83,7 @@ add_executable(artouste
     app/menu/ApplicationMenuMaps.cpp
     app/menu/ApplicationMenuEstimation.cpp
     app/menu/ApplicationMenuReglages.cpp
+    app/menu/ApplicationMenuQuitter.cpp
     app/menu/ApplicationMenuCartes.cpp
     app/menu/ApplicationMenuCartesInventaire.cpp
     app/menu/cartes/EcranCartesActions.cpp

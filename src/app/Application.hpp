@@ -176,6 +176,10 @@ private:
        menu de démarrage. Défini dans ApplicationMenuReglages.cpp. */
     void runReglages();
 
+    /* Demande s'il faut vraiment quitter, vrai si oui. Défini dans
+       ApplicationMenuQuitter.cpp. */
+    [[nodiscard]] bool confirmerQuitter();
+
     /* Temps d'une image de référence sur ce PC, en ms, à la taille actuelle de la
        fenêtre. Charge la scène si elle ne l'est pas encore. Vide en cas d'échec.
        Défini dans ApplicationMenuEstimation.cpp. */

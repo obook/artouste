@@ -47,7 +47,7 @@ _Alouette II SNCASE SE.3130 - Musée de l'ALAT et de l'hélicoptère - Dax (40)_
 
 > [!NOTE]
 > **Au lancement**, le simulateur s'ouvre sur un menu de choix : la
-> carte à charger et le démarrage éventuel de la turbine. En vol, `Échap` (ou `LB` + `RB` à la manette) ramène à ce menu ; dans le menu, `Échap` quitte le simulateur.
+> carte à charger et le démarrage éventuel de la turbine. En vol, `Échap` (ou `LB` + `RB` à la manette) ramène à ce menu ; dans le menu, `Échap` demande s'il faut quitter le simulateur.
 > 
 > La notice des commandes est disponible au téléchargement : [notice.pdf](docs/notice.pdf)
 

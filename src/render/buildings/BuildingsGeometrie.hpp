@@ -60,12 +60,19 @@ inline constexpr int FACADE_BARDAGE   = 5;
 /* Colonnes de l'atlas permises sur une carte, jamais vides. */
 struct Facades {
     std::vector<int> maisons;
-    std::vector<int> maisonsHautes; /* plus de deux niveaux : ni bois ni colombages */
+    std::vector<int> maisonsSansBois; /* ni bois ni colombages */
     std::vector<int> immeubles;
 
-    /* Colonne d'un bâtiment de cette hauteur de gouttière. */
-    [[nodiscard]] int tirer(float hauteur, std::uint32_t tirage) const;
+    /* Colonne d'un bâtiment de cette hauteur de gouttière (bois : voir boisPermis). */
+    [[nodiscard]] int tirer(float hauteur, bool bois, std::uint32_t tirage) const;
 };
+
+/* Bois et colombages : maisons de deux niveaux au plus, et petites si le toit
+   est plat. */
+[[nodiscard]] bool boisPermis(const std::vector<float>& px,
+                              const std::vector<float>& pz,
+                              float                     hauteur,
+                              float                     hauteurToit);
 
 /* Trie les numéros de la clé facades de terrain.txt (comptés à partir de 1, hors
    bornes ignorés). Une catégorie absente reçoit des façades ordinaires. */

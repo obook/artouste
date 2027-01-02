@@ -46,10 +46,16 @@ constexpr int   CLIM_MAX         = 2;
 /* Au-delà de 45 degrés, la face ne regarde plus dans l'axe de référence. */
 constexpr float COS_45 = 0.70710678f;
 
-/* Sous un toit plat, un côté au moins aussi long a des fenêtres même hors de l'axe
-   de référence : c'est une façade sur rue. Une maison à deux pans garde ses
-   pignons pleins, quelle que soit leur largeur. */
+/* Au-dessus de deux niveaux et sous un toit plat, un côté au moins aussi long a des
+   fenêtres même hors de l'axe de référence : c'est une façade sur rue. Une maison
+   garde deux faces pleines, même si sa forme en L lui vaut un toit plat. */
 constexpr float FACADE_MIN_M = 8.0f;
+
+/* Gouttière au-delà de deux niveaux : 2,5 étages, l'arrondi du nombre d'étages. */
+constexpr float HAUTEUR_DEUX_NIVEAUX_M = 2.5f * FACADE_TILE_H_M;
+
+/* Emprise au plus d'une petite maison à toit plat. */
+constexpr float SURFACE_BOIS_TOIT_PLAT_M2 = 150.0f;
 
 void pushTriangle(std::vector<Vertex>&       verts,
                   std::vector<unsigned int>& idx,
@@ -379,6 +385,12 @@ bool poserBoite(std::vector<Vertex>&       verts,
     return true;
 }
 
+/* Vrai si l'emprise reçoit un toit à deux pans, voir RECTANGULARITE_MIN. */
+[[nodiscard]] bool aDeuxPans(const Rectangle& r, float surface, float hauteur, float hauteurToit) {
+    return (hauteurToit < 0.0f || hauteurToit >= TOIT_PLAT_M) && hauteur < HAUTEUR_IMMEUBLE_M &&
+           surface <= SURFACE_DEUX_PANS_MAX_M2 && surface >= RECTANGULARITE_MIN * 4.0f * r.a * r.b;
+}
+
 } /* namespace */
 
 Facades choisirFacades(const std::vector<int>& numeros) {
@@ -394,11 +406,11 @@ Facades choisirFacades(const std::vector<int>& numeros) {
     }
     for (const int c : f.maisons) {
         if (c != FACADE_COLOMBAGE && c != FACADE_BARDAGE) {
-            f.maisonsHautes.push_back(c);
+            f.maisonsSansBois.push_back(c);
         }
     }
-    if (f.maisonsHautes.empty()) {
-        f.maisonsHautes = ordinaires;
+    if (f.maisonsSansBois.empty()) {
+        f.maisonsSansBois = ordinaires;
     }
     if (f.immeubles.empty()) {
         f.immeubles = {FACADES_MAISON, FACADES_MAISON + 1};
@@ -406,11 +418,23 @@ Facades choisirFacades(const std::vector<int>& numeros) {
     return f;
 }
 
-int Facades::tirer(float hauteur, std::uint32_t tirage) const {
-    const std::vector<int>& choix = hauteur >= HAUTEUR_IMMEUBLE_M       ? immeubles
-                                    : hauteur >= 2.5f * FACADE_TILE_H_M ? maisonsHautes
-                                                                        : maisons;
+int Facades::tirer(float hauteur, bool bois, std::uint32_t tirage) const {
+    const std::vector<int>& choix = hauteur >= HAUTEUR_IMMEUBLE_M ? immeubles
+                                    : bois                        ? maisons
+                                                                  : maisonsSansBois;
     return choix[tirage % choix.size()];
+}
+
+bool boisPermis(const std::vector<float>& px,
+                const std::vector<float>& pz,
+                float                     hauteur,
+                float                     hauteurToit) {
+    if (hauteur >= HAUTEUR_DEUX_NIVEAUX_M) {
+        return false;
+    }
+    const float surface = std::fabs(surfaceSignee(px, pz));
+    return surface <= SURFACE_BOIS_TOIT_PLAT_M2 ||
+           aDeuxPans(rectangleMinimal(px, pz), surface, hauteur, hauteurToit);
 }
 
 float extruderBatiment(std::vector<Vertex>&       verts,
@@ -438,9 +462,7 @@ float extruderBatiment(std::vector<Vertex>&       verts,
     const Rectangle r       = rectangleMinimal(px, pz);
     const float     signee  = surfaceSignee(px, pz);
     const float     surface = std::fabs(signee);
-    const bool      deuxPans = (hauteurToit < 0.0f || hauteurToit >= TOIT_PLAT_M) &&
-                          hauteur < HAUTEUR_IMMEUBLE_M && surface <= SURFACE_DEUX_PANS_MAX_M2 &&
-                          surface >= RECTANGULARITE_MIN * 4.0f * r.a * r.b;
+    const bool      deuxPans = aDeuxPans(r, surface, hauteur, hauteurToit);
     float tanPente = 0.0f;
     if (deuxPans) {
         const float tanMin = ardoise ? TAN_PENTE_ARDOISE : TAN_PENTE_AUTRE;
@@ -476,8 +498,8 @@ float extruderBatiment(std::vector<Vertex>&       verts,
         const vec3  normal = glm::normalize(vec3{sens * ez, 0.0f, -sens * ex});
 
         const float sideLen  = std::sqrt(ex * ex + ez * ez);
-        const bool  perce    = (!deuxPans && sideLen >= FACADE_MIN_M) ||
-                              std::fabs(normal.x * ref.x + normal.z * ref.z) >= COS_45;
+        const bool  rue      = !deuxPans && hauteur >= HAUTEUR_DEUX_NIVEAUX_M && sideLen >= FACADE_MIN_M;
+        const bool  perce    = rue || std::fabs(normal.x * ref.x + normal.z * ref.z) >= COS_45;
         const float signe    = perce ? 1.0f : -1.0f;
 
         /* Le mur monte jusque sous le toit. Un côté qui passe sous le faîtage

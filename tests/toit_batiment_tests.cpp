@@ -151,37 +151,48 @@ TEST_CASE("Façades d'une carte : chaque bâtiment tire dans sa liste", "[facade
     const Facades f = choisirFacades({1, 4, 12, 14, 0, 99});
     REQUIRE(f.maisons == std::vector<int>{0, 3});
     REQUIRE(f.immeubles == std::vector<int>{11, 13});
-    REQUIRE(f.tirer(6.0f, 5u) == 3);
-    REQUIRE(f.tirer(20.0f, 4u) == 11);
+    REQUIRE(f.tirer(6.0f, true, 5u) == 3);
+    REQUIRE(f.tirer(20.0f, false, 4u) == 11);
 
     /* Carte muette, ou liste sans immeuble : les façades ordinaires. */
     REQUIRE(choisirFacades({}).maisons == std::vector<int>{0, 1, 2});
     REQUIRE(choisirFacades({8}).immeubles == std::vector<int>{11, 12});
 
-    /* Bois et colombages (4 et 6) : deux niveaux au plus. */
+    /* Bois et colombages (4 et 6) : seulement là où ils sont permis. */
     const Facades landes = choisirFacades({4, 5, 6});
     for (std::uint32_t t = 0; t < 6u; ++t) {
-        REQUIRE(landes.tirer(9.0f, t) == 4);
+        REQUIRE(landes.tirer(6.0f, false, t) == 4);
     }
-    REQUIRE(landes.tirer(6.0f, 0u) == 3);
-    REQUIRE(choisirFacades({4, 6}).tirer(9.0f, 0u) == 0);
+    REQUIRE(landes.tirer(6.0f, true, 0u) == 3);
+    REQUIRE(choisirFacades({4, 6}).tirer(6.0f, false, 0u) == 0);
+}
+
+TEST_CASE("Bois : maisons basses, et petites sous un toit plat", "[facade]") {
+    const auto permis = [](float longueur, float largeur, float hauteur, float toit) {
+        return boisPermis({0.0f, longueur, longueur, 0.0f}, {0.0f, 0.0f, largeur, largeur}, hauteur, toit);
+    };
+    REQUIRE(permis(12.0f, 10.0f, 6.0f, 0.2f));        /* petite, toit plat */
+    REQUIRE_FALSE(permis(20.0f, 12.0f, 6.0f, 0.2f));  /* grande, toit plat */
+    REQUIRE(permis(20.0f, 12.0f, 6.0f, 3.0f));        /* grande, à deux pans */
+    REQUIRE_FALSE(permis(12.0f, 10.0f, 9.0f, 3.0f));  /* trois niveaux */
 }
 
 TEST_CASE("Mur aveugle : seulement un petit côté", "[facade]") {
     /* Compte les sommets de mur aveugle (UV horizontal négatif), sous le toit. */
-    const auto aveugles = [](float longueur, float largeur, float toit) {
+    const auto aveugles = [](float longueur, float largeur, float toit, float hauteur) {
         const std::vector<float> px{0.0f, longueur, longueur, 0.0f};
         const std::vector<float> pz{0.0f, 0.0f, largeur, largeur};
-        const Batiment           b(px, pz, toit, false, 6.0f);
+        const Batiment           b(px, pz, toit, false, hauteur);
         int                      n = 0;
         for (const Vertex& s : b.v) {
             n += std::fabs(s.normal.y) < 0.01f && s.uv.x < 0.0f ? 1 : 0;
         }
         return n;
     };
-    REQUIRE(aveugles(30.0f, 12.0f, 0.2f) == 0); /* toit plat, façade sur rue : percée */
-    REQUIRE(aveugles(12.0f, 6.0f, 0.2f) > 0);   /* toit plat, petit côté : nu */
-    REQUIRE(aveugles(14.0f, 10.0f, 3.0f) > 0);  /* maison à deux pans : pignons nus, même larges */
+    REQUIRE(aveugles(30.0f, 12.0f, 0.2f, 12.0f) == 0); /* quatre niveaux, façade sur rue : percée */
+    REQUIRE(aveugles(12.0f, 6.0f, 0.2f, 12.0f) > 0);   /* quatre niveaux, petit côté : nu */
+    REQUIRE(aveugles(30.0f, 12.0f, 0.2f, 6.0f) > 0);   /* maison à toit plat : deux faces nues */
+    REQUIRE(aveugles(14.0f, 10.0f, 3.0f, 6.0f) > 0);   /* à deux pans : pignons nus, même larges */
 
     /* Longues faces coupées en deux par un point du contour : le plus long
        segment est alors le pignon, qui doit rester nu quand même. */

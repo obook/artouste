@@ -64,8 +64,14 @@ const vec2 TONS_FEUILLAGE[4] = vec2[4](vec2(0.094, 0.205), vec2(0.140, 0.267),
 
 void main() {
     vec4 texel = texture(u_texture, v_uv);
+    /* Contour net, adouci sur un pixel. Au loin, l'image réduite est à moitié
+       transparente : sans cela la carte graphique la trame en damier, qui défile en
+       zébrures sur la neige. */
+    float bord   = clamp(fwidth(texel.a), 0.01, 0.65);
+    float niveau = textureQueryLod(u_texture, v_uv).x;
+    texel.a      = clamp((texel.a - 0.5) / bord + 0.5, 0.0, 1.0);
     if (texel.a < 0.1) {
-        discard;  /* pixel quasi transparent du sprite : pas de feuillage ici */
+        discard;
     }
 
     /* Neige : la blancheur ne dépend que de l'altitude, pas de l'espèce. Elle se pose
@@ -73,7 +79,8 @@ void main() {
     if (u_neige >= 0.0) {
         float gris  = dot(texel.rgb, vec3(0.30, 0.59, 0.11));
         vec2  tons  = TONS_FEUILLAGE[clamp(int(v_uv.x * 4.0), 0, 3)];
-        float clair = smoothstep(tons.x, tons.y, gris);
+        /* Au loin, clarté moyenne : le détail n'y ferait que scintiller. */
+        float clair = mix(smoothstep(tons.x, tons.y, gris), 0.5, smoothstep(3.5, 5.0, niveau));
         /* Houppiers ronds (feuillu, pin) : ni cime chargée ni blanc vif, de loin ils
            feraient des points blancs. */
         float rond  = mod(floor(v_uv.x * 4.0), 2.0);

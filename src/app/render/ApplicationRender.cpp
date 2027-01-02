@@ -109,7 +109,7 @@ void Application::renderScene(const mat4& base,
                               float turbineFraction,
                               float timeSeconds) {
     const vec3 lightDir = sunDirection(timeSeconds);
-    const mat4 proj = m_camera.proj();
+    const mat4 proj = m_camera.projPaysage();
 
     /* Rendu relatif à la caméra : on retranche la position horizontale de la caméra
        (X, Z seulement, pour ne pas décaler les altitudes) de la vue et de toutes les
@@ -159,6 +159,13 @@ void Application::renderScene(const mat4& base,
 
     preparerOmbre(ctx, base, rotorAngle, rotorFraction, rudder, cyclicLong, cyclicLat,
                   collective);
+    /* Au poste, l'appareil occupe le début du tampon de profondeur et le paysage le
+       reste : chacun garde sa précision et la cabine passe toujours devant. */
+    constexpr double PART_APPAREIL = 0.05;
+    const bool       poste         = m_camera.vuePoste();
+    if (poste) {
+        glDepthRange(PART_APPAREIL, 1.0);
+    }
     if (!poison) {
         renderSkyAndSea(ctx, timeSeconds);
     }
@@ -180,8 +187,14 @@ void Application::renderScene(const mat4& base,
     if (m_loadedHeli) {
         m_loadedHeli->setEtatPlanche(etatPlanche(base, turbineFraction, rotorFraction, timeSeconds));
     }
+    if (poste) {
+        glDepthRange(0.0, PART_APPAREIL);
+    }
     renderHelicopter(
         ctx, base, rotorAngle, rudder, cyclicLong, cyclicLat, collective, rotorFraction);
+    if (poste) {
+        glDepthRange(PART_APPAREIL, 1.0);
+    }
     drawProjecteur(ctx);
 
     /* Souffle rotor : la poussière passe devant les patins et le bas du fuselage,
@@ -190,6 +203,7 @@ void Application::renderScene(const mat4& base,
 
     /* Lueurs moteur (strombo + tuyère), dessinées en dernier car translucides. */
     drawEngineEffects(base, turbineFraction, timeSeconds, nuitLampadaires(lightDir));
+    glDepthRange(0.0, 1.0);
 }
 
 } /* namespace artouste::app */

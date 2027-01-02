@@ -200,7 +200,7 @@ void Application::drawLueur(const mat4& pose, const vec3& couleur, float force, 
     }
     m_lueurShader->use();
     m_lueurShader->setMat4("u_view", m_camera.view() * glm::translate(mat4(1.0f), m_renderOrigin));
-    m_lueurShader->setMat4("u_proj", m_camera.proj());
+    m_lueurShader->setMat4("u_proj", m_camera.projPaysage());
     m_lueurShader->setMat4("u_model", pose);
     m_lueurShader->setVec3("u_couleur", couleur);
     m_lueurShader->setFloat("u_force", force);

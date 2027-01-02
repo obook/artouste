@@ -53,6 +53,10 @@ public:
 
     [[nodiscard]] mat4 view() const noexcept;
     [[nodiscard]] mat4 proj() const noexcept;
+    /* Vu du poste, le paysage a son propre plan proche : à 5 cm, la profondeur se
+       trompe de 10 m à 3 km et tout clignote. proj() sert alors à l'appareil seul. */
+    [[nodiscard]] bool vuePoste() const noexcept { return m_near < 0.5f; }
+    [[nodiscard]] mat4 projPaysage() const noexcept;
     [[nodiscard]] const vec3& position() const noexcept { return m_position; }
     [[nodiscard]] const vec3& target() const noexcept { return m_target; }
 

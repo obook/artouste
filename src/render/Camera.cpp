@@ -113,4 +113,10 @@ mat4 Camera::proj() const noexcept {
     return glm::perspective(m_fovY, m_aspect, m_near, m_far);
 }
 
+mat4 Camera::projPaysage() const noexcept {
+    /* Moins que la hauteur de l'oeil au-dessus du sol, appareil posé (1,45 m). */
+    constexpr float PROCHE_PAYSAGE_M = 0.8f;
+    return glm::perspective(m_fovY, m_aspect, vuePoste() ? PROCHE_PAYSAGE_M : m_near, m_far);
+}
+
 }  /* namespace artouste::render */

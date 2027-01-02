@@ -256,7 +256,7 @@ void Application::renderHelicopter(const RenderContext& ctx,
     if (m_loadedHeli) {
         m_modelShader->use();
         m_modelShader->setMat4("u_view", ctx.view);
-        m_modelShader->setMat4("u_proj", ctx.proj);
+        m_modelShader->setMat4("u_proj", m_camera.proj());
         m_modelShader->setVec3("u_lightDir", ctx.lightDir);
         m_modelShader->setFloat("u_isDay", ctx.isDay);
         m_modelShader->setVec3("u_camPos", ctx.camPosRel);

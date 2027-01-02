@@ -143,7 +143,7 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
 
     m_flatShader->use();
     m_flatShader->setMat4("u_view", m_camera.view() * glm::translate(mat4(1.0f), m_renderOrigin));
-    m_flatShader->setMat4("u_proj", m_camera.proj());
+    m_flatShader->setMat4("u_proj", m_camera.projPaysage());
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -239,7 +239,7 @@ void Application::drawEngineEffects(const mat4& base, float turbineFraction, flo
         rot[2] = vec4{z, 0.0f};
         m_faisceauShader->use();
         m_faisceauShader->setMat4("u_view", m_camera.view() * glm::translate(mat4(1.0f), m_renderOrigin));
-        m_faisceauShader->setMat4("u_proj", m_camera.proj());
+        m_faisceauShader->setMat4("u_proj", m_camera.projPaysage());
         m_faisceauShader->setMat4("u_model", glm::translate(mat4(1.0f), m_projecteurPos) * rot);
         m_faisceauShader->setVec3("u_camPos", m_camera.position() - m_renderOrigin);
         m_faisceauShader->setVec3("u_couleur", vec3{1.0f, 0.97f, 0.85f});

@@ -74,8 +74,9 @@ const vec3 POIGNET_GAUCHE{0.091f, 0.077f, 0.013f};
 const vec3 POIGNET_DROIT_POSE{0.0755f, 0.0736f, -0.1201f};
 const vec3 POIGNET_GAUCHE_POSE{0.0755f, 0.0799f, 0.1121f};
 /* Pieds du pilote : reculés pour que la semelle s'appuie sur les barres des pédales
-   au lieu de les traverser. */
-const vec3 PIED_SUR_PEDALE{0.023f, 0.0f, 0.0f};
+   au lieu de les traverser. Le gauche est aussi décalé de 2,2 cm vers le pupitre, pour
+   être centré sur sa pédale. */
+const vec3 PIED_SUR_PEDALE[2] = {{0.023f, 0.0f, 0.022f}, {0.023f, 0.0f, 0.0f}}; /* gauche, droit */
 /* Pieds du copilote : à plat sur le plancher, en retrait des pédales. Ils basculent autour du
    talon (repère du pilote), puis reculent. */
 const vec3      TALON{-0.464f, -0.314f, 0.0f};
@@ -178,7 +179,7 @@ void LoadedHelicopter::dessinerEquipage(Shader& shader, const mat4& root, bool f
             const mat4 bascule = glm::rotate(mat4(1.0f), angle, vec3{0.0f, 0.0f, 1.0f});
             const mat4 pied =
                 p.auxCommandes
-                    ? autour(p.palonnier, bascule) * translation(commandes + PIED_SUR_PEDALE)
+                    ? autour(p.palonnier, bascule) * translation(commandes + PIED_SUR_PEDALE[cote])
                     : translation(commandes + PIED_AU_PLANCHER) * autour(TALON, bascule);
             drawModel(shader, m_pieds[cote], root * pied, Pass::Opaque);
             cuisses[cote] = membre(m_jambes[cote], appliquer(pied, m_jambes[cote].os.main),

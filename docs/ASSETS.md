@@ -211,6 +211,13 @@ Si les cotes changent, relancer ces scripts et mettre à jour :
 - les pilotes dans `LoadedHelicopterDetail.hpp` et les sièges dans `sieges_se3130.py` ;
 - les appuis au sol dans `physics/constants.hpp`.
 
+Les chaussures des pilotes ont leur script. Les pieds de `general_pilot.ac` ne
+servent plus qu'à placer la cheville :
+
+```bash
+tools/.venv/bin/python tools/modele/chaussures.py $M/Pilot
+```
+
 ## Planche de bord du modèle libre (régénérer l'asset)
 
 `Interior/Panel/planche-se3130.glb` est la planche du modèle libre, d'après le

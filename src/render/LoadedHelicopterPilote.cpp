@@ -81,7 +81,7 @@ const vec3 PIED_SUR_PEDALE[2] = {{0.023f, 0.0f, 0.022f}, {0.023f, 0.0f, 0.0f}}; 
    talon (repère du pilote), puis reculent. */
 const vec3      TALON{-0.464f, -0.314f, 0.0f};
 constexpr float PIED_A_PLAT_DEG = 57.0f;
-const vec3      PIED_AU_PLANCHER{0.215f, -0.014f, 0.0f};
+const vec3      PIED_AU_PLANCHER{0.245f, -0.014f, 0.0f};
 /* Axe de la poignée ivoire du collectif, dans collective.ac : son bout et son talon. */
 const vec3 COLLECTIF_BOUT{-0.345f, 0.0905f, 0.0f};
 const vec3 COLLECTIF_TALON{-0.243f, 0.0800f, 0.0f};
@@ -101,22 +101,25 @@ void LoadedHelicopter::chargerPilote(const std::filesystem::path& dir) {
     m_brasGauche = {segment(pilote, {"brasg"}), segment(pilote, {"avantbrasg"})};
     m_jambes[0]  = {segment(pilote, {"cuisseg"}), segment(pilote, {"jambeg"})};
     m_jambes[1]  = {segment(pilote, {"cuissed"}), segment(pilote, {"jambed"})};
-    m_pieds[0]   = segment(pilote, {"piedg"});
-    m_pieds[1]   = segment(pilote, {"piedd"});
+    /* Chaussures à part (tools/modele/chaussures.py), à la place des pieds du mannequin,
+       qui ne servent plus qu'à trouver la cheville. */
+    const std::filesystem::path chaussures = dir / "Pilot/chaussures.ac";
+    m_pieds[0]   = loadPart(chaussures, {"=chaussured"});
+    m_pieds[1]   = loadPart(chaussures, {"=chaussureg"});
 
     const auto relever = [&](Membre& m, const vec3& bout) {
         m.os = OsBras{articulation(m.haut, m_buste), articulation(m.haut, m.bas), bout};
     };
     relever(m_brasDroit, MANCHE_DROITE_BOUT);
     relever(m_brasGauche, MANCHE_GAUCHE_BOUT);
-    relever(m_jambes[0], articulation(m_jambes[0].bas, m_pieds[0]));
-    relever(m_jambes[1], articulation(m_jambes[1].bas, m_pieds[1]));
+    relever(m_jambes[0], articulation(m_jambes[0].bas, segment(pilote, {"piedg"})));
+    relever(m_jambes[1], articulation(m_jambes[1].bas, segment(pilote, {"piedd"})));
 
     /* Un segment ne partage pas ses textures avec les autres : à chacun ses tenues. */
     for (Model* m : {&m_buste, &m_tete, &m_casque, &m_mainDroite, &m_mainGauche, &m_mainDroitePosee,
                      &m_mainGauchePosee, &m_brasDroit.haut, &m_brasDroit.bas, &m_brasGauche.haut,
                      &m_brasGauche.bas, &m_jambes[0].haut, &m_jambes[0].bas, &m_jambes[1].haut,
-                     &m_jambes[1].bas, &m_pieds[0], &m_pieds[1]}) {
+                     &m_jambes[1].bas}) {
         loadPilotSkin(dir / "Pilot", *m);
     }
 }

@@ -166,12 +166,13 @@ inline const vec3 CYCLIC_COPILOT_OFFSET =
 inline const vec3      COLLECTIVE_PILOT_OFFSET   = vec3{-3.74f, -0.80f, -0.13f}; /* le long du siège du pilote, côté pupitre */
 inline const vec3      COLLECTIVE_COPILOT_OFFSET = vec3{-3.74f, -0.80f, 0.60f};  /* à gauche du siège du copilote, côté porte */
 inline constexpr float COLLECTIVE_STAND_DEG = 19.0f;  /* au repos, poignée au bord avant du coussin (photo ALAT) */
-inline constexpr float COLLECTIVE_RAISE_DEG = 16.0f;  /* levée supplémentaire à plein collectif */
+inline constexpr float COLLECTIVE_RAISE_DEG = 7.0f;  /* levée supplémentaire à plein collectif */
 inline constexpr float COLLECTIVE_SCALE     = 1.3f;   /* léger grossissement pour la lisibilité */
-/* Vu du poste, levier allongé pour que la main gauche entre dans le champ : au
-   repos, puis en plus à plein collectif. Même astuce que poseCollectifCockpit. */
-inline constexpr float COLLECTIVE_COCKPIT_ALLONGE = 1.40f;
-inline constexpr float COLLECTIVE_COCKPIT_COURSE  = 0.15f;
+/* Vu du poste, levier allongé : au repos, le bout de la poignée entre tout juste
+   dans le champ, puis la main monte sans cacher les cadrans. Même astuce que
+   poseCollectifCockpit. */
+inline constexpr float COLLECTIVE_COCKPIT_ALLONGE = 1.15f;
+inline constexpr float COLLECTIVE_COCKPIT_COURSE  = 0.10f;
 
 /* Charge une pièce du modèle et affiche un petit compte-rendu (nom du fichier et
    nombre de parties obtenues), pratique pour vérifier le chargement. */

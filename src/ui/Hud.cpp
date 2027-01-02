@@ -50,7 +50,7 @@ void Hud::render(const HudData& data,
     } else if (mode == HudMode::Overlay) {
         renderOverlay(data, w, h, m);
     }
-    /* mode Off : aucun affichage de vol. */
+    /* modes Lieux et Off : aucun instrument. */
 
     /* Aide à l'atterrissage : réticule et score. Elle fait partie du HUD, donc pas de
        HUD (mode Off) => pas d'aide -- sauf en démo, où on la garde comme les étiquettes

@@ -842,8 +842,7 @@ private:
        auto-désengagement), affiché quelques secondes dans le HUD. */
     std::string m_autolandMsg;
     float m_autolandMsgShow = 0.0f;
-    ui::HudMode m_hudMode = ui::HudMode::Overlay; /* HUD complet au lancement ; H fait défiler coins
-                                                     -> superposé -> rien */
+    ui::HudMode m_hudMode = ui::HudMode::Overlay; /* HUD complet au lancement ; H fait défiler */
     bool m_paused = false;
     /* Projecteur d'appareil (mode zombie, la nuit) : interrupteur (touche G) et
        cône du faisceau de l'image courante, repère de rendu (voir renderScene). */

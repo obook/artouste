@@ -67,8 +67,7 @@ void Application::keyCallback(
                 app->m_audio.adjustRadioMix(0.05f);
                 break;
             case GLFW_KEY_H: /* cycle des modes HUD : l'utilisateur reprend la main */
-                app->m_hudMode =
-                    static_cast<ui::HudMode>((static_cast<int>(app->m_hudMode) + 1) % 3);
+                app->m_hudMode            = ui::suivant(app->m_hudMode);
                 app->m_etatDemo.hudRepris = true;
                 break;
             case GLFW_KEY_C: /* change de vue : l'utilisateur reprend la main */
@@ -178,10 +177,9 @@ void Application::keyCallback(
                 app->demanderRetourAuPad();
             }
             break;
-        case GLFW_KEY_H: /* fait défiler les modes HUD : coins -> superposé -> rien */
+        case GLFW_KEY_H: /* fait défiler les modes HUD : complet -> coins -> lieux -> rien */
             if (app != nullptr) {
-                app->m_hudMode =
-                    static_cast<ui::HudMode>((static_cast<int>(app->m_hudMode) + 1) % 3);
+                app->m_hudMode = ui::suivant(app->m_hudMode);
             }
             break;
         case GLFW_KEY_P: /* met en pause ou reprend */

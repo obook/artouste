@@ -43,12 +43,20 @@ struct HudLabel {
     bool hapiOff = false;  /* clignotement en phase éteinte (secteurs trop haut/trop bas) */
 };
 
-/* Mode d'affichage du HUD, parcouru en boucle par la touche H / le bouton B. */
+/* Mode d'affichage du HUD, parcouru en boucle par la touche H / le bouton B, du
+   plus chargé au plus léger. */
 enum class HudMode {
-    Corners, /* quatre panneaux texte dans les coins */
     Overlay, /* instruments ronds verts superposés (Super HUD) */
+    Corners, /* quatre panneaux texte dans les coins */
+    Lieux,   /* sans instruments : étiquettes des lieux, minicarte et guidage d'atterrissage */
     Off      /* aucun affichage */
 };
+
+[[nodiscard]] constexpr HudMode suivant(HudMode mode) noexcept {
+    return mode == HudMode::Off ? HudMode::Overlay
+                                : static_cast<HudMode>(static_cast<int>(mode) + 1);
+}
+static_assert(suivant(HudMode::Corners) == HudMode::Lieux && suivant(HudMode::Lieux) == HudMode::Off);
 
 /* Valeurs à afficher, déjà converties dans les unités du HUD. */
 struct HudData {

@@ -41,7 +41,7 @@ void Application::handleActionButtons() {
      * commandes (manche), voir computeControls (pilotInput). */
     if (m_demo.active()) {
         if (m_input->hudTogglePressed()) { /* B : change de HUD, la démo continue */
-            m_hudMode = static_cast<ui::HudMode>((static_cast<int>(m_hudMode) + 1) % 3);
+            m_hudMode            = ui::suivant(m_hudMode);
             m_etatDemo.hudRepris = true;
         }
         if (m_input->viewTogglePressed()) { /* Y : change de vue, la démo continue */
@@ -113,7 +113,7 @@ void Application::handleActionButtons() {
         }
     } else {
         if (m_input->hudTogglePressed()) { /* B : fait défiler les modes HUD (comme H) */
-            m_hudMode = static_cast<ui::HudMode>((static_cast<int>(m_hudMode) + 1) % 3);
+            m_hudMode = ui::suivant(m_hudMode);
         }
         if (m_input->pauseTogglePressed()) { /* Back : pause/reprise (comme P) */
             m_paused = !m_paused;

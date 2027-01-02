@@ -129,14 +129,14 @@ void Hud::renderLabels(const HudData& data, float w, float h) {
 
 void Hud::renderMinimap(const HudData& data, HudMode mode, float m) {
     /* Minimap : orthophoto (nord en haut), points remarquables et appareil. En mode
-       coins, sous le panneau d'altitude (coin haut-gauche) ; en mode superposé, calée
+       coins, sous le panneau d'altitude (coin haut-gauche) ; dans les autres, calée
        tout en haut et un peu plus petite pour passer au-dessus du ruban d'altitude
        vertical (qui occupe le bord gauche). */
     ImDrawList* dl = ImGui::GetForegroundDrawList();
     if (data.mapTexId == 0) {
         return;
     }
-    const bool   overlay = (mode == HudMode::Overlay);
+    const bool   overlay = (mode != HudMode::Corners);
     const float  sz = overlay ? sc(136.0f) : sc(150.0f);
     const ImVec2 p0(m, overlay ? m : m + sc(56.0f));
     const ImVec2 p1(p0.x + sz, p0.y + sz);

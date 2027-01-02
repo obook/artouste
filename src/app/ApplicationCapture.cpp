@@ -192,6 +192,7 @@ void Application::captureScreenshot(const std::filesystem::path& path) {
     if (const char* e = std::getenv("ARTOUSTE_SHOT_HUDMODE")) {
         const std::string v = e;
         shotHud = (v == "overlay") ? ui::HudMode::Overlay
+                  : (v == "lieux") ? ui::HudMode::Lieux
                   : (v == "off")   ? ui::HudMode::Off
                                    : ui::HudMode::Corners;
     }

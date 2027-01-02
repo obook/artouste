@@ -275,8 +275,8 @@ configuration : après avoir ajouté une carte dans `assets/terrain/`, relancez
   mains du pilote suivent.
 * Cinq vues (`C`) : poursuite, cockpit, orbite, orbite solaire, face au
   soleil, et vue du sol, celle d'un spectateur près du pad ou sur la route.
-* HUD transparent à trois modes (`H`) : panneaux dans les coins, instruments
-  ronds verts (Super HUD) ou rien.
+* HUD transparent à quatre modes (`H`) : instruments ronds verts (Super HUD),
+  panneaux dans les coins, lieux et minicarte ou rien.
 * Alarme à trois états sur cinq paramètres : régime rotor, régime turbine,
   vitesse (sur la VNE du moment), température tuyère et carburant.
 * Balise HAPI sur le pad de départ : sa couleur donne la pente d'approche et se

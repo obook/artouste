@@ -1,3 +1,33 @@
+## v0.60.0 - 2 janvier 2027
+
+### Nouvelles fonctionnalités
+
+- **Réglages graphiques.** Un panneau au menu propose trois niveaux de qualité, puis chaque réglage à part. Le bouton Estimer mesure votre PC et choisit le niveau.
+- **Menu à la manette.** Tout le menu se pilote à la manette, gestionnaire de cartes compris. On se déplace avec les joysticks et on valide avec A.
+- **Ombre des montagnes.** Le relief projette son ombre sur le sol, les arbres, les bâtiments et l'appareil. Elle suit le soleil.
+- **Façades par région.** 18 façades au lieu de 5 : colombages dans les Landes, moellons en montagne, brique à Toulouse, pierre à Bordeaux et à Paris.
+- **HUD à quatre modes.** La touche H ou le bouton B passe du HUD complet aux 4 coins, puis aux lieux avec la minicarte, puis à rien.
+- **Feux maritimes.** Quatre bouées devant le port d'Arcachon, la bouée PER au large et le feu du port de La Vigne.
+
+### Changements
+
+- Les pales pivotent avec les commandes et le disque s'incline avec le manche.
+- Les arbres sont blancs en altitude quand il neige.
+- Le relief demande moins de calcul. En vue pilote sur Ossau, chaque image est plus rapide de 4 à 5 ms.
+- En vue pilote, la main gauche ne cache plus les cadrans.
+- Les pilotes ont des chaussures à lacets.
+
+### Corrections
+
+- Les pads, la neige et les rochers ne clignotent plus au loin en vue pilote.
+- Turbine coupée, les commandes ne font plus bouger l'appareil posé.
+- Le pad du port d'Arcachon n'est plus dans l'eau. Ceux de Gavarnie et du Pont d'Espagne sont sur un terrain dégagé.
+- Les grandes façades des immeubles ont des fenêtres sur tous leurs longs côtés.
+- Les arbres lointains n'ont plus de contour tramé sur la neige.
+- Le pied gauche du pilote est centré sur sa pédale.
+- Gestionnaire de cartes : Entrée ne supprime plus une carte quand Annuler est choisi.
+- Linux : le curseur ne reste plus affiché au lancement sous KDE Wayland.
+
 ## v0.59.0 - 30 décembre 2026
 
 ### Nouvelles fonctionnalités

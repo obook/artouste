@@ -58,8 +58,8 @@ ZONE = {
     # rôle de l'Alouette II en montagne (secours et ravitaillement des refuges).
     "helipads": [
         ("Cauterets", -0.1120, 42.8880),
-        ("Pont d'Espagne", -0.1398, 42.8509),
-        ("Gavarnie", -0.0090, 42.7330),
+        ("Pont d'Espagne", -0.139739, 42.851308),  # esplanade du chalet
+        ("Gavarnie", -0.008833, 42.732653),  # parking du village
         ("Luz-Saint-Sauveur", -0.0033, 42.8715),
         ("Refuge des Oulettes de Gaube", -0.1412, 42.7929),
         ("Refuge des Sarradets", -0.0333, 42.6959),

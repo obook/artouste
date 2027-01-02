@@ -3,7 +3,7 @@
 -1.116442178115823 44.596643236436016 Aérodrome de La Teste
 -1.1138 44.6132 Hôpital Jean-Hameau (La Teste-de-Buch)
 -1.151 44.5421 Base aérienne 120 (Cazaux)
--1.1479 44.6599 Port d'Arcachon
+-1.150636 44.662651 Port d'Arcachon
 -1.2383 44.6565 Jetée de Bélisaire (Cap Ferret)
 -1.1111 44.7449 Port d'Andernos-les-Bains
 # Hélistation officielle absente jusqu'ici (IGN BD TOPO, couche aerodrome).

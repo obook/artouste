@@ -49,7 +49,7 @@ ZONE = {
         ("Aérodrome de La Teste", -1.116442178115823, 44.596643236436016),
         ("Hôpital Jean-Hameau (La Teste-de-Buch)", -1.1138, 44.6132),
         ("Base aérienne 120 (Cazaux)", -1.1510, 44.5421),
-        ("Port d'Arcachon", -1.1479, 44.6599),
+        ("Port d'Arcachon", -1.150636, 44.662651),  # pelouse de l'esplanade
         ("Jetée de Bélisaire (Cap Ferret)", -1.2383, 44.6565),
         ("Port d'Andernos-les-Bains", -1.1111, 44.7449),
         # Hélistation officielle absente du relevé OpenStreetMap d'origine

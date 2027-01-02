@@ -161,6 +161,15 @@ void main() {
     if (u_neige >= 0.0) {
         float part = smoothstep(-120.0, 120.0, v_worldPos.y - u_neige) * smoothstep(0.55, 0.72, n.y);
         vec3  jour = mix(vec3(0.40, 0.47, 0.56), vec3(0.88, 0.87, 0.83), pow(diffuse, 0.8));
+        /* Pièce : même pente limite et même clair-obscur de la photo que le terrain
+           (partNeige et couleurNeige), sinon son contour se voit. */
+        if (u_piece > 0.5) {
+            float tenue = 0.15 * smoothstep(1700.0, 2700.0, v_worldPos.y) - 0.08 * n.z;
+            part        = smoothstep(-120.0, 120.0, v_worldPos.y - u_neige)
+                        * (1.0 - smoothstep(0.23, 0.36, 1.0 - n.y - tenue));
+            float photo = clamp(dot(albedo.rgb, vec3(0.30, 0.59, 0.11)) / 0.42, 0.55, 1.15);
+            jour       *= mix(1.0, photo, 0.30);
+        }
         color = mix(color, jour * mix(NUIT, 1.0, u_isDay)
                            + vec3(1.0, 0.97, 0.88) * projecteur(v_worldPos, n), part);
     }
